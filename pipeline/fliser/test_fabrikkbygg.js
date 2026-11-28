@@ -17,7 +17,9 @@ ok(I.ALLE.every(t => FB.MASKINER[t] || FB.UTEN[t]), 'hver bransje har enten mask
 ok(Object.keys(FB.MASKINER).every(t => I.IND[t].prod === undefined || FB.MASKINER[t].includes(I.IND[t].prod)), 'maskinene stemmer med Industri.IND[t].prod');
 // 2) kanTa
 ok(FB.kanTa({ ind: 1, avstand: 900 }).ok, 'sagbruk 900 m fra leiren kan tas');
-ok(!FB.kanTa({ ind: 1, avstand: 2500 }).ok && /for langt/.test(FB.kanTa({ ind: 1, avstand: 2500 }).feil), 'for langt unna: ' + FB.kanTa({ ind: 1, avstand: 2500 }).feil);
+ok(!FB.kanTa({ ind: 1, avstand: 20000 }).ok && /for langt/.test(FB.kanTa({ ind: 1, avstand: 20000 }).feil), 'for langt unna: ' + FB.kanTa({ ind: 1, avstand: 20000 }).feil);
+// (ut11-fabrikk2) mellom 1,5 og 15 km: fabrikk lenger unna
+ok(FB.kanTa({ ind: 1, avstand: 2500 }).ok && FB.kanTa({ ind: 1, avstand: 2500 }).fjern && !FB.kanTa({ ind: 1, avstand: 900 }).fjern, '2,5 km: kan tas som fabrikk lenger unna (fjern), 900 m: vanlig');
 ok(!FB.kanTa({ ind: 13, avstand: 100 }).ok && /lager eller verksted/.test(FB.kanTa({ ind: 13, avstand: 100 }).feil), 'bryggeri: ' + FB.kanTa({ ind: 13, avstand: 100 }).feil);
 ok(!FB.kanTa({ ind: 1, avstand: 100, alt: true }).ok && !FB.kanTa({ ind: 1, avstand: 100, revet: true }).ok, 'alt fabrikk / revet avvises');
 // 3) maskinene og istandsettingen
@@ -56,4 +58,58 @@ for (const [ind, ms] of Object.entries(FB.MASKINER)) for (const mt of ms) { cons
   ok(s && s.går, `${FB.typeFor(mt)} går med råvare og folk (${s && s.tekst})`); }
 // 7) lagringen per leir
 { const d = FB.nyLogg('1,2'); d.hus[5] = { ind: 1, maskiner: [100] }; const t = JSON.stringify(d); ok(FB.lesLogg(t, '1,2').hus[5].maskiner[0] === 100 && !FB.lesLogg(t, '9,9').hus[5] && !Object.keys(FB.lesLogg('søppel', '1,2').hus).length, 'lagring: bare for samme leir, tåler søppel'); }
+
+// 8) (ut11-fabrikk2) FABRIKK LENGER UNNA: stasjonerte folk, egen strøm, frakt
+{
+  const FF = require(SP + '/fjernfabrikk.js');
+  const lag = (ind = 1, areal = 300, d = 8000) => FF.ny({ d, maskiner: FB.lagBygg({ ind, areal, møbler: [], c: [0, 0], hus: 77, id0: 1, straks: false }) });
+  const leir = () => { const L = Leir.ny(); L.lager.tømmer = 40; L.drivstoff = 3000; return L; };
+  const time = (F, ctx, t = 60, dt = 1) => { let r = null; const m = []; for (let k = 0; k < t / dt; k++) { r = FF.steg(F, dt, ctx); m.push(...r.melding); } r.alle = m; return r; };
+  // uten folk: ingenting skjer, og panelet sier det
+  { const F = lag(), r = time(F, { camp: leir() }, 120); const b = FF.maskiner(F)[0];
+    ok(b.igjen > 0 && r.mangler.includes('ingen stasjonerte folk') && r.mangler.includes('ingen strøm ved fabrikken'), 'uten stasjonerte folk og strøm: maskinen settes ikke i stand, panelet sier «' + r.mangler.join(' · ') + '»'); }
+  // med folk: istandsettingen går (stasjonerte folk, ikke leirens byggelag)
+  { const F = lag(), b = FF.maskiner(F)[0], før = b.igjen; time(F, { folk: { alle: 3, her: 3, arbeider: 3 }, camp: leir() }, 60);
+    ok(b.igjen < før, `de stasjonerte folkene setter maskinen i stand (${Math.round(før)} -> ${Math.round(b.igjen)} min igjen)`); }
+  // strøm: uten aggregat står maskinen for strøm; med aggregat og diesel går den, og bruker fabrikkens diesel (ikke leirens)
+  { const F = lag(); FF.maskiner(F)[0].igjen = 0; F.L.lager.tømmer = 30; const camp = leir(), ctx = { folk: { alle: 4, her: 4, arbeider: 4 }, camp, biler: 0 };
+    let r = time(F, ctx, 10); const b = FF.maskiner(F)[0];
+    ok(!r.status[b.id].går && r.status[b.id].grunn === 'strøm', 'uten aggregat: sagbruket står for strøm (' + r.status[b.id].tekst + ')');
+    const k = FF.kjøp(F, 'aggregat', 5, 5); ok(k.bygg && k.pris === Leir.BYGG.aggregat.pris && k.bygg.igjen > 0, 'aggregatet kan kjøpes ved fabrikken (samme pris som i leiren)');
+    ok(FF.kjøp(F, 'aggregat').feil, 'bare ett aggregat'); FF.kjøp(F, 'drivstofftank', 9, 9);
+    r = time(F, ctx, 240); ok(r.mangler.includes('tom for diesel ved fabrikken') || r.alle.some(t => /frakt/i.test(t)) || F.L.drivstoff > 0, 'aggregatet satt opp: diesel mangler eller kommer med frakten');
+    F.L.drivstoff = 500; F.frakt = null; F.L.lager.tømmer = 30; const dieselLeir = camp.drivstoff;
+    r = time(F, { ...ctx, camp: { ...camp, drivstoff: 0, lager: { ...camp.lager } } }, 30);
+    ok(r.status[b.id].går && F.L.drivstoff < 500, `med aggregat og diesel går sagbruket (${r.status[b.id].tekst}) og bruker fabrikkens diesel (${Math.round(F.L.drivstoff)} l igjen)`);
+    ok(camp.drivstoff === dieselLeir, 'leirens diesel brukes ikke av fabrikkens aggregat');
+    ok(F.L.lager.tre > 0, `plankene legges i fabrikkens eget lager (${Math.round(F.L.lager.tre * 10) / 10} m³)`); }
+  // strømnettet: kabelen gir strøm bare mens nettet virker
+  { const F = lag(); FF.maskiner(F)[0].igjen = 0; F.L.lager.tømmer = 30; F.nett = true; const ctx = { folk: { alle: 3, her: 3, arbeider: 3 }, camp: leir() };
+    let r = time(F, { ...ctx, nettKW: 20 }, 10); const b = FF.maskiner(F)[0]; ok(r.status[b.id].går, 'koblet til strømnettet som virker: sagbruket går');
+    r = time(F, { ...ctx, nettKW: 0 }, 10); ok(!r.status[b.id].går && r.mangler.some(t => /strømnettet virker ikke/.test(t)), 'nettet virker ikke lenger: «' + r.mangler.join(' · ') + '»'); }
+  // frakt: med lastebil kommer plankene til leiren og tømmer og diesel til fabrikken; tida følger avstanden
+  { const F = lag(1, 300, 9000); FF.maskiner(F)[0].igjen = 0; FF.kjøp(F, 'aggregat'); F.L.bygg.forEach(b => { b.igjen = 0; }); F.L.drivstoff = 100; F.L.lager.tre = 5; F.L.lager.tømmer = 0;
+    const camp = leir(), ctx = { folk: { alle: 3, her: 3, arbeider: 3 }, camp, biler: 1 }; const t0 = camp.lager.tre || 0;
+    const T = FF.startFrakt(F, camp, ctx); ok(T && T.med === 'bil' && Math.abs(T.igjen - (9000 / FF.REGLER.bil.fart / 60 + FF.REGLER.bil.laste)) < 1e-6, `lastebilen kjører (${Math.round(T.igjen)} min hver vei for 9 km)`);
+    ok(F.L.lager.tre < 1e-6, 'plankene er lastet på'); F.frakt = T;
+    const r = time(F, ctx, Math.ceil(T.igjen * 2 + 4)), b = FF.maskiner(F)[0];
+    ok((camp.lager.tre || 0) - t0 >= 5 - 1e-6, `plankene er framme i leiren (+${Math.round(((camp.lager.tre || 0) - t0) * 10) / 10} m³)`);
+    ok((F.L.lager.tømmer || 0) + (FF.REGLER.råTimer * 2) * 0 > 0 || r.status[b.id].går, 'tømmeret kom til fabrikken (sagbruket kan gå)');
+    ok(camp.drivstoff < 3000 && F.L.drivstoff > 100, `dieselen kom med frakten (${Math.round(F.L.drivstoff)} l ved fabrikken)`); }
+  // uten lastebil og uten folk: «venter på frakt»; bærere er mye tregere enn bilen
+  { const F = lag(); FF.maskiner(F)[0].igjen = 0; F.L.lager.tre = 6; const r = FF.steg(F, 1, { camp: leir(), biler: 0 });
+    ok(r.mangler.some(t => /venter på frakt/.test(t)), 'uten lastebil og bærere: «' + r.mangler.join(' · ') + '»');
+    ok(FF.vei(F, 'bærere') > FF.vei(F, 'bil') * 3, `bærere bruker ${Math.round(FF.vei(F, 'bærere'))} min hver vei mot bilens ${Math.round(FF.vei(F, 'bil'))}`);
+    const T = FF.startFrakt(F, leir(), { folk: { arbeider: 2 } }); ok(T && T.med === 'bærere' && T.folk === 1, 'de stasjonerte bærer (halvparten) når det ikke er lastebil');
+    const før = FF.steg(F, 1, { folk: { alle: 2, her: 2, arbeider: 2 }, camp: leir() }); ok(før.mangler.some(t => /frakt på vei/.test(t)), 'panelet sier at frakten er på vei'); }
+  // fiender og røvere
+  { const F = lag(); FF.maskiner(F)[0].igjen = 0; const b = FF.maskiner(F)[0]; time(F, { fiender: 1, camp: leir() }, 60); ok(b.hp < 1, `fiender nær fabrikken skader maskinen (hp ${Math.round(b.hp * 100)} %)`);
+    F.L.lager.tre = 10; let r = FF.steg(F, 60, { camp: null, røverTrekk: 0 }); ok(r.røvere && F.L.lager.tre < 10, 'røvere tar varer fra fabrikken uten vakt');
+    F.L.lager.tre = 10; r = FF.steg(F, 1, { camp: null }); ok(!r.røvere && F.L.lager.tre === 10, 'uten røvertrekk (testene) skjer ingenting av seg selv'); }
+  // lagring
+  { const F = lag(); FF.kjøp(F, 'aggregat'); F.nett = true; F.utpost = 4; F.L.lager.tre = 2; F.frakt = { med: 'bil', fase: 'fra', igjen: 12, last: { tømmer: 3 }, folk: 0 };
+    const G = FF.fraJSON(JSON.parse(JSON.stringify(FF.tilJSON(F))));
+    ok(G && G.utpost === 4 && G.nett && G.L.bygg.length === 2 && G.L.bygg.some(b => b.type === 'fb_sagbruk') && G.frakt.last.tømmer === 3 && G.L.lager.tre === 2, 'lagring: maskiner, aggregat, nett, utpost, lager og frakt kommer tilbake');
+    ok(FF.fraJSON({ v: 9 }) === null && FF.fraJSON(null) === null, 'ødelagt lagring gir null'); }
+}
 console.log(feil ? feil + ' FEIL' : 'alle testene for fabrikkbygg er ok'); process.exit(feil ? 1 : 0);

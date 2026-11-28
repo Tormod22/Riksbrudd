@@ -24,6 +24,8 @@
   const REGLER = {
     // meter fra leirens midte (bærerne går fram og tilbake: 1,5 km er ca. 18 minutter hver vei)
     maksAvstand: 1500,
+    // (ut11-fabrikk2) lenger unna (høyst fjernMaks m): fabrikken blir en utpost med stasjonerte folk, egen strøm og frakt (spill/fjernfabrikk.js)
+    fjernMaks: 15000,
     // istandsetting: maskinene er gamle og må overhales, strømmen trekkes dit. Billigere enn å bygge maskinen ny (sagbruket: 6 mill.),
     // men ikke gratis: fast + per maskin (kr), tid i spilltimer (byggelaget gjør jobben)
     istand: { fast: 800000, perMaskin: 1.6e6, timerFast: 2, timerPerMaskin: 3 },
@@ -53,7 +55,9 @@
     if (o.revet) return { ok: false, feil: 'Bygget er revet.' };
     if (o.alt) return { ok: false, feil: 'Bygget er alt en fabrikk.' };
     if (!kan(o.ind)) return { ok: false, feil: UTEN[o.ind] ? `Et bygg for ${UTEN[o.ind]} har ingen maskiner som kan settes i drift – ta det over som lager eller verksted.` : 'Bygget er ikke et industribygg med maskiner.' };
-    if (!(o.avstand <= REGLER.maksAvstand)) return { ok: false, feil: `Bygget er for langt fra leiren (${(o.avstand / 1000).toFixed(1).replace('.', ',')} km – høyst ${(REGLER.maksAvstand / 1000).toFixed(1).replace('.', ',')} km, så folkene kan gå dit og bære).` };
+    // (ut11-fabrikk2) mellom 1,5 og 15 km: en fabrikk lenger unna (stasjonerte folk, egen strøm, frakt) – svaret sier fjern: true
+    if (o.avstand > REGLER.maksAvstand && o.avstand <= REGLER.fjernMaks) return { ok: true, fjern: true };
+    if (!(o.avstand <= REGLER.maksAvstand)) return { ok: false, feil: `Bygget er for langt fra leiren (${(o.avstand / 1000).toFixed(1).replace('.', ',')} km – høyst ${(REGLER.fjernMaks / 1000).toFixed(0)} km; lenger enn ${(REGLER.maksAvstand / 1000).toFixed(1).replace('.', ',')} km trenger fabrikken stasjonerte folk, egen strøm og frakt).` };
     return { ok: true };
   }
   // pris og tid for istandsettingen av maskinene
