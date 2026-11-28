@@ -75,3 +75,9 @@ folk på «Maskiner» (+ i Folk-panelet) -> «Mølle: går» i plantegningen, fa
 (`b.igjen`/`b.totalt`) sto i timer, men Leir.steg trekker spillminutter (vanlige bygg: timer × 60) – «5 t» var ferdig på 5 spillminutter.
 Nå `I.timer * 60` fordelt på maskinene. Test: test_fabrikkbygg.js (4b), vakta sjekker enheten. Økonomitesten uendret (ok).
 Snarveier i prøven: aggregat + dieseltank lagt inn ferdige og 30 korn i lageret (en ny leir har ingen strøm og ingen korn).
+TELEFON (rettet): plantegningen på telefon skjuler `<small>` og alle rader uten .viktig bak «Mer» – «Ta i bruk som fabrikk» og
+«Din fabrikk: Mølle går» var borte. Radene har nå `data-viktig="1"` (ny regel i plantegning-visning.js `merk()`, én linje), og statusen står i
+`span.fbstatus`. Vakta sjekker at knappen og statusen synes (feilet på mobil før rettingen). Fanen Produksjon: linjeskift etter navnet.
+IKKE RETTET: industritypen som er «anslått» (husdata uten `ind`) kan bli en annen etter omlasting – samme mathall ble mølle i to økter og
+steinknuser i en tredje (Industri.omgivelser huskes bare i økta; svaret avhenger av om høyde/infrastruktur er lest). Fabrikken beholder
+maskinen (lagret), men hallen i plantegningen kan få en annen type enn maskinen.

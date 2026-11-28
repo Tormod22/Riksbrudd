@@ -32,9 +32,14 @@ module.exports = {
         // (1) sagbruket 300 m unna
         const { Pv } = await hus(990993, 300, 40, 1); ut.radFør = i3d ? '(3D)' : rad();
         if (!i3d) ok(ut.radFør && /Ta i bruk som fabrikk/.test(ut.radFør), 'plantegningen har ikke knappen: ' + ut.radFør);
+        // (ut10-fabrikkekte) på telefon skjuler plantegningen rader uten .viktig bak «Mer» og all <small>: knappen og statusen skal synes
+        const synes = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+        if (!i3d) { ut.knappSynes = synes(document.querySelector('[data-fb="ta"][data-hus="990993"]')); ok(ut.knappSynes, 'knappen «Ta i bruk som fabrikk» synes ikke (telefon: bak «Mer»?)'); }
         const V = FS.vurder(990993); ut.pris = V.I; const penger0 = OppstartSpill.tilstand().penger;
         const kn = !i3d && document.querySelector('[data-fb="ta"][data-hus="990993"]'); if (kn) kn.click(); else FS.kjør({ type: 'fabrikkbygg', hus: 990993 });
         await vent(300);
+        if (!i3d) { for (let k = 0; k < 20 && !(document.querySelector('#fbrad .fbstatus') && /Sagbruk/.test(document.querySelector('#fbrad .fbstatus').textContent)); k++) { skitten = true; await vent(150); }
+          const st = document.querySelector('#fbrad .fbstatus'); ut.statusSynes = synes(st) && /Sagbruk/.test(st.textContent); ok(ut.statusSynes, '«Din fabrikk: Sagbruk …» synes ikke i plantegningen: ' + (st ? st.textContent : rad())); }
         const M = l.bygg.filter(b => b.fabrikk === 990993); ut.maskiner = M.map(b => [b.type, Math.round(b.x - Pv[0][0]), Math.round(b.y - Pv[0][1]), b.igjen]);
         ok(M.length === 2 && M[0].type === 'fb_sagbruk' && M[1].type === 'fb_flishogger', 'maskinene kom ikke i leiren: ' + JSON.stringify(ut.maskiner));
         ok(M.every(b => b.x > Pv[0][0] && b.x < Pv[1][0] && b.y > Pv[0][1] && b.y < Pv[2][1]), 'maskinene står ikke inne i bygget: ' + JSON.stringify(ut.maskiner));
