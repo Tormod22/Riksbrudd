@@ -106,7 +106,7 @@
       const o = fastOmg(v.info); if (!o) continue;
       CACHE.set(i, o); const t = I.type(Object.assign({}, v.info, { moh: undefined, tett: o.tett }), o), før = GITT.get(i);
       VENT.delete(i); GITT.delete(i); if (I.huskI(LAGER, v.info, t, o.X, o.Y)) lagreLager();
-      if (før && før !== t) nyType(i, før, t);
+      if (før && før !== t) nyType(i, før, t); else if (typeof skitten !== 'undefined') skitten = true;
     }
   }, 1000);
   function nyType(i, før, t) {
@@ -181,11 +181,13 @@
     const navn = h.info.kl === 'lager' && ind === 11 ? 'Lager og logistikk' : I.tekst(ind, h.info.kl === 'lager' ? 'Lager' : 'Industri');
     const ting = [...new Set(I.innredning(ind).filter(x => x.rom === 'hall').map(x => x.navn.toLowerCase()))].slice(0, 4).join(', ');
     // navnet står alltid (også på telefon, der plantegningen skjuler <small>); maskinene bare på større skjermer
-    const anslått = dInd > 0 || I.kjent(h.info) || h.info.kl === 'lager' ? '' : ' (anslått)';
+    const anslått = dInd > 0 || I.kjent(h.info) || h.info.kl === 'lager' ? '' : VENT.has(h.i | 0) ? ' (anslår – leser kartdataene …)' : ' (anslått)';
     return `<div class="rad"><span id="plan2dind" style="font-size:.92em;color:var(--ink-dim,#b9ab8a)">${esc(navn)}${anslått}</span>${ting ? '<small> · ' + esc(ting) + '</small>' : ''}</div>`;
   });
 
   window.IndustriSpill = { cache: CACHE, tøm: () => CACHE.clear(), omgivelser, forHus, panelNavn, fastOmg, lager: () => LAGER, venter: () => VENT.size, gitt: GITT,
+    // er typen for bygget i ennå bare et foreløpig anslag (kartdataene leses)? Da venter fabrikkbygget med «Ta i bruk»
+    foreløpig: i => VENT.has(i | 0),
     // glem alt som er husket (både økta og lagringen)
     glemAlt: () => { CACHE.clear(); LAGER = I.nyttLager(tag()); GITT.clear(); VENT.clear(); lagreLager(); },
     // last det huskede svaret på nytt fra lagringen (som etter F5)

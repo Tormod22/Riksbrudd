@@ -47,6 +47,9 @@
   function vurder(i) {
     const h = P2() && P2().hus(i); if (!h) return { feil: 'Bygget er ikke lastet.' }; const l = leirXY(); if (!l) return { feil: 'Ingen leir ennå.' };
     const c = midt(h.Pv), ind = bransje(h), A = h.A || areal(h.Pv);
+    // (ut11-fabrikk2) STABIL BRANSJE: er bransjen bare anslått foreløpig (kartdataene leses), venter knappen – ellers kunne fabrikken få
+    // en bransje som skifter når dataene er lest (Egersund: mathallen var «sagbruk» de første sekundene, så «mølle»)
+    if (!D.hus[i] && window.IndustriSpill && IndustriSpill.foreløpig && IndustriSpill.foreløpig(i)) return { feil: 'Leser kartdataene for bygget …', venter: true };
     const v = FB.kanTa({ ind, avstand: Math.hypot(c[0] - l.x, c[1] - l.y), alt: !!D.hus[i], revet: !!(window.HUS_BORT && HUS_BORT.has(+i)) });
     return { h, c, ind, A, v, mt: FB.maskinerFor(ind, A), I: FB.istand(FB.maskinerFor(ind, A)), d: Math.hypot(c[0] - l.x, c[1] - l.y), fjern: !!(V0(v) && v.fjern && FF) };
   }
@@ -127,7 +130,7 @@
     if (o && FJERN.has(String(h.i))) return fjernRad(h.i);
     if (o) { const M = o.maskiner.map(id => maskinTekst(id)).filter(Boolean);
       return `<div class="rad" id="fbrad" data-viktig="1"><b>Din fabrikk</b><span class="fbstatus">${esc(M.map(m => `${m.navn}: ${m.tekst}`).join(' · ') || 'maskinene er borte')}</span><button type="button" data-fb="slipp" data-hus="${h.i}">Gi opp fabrikken</button></div>`; }
-    const V = vurder(h.i); if (V.feil) return '';
+    const V = vurder(h.i); if (V.venter) return `<div class="rad" id="fbrad" data-viktig="1"><span class="fbstatus">Leser kartdataene for bygget … (bransjen bestemmes én gang og huskes)</span></div>`; if (V.feil) return '';
     if (!V.v.ok) return `<div class="rad" id="fbrad"><span class="fbstatus">${esc(V.v.feil)}</span></div>`;
     const navn = V.mt.map(m => FB.NAVN[m]).join(' og ').toLowerCase();
     if (V.fjern) return `<div class="rad" id="fbrad" data-viktig="1"><button type="button" data-fb="ta" data-hus="${h.i}" title="Fabrikken ligger ${esc(km(V.d))} fra leiren: folk må bo der (de går ikke fram og tilbake), den trenger egen strøm (aggregat og diesel, eller strømnettet), og varene må fraktes til leiren.">Ta i bruk som fabrikk (${esc(km(V.d))} unna): ${esc(navn)} (${kroner(V.I.kr)}, ${String(V.I.timer).replace('.', ',')} t)</button><span class="fbstatus">trenger stasjonerte folk, egen strøm og frakt</span></div>`;
