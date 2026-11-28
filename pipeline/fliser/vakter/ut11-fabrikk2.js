@@ -23,7 +23,8 @@ module.exports = {
       const i3d = typeof på3d !== 'undefined' && på3d, prøve = [];
       const hus = async (i, dx, dy, ind) => { const x = S.leir.x + dx, y = S.leir.y + dy, Pv = [[x, y], [x + 34, y], [x + 34, y + 20], [x, y + 20]], e = { i, t: 6, h: 8 }; if (ind) e.ind = ind;
         IS.cache.delete(i); P2.prøvehus(Pv, e); prøve.push(i); if (!P2.hus(i)) P2.nyttHus(Pv, e, 0); if (!i3d) P2.seInn({ Pv, e });
-        for (let k = 0; k < 80; k++) { await vent(150); const h = P2.hus(i); if (h && (h.klar || h.feil)) break; } if (P2.modell) P2.modell(i); skitten = true; await vent(500); return { Pv, e }; };
+        // i 3D tegnes ikke plantegningen (og hver pause varer et helt 3D-bilde): modellen bygges med en gang
+        if (!i3d) for (let k = 0; k < 80; k++) { await vent(150); const h = P2.hus(i); if (h && (h.klar || h.feil)) break; } if (P2.modell) P2.modell(i); skitten = true; await vent(i3d ? 50 : 500); return { Pv, e }; };
       const fraRom = rom => { for (const q of rom) for (const t of I.ALLE) if (I.IND[t].hall === q) return t; return 0; };
       const hallType = i => { const m = P2.modell(i), F = m ? PT.figur(m, 1) : null; return F ? fraRom(F.rom.map(q => q.rolle)) : 0; };
       try {
