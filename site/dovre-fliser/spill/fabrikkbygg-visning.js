@@ -68,7 +68,7 @@
   // (ut11-fabrikk2) en fabrikk lenger unna: maskinene i fabrikkens egen «leir», en utpost for de stasjonerte folkene
   function taFjern(i, V, B) {
     const F = FF.ny({ d: V.d, maskiner: B }), I = window.Industri, navn = I ? I.tekst(V.ind, 'Fabrikk') : 'Fabrikk';
-    let U = null; try { U = window.Utpost ? Utpost.lag(V.c[0], V.c[1], ('Fabrikk ' + (I ? I.kort(V.ind) : '')).trim(), { hus: +i, jobb: 'vakt' }) : null; } catch (e) { U = null; }
+    let U = null; try { U = window.Utpost ? Utpost.lag(V.c[0], V.c[1], `${FB.NAVN[Leir.BYGG[B[0].type].maskinType] || 'Fabrikk'} (fabrikk)`, { hus: +i, jobb: 'vakt' }) : null; } catch (e) { U = null; }
     F.utpost = U ? U.id : null; FJERN.set(String(i), F);
     D.hus[i] = { ind: V.ind, maskiner: B.map(b => b.id), navn, c: V.c.map(Math.round), tid: typeof tid !== 'undefined' ? tid : 0, fjern: FF.tilJSON(F) };
     lagre(); if (typeof skitten !== 'undefined') skitten = true;

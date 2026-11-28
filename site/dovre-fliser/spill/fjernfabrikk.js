@@ -183,12 +183,14 @@
       if (kjele && Lb.ferdig(kjele) && (F.kjeleKW || 0) > 0) { if (r && r.mangler && maskiner(F).some(b => r.mangler.has(b.id))) ut.push('for lite strøm ved fabrikken'); }
       else if (!agg && !F.nett && !kjele) ut.push('ingen strøm ved fabrikken');
       else if (!agg && !F.nett && kjele && !Lb.ferdig(kjele)) ut.push('fyrkjelen settes opp');
-      else if (!agg && !F.nett && kjele) ut.push('fyrkjelen mangler flis – sett opp et aggregat til saga går');
+      else if (!agg && !F.nett && kjele) ut.push('fyrkjelen trenger flis (frakt fra leiren, eller et aggregat til saga går)');
       else if (agg && !Lb.ferdig(agg) && !F.nett) ut.push('aggregatet settes opp');
       else if (agg && Lb.ferdig(agg) && F.L.drivstoff <= 0 && !(F.nett && ctx && ctx.nettKW > 0)) ut.push('tom for diesel ved fabrikken');
       else if (F.nett && !agg && !(ctx && ctx.nettKW > 0)) ut.push('strømnettet virker ikke – sett opp et aggregat');
       else if (r && r.mangler && maskiner(F).some(b => r.mangler.has(b.id))) ut.push('for lite strøm ved fabrikken'); }
-    const B = behov(F, ctx && ctx.camp);
+    const B = behov(F, ctx && ctx.camp), camp = ctx && ctx.camp;
+    // råvaren mangler ved fabrikken og leiren har ingen å sende
+    for (const [v, m] of Object.entries(varer(F).inn)) if ((F.L.lager[v] || 0) < m * .05 && !(camp && (camp.lager[v] || 0) > .5) && !(v === 'flis' && F.L.bygg.some(b => b.type === 'aggregat' || b.type === 'fyrkjele'))) ut.push(`ingen ${v} ved fabrikken (heller ikke i leiren)`);
     if (F.frakt) ut.push(`frakt på vei (${Math.max(1, Math.round(F.frakt.igjen))} min ${F.frakt.fase === 'til' ? 'til leiren' : 'tilbake'})`);
     else if (B.trengs || varer(F).ut.some(v => (F.L.lager[v] || 0) > .5)) { if (!(ctx && ctx.biler > 0) && !(ctx && ctx.folk && ctx.folk.arbeider > 0)) ut.push('venter på frakt (ingen lastebil eller bærere)'); else if (B.trengs) ut.push('venter på frakt'); }
     return ut;
