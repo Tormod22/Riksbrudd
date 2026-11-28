@@ -53,3 +53,12 @@ PC: ingenting flyttes.
 - Navn og merker som tegnes i 3D-bildet (inngangsmerker, lagnavn) flyttes ikke – de klippes bort under lappene som før (nå også under
   knappene i huset og «Sett deg inn»).
 - Regelen gjelder ikke 2D-kartet på telefon og ikke PC.
+
+## Prøvd (28. nov)
+- Bilder i scratchpad `natt/ut11-mobiltekst/` (før = regelen av, etter = på): `s5-inne-for/etter.png` (stående, inne, angrep +
+  snikemåler + «3D går tregt»), `s5-ligg-inne-for/etter.png` (liggende), `ute-etter.png`, `ligg-ute-etter.png`, `s4-bil.png`,
+  `s4-ligg-bil.png`, `s4-luft.png`, `s4-ligg-luft.png` (3D ovenfra med angrep og varselbrikke).
+- Vaktene ui, telefon, skjerm-r2, skjerm-r3, ut8-kr-telefon og ut11-mobiltekst i 2D (PC og mobil) og inne, ga, ut11-mobiltekst
+  (+ telefon, skjerm-r3 på mobil) i 3D (PC og mobil): alle grønne. Feil med vilje (ordne() lar alt stå) → vakta feiler.
+- Kjent: lapper med lav prioritet venter (skjules) når det er fullt, f.eks. «Åpne baderomsskapet» under et angrep inne i et lite hus
+  på stående telefon; de kommer tilbake når det blir plass.
