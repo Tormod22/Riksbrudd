@@ -312,7 +312,8 @@
   function merk() {
     let skjult = 0;
     for (const r of velger.children) { if (!r.classList.contains('rad') || r.classList.contains('hode')) continue;
-      const t = r.textContent.trim(), viktig = !!r.querySelector('[data-h="avbryt"], [data-he="avbryt"], [data-he="likevel"]') || (r.id === 'etasjerad' && (/^(Går|Leter)/.test(t) || (/^Du er/.test(t) && !!r.querySelector('button'))));
+      // (ut10-fabrikkekte) en rad fra en annen modul (PLAN2D_RAD) kan be om å alltid vises: data-viktig="1" (fabrikkbygg-visning.js)
+      const t = r.textContent.trim(), viktig = r.dataset.viktig === '1' || !!r.querySelector('[data-h="avbryt"], [data-he="avbryt"], [data-he="likevel"]') || (r.id === 'etasjerad' && (/^(Går|Leter)/.test(t) || (/^Du er/.test(t) && !!r.querySelector('button'))));
       r.classList.toggle('viktig', viktig); if (!viktig) skjult++; }
     velger.classList.toggle('ingenmer', !skjult);
   }

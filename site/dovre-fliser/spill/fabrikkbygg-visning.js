@@ -74,15 +74,18 @@
     const s = status(id); return { navn, tekst: s ? (s.går ? 'går' : s.tekst || 'står') : 'venter', går: !!(s && s.går), folk: s ? s.folk : 0, b }; }
 
   // ---------- plantegningen: raden ----------
+  // (ut10-fabrikkekte, prøvd på telefon) plantegningen på telefon skjuler <small> i radene og alle rader uten .viktig bak «Mer»: knappen
+  // «Ta i bruk som fabrikk» og «Din fabrikk: Mølle går» var borte. Radene har nå data-viktig="1" (plantegning-visning.js merk()), og statusen står i et eget span (ikke small).
+  { const css = document.createElement('style'); css.textContent = '#plan2d .fbstatus{ color:var(--ink-dim,#a69b82); font-size:.92em; }'; document.head.appendChild(css); }
   (window.PLAN2D_RAD = window.PLAN2D_RAD || []).push((h, n) => {
     if (!h || n !== 1 || !industriBygg(h)) return '';
     const o = D.hus[h.i];
     if (o) { const M = o.maskiner.map(maskinTekst).filter(Boolean);
-      return `<div class="rad" id="fbrad"><b>Din fabrikk</b><small>${esc(M.map(m => `${m.navn}: ${m.tekst}`).join(' · ') || 'maskinene er borte')}</small><button type="button" data-fb="slipp" data-hus="${h.i}">Gi opp fabrikken</button></div>`; }
+      return `<div class="rad" id="fbrad" data-viktig="1"><b>Din fabrikk</b><span class="fbstatus">${esc(M.map(m => `${m.navn}: ${m.tekst}`).join(' · ') || 'maskinene er borte')}</span><button type="button" data-fb="slipp" data-hus="${h.i}">Gi opp fabrikken</button></div>`; }
     const V = vurder(h.i); if (V.feil) return '';
-    if (!V.v.ok) return `<div class="rad" id="fbrad"><small>${esc(V.v.feil)}</small></div>`;
+    if (!V.v.ok) return `<div class="rad" id="fbrad"><span class="fbstatus">${esc(V.v.feil)}</span></div>`;
     const navn = V.mt.map(m => FB.NAVN[m]).join(' og ').toLowerCase();
-    return `<div class="rad" id="fbrad"><button type="button" data-fb="ta" data-hus="${h.i}" title="Maskinene (${esc(navn)}) settes i stand og kobles til leirens strøm. Sett folk på «Maskiner».">Ta i bruk som fabrikk: ${esc(navn)} (${kroner(V.I.kr)}, ${String(V.I.timer).replace('.', ',')} t)</button></div>`;
+    return `<div class="rad" id="fbrad" data-viktig="1"><button type="button" data-fb="ta" data-hus="${h.i}" title="Maskinene (${esc(navn)}) settes i stand og kobles til leirens strøm. Sett folk på «Maskiner».">Ta i bruk som fabrikk: ${esc(navn)} (${kroner(V.I.kr)}, ${String(V.I.timer).replace('.', ',')} t)</button></div>`;
   });
   document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-fb]'); if (!t) return; e.preventDefault(); e.stopPropagation();
     kjør(t.dataset.fb === 'slipp' ? { type: 'fabrikkbygg', hus: +t.dataset.hus, slipp: true } : { type: 'fabrikkbygg', hus: +t.dataset.hus }); if (typeof skitten !== 'undefined') skitten = true; }, true);
@@ -103,7 +106,7 @@
     const ider = Object.keys(D.hus); if (!ider.length) return ''; const I = window.Industri;
     let s = '<h3>Fabrikkbygg</h3>';
     for (const i of ider) { const o = D.hus[i], M = o.maskiner.map(maskinTekst).filter(Boolean);
-      s += `<div class="rad fabrikkbygg" data-fbhus="${i}"><b>${esc(o.navn || (I ? I.tekst(o.ind, 'Fabrikk') : 'Fabrikk'))}</b><small>${o.c ? `${Math.round(Math.hypot(o.c[0] - (leirXY() || { x: 0 }).x, o.c[1] - (leirXY() || { y: 0 }).y))} m fra leiren · ` : ''}` +
+      s += `<div class="rad fabrikkbygg" data-fbhus="${i}"><b>${esc(o.navn || (I ? I.tekst(o.ind, 'Fabrikk') : 'Fabrikk'))}</b><br><small>${o.c ? `${Math.round(Math.hypot(o.c[0] - (leirXY() || { x: 0 }).x, o.c[1] - (leirXY() || { y: 0 }).y))} m fra leiren · ` : ''}` +
         esc(M.map(m => `${m.navn}: ${m.tekst}` + (m.folk ? ` (${String(Math.round(m.folk * 10) / 10).replace('.', ',')} folk)` : '')).join(' · ')) + '</small></div>'; }
     return s;
   }

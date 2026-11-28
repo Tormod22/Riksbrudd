@@ -28,6 +28,17 @@ ok(FB.maskinerFor(1, 300).join() === 'sagbruk' && FB.maskinerFor(1, 800).join() 
   const B = FB.lagBygg({ ind: 1, areal: 800, møbler, c: [25, 15], hus: 77, id0: 500 });
   ok(B.length === 2 && B[0].type === 'fb_sagbruk' && B[0].x === 20 && B[0].ret === 1.57 && B[1].type === 'fb_flishogger' && B[1].x === 30 && B.every(b => b.fabrikk === 77 && b.igjen > 0), 'lagBygg: saga ved sagbenken, flishoggeren ved sin modell, istandsetting som jobb: ' + JSON.stringify(B.map(b => [b.type, b.x, b.igjen])));
   const C = FB.lagBygg({ ind: 5, areal: 200, møbler: [], c: [5, 6], hus: 1, id0: 9, straks: true }); ok(C.length === 1 && C[0].x === 5 && C[0].y === 6 && C[0].igjen === 0, 'uten møblene: midt i bygget'); }
+// 4b) (ut10-fabrikkekte) istandsettingen i samme enhet som andre bygg: Leir.bygg gir igjen = timer * 60 (spillminutter), og Leir.steg trekker
+//     dt spillminutter. Før sto fabrikkbygget i timer, så «5 t» var ferdig på 5 spillminutter (prøvd på et ekte bygg ved Egersund).
+{ const mt = FB.maskinerFor(1, 800), I2 = FB.istand(mt), B = FB.lagBygg({ ind: 1, areal: 800, møbler: [], c: [0, 0], hus: 3, id0: 1 });
+  const sum = B.reduce((s, b) => s + b.igjen, 0), tot = B.reduce((s, b) => s + b.totalt, 0);
+  ok(nær(sum, I2.timer * 60) && nær(tot, I2.timer * 60), `istandsettingen er ${sum} arbeidsminutter (${I2.timer} t × 60)`);
+  const L = Leir.ny(); L.bygg.push(...B); const lag0 = Leir.folkLag; Leir.folkLag = () => 1; Leir.steg(L, 60, 1);
+  ok(B.every(b => b.igjen > 0), `etter én spilltime med ett byggelag er istandsettingen ikke ferdig (igjen ${B.map(b => Math.round(b.igjen)).join(', ')} min)`);
+  for (let k = 0; k < I2.timer + 1; k++) Leir.steg(L, 60, 1); Leir.folkLag = lag0;
+  ok(B.every(b => b.igjen === 0), `etter ${I2.timer + 1} spilltimer er den ferdig`);
+  const n = Leir.ny(); Object.assign(n.lager, { tre: 99, betong: 99, stål: 99 }); Leir.bygg(n, { type: 'sagbruk', x: 0, y: 0 }, () => true); const nb = n.bygg[0];
+  ok(nb && nær(nb.totalt, Leir.kostnad('sagbruk', 1).timer * 60), 'et vanlig bygg bruker også timer × 60 (samme enhet)'); }
 // 5) i leiren: istandsettingen er en jobb for byggelaget; ferdig går maskinen med de vanlige reglene (folk, råvare, lager)
 { const L = Leir.ny(); const B = FB.lagBygg({ ind: 1, areal: 300, møbler: [], c: [200, 300], hus: 5, id0: 100 }); L.bygg.push(...B);
   ok(Leir.jobber(L).some(j => j.b.id === 100), 'istandsettingen står i jobblista');

@@ -64,9 +64,10 @@
     return { x: c[0], y: c[1], ret: 0 };
   }
   // byggene i leiren for et overtatt hus: [{ id, type, x, y, ret, igjen, totalt, hp, nivå, pris, fabrikk }]. igjen = istandsettingen i
-  // arbeidstimer (byggelaget gjør den); test: true -> ferdig straks
+  // arbeidsMINUTTER som alle andre bygg (Leir.bygg: timer * 60; Leir.steg trekker dt spillminutter) – byggelaget gjør den; straks -> ferdig
+  // (ut10-fabrikkekte, prøvd på et ekte bygg ved Egersund: igjen sto i timer, så «5 t» istandsetting var ferdig på 5 spillminutter)
   function lagBygg(o) {
-    const mt = maskinerFor(o.ind, o.areal), I = istand(mt), brukt = new Set(), per = mt.length ? I.timer / mt.length : 0; let id = o.id0;
+    const mt = maskinerFor(o.ind, o.areal), I = istand(mt), brukt = new Set(), per = mt.length ? I.timer * 60 / mt.length : 0; let id = o.id0;
     return mt.map(m => { const p = plass(m, o.møbler, o.c, brukt); return { id: id++, type: typeFor(m), x: p.x, y: p.y, ret: p.ret, igjen: o.straks ? 0 : per, totalt: per, hp: 1, nivå: 1, pris: 0, fabrikk: o.hus }; });
   }
   // Leir.BYGG får typene (en gang): navn, strøm som maskinen, ingen pris (istandsettingen betales for seg), del: true

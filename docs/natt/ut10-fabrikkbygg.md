@@ -67,3 +67,17 @@ låse den). `okosim-sagbruk.js` eksporterer nå `sagFolk`.
 - Egen strøm i bygget (aggregat der): strømmen kommer fra leirens nett.
 - Bransjene uten produksjonsregel (trevare, gass, verft, kraft, bryggeri, kjemi) har ingen egne fabrikkregler.
 - Ikke prøvd med et ekte industribygg på /norge i denne runden.
+
+## Prøvd på et ekte bygg (ut10-fabrikkekte, 28. nov)
+Mathall (husnr. 6155, bransje anslått «matproduksjon» -> mølle, 1442 m²) nord-øst for Egersund på /rogaland, leiren 600 m unna, som en
+ekte spiller (navigator.webdriver av): plantegningen -> «Ta i bruk som fabrikk: mølle (2,4 mill. kr, 5 t)» -> «Ja, betal» -> byggelaget ->
+folk på «Maskiner» (+ i Folk-panelet) -> «Mølle: går» i plantegningen, fanen Produksjon og kartet. FEIL FUNNET OG RETTET: istandsettingen
+(`b.igjen`/`b.totalt`) sto i timer, men Leir.steg trekker spillminutter (vanlige bygg: timer × 60) – «5 t» var ferdig på 5 spillminutter.
+Nå `I.timer * 60` fordelt på maskinene. Test: test_fabrikkbygg.js (4b), vakta sjekker enheten. Økonomitesten uendret (ok).
+Snarveier i prøven: aggregat + dieseltank lagt inn ferdige og 30 korn i lageret (en ny leir har ingen strøm og ingen korn).
+TELEFON (rettet): plantegningen på telefon skjuler `<small>` og alle rader uten .viktig bak «Mer» – «Ta i bruk som fabrikk» og
+«Din fabrikk: Mølle går» var borte. Radene har nå `data-viktig="1"` (ny regel i plantegning-visning.js `merk()`, én linje), og statusen står i
+`span.fbstatus`. Vakta sjekker at knappen og statusen synes (feilet på mobil før rettingen). Fanen Produksjon: linjeskift etter navnet.
+IKKE RETTET: industritypen som er «anslått» (husdata uten `ind`) kan bli en annen etter omlasting – samme mathall ble mølle i to økter og
+steinknuser i en tredje (Industri.omgivelser huskes bare i økta; svaret avhenger av om høyde/infrastruktur er lest). Fabrikken beholder
+maskinen (lagret), men hallen i plantegningen kan få en annen type enn maskinen.

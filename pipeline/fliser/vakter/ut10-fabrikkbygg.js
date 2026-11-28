@@ -22,6 +22,9 @@ module.exports = {
         for (let k = 0; k < 80; k++) { await vent(150); const h = P2.hus(i); if (h && (h.klar || h.feil)) break; } if (P2.modell) P2.modell(i); skitten = true; await vent(700); return { Pv, e }; };
       const rad = () => { const el = document.getElementById('fbrad'); return el ? el.textContent : null; };
       try {
+        // (ut10-fabrikkekte) istandsettingen i spillminutter som andre bygg (timer × 60) – før var «5 t» ferdig på 5 spillminutter
+        { const B0 = FB.lagBygg({ ind: 1, areal: 300, møbler: [], c: [0, 0], hus: 1, id0: 1 }), t0 = FB.istand(['sagbruk']).timer; ut.istandMin = B0[0].igjen;
+          ok(B0[0].igjen === t0 * 60 && B0[0].totalt === t0 * 60, `istandsettingen er ${B0[0].igjen} spillminutter (ventet ${t0 * 60})`); }
         // (3) selvtester: bryggeri og for langt unna
         await hus(990991, 260, -60, 13); const V13 = FS.vurder(990991); ut.bryggeri = V13.v && V13.v.feil;
         ok(V13.v && !V13.v.ok && /lager eller verksted/.test(V13.v.feil), 'bryggeriet ble godtatt som fabrikk: ' + JSON.stringify(V13.v));
@@ -29,9 +32,14 @@ module.exports = {
         // (1) sagbruket 300 m unna
         const { Pv } = await hus(990993, 300, 40, 1); ut.radFør = i3d ? '(3D)' : rad();
         if (!i3d) ok(ut.radFør && /Ta i bruk som fabrikk/.test(ut.radFør), 'plantegningen har ikke knappen: ' + ut.radFør);
+        // (ut10-fabrikkekte) på telefon skjuler plantegningen rader uten .viktig bak «Mer» og all <small>: knappen og statusen skal synes
+        const synes = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+        if (!i3d) { ut.knappSynes = synes(document.querySelector('[data-fb="ta"][data-hus="990993"]')); ok(ut.knappSynes, 'knappen «Ta i bruk som fabrikk» synes ikke (telefon: bak «Mer»?)'); }
         const V = FS.vurder(990993); ut.pris = V.I; const penger0 = OppstartSpill.tilstand().penger;
         const kn = !i3d && document.querySelector('[data-fb="ta"][data-hus="990993"]'); if (kn) kn.click(); else FS.kjør({ type: 'fabrikkbygg', hus: 990993 });
         await vent(300);
+        if (!i3d) { for (let k = 0; k < 20 && !(document.querySelector('#fbrad .fbstatus') && /Sagbruk/.test(document.querySelector('#fbrad .fbstatus').textContent)); k++) { skitten = true; await vent(150); }
+          const st = document.querySelector('#fbrad .fbstatus'); ut.statusSynes = synes(st) && /Sagbruk/.test(st.textContent); ok(ut.statusSynes, '«Din fabrikk: Sagbruk …» synes ikke i plantegningen: ' + (st ? st.textContent : rad())); }
         const M = l.bygg.filter(b => b.fabrikk === 990993); ut.maskiner = M.map(b => [b.type, Math.round(b.x - Pv[0][0]), Math.round(b.y - Pv[0][1]), b.igjen]);
         ok(M.length === 2 && M[0].type === 'fb_sagbruk' && M[1].type === 'fb_flishogger', 'maskinene kom ikke i leiren: ' + JSON.stringify(ut.maskiner));
         ok(M.every(b => b.x > Pv[0][0] && b.x < Pv[1][0] && b.y > Pv[0][1] && b.y < Pv[2][1]), 'maskinene står ikke inne i bygget: ' + JSON.stringify(ut.maskiner));
