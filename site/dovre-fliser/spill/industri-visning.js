@@ -11,7 +11,10 @@
 (function () {
   const I = window.Industri; if (!I || typeof document === 'undefined') return;
   if (window.Interior) I.koble(window.Interior);
-  const R = I.REGLER, CACHE = new Map();
+  const R = I.REGLER;
+  // (ut11-fabrikk2) å glemme et bygg i hurtigminnet (vaktene rydder prøvebyggene slik) glemmer også det huskede svaret
+  class Minne extends Map { delete(k) { const r = super.delete(k); try { if (LAGER && LAGER.hus[k] !== undefined) { delete LAGER.hus[k]; lagreLager(); } GITT.delete(k); VENT.delete(k); } catch (e) { /* før oppstart */ } return r; } clear() { super.clear(); } }
+  const CACHE = new Minne();
   const infra = () => (typeof INFRA !== 'undefined' && INFRA) || null;
   const pkt = o => (o && o.deler && o.deler[0] ? { x: o.deler[0][0], y: o.deler[0][1] } : null);
   function nærmest(liste, x, y, filter) { let d = Infinity; for (const o of liste || []) { if (filter && !filter(o)) continue; const p = pkt(o); if (p) d = Math.min(d, Math.hypot(p.x - x, p.y - y)); } return d; }
@@ -30,10 +33,100 @@
     if (!Number.isFinite(v)) v = høydeFlis(x, y);
     if (!Number.isFinite(v) && typeof hoyde3d === 'function' && typeof R3 !== 'undefined' && R3 && R3.ut) { const u = R3.ut; if (Math.abs(x - u.cx) < u.S && Math.abs(y - u.cy) < u.S) v = hoyde3d(x, y, u); }
     return Number.isFinite(v) ? v : null; } catch (e) { return null; } };
+  // ---------- (ut11-fabrikk2) faste kilder: høydeflisene på ett nivå og husdataene ----------
+  // Høyden leses fra høydeflisene på nivå I.STABIL.nivå (hentes selv), aldri fra den fineste flisa som tilfeldigvis er lest; tettheten fra
+  // husdataene (z13). Samme bygg gir derfor samme omgivelser – og samme bransje – i hver økt, i 2D, 3D og huspanelet.
+  const ZH = I.STABIL.nivå, ZHUS = 13, HFLIS = new Map(), HUSF = new Map(), FEIL = new Map(), T0 = performance.now();
+  const kartKlar = () => typeof hentFlis === 'function' && typeof span === 'function' && typeof G !== 'undefined' && !!G && typeof LAGFILER !== 'undefined' && !!LAGFILER;
+  function bestill(kart, nøkkel, lag) {
+    if (kart.has(nøkkel) || bestill.på.has(lag + nøkkel) || (FEIL.get(lag + nøkkel) || 0) > 3) return; bestill.på.add(lag + nøkkel);
+    const [z, x, y] = nøkkel.split('/').map(Number);
+    hentFlis(lag, z, x, y).then(t => {
+      if (lag === 'hoyde') { if (t && t.a) kart.set(nøkkel, { a: t.a, w: t.w }); else if (t === null && FEIL.has(lag + nøkkel)) kart.set(nøkkel, null); else FEIL.set(lag + nøkkel, (FEIL.get(lag + nøkkel) || 0) + 1); }
+      else { const ut = []; if (t && t.hus) { const sp = span(z), mx = G.x0 + x * sp, my = G.y0 - y * sp, e = sp / 4096;
+        for (const o of t.hus.obj) { const P = o.deler && o.deler[0]; if (!P || !P.length) continue; let cx = 0, cy = 0; for (const [a, c] of P) { cx += a; cy += c; } ut.push([mx + cx / P.length * e, my - cy / P.length * e, o.e ? o.e.i : -1]); } }
+        if (t || FEIL.has(lag + nøkkel)) kart.set(nøkkel, ut); else FEIL.set(lag + nøkkel, (FEIL.get(lag + nøkkel) || 0) + 1); }
+      // høyst 24 høydefliser og 64 husfliser i minnet (de eldste går ut)
+      while (HFLIS.size > 24) HFLIS.delete(HFLIS.keys().next().value); while (HUSF.size > 64) HUSF.delete(HUSF.keys().next().value);
+    }, () => FEIL.set(lag + nøkkel, (FEIL.get(lag + nøkkel) || 0) + 1)).finally(() => bestill.på.delete(lag + nøkkel));
+  }
+  bestill.på = new Set();
+  function fastHøyde(X, Y) {
+    const s = span(ZH), x = Math.floor((X - G.x0) / s), y = Math.floor((G.y0 - Y) / s), k = ZH + '/' + x + '/' + y;
+    if (!HFLIS.has(k)) { bestill(HFLIS, k, 'hoyde'); return undefined; } const t = HFLIS.get(k); if (!t) return null;
+    const px = Math.floor((X - (G.x0 + x * s)) / res(ZH)), py = Math.floor(((G.y0 - y * s) - Y) / res(ZH)), v = t.a[(py + 1) * t.w + px + 1];
+    return v === v && Number.isFinite(v) ? v : null;
+  }
+  // husene innen 110 m (null = ikke lest ennå)
+  function sentre(X, Y) {
+    const s = span(ZHUS), x0 = Math.floor((X - 110 - G.x0) / s), x1 = Math.floor((X + 110 - G.x0) / s), y0 = Math.floor((G.y0 - (Y + 110)) / s), y1 = Math.floor((G.y0 - (Y - 110)) / s); let ut = [], mangler = false;
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const k = ZHUS + '/' + x + '/' + y; if (!HUSF.has(k)) { bestill(HUSF, k, 'hus'); mangler = true; } else ut = ut.concat(HUSF.get(k)); }
+    return mangler ? null : ut;
+  }
+  // kaiene er lest – eller finnes ikke på siden / svarer ikke innen 40 s (Claudes forslag)
+  const kaiKlar = () => { const K = window.KaierSpill; return !K || !!K.data() || performance.now() - T0 > 40000; };
+  // infrastrukturen: lest, eller ikke kommet innen 40 s (testsiden, nettet nede) – da regnes stedet uten (tomme lister). Svaret huskes,
+  // så det endrer seg ikke når infrastrukturen kommer senere.
+  const TOM_INFRA = { olje: [], kraft: [], ferjekai: [], tettsted: [] };
+  const infraFast = () => infra() || (performance.now() - T0 > 40000 ? TOM_INFRA : null);
+  // de faste omgivelsene for bygget, eller null når noe mangler (det som mangler, bestilles)
+  function fastOmg(info) {
+    if (!kartKlar()) return null;
+    let x = Math.round(info.X / 10) * 10, y = Math.round(info.Y / 10) * 10; const utenHus = !LAGFILER.hus;
+    const S = utenHus ? null : sentre(x, y);
+    // bygget selv i husdataene: midten derfra (samme punkt uansett hvem som spør)
+    if (S && Number.isFinite(info.i)) { const m = S.find(q => q[2] === info.i); if (m) { x = Math.round(m[0] / 10) * 10; y = Math.round(m[1] / 10) * 10; } }
+    let K = null, KD = null; try { K = window.KaierSpill && KaierSpill.data(); KD = K && window.Kaier ? (qx, qy) => { const f = Kaier.nær(K, qx, qy, R.kai.middels, j => K.t[j] >= 2 || K.l[j] >= 30); return f ? f.d : null; } : null; } catch (e) { KD = null; }
+    const r = I.omgFra(x, y, { høyde: fastHøyde, infra: infraFast(), kaiKlar: kaiKlar(), kai: KD, sentre: S, utenHus, i: info.i });
+    if (!r.o) return null; r.o.X = x; r.o.Y = y; return r.o;
+  }
+
+  // ---------- det huskede svaret («riksbrudd-industri») ----------
+  const LNØKKEL = 'riksbrudd-industri', tag = () => (typeof HUS_TAG !== 'undefined' ? HUS_TAG || '' : '');
+  let LAGER = I.nyttLager(tag()), lagreSnart = 0;
+  try { LAGER = I.lesLager(localStorage.getItem(LNØKKEL), tag()); } catch (e) { /* sperret */ }
+  function lagreLager() { clearTimeout(lagreSnart); lagreSnart = setTimeout(() => { try { localStorage.setItem(LNØKKEL, JSON.stringify(LAGER)); } catch (e) { /* fullt */ } }, 400); }
+  // typer gitt FØR omgivelsene var ferdig lest (foreløpige) og byggene som venter på dataene
+  const GITT = new Map(), VENT = new Map();
+  I.fast = info => {
+    if (!info || !Number.isFinite(info.i)) return 0;
+    // en overtatt fabrikk har lagret bransjen sin – hallen, huspanelet og 3D bruker den
+    try { const f = window.FabrikkbyggSpill && FabrikkbyggSpill.bransjeFor ? FabrikkbyggSpill.bransjeFor(info.i) : 0; if (f) return f; } catch (e) { /* uten fabrikker */ }
+    return I.slåOpp(LAGER, info);
+  };
+  I.husk = (info, t, omg) => {
+    if (!info || !Number.isFinite(info.i) || !t) return;
+    if (omg && omg.fast) { if (I.huskI(LAGER, info, t, omg.X, omg.Y)) lagreLager(); GITT.delete(info.i | 0); VENT.delete(info.i | 0); }
+    else { GITT.set(info.i | 0, t); if (!VENT.has(info.i | 0)) VENT.set(info.i | 0, { info: Object.assign({}, info), t0: performance.now() }); }
+  };
+  // hvert sekund: byggene som fikk et foreløpig svar, prøves igjen. Blir det endelige svaret et annet, tegnes plantegningen på nytt.
+  setInterval(() => {
+    for (const [i, v] of VENT) {
+      if (performance.now() - v.t0 > 180000) { VENT.delete(i); continue; }
+      const o = fastOmg(v.info); if (!o) continue;
+      CACHE.set(i, o); const t = I.type(Object.assign({}, v.info, { moh: undefined, tett: o.tett }), o), før = GITT.get(i);
+      VENT.delete(i); GITT.delete(i); if (I.huskI(LAGER, v.info, t, o.X, o.Y)) lagreLager();
+      if (før && før !== t) nyType(i, før, t); else if (typeof skitten !== 'undefined') skitten = true;
+    }
+  }, 1000);
+  function nyType(i, før, t) {
+    try { const P2 = window.Plantegning2D, h = P2 && P2.hus(i); if (h && h.klar) { h.klar = false; h.m0 = null; h.m = null; P2.modell(i); } } catch (e) { /* uten plantegning */ }
+    if (typeof skitten !== 'undefined') skitten = true;
+    try { window.dispatchEvent(new CustomEvent('riksbrudd-industri', { detail: { i, før, type: t } })); } catch (e) { /* gamle nettlesere */ }
+  }
+
   // Omgivelsene rundt (X, Y). null når stedet ikke er kjent (bygget mangler X/Y).
+  // (ut11-fabrikk2) Først de faste kildene (fastOmg, o.fast = true). Mangler de ennå (de første sekundene, eller langt fra kartet), gis et
+  // foreløpig svar som før – det huskes bare i økta, og bygget prøves igjen hvert sekund til det endelige svaret er der (se over).
   function omgivelser(info) {
     if (!info || !Number.isFinite(info.X) || !Number.isFinite(info.Y)) return null;
-    const nøkkel = Number.isFinite(info.i) ? info.i | 0 : null; if (nøkkel !== null && CACHE.has(nøkkel)) return CACHE.get(nøkkel);
+    const nøkkel = Number.isFinite(info.i) ? info.i | 0 : null; if (nøkkel !== null && CACHE.has(nøkkel) && CACHE.get(nøkkel).fast) return CACHE.get(nøkkel);
+    const f = fastOmg(info); if (f) { if (nøkkel !== null) CACHE.set(nøkkel, f); return f; }
+    if (nøkkel !== null && CACHE.has(nøkkel)) return CACHE.get(nøkkel);
+    return gammel(info, nøkkel);
+  }
+  // det foreløpige svaret (som før ut11): fineste høyde som er lest, infrastruktur og kaier hvis de er lest
+  function gammel(info, nøkkel) {
     // rundes til 10 m, så 2D (plantegningen) og 3D (hus3d) regner fra samme punkt
     const x = Math.round(info.X / 10) * 10, y = Math.round(info.Y / 10) * 10, F = infra(), o = {};
     if (F) {
@@ -47,11 +140,8 @@
     const h0 = høyde(x, y); if (h0 !== null) o.moh = h0;
     // helningen: største høydeforskjell til fire punkter 80 m unna
     if (h0 !== null) { let d = 0; for (const [dx, dy] of [[80, 0], [-80, 0], [0, 80], [0, -80]]) { const h = høyde(x + dx, y + dy); if (h !== null) d = Math.max(d, Math.abs(h - h0)); } o.bratt = d / 80; }
-    // (ut9-industri2) STABILT: svaret huskes første gang infrastrukturen er lest – også uten høyden (da anslås typen uten høyde og
-    // helning). Samme bygg får altså samme type i plantegningen, huspanelet og 3D, og den skifter ikke når flere kartfliser er lest.
-    // (Før ble svaret bare husket med høyden, og en plantegning laget før høyden var lest kunne vise en annen type enn panelet etterpå.)
-    // Også uten infrastruktur (de første sekundene, eller når den ikke kan hentes) huskes svaret – ellers kunne typen skifte når den kom.
-    o.utenHøyde = h0 === null; o.utenInfra = !F; if (nøkkel !== null) CACHE.set(nøkkel, o);
+    // (ut9-industri2) svaret huskes i økta (samme bygg = samme foreløpige type i plantegningen, huspanelet og 3D) til det endelige kommer
+    o.utenHøyde = h0 === null; o.utenInfra = !F; o.fast = false; if (nøkkel !== null) CACHE.set(nøkkel, o);
     return o;
   }
   I.omgivelser = omgivelser;
@@ -91,9 +181,15 @@
     const navn = h.info.kl === 'lager' && ind === 11 ? 'Lager og logistikk' : I.tekst(ind, h.info.kl === 'lager' ? 'Lager' : 'Industri');
     const ting = [...new Set(I.innredning(ind).filter(x => x.rom === 'hall').map(x => x.navn.toLowerCase()))].slice(0, 4).join(', ');
     // navnet står alltid (også på telefon, der plantegningen skjuler <small>); maskinene bare på større skjermer
-    const anslått = dInd > 0 || I.kjent(h.info) || h.info.kl === 'lager' ? '' : ' (anslått)';
+    const anslått = dInd > 0 || I.kjent(h.info) || h.info.kl === 'lager' ? '' : VENT.has(h.i | 0) ? ' (anslår – leser kartdataene …)' : ' (anslått)';
     return `<div class="rad"><span id="plan2dind" style="font-size:.92em;color:var(--ink-dim,#b9ab8a)">${esc(navn)}${anslått}</span>${ting ? '<small> · ' + esc(ting) + '</small>' : ''}</div>`;
   });
 
-  window.IndustriSpill = { cache: CACHE, tøm: () => CACHE.clear(), omgivelser, forHus, panelNavn };
+  window.IndustriSpill = { cache: CACHE, tøm: () => CACHE.clear(), omgivelser, forHus, panelNavn, fastOmg, lager: () => LAGER, venter: () => VENT.size, gitt: GITT,
+    // er typen for bygget i ennå bare et foreløpig anslag (kartdataene leses)? Da venter fabrikkbygget med «Ta i bruk»
+    foreløpig: i => VENT.has(i | 0),
+    // glem alt som er husket (både økta og lagringen)
+    glemAlt: () => { CACHE.clear(); LAGER = I.nyttLager(tag()); GITT.clear(); VENT.clear(); lagreLager(); },
+    // last det huskede svaret på nytt fra lagringen (som etter F5)
+    lesLager: () => { try { LAGER = I.lesLager(localStorage.getItem(LNØKKEL), tag()); } catch (e) { LAGER = I.nyttLager(tag()); } return LAGER; } };
 })();

@@ -218,12 +218,62 @@
   // romsettet for typen t: 'ind_<t>' (hall + bakrom), lager og logistikk bruker lagerets romsett
   const romsettFor = t => (t === 11 ? 'lager' : IND[t] && IND[t].hall ? 'ind_' + t : 'industri');
   // byggets data fra planens info: { i, ind, navn, industri, kl, areal, h, moh, tett, X, Y }
+  // (ut11-fabrikk2) STABIL BRANSJE: api.fast(info) (visningen) gir et svar som alt er bestemt – bransjen en overtatt fabrikk har lagret,
+  // eller typen som er husket for bygget («riksbrudd-industri»). Ellers regnes typen; er omgivelsene ferdig lest (omg.fast), regnes den
+  // bare fra dem (ikke fra info.moh/info.tett, som er ulike i 2D, 3D og huspanelet) og huskes med api.husk(info, type, omg).
   function forInfo(info) {
     if (!info) return 0;
     if (info.ind > 0 && IND[info.ind]) return info.ind | 0;
+    if (typeof api.fast === 'function') { const f = api.fast(info); if (f > 0 && IND[f]) return f | 0; }
     const omg = typeof api.omgivelser === 'function' ? api.omgivelser(info) : null;
-    return type(info, omg);
+    const t = type(omg && omg.fast ? Object.assign({}, info, { moh: undefined, tett: omg.tett }) : info, omg);
+    if (typeof api.husk === 'function') api.husk(info, t, omg);
+    return t;
   }
+
+  // ---------- (ut11-fabrikk2) omgivelsene fra faste kilder ----------
+  // Brukeren så samme mathall ved Egersund bli mølle i fem økter og steinknuser i én: høyden ble lest fra den fineste kartflisa som tilfeldigvis
+  // var lest (hoydeVed / et annet nivå / 3D), og kaiene og infrastrukturen var lest eller ikke. Nå regnes omgivelsene bare fra kilder som alltid
+  // gir samme tall: høyden fra ETT fast flisnivå (visningen: høydeflisene på nivå STABIL.nivå), INFRA (når den er lest), kaiene (når de er lest
+  // eller ikke finnes) og tettheten fra husdataene (hus innen 100 m). Mangler noe, svarer omgFra { mangler } – visningen henter det og venter.
+  // k = { høyde(x, y) -> tall | null (ingen høyde, f.eks. sjø) | undefined (ikke lest), infra (INFRA eller null), kaiKlar, kai(x, y) -> meter | null,
+  //       sentre: [[x, y, i]] | null (husene rundt; null = ikke lest), utenHus (ingen husdata på siden) }. Gir { o } eller { mangler: [tekst] }.
+  // Claudes forslag: høydeflisene på nivå 10 (16 m), punktene til helningen 80 m ut (som før).
+  const STABIL = { nivå: 10, helning: 80, tettR: 100 };
+  function omgFra(x, y, k) {
+    const mangler = [];
+    if (!k || !k.infra) mangler.push('infrastruktur'); if (!k || !k.kaiKlar) mangler.push('kaier');
+    if (!k || (!k.utenHus && !k.sentre)) mangler.push('hus');
+    if (mangler.length) return { mangler };
+    const F = k.infra, o = { fast: true };
+    const nærmestI = (liste, f) => { let d = Infinity; for (const q of liste || []) { if (f && !f(q)) continue; const p = q && q.deler && q.deler[0] ? q.deler[0] : null; if (p) d = Math.min(d, Math.hypot(p[0] - x, p[1] - y)); } return d; };
+    o.olje = nærmestI(F.olje, q => q.e && q.e.type === 3); o.kraft = nærmestI(F.kraft); o.kai = nærmestI(F.ferjekai);
+    const kd = k.kai ? k.kai(x, y) : null; if (Number.isFinite(kd)) o.kai = Math.min(o.kai, kd);
+    let fv = false;
+    for (const by of F.tettsted || []) { const b = by.bb; if (!b) continue; const mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
+      if (Math.hypot(mx - x, my - y) > 3000 || !((by.e && by.e.folk) < REGLER.fiskevær.folk)) continue; const h = k.høyde(mx, my);
+      if (h === undefined) mangler.push('høyde ved ' + Math.round(mx) + ',' + Math.round(my)); else if (h !== null && h < REGLER.fiskevær.moh) fv = true; }
+    o.fiskevær = fv;
+    const h0 = k.høyde(x, y); if (h0 === undefined) mangler.push('høyde');
+    const H = STABIL.helning, rundt = [[H, 0], [-H, 0], [0, H], [0, -H]].map(([dx, dy]) => k.høyde(x + dx, y + dy));
+    if (rundt.some(v => v === undefined)) mangler.push('høyde rundt');
+    if (mangler.length) return { mangler };
+    if (h0 !== null) { o.moh = h0; let d = 0; for (const h of rundt) if (h !== null) d = Math.max(d, Math.abs(h - h0)); o.bratt = d / H; }
+    // tettheten: hus innen 100 m (uten bygget selv), som TETT i hus3d
+    let n = 0; for (const [sx, sy, si] of k.sentre || []) { if (si === k.i) continue; const d = Math.hypot(sx - x, sy - y); if (d < STABIL.tettR && d > .5) n++; }
+    o.tett = n; o.utenHøyde = h0 === null; o.utenInfra = false;
+    return { o };
+  }
+  // det husket svaret per bygg («riksbrudd-industri», for hele spilleren – bransjen hører til kartet, ikke til leiren):
+  // { v: 1, tag (husdataene: nye husdata gir nye nummer), hus: { [i]: [type, x, y] } } (x, y i hele 10 m)
+  const LAGRET = { maks: 4000, avvik: 60 };
+  function nyttLager(tag) { return { v: 1, tag: tag || '', hus: {} }; }
+  function lesLager(tekst, tag) { try { const d = JSON.parse(tekst || 'null'); if (d && d.v === 1 && d.tag === (tag || '') && d.hus && typeof d.hus === 'object') return d; } catch (e) { /* ødelagt */ } return nyttLager(tag); }
+  function slåOpp(D, info) { if (!D || !info || !Number.isFinite(info.i)) return 0; const r = D.hus[info.i | 0]; if (!Array.isArray(r) || !IND[r[0]]) return 0;
+    if (Number.isFinite(info.X) && Number.isFinite(info.Y) && Number.isFinite(r[1]) && Math.hypot(r[1] - info.X, r[2] - info.Y) > LAGRET.avvik) return 0; return r[0] | 0; }
+  function huskI(D, info, t, x, y) { if (!D || !info || !Number.isFinite(info.i) || !IND[t]) return false; const k = String(info.i | 0); const før = D.hus[k];
+    if (før && før[0] === t) return false; delete D.hus[k]; D.hus[k] = [t, Math.round((Number.isFinite(x) ? x : info.X || 0) / 10) * 10, Math.round((Number.isFinite(y) ? y : info.Y || 0) / 10) * 10];
+    const nøkler = Object.keys(D.hus); for (let j = 0; nøkler.length - j > LAGRET.maks; j++) delete D.hus[nøkler[j]]; return true; }
   // navnet på varianten i planen (pl.variant): de tre gamle navnene (tre, olje, metall – interior.js og vaktene kjenner dem) beholdes
   const VNAVN = { 1: 'tre', 3: 'olje', 8: 'metall' };
   const variantNavn = t => VNAVN[t] || 'ind' + t;
@@ -310,7 +360,8 @@
   // interior3d.js: møbeltyper den ikke kjenner (svar true når modellen er tegnet)
   function deler(m, k) { const f = MODELLER[m.type]; if (!f) return false; f(m, k, m.b / 2, m.d / 2, m.h, F); return true; }
 
-  const api = { IND, ALLE, REGLER, MASKINER, OPPSKRIFT, ROMSTIL, MODELLER, F, ORD, type, kjent, navn, kort, tekst, variantNavn, fraNavn, vekter, innredning, koble, forInfo, forBygg, fraPlan, romsettFor, romStil, deler, hash, omgivelser: null };
+  const api = { IND, ALLE, REGLER, MASKINER, OPPSKRIFT, ROMSTIL, MODELLER, F, ORD, type, kjent, navn, kort, tekst, variantNavn, fraNavn, vekter, innredning, koble, forInfo, forBygg, fraPlan, romsettFor, romStil, deler, hash, omgivelser: null,
+    STABIL, omgFra, LAGRET, nyttLager, lesLager, slåOpp, huskI, fast: null, husk: null };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else rot.Industri = api;
   // nettleseren: koble til interiøret med en gang (interior.js er lastet før denne fila)
