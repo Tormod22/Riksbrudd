@@ -35,14 +35,20 @@
     fot: [-1.8, 1.8, -1.4, 1.4],
   };
   // bransje (Industri.IND) -> maskintypene (Produksjon.REGLER.maskiner), den første alltid, den andre i store bygg
-  const MASKINER = { 1: ['sagbruk', 'flishogger'], 3: ['raffineri'], 5: ['steinknuser'], 6: ['fiskemottak', 'filetmaskin'], 7: ['mølle'], 8: ['smie'], 12: ['ballepresse'] };
+  // (ut11-bransjer) gass -> gassanlegg, verft -> verft, kraft -> kraftstasjon, bryggeri -> bryggeri, kjemi -> kjemianlegg (reglene i produksjon.js,
+  // hva varene brukes til i spill/bransjer.js)
+  const MASKINER = { 1: ['sagbruk', 'flishogger'], 3: ['raffineri'], 4: ['gassanlegg'], 5: ['steinknuser'], 6: ['fiskemottak', 'filetmaskin'], 7: ['mølle'], 8: ['smie'], 9: ['verft'],
+    10: ['kraftstasjon'], 12: ['ballepresse'], 13: ['bryggeri'], 14: ['kjemianlegg'] };
   // bransjene uten produksjonsregel – og hva de kan brukes til i stedet
-  const UTEN = { 2: 'trevare', 4: 'gass', 9: 'verft', 10: 'kraft og energi', 11: 'lager og logistikk', 13: 'bryggeri', 14: 'kjemi og plast' };
+  const UTEN = { 2: 'trevare', 11: 'lager og logistikk' };
   // møblene i innredningen der maskinen står (første som finnes i huset); ellers midt i bygget
   const MØBEL = { sagbruk: ['sagbenk', 'rammesag', 'stokkbåndsag'], flishogger: ['flishogger', 'kantverk', 'barkemaskin'], steinknuser: ['knuser', 'kjegleknuser'],
     fiskemottak: ['sløyelinje', 'filetmaskin', 'sløyebenk'], filetmaskin: ['filetmaskin', 'platefryser', 'pakkebord'], mølle: ['pakkemaskin', 'pasteur', 'deigelter', 'kokekar'],
-    raffineri: ['destillasjonskolonne', 'varmeveksler', 'tank'], smie: ['esse', 'kantpresse', 'dreiebenk'], ballepresse: ['ballepresse', 'sorteringsbånd'] };
-  const NAVN = { sagbruk: 'Sagbruk', flishogger: 'Flishogger', steinknuser: 'Steinknuser', fiskemottak: 'Fiskemottak', filetmaskin: 'Filetmaskin', mølle: 'Mølle', raffineri: 'Raffineri', smie: 'Smie', ballepresse: 'Ballepresse' };
+    raffineri: ['destillasjonskolonne', 'varmeveksler', 'tank'], smie: ['esse', 'kantpresse', 'dreiebenk'], ballepresse: ['ballepresse', 'sorteringsbånd'],
+    gassanlegg: ['kompressor', 'separator', 'gasstank'], verft: ['båtbukk', 'platevalse'], kraftstasjon: ['turbin', 'generator'], bryggeri: ['bryggekjele', 'gjæringstank', 'tappelinje'],
+    kjemianlegg: ['reaktor', 'blandetank'] };
+  const NAVN = { sagbruk: 'Sagbruk', flishogger: 'Flishogger', steinknuser: 'Steinknuser', fiskemottak: 'Fiskemottak', filetmaskin: 'Filetmaskin', mølle: 'Mølle', raffineri: 'Raffineri', smie: 'Smie', ballepresse: 'Ballepresse',
+    gassanlegg: 'Gassanlegg', verft: 'Verft', kraftstasjon: 'Kraftstasjon', bryggeri: 'Bryggeri', kjemianlegg: 'Kjemianlegg' };
   const typeFor = mt => 'fb_' + mt;
   const erFabrikk = type => typeof type === 'string' && type.indexOf('fb_') === 0;
 

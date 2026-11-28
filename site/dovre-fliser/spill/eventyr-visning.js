@@ -261,6 +261,8 @@ body.smal #evpanel, body.kort #evpanel{ left:0; right:0; top:auto; bottom:0; tra
       // (runde 6, 19. nov, kritikken: «Skjult» → «Mistenkt» dukket opp uten forklaring) en linje under: hvem det gjelder, og hvor nær
       g.font = '11px sans-serif'; const t2 = `fiende ${Math.round(snikSteg.nær / 10) * 10} m unna` + (n > .05 && n < 1 ? ' – han har hørt noe' : n >= 1 ? ' – du er oppdaget' : '');
       g.strokeText(t2, VW / 2, y + 34); g.fillStyle = 'rgba(231,220,195,.85)'; g.fillText(t2, VW / 2, y + 34);
+      // (ut11-mobiltekst) måleren og linjene under står fast i bildet: lappene og knappene på telefon legger seg utenom
+      if (window.Mobiltekst && Mobiltekst.reserver) Mobiltekst.reserver('snik', { l: VW / 2 - Math.max(w / 2, g.measureText(t2).width / 2 + 4), t: y - 3, r: VW / 2 + Math.max(w / 2, g.measureText(t2).width / 2 + 4), b: y + 40 });
       snikForklar(); }
     g.globalAlpha = 1; g.font = 'bold 12px sans-serif'; g.textAlign = 'center';
     for (const f of T.feller) { const d = Math.hypot(f.x - Q.ut.cx - Q.bane.x, f.y - Q.ut.cy - Q.bane.y); if (d > 250) continue; const p = proj3(f.x, f.y); if (!p) continue; const t = d < R.felle.nær ? 'Felle' : `Felle ${Math.round(d / 5) * 5} m`; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(t, p[0], p[1] - 8); g.fillStyle = '#f0e2b0'; g.fillText(t, p[0], p[1] - 8); }
