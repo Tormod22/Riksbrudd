@@ -21,8 +21,8 @@ Bare på telefon (`body.kort`) i 3D. PC og 2D-kartet er som før.
    knapper 80 («Gå inn/ut» 86, «Sett deg inn» 82, «Let» 80, de andre knappene i huset 76, #kamut) → kort 70 (#gaakort, #flytkort,
    #nestelapp) → stedet 60 (#innehint, #innelapp, #maalstripe, #fartgrunn) → varsler 40 (#varsler, #evrad, #evtoast) → loggen og
    «3D går tregt» 20.
-4. Ligger en lapp oppå noe som alt er plassert, flyttes den rett opp eller ned til nærmeste ledige plass (helst i sin egen retning:
-   øvre halvdel nedover, nedre halvdel oppover), innenfor skjermen (`ordne()`; flyttingen er CSS `translate`, så filenes egen
+4. Ligger en lapp oppå noe som alt er plassert, flyttes den til nærmeste ledige plass: rett opp eller ned (helst i sin egen retning:
+   øvre halvdel nedover, nedre halvdel oppover), eller høyst 80 px til siden (sidelengs teller 1,5 ganger), innenfor skjermen (`ordne()`; flyttingen er CSS `translate`, så filenes egen
    plassering er urørt). Står den utenfor skjermen, skyves den inn.
 5. Er det ingen ledig plass, venter lappen (visibility: hidden, klassen `mtvent`) til det blir plass.
 6. Navn og merker i 3D-bildet («Inngang», lagnavn) tegnes ikke under lappene: narhud.js legger `Mobiltekst.hull()` til UI_HULL3D.
@@ -30,6 +30,9 @@ Bare på telefon (`body.kort`) i 3D. PC og 2D-kartet er som før.
 API: `Mobiltekst.ordne(lapper, W, H, faste)` (uten DOM), `overlapp(liste)`, `reserver(id, {l,t,r,b})` (gjelder 2,5 s),
 `legg('#id', prioritet)`, `steg()`, `sist`, `flyttet()`, `på` (av/på), `tving` (vakta: regelen uten 3D).
 Tallene (luft 6 px, kant 4 px, 2,5 s, prioritetene) er Claudes forslag.
+
+Også rettet (faste ting oppå faste ting): på stående telefon i bilen lå pedalene (Gå ut, Brems, Gass) over fartsruta
+«Feltbil 0 km/t» – ruta er smalere i bilen (CSS i mobiltekst.js, `body.kort.smal.kjorbil`).
 
 ## Filer
 - NY: `site/dovre-fliser/spill/mobiltekst.js` (lastes sist i index.html, etter logglager.js), `pipeline/fliser/test_mobiltekst.js`,
