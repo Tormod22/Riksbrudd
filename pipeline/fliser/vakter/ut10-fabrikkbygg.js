@@ -28,7 +28,8 @@ module.exports = {
         // (3) selvtester: bryggeri og for langt unna
         await hus(990991, 260, -60, 13); const V13 = FS.vurder(990991); ut.bryggeri = V13.v && V13.v.feil;
         ok(V13.v && !V13.v.ok && /lager eller verksted/.test(V13.v.feil), 'bryggeriet ble godtatt som fabrikk: ' + JSON.stringify(V13.v));
-        await hus(990992, 2500, 0, 1); const Vf = FS.vurder(990992); ut.langt = Vf.v && Vf.v.feil; ok(Vf.v && !Vf.v.ok && /for langt/.test(Vf.v.feil), 'et sagbruk 2,5 km unna ble godtatt: ' + JSON.stringify(Vf.v));
+        // (ut11-fabrikk2) 1,5–15 km er nå en fabrikk lenger unna (egen vakt ut11-fabrikk2); 20 km er for langt
+        await hus(990992, 20000, 0, 1); const Vf = FS.vurder(990992); ut.langt = Vf.v && Vf.v.feil; ok(Vf.v && !Vf.v.ok && /for langt/.test(Vf.v.feil), 'et sagbruk 20 km unna ble godtatt: ' + JSON.stringify(Vf.v));
         // (1) sagbruket 300 m unna
         const { Pv } = await hus(990993, 300, 40, 1); ut.radFør = i3d ? '(3D)' : rad();
         if (!i3d) ok(ut.radFør && /Ta i bruk som fabrikk/.test(ut.radFør), 'plantegningen har ikke knappen: ' + ut.radFør);

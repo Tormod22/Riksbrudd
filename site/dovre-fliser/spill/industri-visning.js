@@ -65,6 +65,10 @@
   }
   // kaiene er lest – eller finnes ikke på siden / svarer ikke innen 40 s (Claudes forslag)
   const kaiKlar = () => { const K = window.KaierSpill; return !K || !!K.data() || performance.now() - T0 > 40000; };
+  // infrastrukturen: lest, eller ikke kommet innen 40 s (testsiden, nettet nede) – da regnes stedet uten (tomme lister). Svaret huskes,
+  // så det endrer seg ikke når infrastrukturen kommer senere.
+  const TOM_INFRA = { olje: [], kraft: [], ferjekai: [], tettsted: [] };
+  const infraFast = () => infra() || (performance.now() - T0 > 40000 ? TOM_INFRA : null);
   // de faste omgivelsene for bygget, eller null når noe mangler (det som mangler, bestilles)
   function fastOmg(info) {
     if (!kartKlar()) return null;
@@ -73,7 +77,7 @@
     // bygget selv i husdataene: midten derfra (samme punkt uansett hvem som spør)
     if (S && Number.isFinite(info.i)) { const m = S.find(q => q[2] === info.i); if (m) { x = Math.round(m[0] / 10) * 10; y = Math.round(m[1] / 10) * 10; } }
     let K = null, KD = null; try { K = window.KaierSpill && KaierSpill.data(); KD = K && window.Kaier ? (qx, qy) => { const f = Kaier.nær(K, qx, qy, R.kai.middels, j => K.t[j] >= 2 || K.l[j] >= 30); return f ? f.d : null; } : null; } catch (e) { KD = null; }
-    const r = I.omgFra(x, y, { høyde: fastHøyde, infra: infra(), kaiKlar: kaiKlar(), kai: KD, sentre: S, utenHus, i: info.i });
+    const r = I.omgFra(x, y, { høyde: fastHøyde, infra: infraFast(), kaiKlar: kaiKlar(), kai: KD, sentre: S, utenHus, i: info.i });
     if (!r.o) return null; r.o.X = x; r.o.Y = y; return r.o;
   }
 
