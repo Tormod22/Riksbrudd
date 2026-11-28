@@ -83,6 +83,11 @@ for (const [ind, ms] of Object.entries(FB.MASKINER)) for (const mt of ms) { cons
     ok(r.status[b.id].går && F.L.drivstoff < 500, `med aggregat og diesel går sagbruket (${r.status[b.id].tekst}) og bruker fabrikkens diesel (${Math.round(F.L.drivstoff)} l igjen)`);
     ok(camp.drivstoff === dieselLeir, 'leirens diesel brukes ikke av fabrikkens aggregat');
     ok(F.L.lager.tre > 0, `plankene legges i fabrikkens eget lager (${Math.round(F.L.lager.tre * 10) / 10} m³)`); }
+  // fyrkjele ved fabrikken: brenner flisen fra saga, så saga går uten diesel
+  { const F = lag(); FF.maskiner(F)[0].igjen = 0; F.L.lager.tømmer = 30; F.L.lager.flis = 3; const k = FF.kjøp(F, 'fyrkjele'); k.bygg.igjen = 0;
+    const r = time(F, { folk: { alle: 4, her: 4, arbeider: 4 }, camp: null }, 60), b = FF.maskiner(F)[0];
+    ok(r.status[b.id].går && F.L.drivstoff === 0 && (F.L.lager.tre || 0) > 0, `fyrkjele ved fabrikken: saga går på flisen (${r.status[b.id].tekst}, ${Math.round(F.L.lager.tre * 10) / 10} m³ planker, ingen diesel)`);
+    ok(!FF.varer(F).ut.includes('flis'), 'flisen blir ved fabrikken (fyrkjelen bruker den), plankene fraktes'); }
   // strømnettet: kabelen gir strøm bare mens nettet virker
   { const F = lag(); FF.maskiner(F)[0].igjen = 0; F.L.lager.tømmer = 30; F.nett = true; const ctx = { folk: { alle: 3, her: 3, arbeider: 3 }, camp: leir() };
     let r = time(F, { ...ctx, nettKW: 20 }, 10); const b = FF.maskiner(F)[0]; ok(r.status[b.id].går, 'koblet til strømnettet som virker: sagbruket går');

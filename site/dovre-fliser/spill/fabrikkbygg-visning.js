@@ -79,10 +79,10 @@
   // handlingene ved en fabrikk lenger unna: aggregat, dieseltank, kabel til nettet, send folk dit
   function handling(i, hva) {
     const F = FJERN.get(String(i)), o = D.hus[i]; if (!F || !o) return { feil: 'Bygget er ikke en fabrikk lenger unna.' };
-    if (hva === 'aggregat' || hva === 'drivstofftank') { const B = Leir.BYGG[hva]; if (F.L.bygg.some(b => b.type === hva)) return { feil: `Fabrikken har alt ${hva === 'aggregat' ? 'et aggregat' : 'en dieseltank'}.` };
+    if (FF.KAN_KJØPE.includes(hva)) { const B = Leir.BYGG[hva]; if (F.L.bygg.some(b => b.type === hva)) return { feil: `Fabrikken har alt ${hva === 'aggregat' ? 'et aggregat' : hva === 'fyrkjele' ? 'en fyrkjele' : 'en dieseltank'}.` };
       if (!(window.OppstartSpill && OppstartSpill.betal(B.pris))) return { feil: `Ikke nok penger (${kroner(B.pris)}).` };
       const k = FF.kjøp(F, hva, o.c[0] + 6, o.c[1] + 6); if (k.feil) { OppstartSpill.gi(B.pris); return k; } if (straks()) k.bygg.igjen = 0; lagre();
-      return `${B.navn} ved fabrikken (${kroner(B.pris)}) – de stasjonerte folkene setter det opp.`; }
+      return `${B.navn} ved fabrikken (${kroner(B.pris)}) – de stasjonerte folkene setter ${hva === 'fyrkjele' ? 'den' : 'det'} opp.` + (hva === 'fyrkjele' ? ' Den brenner flisen fra saga (ingen diesel), men trenger flis for å komme i gang.' : ''); }
     if (hva === 'nett') { if (F.nett) return { feil: 'Fabrikken er alt koblet til strømnettet.' }; if (!(window.OppstartSpill && OppstartSpill.betal(FF.nettPris()))) return { feil: `Ikke nok penger (${kroner(FF.nettPris())}).` };
       F.nett = true; lagre(); return `Fabrikken er koblet til strømnettet (${kroner(FF.nettPris())}). Det gir strøm så lenge nettet virker.`; }
     if (hva === 'folk') { const Fo = window.FolkSpill && FolkSpill.tilstand(), U = window.Utpost && F.utpost ? Utpost.finn(F.utpost) : null; if (!Fo || !U) return { feil: 'Fant ikke folkene eller utposten.' };
@@ -162,11 +162,13 @@
     const knapper = [`<button type="button" data-fb="folk" data-hus="${i}" title="To ledige folk fra leiren reiser dit og bor der">Send 2 folk dit</button>`];
     if (!agg) knapper.push(`<button type="button" data-fb="aggregat" data-hus="${i}">Aggregat (${kroner(Leir.BYGG.aggregat.pris)})</button>`);
     if (agg && !tank) knapper.push(`<button type="button" data-fb="drivstofftank" data-hus="${i}">Dieseltank (${kroner(Leir.BYGG.drivstofftank.pris)})</button>`);
+    const kjele = F.L.bygg.find(b => b.type === 'fyrkjele');
+    if (!kjele && FF.varer(F).ut.includes('flis')) knapper.push(`<button type="button" data-fb="fyrkjele" data-hus="${i}" title="Brenner flisen fra saga: 30 kW uten diesel (1 folk)">Fyrkjele (${kroner(Leir.BYGG.fyrkjele.pris)})</button>`);
     if (!F.nett && nett > 0) knapper.push(`<button type="button" data-fb="nett" data-hus="${i}" title="Strøm fra nettet så lenge det virker">Koble til strømnettet (${kroner(FF.nettPris())})</button>`);
     knapper.push(`<button type="button" data-fb="slipp" data-hus="${i}">Gi opp fabrikken</button>`);
     const mangler = S.mangler && S.mangler.length ? `<span class="fbmangler">Mangler: ${esc(S.mangler.join(' · '))}</span>` : '<span class="fbmangler ok">Alt er på plass</span>';
     const linjer = [`${fo.alle} stasjonert${fo.alle === 1 ? '' : 'e'}${fo.alle ? ` (${fo.her} der, ${fo.arbeider} i arbeid)` : ''}`,
-      `strøm: ${agg ? (Leir.ferdig(agg) ? `aggregat, ${Math.round(F.L.drivstoff)} l diesel` : 'aggregatet settes opp') : F.nett ? (nett > 0 ? 'strømnettet' : 'nettet virker ikke') : 'ingen'}`,
+      `strøm: ${[agg ? (Leir.ferdig(agg) ? `aggregat, ${Math.round(F.L.drivstoff)} l diesel` : 'aggregatet settes opp') : '', kjele ? (Leir.ferdig(kjele) ? 'fyrkjele' : 'fyrkjelen settes opp') : '', F.nett ? (nett > 0 ? 'strømnettet' : 'nettet virker ikke') : ''].filter(Boolean).join(', ') || 'ingen'}`,
       `frakt: ${F.frakt ? (F.frakt.med === 'bil' ? 'lastebil' : 'bærere') + ` på vei, ${Math.max(1, Math.round(F.frakt.igjen))} min` : FF.fraktTekst(F, ledigeBiler())}`, lager ? 'lager: ' + lager : ''].filter(Boolean);
     const tittel = iFane ? `<b>${esc(o.navn || (I ? I.tekst(o.ind, 'Fabrikk') : 'Fabrikk'))}</b> <small>${esc(km(F.d))} fra leiren</small><br>` : `<b>Din fabrikk (${esc(km(F.d))} unna)</b>`;
     return `<div class="rad fabrikkbygg fbfjern" id="${iFane ? 'fbfane' + i : 'fbrad'}" data-fbhus="${i}" data-viktig="1">${tittel}<span class="fbstatus">${esc(M.map(m => `${m.navn}: ${m.tekst}`).join(' · ') || 'maskinene er borte')}</span>${mangler}<span class="fbstatus">${esc(linjer.join(' · '))}</span><span class="fbknapper">${knapper.join('')}</span></div>`;

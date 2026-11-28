@@ -61,22 +61,26 @@
 
   // ---------- hjelpere ----------
   const maskiner = F => F.L.bygg.filter(b => { const B = LB() && LB().BYGG[b.type]; return !!(B && B.fabrikkbygg); });
-  const harStrøm = F => F.L.bygg.some(b => (b.type === 'aggregat') && LB().ferdig(b)) || F.nett;
+  // alle maskinene som går med Produksjon-reglene (fabrikkens egne + en fyrkjele)
+  const alleMaskiner = F => F.L.bygg.filter(b => { const B = LB() && LB().BYGG[b.type]; return !!(B && (B.fabrikkbygg || b.type === 'fyrkjele')); });
+  const harStrøm = F => F.L.bygg.some(b => (b.type === 'aggregat' || b.type === 'fyrkjele') && LB().ferdig(b)) || F.nett;
   const harAggregat = F => F.L.bygg.some(b => b.type === 'aggregat');
   const tank = F => (LB() && LB().kapasitet ? LB().kapasitet(F.L) : 0);
   const regel = b => { const P = PR(); return P ? P.REGLER.maskiner[b.type] || P.REGLER.maskiner[(LB().BYGG[b.type] || {}).maskinType] : null; };
   // varene maskinene lager (det som skal til leiren) og råvarene de bruker (første oppskrift)
-  function varer(F) { const ut = new Set(), inn = {}; for (const b of maskiner(F)) { const M = regel(b); if (!M) continue; for (const v of Object.keys(M.ut || {})) ut.add(v);
+  function varer(F) { const ut = new Set(), inn = {}; for (const b of alleMaskiner(F)) { const M = regel(b); if (!M) continue; for (const v of Object.keys(M.ut || {})) ut.add(v);
     const r = (M.inn || [])[0]; if (r) for (const [v, m] of Object.entries(r)) inn[v] = (inn[v] || 0) + m; } for (const v of Object.keys(inn)) ut.delete(v); return { ut: [...ut], inn }; }
   const sum = o => Object.values(o).reduce((s, v) => s + (v || 0), 0);
   // arbeidslaget av stasjonerte folk (bærerne på tur er borte)
   const arbeidere = (F, ctx) => Math.max(0, ((ctx && ctx.folk && ctx.folk.arbeider) || 0) - (F.frakt && F.frakt.med === 'bærere' ? F.frakt.folk || 0 : 0));
 
+  // det som kan bygges ved fabrikken: aggregat og dieseltank, eller en fyrkjele som brenner flisen fra saga (30 kW, 1 folk – ingen diesel)
+  const KAN_KJØPE = ['aggregat', 'drivstofftank', 'fyrkjele'];
   // Kjøp av strøm ved fabrikken: et aggregat eller en dieseltank (byggene fra Leir.BYGG, samme pris; de stasjonerte folkene setter dem opp)
   // Gir { bygg, pris } eller { feil }
   function kjøp(F, type, x, y) {
-    const Lb = LB(); if (type !== 'aggregat' && type !== 'drivstofftank') return { feil: 'Kan ikke bygges ved fabrikken.' };
-    if (F.L.bygg.some(b => b.type === type)) return { feil: `Fabrikken har alt ${type === 'aggregat' ? 'et aggregat' : 'en dieseltank'}.` };
+    const Lb = LB(); if (!KAN_KJØPE.includes(type)) return { feil: 'Kan ikke bygges ved fabrikken.' };
+    if (F.L.bygg.some(b => b.type === type)) return { feil: `Fabrikken har alt ${type === 'aggregat' ? 'et aggregat' : type === 'fyrkjele' ? 'en fyrkjele' : 'en dieseltank'}.` };
     const B = Lb.BYGG[type], id = F.L.neste++, b = { id, type, x: x || 0, y: y || 0, ret: 0, igjen: B.tid * 60, totalt: B.tid * 60, hp: 1, nivå: 1, pris: B.pris };
     F.L.bygg.push(b); return { bygg: b, pris: B.pris };
   }
@@ -143,12 +147,16 @@
     // 2) strømmen: Leir.steg på fabrikkens egen leir (bare de ferdige byggene); nettet bare når kabelen er lagt
     const view = Object.assign({}, F.L, { bygg: F.L.bygg.filter(b => Lb.ferdig(b)) });
     const h0 = Lb.hviler, n0 = Lb.nettKW, m0 = Lb.maskinKW;
-    Lb.hviler = (L, b) => (L === view && Pr ? Pr.hviler(L, b, arb) : false); Lb.nettKW = () => (F.nett ? Math.max(0, ctx.nettKW || 0) : 0); Lb.maskinKW = () => 0;
+    Lb.hviler = (L, b) => (L === view && Pr ? Pr.hviler(L, b, arb) : false); Lb.nettKW = () => (F.nett ? Math.max(0, ctx.nettKW || 0) : 0); Lb.maskinKW = L => (L === view ? F.kjeleKW || 0 : 0);
     let r; try { r = Lb.steg(view, dt, ctx.sol === undefined ? 1 : ctx.sol); } finally { Lb.hviler = h0; Lb.nettKW = n0; Lb.maskinKW = m0; }
     F.L.drivstoff = view.drivstoff; F.L.batteri = view.batteri; ut.kw = r.prod;
     // 3) maskinene (Produksjon.steg på fabrikkens lager)
-    const p = Pr ? Pr.steg(F.P, view, dt, { kraft: arb, mangler: r.mangler, ferdighet: ctx.ferdighet || 0 }) : { status: {} };
-    ut.status = p.status;
+    // fyrkjelen ved fabrikken brenner bare når en av maskinene vil gå (den varmer ingen her) – ellers brant den opp flisen mens saga sto,
+    // og saga fikk aldri strøm igjen (funnet i økonomitesten: «kontrakter + sagbruk 8 km unna» sto i 29 døgn)
+    const kjeler = view.bygg.filter(b => b.type === 'fyrkjele' && !b.av), vil = Pr && M.some(b => !b.av && b.igjen <= 0 && !Pr.vil(view, b, arb).grunn);
+    if (!vil) for (const b of kjeler) b.av = true;
+    let p; try { p = Pr ? Pr.steg(F.P, view, dt, { kraft: arb, mangler: r.mangler, ferdighet: ctx.ferdighet || 0 }) : { status: {} }; } finally { if (!vil) for (const b of kjeler) delete b.av; }
+    ut.status = p.status; F.kjeleKW = p.kw || 0;
     // 4) frakten
     const camp = ctx.camp || null;
     if (!F.frakt && camp) startFrakt(F, camp, ctx);
@@ -171,8 +179,11 @@
     const ut = [], Lb = LB();
     if (!alle) ut.push('ingen stasjonerte folk'); else if (!her) ut.push('de stasjonerte folkene er på vei');
     const trengerStrøm = maskiner(F).some(b => { const M = regel(b); return M && M.kw > 0; });
-    if (trengerStrøm) { const agg = F.L.bygg.find(b => b.type === 'aggregat');
-      if (!agg && !F.nett) ut.push('ingen strøm ved fabrikken');
+    if (trengerStrøm) { const agg = F.L.bygg.find(b => b.type === 'aggregat'), kjele = F.L.bygg.find(b => b.type === 'fyrkjele');
+      if (kjele && Lb.ferdig(kjele) && (F.kjeleKW || 0) > 0) { if (r && r.mangler && maskiner(F).some(b => r.mangler.has(b.id))) ut.push('for lite strøm ved fabrikken'); }
+      else if (!agg && !F.nett && !kjele) ut.push('ingen strøm ved fabrikken');
+      else if (!agg && !F.nett && kjele && !Lb.ferdig(kjele)) ut.push('fyrkjelen settes opp');
+      else if (!agg && !F.nett && kjele) ut.push('fyrkjelen mangler flis – sett opp et aggregat til saga går');
       else if (agg && !Lb.ferdig(agg) && !F.nett) ut.push('aggregatet settes opp');
       else if (agg && Lb.ferdig(agg) && F.L.drivstoff <= 0 && !(F.nett && ctx && ctx.nettKW > 0)) ut.push('tom for diesel ved fabrikken');
       else if (F.nett && !agg && !(ctx && ctx.nettKW > 0)) ut.push('strømnettet virker ikke – sett opp et aggregat');
@@ -186,6 +197,6 @@
   function fraktTekst(F, biler) { const med = biler > 0 ? 'bil' : 'bærere', R = med === 'bil' ? REGLER.bil : REGLER.bærer, t = Math.round(vei(F, med));
     return med === 'bil' ? `Lastebil: ${R.m3} m³ per tur, ca. ${t} min hver vei` : `Bærere: ${R.m3} m³ per person, ca. ${t < 120 ? t + ' min' : Math.round(t / 6) / 10 + ' t'} hver vei – kjøp en lastebil`; }
 
-  const api = { REGLER, ny, fraJSON, tilJSON, maskiner, varer, behov, kjøp, nettPris, startFrakt, fraktSteg, vei, steg, mangler, fraktTekst, harStrøm, tank };
+  const api = { REGLER, KAN_KJØPE, ny, fraJSON, tilJSON, maskiner, alleMaskiner, varer, behov, kjøp, nettPris, startFrakt, fraktSteg, vei, steg, mangler, fraktTekst, harStrøm, tank };
   if (NODE) module.exports = api; else rot.Fjernfabrikk = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
