@@ -417,9 +417,16 @@
     fb_sagbruk: [{ del: 'blad', x: 0, y: 0, z: 1.05, r: .5, akse: 'y' }], fb_flishogger: [{ del: 'røyk', x: 1.2, y: 0, z: 2.4 }], fb_steinknuser: [{ del: 'stempel', x: 0, y: 0, z: 2.9, slag: .12 }],
     fb_fiskemottak: [{ del: 'bånd', z: 1.05 }], fb_filetmaskin: [{ del: 'bånd', z: .95 }], fb_mølle: [{ del: 'bånd', z: 1.2 }], fb_raffineri: [{ del: 'røyk', x: 0, y: 0, z: 5.6 }],
     fb_smie: [{ del: 'røyk', x: 0, y: 0, z: 2.8 }], fb_ballepresse: [{ del: 'stempel', x: 0, y: 0, z: 2.1, slag: .3 }],
+    // (ut11-bransjer) gass, verft, kraft, bryggeri og kjemi: damp fra kjelene og reaktoren, stempelet i kompressoren, båndet i tappelinja,
+    // turbinen rister (stempel med lite slag), gnister/røyk fra sveisingen på verftet
+    fb_gassanlegg: [{ del: 'stempel', x: 0, y: 0, z: 2, slag: .1 }], fb_verft: [{ del: 'røyk', x: 0, y: 0, z: 2.5 }], fb_kraftstasjon: [{ del: 'stempel', x: 0, y: 0, z: 2.7, slag: .05 }],
+    fb_bryggeri: [{ del: 'røyk', x: 0, y: 0, z: 3 }], fb_kjemianlegg: [{ del: 'røyk', x: 0, y: 0, z: 4.2 }],
+    bs_kompressor: [{ del: 'stempel', x: 0, y: 0, z: 1.9, slag: .1 }], bs_bryggekjele: [{ del: 'røyk', x: 0, y: 0, z: 2.8 }], bs_reaktor: [{ del: 'røyk', x: 0, y: 0, z: 4 }],
   };
   // (ut9-maskiner2) delene i byggesettet som tegnes med modellene her (fabrikk-visning.js bygg3d): del -> modell
-  const FABRIKK = { bs_flishogger: 'flishogger', bs_filetmaskin: 'filetmaskin', bs_ballepresse: 'ballepresse', bs_knuser: 'knuser' };
+  const FABRIKK = { bs_flishogger: 'flishogger', bs_filetmaskin: 'filetmaskin', bs_ballepresse: 'ballepresse', bs_knuser: 'knuser',
+    // (ut11-bransjer)
+    bs_kompressor: 'kompressor', bs_bryggekjele: 'bryggekjele', bs_reaktor: 'reaktor' };
 
   const api = { C, MASKINER, MODELLER, LINJER, EKSTRA, LAGERHALL, OPPSKRIFT, SYMBOL, LIV, FABRIKK, S, LX, LY, bein, rf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

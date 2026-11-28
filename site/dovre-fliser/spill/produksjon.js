@@ -58,7 +58,7 @@
       //   verftet bygger sjarker av planker og stål (en på ca. 50 timer) – en ferdig sjark kan sjøsettes ved en kai i stedet for å kjøpes,
       //   bryggeriet brygger øl av korn – leiren drikker litt (moral, i hyllene), resten selges,
       //   kjemianlegget lager medisin (smertestillende) av råolje – sykestua bruker den (raskere heling), resten selges.
-      gassanlegg: { folk: 2, kw: 15, inn: [{ olje: .15 }], ut: { propan: .12 }, tom: 'olje' },
+      gassanlegg: { folk: 2, kw: 15, inn: [{ olje: .15 }], ut: { propan: .1 }, tom: 'olje' },
       kraftstasjon: { folk: 2, kw: 0, inn: [{}], ut: {}, gir: 60, varme: 0, innTekst: 'vannet i elva' },
       verft: { folk: 3, kw: 12, inn: [{ tre: .6, stål: .1 }], ut: { båt: .02 }, tom: 'planker og stål' },
       bryggeri: { folk: 2, kw: 8, inn: [{ korn: .2 }], ut: { øl: .75 }, tom: 'korn' },
