@@ -22,6 +22,9 @@ module.exports = {
         for (let k = 0; k < 80; k++) { await vent(150); const h = P2.hus(i); if (h && (h.klar || h.feil)) break; } if (P2.modell) P2.modell(i); skitten = true; await vent(700); return { Pv, e }; };
       const rad = () => { const el = document.getElementById('fbrad'); return el ? el.textContent : null; };
       try {
+        // (ut10-fabrikkekte) istandsettingen i spillminutter som andre bygg (timer × 60) – før var «5 t» ferdig på 5 spillminutter
+        { const B0 = FB.lagBygg({ ind: 1, areal: 300, møbler: [], c: [0, 0], hus: 1, id0: 1 }), t0 = FB.istand(['sagbruk']).timer; ut.istandMin = B0[0].igjen;
+          ok(B0[0].igjen === t0 * 60 && B0[0].totalt === t0 * 60, `istandsettingen er ${B0[0].igjen} spillminutter (ventet ${t0 * 60})`); }
         // (3) selvtester: bryggeri og for langt unna
         await hus(990991, 260, -60, 13); const V13 = FS.vurder(990991); ut.bryggeri = V13.v && V13.v.feil;
         ok(V13.v && !V13.v.ok && /lager eller verksted/.test(V13.v.feil), 'bryggeriet ble godtatt som fabrikk: ' + JSON.stringify(V13.v));

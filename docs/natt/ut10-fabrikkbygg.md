@@ -67,3 +67,11 @@ låse den). `okosim-sagbruk.js` eksporterer nå `sagFolk`.
 - Egen strøm i bygget (aggregat der): strømmen kommer fra leirens nett.
 - Bransjene uten produksjonsregel (trevare, gass, verft, kraft, bryggeri, kjemi) har ingen egne fabrikkregler.
 - Ikke prøvd med et ekte industribygg på /norge i denne runden.
+
+## Prøvd på et ekte bygg (ut10-fabrikkekte, 28. nov)
+Mathall (husnr. 6155, bransje anslått «matproduksjon» -> mølle, 1442 m²) nord-øst for Egersund på /rogaland, leiren 600 m unna, som en
+ekte spiller (navigator.webdriver av): plantegningen -> «Ta i bruk som fabrikk: mølle (2,4 mill. kr, 5 t)» -> «Ja, betal» -> byggelaget ->
+folk på «Maskiner» (+ i Folk-panelet) -> «Mølle: går» i plantegningen, fanen Produksjon og kartet. FEIL FUNNET OG RETTET: istandsettingen
+(`b.igjen`/`b.totalt`) sto i timer, men Leir.steg trekker spillminutter (vanlige bygg: timer × 60) – «5 t» var ferdig på 5 spillminutter.
+Nå `I.timer * 60` fordelt på maskinene. Test: test_fabrikkbygg.js (4b), vakta sjekker enheten. Økonomitesten uendret (ok).
+Snarveier i prøven: aggregat + dieseltank lagt inn ferdige og 30 korn i lageret (en ny leir har ingen strøm og ingen korn).
