@@ -30,8 +30,8 @@ module.exports = {
         // ---------- (1) stabil bransje ----------
         ut.selvtest = fraRom(['sagbruk', 'x']) !== fraRom(['mathall']) || I.IND[1].hall !== I.IND[7].hall; ok(ut.selvtest, 'selvtest: hallene skilles ikke');
         const { Pv, e } = await hus(990981, 220, -140, 0), midt = [Pv[0][0] + 17, Pv[0][1] + 10];
-        // vent (høyst 12 s) til omgivelsene er lest fra de faste kildene
-        let fast = null; for (let k = 0; k < 60 && !(fast = IS.fastOmg({ i: 990981, X: midt[0], Y: midt[1] })); k++) await vent(200);
+        // vent (høyst 8 s) til omgivelsene er lest fra de faste kildene
+        let fast = null; for (let k = 0; k < 40 && !(fast = IS.fastOmg({ i: 990981, X: midt[0], Y: midt[1] })); k++) await vent(200);
         ut.fast = !!fast; if (fast) { IS.cache.delete(990981); P2.fjernPrøve(990981); await hus(990981, 220, -140, 0); }
         const tInfo = I.forInfo({ i: 990981, t: 6, kl: 'industri', h: 8, areal: 680, X: midt[0], Y: midt[1] }), tPanel = I.ALLE.find(t => I.panelNavn(e, Pv) === I.tekst(t)) || 0, tHall = hallType(990981);
         ut.typer = { info: tInfo, panel: tPanel, hall: tHall, fast: ut.fast };
