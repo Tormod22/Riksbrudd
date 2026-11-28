@@ -186,7 +186,7 @@
     const nettKW = Leir.nettKW ? Leir.nettKW(camp) || 0 : 0;
     for (const [i, F] of FJERN) { const o = D.hus[i]; if (!o) continue;
       let fiender = 0; try { if (typeof ENHETER !== 'undefined') for (const e of ENHETER) if (e.side !== 'blå' && levende(e) && Math.hypot(e.x - o.c[0], e.y - o.c[1]) < FF.REGLER.fare) fiender++; } catch (e) { fiender = 0; }
-      const r = FF.steg(F, dt, { folk: folkVed(F), tempo: 1, camp, biler: ledigeBiler(), nettKW, sol, fiender, røverTrekk: auto() ? Math.random() : undefined });
+      const r = FF.steg(F, dt, { folk: folkVed(F), tempo: 1, camp, biler: ledigeBiler(), nettKW, sol, fiender, røverTrekk: auto() ? ((typeof Tilfeldig !== 'undefined' && Tilfeldig.verden) ? Tilfeldig.verden() : .5) : undefined });
       SIST.set(i, r); for (const t of r.melding) if (typeof logg === 'function') logg(t); }
     if (performance.now() - sistLagret > 5000) { sistLagret = performance.now(); lagre(); if (window.LeirSpill && LeirSpill.lagre) LeirSpill.lagre(); }
   });
