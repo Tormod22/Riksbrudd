@@ -35,6 +35,8 @@
 
   function simSteg(dt) {
     const l = L(); if (!l || !(dt > 0) || !l.lager) return;
+    // propanen koster like mye som dieselen den erstatter (markedet flytter dieselprisen) – ellers kunne du kjøpe billig propan og fylle tanken
+    if (LB.MATERIALER.propan && LB.DRIVSTOFF) LB.MATERIALER.propan.pris = Math.round(B.REGLER.propan.liter * LB.DRIVSTOFF.prisPerLiter);
     // propan på tanken (aggregatene går på den)
     if ((l.lager.propan || 0) > 1e-6 && LB.kapasitet) { const r = B.propanTilTank(l, LB.kapasitet(l)); if (r.liter > 0) { sist.propan += r.tonn; sist.liter += r.liter;
       melde('propan', `Propanen fra gassanlegget fyrer aggregatene: ${nf(r.liter, 0)} l på tanken (1 t propan = ${B.REGLER.propan.liter} l diesel).`); } }
@@ -75,7 +77,7 @@
   (window.LEIR_MENY = window.LEIR_MENY || []).push((hode, { el }) => {
     const l = L(); if (!l) return; const har = Object.keys(B.MASKINER).filter(mt => B.finnes(LB, l, mt)); if (!har.length) return;
     hode.append(el('h3', { 'data-fane': 'lager' }, 'Bransjene'));
-    const ul = el('ul', { klasse: 'rolig', id: 'bransjeliste' });
+    const ul = el('div', { klasse: 'rolig', id: 'bransjeliste', style: 'font-size:13px; line-height:1.3' });
     for (const mt of har) {
       const v = Object.keys(B.VARER).find(k => B.VARER[k] === mt), M = Produksjon.REGLER.maskiner[mt];
       const navn = (window.Fabrikkbygg && Fabrikkbygg.NAVN[mt]) || mt;
@@ -83,7 +85,7 @@
       if (mt === 'kraftstasjon') linje = `${navn}: ${M.gir} kW – ${B.BRUK.kraft}`;
       else { const MA = LB.MATERIALER[v] || {}, n = l.lager[v] || 0; linje = `${navn}: ${nf(n, n < 10 ? 2 : 0)} ${MA.enhet || ''} ${(MA.navn || v).toLowerCase()} i lageret – ${B.BRUK[v]}`;
         if (v === 'båt') linje += ` (neste sjark ${Math.round(B.påBåt(l) * 100)} % ferdig)`; }
-      ul.append(el('li', { 'data-bransje': mt }, linje));
+      ul.append(el('p', { 'data-bransje': mt, style: 'margin:3px 0' }, linje));
     }
     hode.append(ul);
   });

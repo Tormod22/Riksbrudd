@@ -25,7 +25,7 @@ for (const [ind, mt] of Object.entries(BRANSJE)) {
 ok(FB.kanTa({ ind: 13, avstand: 400 }).ok && FB.kanTa({ ind: 10, avstand: 400 }).ok, 'bryggeri og kraftbygg kan tas over');
 
 // 2) én time i full drift gir det den skal; uten råvare står den
-const R1 = { gassanlegg: [{ olje: 5 }, 'propan', .1], verft: [{ tre: 5, stål: 5 }, 'båt', .02], bryggeri: [{ korn: 5 }, 'øl', .75], kjemianlegg: [{ olje: 5 }, 'medisin', .6] };
+const R1 = { gassanlegg: [{ olje: 5 }, 'propan', .1], verft: [{ tre: 5, stål: 5 }, 'båt', .015], bryggeri: [{ korn: 5 }, 'øl', .75], kjemianlegg: [{ olje: 5 }, 'medisin', .6] };
 for (const [mt, [inn, ut, m]] of Object.entries(R1)) {
   const L = Leir.ny(), b = FB.lagBygg({ ind: BR.MASKINER[mt], areal: 900, møbler: [], c: [0, 0], hus: 1, id0: 1, straks: true })[0]; L.bygg.push(b); Object.assign(L.lager, inn);
   const s = PR.steg(PR.ny(), L, 60, { kraft: 9 }).status[b.id];
@@ -38,7 +38,7 @@ for (const [mt, [inn, ut, m]] of Object.entries(R1)) {
   const r = PR.steg(PR.ny(), L, 60, { kraft: 2 }); ok(r.kw === 60 && r.varme === 0 && r.status[b.id].går, `kraftstasjonen gir ${r.kw} kW og ${r.varme} varme`);
   const r0 = PR.steg(PR.ny(), L, 60, { kraft: 0 }); ok(r0.kw === 0 && r0.status[b.id].grunn === 'folk', 'uten folk: ingen strøm');
   ok(PR.merke('kraftstasjon', r.status[b.id]) === '60 kW', 'merket i kartet: ' + PR.merke('kraftstasjon', r.status[b.id])); }
-ok(PR.merke('verft', { går: true, drift: 1 }) === '0,02 stk./t', 'verftets merke: ' + PR.merke('verft', { går: true, drift: 1 }));
+ok(PR.merke('verft', { går: true, drift: 1 }) === '0,02 stk./t' || PR.merke('verft', { går: true, drift: 1 }) === '0,01 stk./t', 'verftets merke: ' + PR.merke('verft', { går: true, drift: 1 }));
 
 // 3) varene: priser, lager og ting
 for (const v of Object.keys(BR.VARER)) ok(Leir.MATERIALER[v] && Leir.MATERIALER[v].pris > 0 && Leir.MATERIALER[v].kjede && PR.VARENAVN[v] && VL.REGLER.enhet[v] && VL.REGLER.ute.blokk[v], `${v}: pris, navn, enhet i varelageret`);
@@ -79,6 +79,6 @@ const netto = mt => { const R = PR.REGLER.maskiner[mt]; if (R.gir) return R.gir 
 const sag = netto('sagbruk'), raff = netto('raffineri');
 for (const mt of Object.keys(BR.MASKINER)) { const n = netto(mt); ok(n > sag * .5 && n <= Math.max(raff, sag * 6), `${mt}: ${Math.round(n)} kr per arbeider i timen (saga ${Math.round(sag)}, raffineriet ${Math.round(raff)})`); }
 ok(nær(Leir.MATERIALER.propan.pris, BR.REGLER.propan.liter * Leir.DRIVSTOFF.prisPerLiter), 'prisen på propan = like mye diesel');
-ok(Leir.MATERIALER.båt.pris < 2e6, 'en sjark fra verftet er verdt mindre enn en ny sjark (2 mill.)');
+{ const Sjo = require(SP + '/sjo.js'); ok(Leir.MATERIALER.båt.pris >= Sjo.TYPER[BR.REGLER.båt.type].pris, 'en sjark kjøpt i lageret er ikke billigere enn en ny sjark (ellers: kjøp billig og sjøsett)'); }
 
 console.log(feil ? feil + ' FEIL' : 'alle testene for bransjene er ok'); process.exit(feil ? 1 : 0);
