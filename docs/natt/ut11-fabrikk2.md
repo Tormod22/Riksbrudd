@@ -79,7 +79,8 @@ Funn 2: et sagbruk langt unna på **diesel** taper penger (diesel 3000 kr/l: 15 
 - `test_industristabil.js`, `test_fabrikkbygg.js`, test_industri, test_produksjon, test_fabrikk, test_kjeder, test_maskiner,
   test_fabrikkmaskiner, test_kommando, test_plantegning, test_interior, test_leir – ok. Økonomitesten ok.
 - Vaktene ut11-fabrikk2, ut10-fabrikkbygg, ut9-industri2, ut8-industri ok på PC og mobil (Dovre-testsiden; også etter 30 s ventetid, da
-  den faste veien brukes). Feil med vilje: `Industri.fast` uten fabrikkens bransje + `kanTa` uten `fjern` -> vakta feilet på ni punkter,
+  den faste veien brukes), og i 3D (ut11 33 s etter at ventingen på plantegningen ble tatt bort i 3D; ut10-fabrikkbygg tok 414 s i 3D –
+  den venter på plantegningsmodeller som ikke bygges i 3D, ikke rettet her). Feil med vilje: `Industri.fast` uten fabrikkens bransje + `kanTa` uten `fjern` -> vakta feilet på ni punkter,
   testen på to.
 - Bilder (scratchpad `natt/ut11-fabrikk2/`): `pc-1…5`, `mob-1…5` (Dovre-prøvehus 6 km unna: knappen, «Mangler», kartet, fanen Produksjon),
   `egersund/pc-1-fjern-knapp.png`, `pc-2-fjern-tatt.png`, `pc-3-ny-profil-mathall.png` (ekte bygg).
