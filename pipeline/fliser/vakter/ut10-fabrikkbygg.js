@@ -4,7 +4,7 @@
 //     (gjennom kommandolaget) betaler istandsettingen og legger sagbruk + flishogger i leiren ved møblene i hallen, merket med husets nummer.
 // (2) Med tømmer og folk går saga i fabrikkbygget (Produksjon.steg) og lager planker; fanen Produksjon har «Fabrikkbygg»; kartet tegner
 //     «Din fabrikk»; lagringen (riksbrudd-fabrikkbygg) har huset.
-// (3) Selvtester: et bryggeri får ingen knapp (forklaring: lager eller verksted), et sagbruk 2,5 km unna er for langt unna.
+// (3) Selvtester: et lagerbygg (ut11: bryggeriet har nå maskiner) får ingen knapp (forklaring: lager eller verksted), et sagbruk 2,5 km unna er for langt unna.
 // (4) «Gi opp fabrikken» tar maskinene bort. (5) I 3D: maskinlivet tar med fabrikkmaskinene som går (MaskinerSpill.kilder).
 // Setter alt tilbake: prøvehusene, pengene, byggene, lageret, lagringen, kameraet.
 module.exports = {
@@ -26,8 +26,8 @@ module.exports = {
         { const B0 = FB.lagBygg({ ind: 1, areal: 300, møbler: [], c: [0, 0], hus: 1, id0: 1 }), t0 = FB.istand(['sagbruk']).timer; ut.istandMin = B0[0].igjen;
           ok(B0[0].igjen === t0 * 60 && B0[0].totalt === t0 * 60, `istandsettingen er ${B0[0].igjen} spillminutter (ventet ${t0 * 60})`); }
         // (3) selvtester: bryggeri og for langt unna
-        await hus(990991, 260, -60, 13); const V13 = FS.vurder(990991); ut.bryggeri = V13.v && V13.v.feil;
-        ok(V13.v && !V13.v.ok && /lager eller verksted/.test(V13.v.feil), 'bryggeriet ble godtatt som fabrikk: ' + JSON.stringify(V13.v));
+        await hus(990991, 260, -60, 11); const V13 = FS.vurder(990991); ut.bryggeri = V13.v && V13.v.feil;
+        ok(V13.v && !V13.v.ok && /lager eller verksted/.test(V13.v.feil), 'lagerbygget ble godtatt som fabrikk: ' + JSON.stringify(V13.v));
         await hus(990992, 2500, 0, 1); const Vf = FS.vurder(990992); ut.langt = Vf.v && Vf.v.feil; ok(Vf.v && !Vf.v.ok && /for langt/.test(Vf.v.feil), 'et sagbruk 2,5 km unna ble godtatt: ' + JSON.stringify(Vf.v));
         // (1) sagbruket 300 m unna
         const { Pv } = await hus(990993, 300, 40, 1); ut.radFør = i3d ? '(3D)' : rad();
