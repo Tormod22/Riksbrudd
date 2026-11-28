@@ -103,7 +103,7 @@
     const ider = Object.keys(D.hus); if (!ider.length) return ''; const I = window.Industri;
     let s = '<h3>Fabrikkbygg</h3>';
     for (const i of ider) { const o = D.hus[i], M = o.maskiner.map(maskinTekst).filter(Boolean);
-      s += `<div class="rad fabrikkbygg" data-fbhus="${i}"><b>${esc(o.navn || (I ? I.tekst(o.ind, 'Fabrikk') : 'Fabrikk'))}</b><small>${o.c ? `${Math.round(Math.hypot(o.c[0] - (leirXY() || { x: 0 }).x, o.c[1] - (leirXY() || { y: 0 }).y))} m fra leiren · ` : ''}` +
+      s += `<div class="rad fabrikkbygg" data-fbhus="${i}"><b>${esc(o.navn || (I ? I.tekst(o.ind, 'Fabrikk') : 'Fabrikk'))}</b><br><small>${o.c ? `${Math.round(Math.hypot(o.c[0] - (leirXY() || { x: 0 }).x, o.c[1] - (leirXY() || { y: 0 }).y))} m fra leiren · ` : ''}` +
         esc(M.map(m => `${m.navn}: ${m.tekst}` + (m.folk ? ` (${String(Math.round(m.folk * 10) / 10).replace('.', ',')} folk)` : '')).join(' · ')) + '</small></div>'; }
     return s;
   }
