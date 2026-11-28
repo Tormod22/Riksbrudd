@@ -1696,3 +1696,11 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   innenfor test_balanse). LIV: leirliv.js/leirliv3d.js (køyer om natta, måltid ved benken, hund, røyk, lys i vinduer, vasketøy),
   karaktervern.js (karakterlaget settes inn igjen hvis noe tar det ut – ENHETER.splice(indexOf(x)) med −1 tok ut det siste laget: bruk alltid
   `ENHETER.indexOf(x) >= 0 &&` før splice). Notatene: docs/natt/ut8-*.md og ut9-*.md.
+  FABRIKKER I KARTET (28. nov kveld, brukeren: «lag det som ikke er bygget», «rett punktene som ikke er løst»): spill/fabrikkbygg.js
+  (+ -visning.js): industribygg tas i bruk som fabrikk fra plantegningen (bransje → maskin i MASKINER; istandsetting i spillminutter),
+  maskinene er leirbygg fb_<maskin> med b.fabrikk; spill/fjernfabrikk.js: 1,5–15 km unna = egen liten leir (stasjonerte folk via utpost,
+  eget aggregat/fyrkjele/kabel, frakt med lastebil). Stabil bransje: Industri.omgFra/fast, huskes i «riksbrudd-industri» (per HUS_TAG).
+  spill/bransjer.js: gassanlegg (propan → dieseltanken), kraftstasjon (60 kW), verft (sjark), bryggeri (øl → moral), kjemianlegg (medisin).
+  spill/leirskap.js: skapene i leirens bygg er egne plasser i tinglageret (åpnes med E i 3D / trykk i 2D). spill/mobiltekst.js: på telefon
+  i 3D får korte meldinger og knapper ledig plass etter prioritet (fiende/angrep først). Notater: docs/natt/ut10-*.md, ut11-*.md.
+  Regelfiler bruker Tilfeldig.verden, aldri Math.random (test_tilfeldig fanger det).

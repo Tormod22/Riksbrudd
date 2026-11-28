@@ -1702,6 +1702,36 @@ window.HJELP_TILLEGG = [
 "Leiren"
 ],
 [
+"Ta i bruk et industribygg som fabrikk",
+"Trykk på et industribygg innen 1,5 km fra leiren og velg «Se inn». Har bygget maskiner som kan settes i drift (sagbruk, fiskemottak, steinknuser, mølle, raffineri, smie, ballepresse), kan du ta det i bruk som fabrikk: du betaler istandsettingen, og byggelaget setter maskinene i stand. Så går de som maskinene i leiren: sett folk på «Maskiner», sørg for strøm og råvare – bærerne henter og leverer i lageret. Fabrikken står i fanen Produksjon og er merket «Din fabrikk» i kartet. Fiender som kommer nær, kan skade maskinene.",
+"Leiren"
+],
+[
+"Skapene i leirens bygg",
+"Kjøleskapene på kjøkkenet, garderoben og kommoden i brakka, medisinskapene i sykestua og de andre skapene i leirens bygg er egne plasser på lageret. Gå bort til et skap og trykk E (eller «Åpne») – døra går opp, du ser hva som står der, og Lageret åpnes på det skapet, så du kan ta ting med i sekken eller flytte dem. I kartet: zoom helt inn og trykk på skapet.",
+"Leiren"
+],
+[
+"Gass, kraft, verft, bryggeri og kjemi",
+"Alle industribygg med maskiner kan nå tas i bruk som fabrikk (trykk på bygget → «Ta i bruk som fabrikk»). Et gassbygg blir gassanlegg: det skiller propan av råoljen, og propanen fyrer aggregatene i stedet for diesel (1 tonn = 100 liter). Et kraftbygg blir kraftstasjon: 60 kW strøm til leiren uten brensel. Et verft bygger sjarker av planker og stål – kjøper du en sjark ved en kai, tar kjøpet den ferdige sjarken i stedet for pengene. Et bryggeri brygger øl av korn: leiren tar det den drikker inn i hyllene (bedre moral), resten kan selges. Et kjemibygg lager medisin av råolje: de syke blir fortere friske. Sett folk på «Maskiner». Hva bransjene har laget, står under «Bransjene» i fanen Lager.",
+"Leiren"
+],
+[
+"Gass, bryggeri og kjemi i egen hall",
+"I byggesettet (fanen Maskiner) finnes gasskompressor, bryggekjele og kjemireaktor. De virker som maskinene i et overtatt industribygg. Oljen kommer fra basen, kornet fra byene dere har handelsavtale med.",
+"Leiren"
+],
+[
+"Fabrikk langt fra leiren",
+"Et industribygg 1,5–15 km fra leiren kan også tas i bruk som fabrikk. Da må folk bo der (trykk «Send 2 folk dit» – de reiser én gang og går ikke fram og tilbake), fabrikken trenger egen strøm (aggregat og diesel, en fyrkjele som brenner flisen fra saga, eller strømnettet så lenge det virker), og varene fraktes til leiren med en lastebil (uten lastebil bærer folkene, og det går tregt). Raden «Mangler» i plantegningen og i fanen Produksjon sier hva som står i veien. Fiender og røvere kan ta varene fra en fabrikk uten nok folk.",
+"Leiren"
+],
+[
+"Hva slags industri et bygg er",
+"Når kartdataene ikke sier hva slags industri et bygg har, anslår spillet det ut fra stedet (havn, oljeanlegg, kraftverk, fjell, skog). De første sekundene står det «anslår – leser kartdataene»; så bestemmes bransjen én gang og huskes, også etter at du laster siden på nytt. En fabrikk du har tatt over, beholder sin bransje.",
+"Kom i gang"
+],
+[
 "Byene på laget",
 "Tettstedene kan vinnes med avtaler i stedet for med våpen. Åpne Selskap → Byer og trykk «Åpne» ved en by: der står byrådets leder og holdning, og tre målere – TILLIT (har dere holdt det dere lovet?), FRYKT (hvor hardhendte dere er) og BEHOV (hva byen mangler: trygghet, strøm, mat, ved). Trinnene er kunde (dere har levert en kontrakt for byen) → beskyttelse (tillit 40) → handel (tillit 55, etter fem døgn med beskyttelse) → medlem (tillit 70, frykt under 50, etter sju døgn med handel). Tilliten stiger når dere leverer kontrakter for byen, når dere vokter den med et lag (opp til 50), og hvert døgn dere holder avtalen.",
 "Lag og strid"
@@ -2205,6 +2235,11 @@ window.HJELP_TILLEGG = [
 "Livet i leiren",
 "Folkene i leiren gjør det døgnplanen sier: de sover i køyene i brakka om natta, spiser ved kjøkkenet (de tre første på benken under markisen), vakta står i tårnet med kikkert, og byggelaget bærer planker. Om kvelden lyser vinduene, og kjøkkenpipa og fyrkjelen ryker. Har gjengen minst seks personer, har dere en hund – den ligger ved bålet om natta. Alt dette er pynt og påvirker ikke spillet.",
 "Leiren"
+],
+[
+"Lys, dyr og lyd i leiren",
+"Om natta lyser vinduene i brakka, sykestua, verkstedet, kontrollrommet og kjøkkenluka, og lyskasteren i vakttårnet feier sakte over terrenget. Om dagen sitter det kråker på brakketaket og ved bålet, og leiren har en katt. I 3D hører du hunden bjeffe, hammerslag fra byggeplassen og prat ved kjøkkenet om kvelden – slå lyden av under «Lyd» i ☰. I byene sitter folk på benkene, noen går tur med hund, og det sykles på gang- og sykkelvegene.",
+"I 3D"
 ],
 [
 "Maskiner i industribyggene",
