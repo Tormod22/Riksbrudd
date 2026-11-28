@@ -50,6 +50,11 @@
       korn: { str: 1, form: 'storsekk', navn: 'storsekk korn', flertall: 'storsekker korn' },
       mel: { str: 1, form: 'sekk', navn: 'pall mel', flertall: 'paller mel' },
       olje: { str: 1, form: 'fat', navn: 'tank råolje', flertall: 'tanker råolje' },
+      // (ut11-bransjer) gass, verft, bryggeri og kjemi – Claudes forslag
+      propan: { str: .5, form: 'fat', navn: 'stativ gassflasker', flertall: 'stativer gassflasker' },
+      båt: { str: 1, form: 'bunt', navn: 'sjark på bukker', flertall: 'sjarker på bukker' },
+      øl: { str: 20, form: 'pall', navn: 'pall øl', flertall: 'paller øl' },
+      medisin: { str: 10, form: 'pall', navn: 'pall medisin', flertall: 'paller medisin' },
     },
     // kasser på hylleplass (ammunisjon, deler) – formen finnes for senere (F3/B5); leiren har ingen slike varer i L.lager ennå
     hylle: { str: 1, form: 'kasse' },
@@ -57,7 +62,7 @@
     slitasje: { tre: .004, tømmer: .001, flis: .006, ved: .005, betong: .003, stål: .0005 },
     regnFra: .15,
     // det som brenner (stål og betong tåler brannen)
-    brenner: { tre: true, tømmer: true, flis: true, ved: true, diesel: true, korn: true, mel: true, olje: true },
+    brenner: { tre: true, tømmer: true, flis: true, ved: true, diesel: true, korn: true, mel: true, olje: true, propan: true, båt: true },
     // så mange enheter bærer folkene inn i timen (fra ute / feil sone til ledig plass inne)
     ryddPerTime: 12,
     // lagerplassen ute: avstand fra leirens midte; hver vare har sin blokk (rad etter rad nedover), dx/dy = avstand mellom enhetene,
@@ -69,14 +74,15 @@
       stein: { dx: 1.9, dy: 1.9, rader: 2, h: 4 }, pukk: { dx: 1.9, dy: 1.9, rader: 2, h: 4 }, sement: { dx: 1.6, dy: 1.45, rader: 3, h: 4.8 },
       skrap: { dx: 1.8, dy: 1.1, rader: 4, h: 4.8 }, deler: { dx: 1.2, dy: 1.2, rader: 3, h: 3.6 }, fisk: { dx: 1.2, dy: 1.2, rader: 3, h: 3.6 },
       frossenfisk: { dx: 1.2, dy: 1.2, rader: 3, h: 3.6 }, korn: { dx: 1.5, dy: 1.45, rader: 3, h: 4.8 }, mel: { dx: 1.6, dy: 1.45, rader: 3, h: 4.8 },
-      olje: { dx: .85, dy: .85, rader: 2, h: 2.4 } } },
+      olje: { dx: .85, dy: .85, rader: 2, h: 2.4 }, propan: { dx: .85, dy: .85, rader: 2, h: 2.4 }, båt: { dx: 4, dy: 12, rader: 1, h: 13 },
+      øl: { dx: 1.2, dy: 1.2, rader: 3, h: 3.6 }, medisin: { dx: 1.2, dy: 1.2, rader: 3, h: 3.6 } } },
     // rutene inne i et bygg (m) og kanten innenfor veggene
     rute: 1.6, kant: .7,
     // så små rester regnes som ingenting
     eps: 1e-6,
   };
   // (ut6-kjeder) de nye varene står etter diesel, så blokkene ute for de gamle ligger der de lå
-  const VARER = ['tre', 'betong', 'stål', 'tømmer', 'flis', 'ved', 'diesel', 'stein', 'pukk', 'sement', 'skrap', 'deler', 'fisk', 'frossenfisk', 'korn', 'mel', 'olje'];
+  const VARER = ['tre', 'betong', 'stål', 'tømmer', 'flis', 'ved', 'diesel', 'stein', 'pukk', 'sement', 'skrap', 'deler', 'fisk', 'frossenfisk', 'korn', 'mel', 'olje', 'propan', 'båt', 'øl', 'medisin'];
   const ny = () => ({ versjon: 1, neste: 1, e: [], soner: {}, ute: null, beskjeder: [], tapt: {} });
   const r6 = v => Math.round(v * 1e6) / 1e6;
   const total = (L, k) => (k === 'diesel' ? +(L.drivstoff || 0) : +((L.lager && L.lager[k]) || 0)) || 0;

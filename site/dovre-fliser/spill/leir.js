@@ -83,7 +83,11 @@
     sement: { navn: 'Sement', enhet: 't', pris: 40000, kjede: true }, skrap: { navn: 'Skrap', enhet: 't', pris: 8000, kjede: true },
     deler: { navn: 'Deler', enhet: 't', pris: 90000, kjede: true }, fisk: { navn: 'Fisk', enhet: 't', pris: 15000, kjede: true },
     frossenfisk: { navn: 'Frossen fisk', enhet: 't', pris: 30000, kjede: true }, korn: { navn: 'Korn', enhet: 't', pris: 5000, kjede: true },
-    mel: { navn: 'Mel', enhet: 't', pris: 14000, kjede: true }, olje: { navn: 'Råolje', enhet: 't', pris: 20000, kjede: true } };
+    mel: { navn: 'Mel', enhet: 't', pris: 14000, kjede: true }, olje: { navn: 'Råolje', enhet: 't', pris: 20000, kjede: true },
+    // (ut11-bransjer 28. nov) varene fra gassanlegget, verftet, bryggeriet og kjemianlegget (spill/bransjer.js) – prisene er Claudes forslag:
+    // propan som 100 l diesel per tonn, en ny sjark under kjøpsprisen (2 mill.), en kasse øl = 24 bokser, en kasse medisin = 20 esker
+    propan: { navn: 'Propan', enhet: 't', pris: 300000, kjede: true }, båt: { navn: 'Sjark (fra verftet)', enhet: 'stk.', pris: 1400000, kjede: true },
+    øl: { navn: 'Øl', enhet: 'kasser', pris: 10000, kjede: true }, medisin: { navn: 'Medisin', enhet: 'kasser', pris: 12000, kjede: true } };
   // (ut4-balanse2 28. nov, Claudes forslag) flis 3 000 -> 6 000 og ved 9 000 -> 12 000 kr/m³: med 3 000 kr var strømmen fra fyrkjelen
   // ca. 20 ganger billigere enn diesel i timen (1 200 mot 27 000 kr for 30 kW) og 2–3 ganger billigere enn solceller over tid. Nå koster
   // brenselet noe (kjelen brenner også litt mer, spill/produksjon.js), og over tid er en kWt fra kjelen omtrent som fra solcellene
