@@ -33,6 +33,9 @@ const W = 390, H = 844, flytt = (p, s) => ({ l: p.l + s.dx, t: p.t + s.dy, r: p.
   const s = M.ordne(L, W2, H2, fast), ut = L.filter(p => !s[p.id].vent).map(p => ({ id: p.id, r: flytt(p.r, s[p.id]) }));
   ok(M.overlapp(ut.concat(fast.map((q, i) => ({ id: 'fast' + i, r: q })))).length === 0, 'liggende: ingen overlapp ' + JSON.stringify(M.overlapp(ut)));
   ok(ut.every(p => p.r.l >= 0 && p.r.r <= W2 && p.r.t >= 0 && p.r.b <= H2), 'liggende: alt innenfor'); ok(!s.alarm.vent, 'alarmen vises'); }
+// 10: et banner som så vidt går inn i minikartet, flyttes litt til siden (ikke langt ned)
+{ const fast = [r(12, 79, 366, 50), r(278, 138, 104, 104)], L = [{ id: 'alarm', r: r(68, 133, 254, 47), pri: 100 }]; const s = M.ordne(L, W, H, fast);
+  ok(Math.abs(s.alarm.dy) <= 10 && s.alarm.dx < 0 && s.alarm.dx >= -M.REGLER.side, 'banneret flyttes til siden: ' + JSON.stringify(s.alarm)); }
 // 9: selvtest – overlapp() finner to lapper som ligger oppå hverandre
 ok(M.overlapp([{ id: 'a', r: r(0, 0, 50, 50) }, { id: 'b', r: r(40, 40, 50, 50) }]).length === 1, 'selvtest: overlapp() fant ikke overlappet');
 

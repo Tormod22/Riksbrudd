@@ -45,13 +45,17 @@ module.exports = {
         if (i3) {
           // (1) inn i et prøvehus (samme fremgangsmåte som vakta «ga»)
           if (!R.fot) Gange.start(); let t = performance.now(); while ((Gange.venter() || !R.fot) && performance.now() - t < 45000) await vent(100);
+          // står du alt inne i et hus, brukes det
+          const dk = document.getElementById('dorknapp');
+          if (!Interior3d.inne(Gange.kropp().x, Gange.kropp().y)) {
           const U = R.ut, k = Gange.kropp(), x0 = Math.round(k.x) - 5, y0 = Math.round(k.y) + 3;
           const P = [[x0, y0], [x0 + 10, y0], [x0 + 10, y0 + 8], [x0, y0 + 8]]; P.bygg = { i: 4251, t: 0, h: 6, kl: 'hus' };
           P.dør = { x: x0 + 5, y: y0, ux: 1, uy: 0, w: 1, hh: 2.1, z0: (hoyde3d(U.cx + x0 + 5, U.cy + y0 + 4, U) - U.h0) * R.EX }; hus = { P };
           for (let a = Math.floor(x0 / 20); a <= Math.floor((x0 + 10) / 20); a++) for (let q = Math.floor(y0 / 20); q <= Math.floor((y0 + 8) / 20); q++) { const n = a + ',' + q; if (!R.hindre.has(n)) R.hindre.set(n, []); R.hindre.get(n).push(hus); husNøkler.push(n); }
           const kr = Gange.kropp(); R.bane.x = x0 + 5.45; R.bane.y = y0 - 2.5; kr.x = R.bane.x; kr.y = R.bane.y; kr.vx = kr.vy = 0; kr.z = (hoyde3d(U.cx + kr.x, U.cy + kr.y, U) - U.h0) * R.EX; R.fot.a = 0; R.fot.pitch = 0;
           for (let q = 0; q < 12; q++) Interior3d.oppdater(true); Gange.oppdaterKnapper();
-          const dk = document.getElementById('dorknapp'); if (dk && dk.classList.contains('på')) { dk.click(); for (let q = 0; q < 90 && Gange.dørHjelp(); q++) Gange.kamera(R, .06); }
+          if (dk && dk.classList.contains('på')) { dk.click(); for (let q = 0; q < 90 && Gange.dørHjelp(); q++) Gange.kamera(R, .06); }
+          }
           for (let q = 0; q < 6; q++) Interior3d.oppdater(true); Gange.oppdaterKnapper(); await vent(1500);
           ut.inne = !!Interior3d.inne(Gange.kropp().x, Gange.kropp().y); ut.knapp = dk && dk.classList.contains('på') ? dk.textContent : '-';
         } else M.tving = true;

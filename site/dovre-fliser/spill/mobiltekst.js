@@ -17,7 +17,8 @@
  */
 (function (rot) {
   // Claudes forslag: luft mellom lappene (px), avstand til skjermkanten (px), og hvor lenge en reservert flate i 3D-bildet gjelder (ms)
-  const REGLER = { luft: 6, kant: 4, reservert: 2500 };
+  // og hvor langt (px) en lapp kan flyttes til siden
+  const REGLER = { luft: 6, kant: 4, reservert: 2500, side: 80 };
   // Claudes forslag: prioritetene (høyest plasseres først og flyttes aldri for noe lavere)
   const PRI = { fiende: 100, knapp: 80, kort: 70, sted: 60, varsel: 40, logg: 20 };
 
@@ -38,18 +39,23 @@
       const inne = q => q.t >= R.kant - .5 && q.b <= H - R.kant + .5 && w <= W && h <= H;
       const fri = q => inne(q) && !lagt.some(f => over(q, f, R.luft - .5));
       const hjem = flytt(p.r, dx, dy0);
-      let valgt = fri(hjem) ? dy0 : null;
+      let valgt = fri(hjem) ? [dx, dy0] : null;
       if (valgt === null) {
-        // kandidatene: rett under eller rett over hver ting som er lagt (og som står i samme kolonne)
-        const ned = (p.retning || ((p.r.t + p.r.b) / 2 < H / 2 ? 'ned' : 'opp')) === 'ned', kand = [];
-        for (const f of lagt) { if (!(hjem.l < f.r + R.luft && f.l < hjem.r + R.luft)) continue; kand.push(f.b + R.luft - p.r.t, f.t - R.luft - p.r.b); }
-        kand.push(R.kant - p.r.t, H - R.kant - p.r.b);
+        // kandidatene: rett under eller rett over hver ting som er lagt (og som står i samme kolonne), og litt til siden (høyst
+        // R.side px) for ting som står på samme rad – det som flytter lappen kortest, vinner (sidelengs teller 1,5 ganger)
+        const ned = (p.retning || ((p.r.t + p.r.b) / 2 < H / 2 ? 'ned' : 'opp')) === 'ned', xs = [dx], ys = [dy0, R.kant - p.r.t, H - R.kant - p.r.b];
+        for (const f of lagt) {
+          ys.push(f.b + R.luft - p.r.t, f.t - R.luft - p.r.b);
+          if (hjem.t < f.b + R.luft && f.t < hjem.b + R.luft) for (const sx of [f.l - R.luft - p.r.r, f.r + R.luft - p.r.l]) if (Math.abs(sx - dx) <= R.side && p.r.l + sx >= R.kant && p.r.r + sx <= W - R.kant) xs.push(sx);
+        }
+        const kand = []; for (const x of xs) for (const y of ys) kand.push([x, y]);
+        const kost = q => Math.abs(q[1] - dy0) + 1.5 * Math.abs(q[0] - dx);
         // nærmest først; like langt: i lappens egen retning
-        kand.sort((a, b) => (Math.abs(a - dy0) - Math.abs(b - dy0)) || (ned ? b - a : a - b));
-        for (const d of kand) if (fri(flytt(p.r, dx, d))) { valgt = d; break; }
+        kand.sort((a, b) => (kost(a) - kost(b)) || (ned ? b[1] - a[1] : a[1] - b[1]));
+        for (const q of kand) if (fri(flytt(p.r, q[0], q[1]))) { valgt = q; break; }
       }
       if (valgt === null) { ut[p.id] = { dx: 0, dy: 0, vent: true }; continue; }
-      ut[p.id] = { dx: Math.round(dx), dy: Math.round(valgt), vent: false }; lagt.push(flytt(p.r, dx, valgt));
+      ut[p.id] = { dx: Math.round(valgt[0]), dy: Math.round(valgt[1]), vent: false }; lagt.push(flytt(p.r, valgt[0], valgt[1]));
     }
     return ut;
   }
