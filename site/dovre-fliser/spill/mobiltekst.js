@@ -80,6 +80,9 @@
   // det som aldri flyttes: rammen rundt bildet, knappene du styrer med, og paneler du har åpnet (resultatet av letingen, valget før du går)
   const FASTE = ['.top', '#kompass', '#minikart', '#gangeknapper', '.ctl', '#mkom', '#byttvapen', '#skytknapp', '#siktknapp', '#lagkamknapp', '#granatknapp', '#nhud .boks',
     '#funnpanel', '#gaavalg', '#kortpause', '#hendelse', '#samfunnkort', '#morgenkort', '#sekk', '#degmeny', '#lagmeny', '#panel'];
+  // (faste ting oppå faste ting) stående telefon i bilen: pedalene (Gå ut, Brems, Gass) er bredere enn Huk/Hopp og la seg over
+  // fartsruta «Feltbil 0 km/t» – ruta blir smalere (teksten over tallet kortes av)
+  { const st = document.createElement('style'); st.textContent = 'body.kort.smal.kjorbil:not(.tlfligg) #nhud .vapen{ width:70px; }'; document.head.appendChild(st); }
   const reservert = new Map();
   api.reserver = (id, r) => { if (r && isFinite(r.l) && isFinite(r.t)) reservert.set(id, { r, til: performance.now() + REGLER.reservert }); };
   api.legg = (velger, pri) => { if (!LAPPER.some(l => l[0] === velger)) LAPPER.push([velger, pri]); };
