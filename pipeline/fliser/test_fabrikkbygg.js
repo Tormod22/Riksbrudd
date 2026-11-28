@@ -18,10 +18,10 @@ ok(Object.keys(FB.MASKINER).every(t => I.IND[t].prod === undefined || FB.MASKINE
 // 2) kanTa
 ok(FB.kanTa({ ind: 1, avstand: 900 }).ok, 'sagbruk 900 m fra leiren kan tas');
 ok(!FB.kanTa({ ind: 1, avstand: 2500 }).ok && /for langt/.test(FB.kanTa({ ind: 1, avstand: 2500 }).feil), 'for langt unna: ' + FB.kanTa({ ind: 1, avstand: 2500 }).feil);
-ok(!FB.kanTa({ ind: 13, avstand: 100 }).ok && /lager eller verksted/.test(FB.kanTa({ ind: 13, avstand: 100 }).feil), 'bryggeri: ' + FB.kanTa({ ind: 13, avstand: 100 }).feil);
+ok(!FB.kanTa({ ind: 11, avstand: 100 }).ok && /lager eller verksted/.test(FB.kanTa({ ind: 11, avstand: 100 }).feil), 'lagerbygg: ' + FB.kanTa({ ind: 11, avstand: 100 }).feil);
 ok(!FB.kanTa({ ind: 1, avstand: 100, alt: true }).ok && !FB.kanTa({ ind: 1, avstand: 100, revet: true }).ok, 'alt fabrikk / revet avvises');
 // 3) maskinene og istandsettingen
-ok(FB.maskinerFor(1, 300).join() === 'sagbruk' && FB.maskinerFor(1, 800).join() === 'sagbruk,flishogger' && FB.maskinerFor(13, 800).length === 0, 'lite sagbruk: saga, stort: saga + flishogger, bryggeri: ingen');
+ok(FB.maskinerFor(1, 300).join() === 'sagbruk' && FB.maskinerFor(1, 800).join() === 'sagbruk,flishogger' && FB.maskinerFor(11, 800).length === 0, 'lite sagbruk: saga, stort: saga + flishogger, lagerbygg: ingen');
 { const a = FB.istand(['sagbruk']), b = FB.istand(['sagbruk', 'flishogger']); ok(a.kr < Leir.BYGG.sagbruk.pris && b.kr > a.kr && a.timer > 0 && b.timer > a.timer, `istandsetting: ${a.kr / 1e6} mill./${a.timer} t (nytt sagbruk ${Leir.BYGG.sagbruk.pris / 1e6} mill.), to maskiner ${b.kr / 1e6} mill./${b.timer} t`); }
 // 4) byggene står der møblene står
 { const møbler = [{ type: 'tømmerstabel', x: 10, y: 10, a: 0 }, { type: 'sagbenk', x: 20, y: 12, a: 1.57 }, { type: 'flishogger', x: 30, y: 12, a: 0 }];

@@ -96,6 +96,14 @@
       tekst: 'Presser skrap fra riving til stål: 0,5 t skrap -> 0,18 t stål i timen (betonggulv, 1 folk, 7 kW)' },
     bs_knuser: { navn: 'Steinknuser', kort: 'Knuser', kat: 'maskin', stoff: 'stål', maskin: 'steinknuser', l: 4, b: 3, tung: true, kw: -20, pris: 5e6, tid: 1.5, mat: { stål: 5, betong: 2 }, str: [1],
       tekst: 'Knuser stein fra steinbruddet til pukk: 2 m³ stein -> 1,8 m³ pukk i timen (betonggulv, 2 folk, 20 kW)' },
+    // (ut11-bransjer 28. nov) gass, bryggeri og kjemi i egen hall (reglene i produksjon.js: gassanlegg, bryggeri, kjemianlegg; varene i
+    // spill/bransjer.js). Claudes tall. Verftet og kraftstasjonen finnes bare i industribygg i kartet (slipp mot sjøen, vann til turbinen).
+    bs_kompressor: { navn: 'Gasskompressor', kort: 'Gass', kat: 'maskin', stoff: 'stål', maskin: 'gassanlegg', l: 3, b: 2, tung: true, kw: -15, pris: 4e6, tid: 1.2, mat: { stål: 4, betong: 1 }, str: [1],
+      tekst: 'Skiller propan av råoljen og fyller flasker: 0,15 t olje -> 0,1 t propan i timen – propanen fyrer aggregatene i stedet for diesel (betonggulv, 2 folk, 15 kW)' },
+    bs_bryggekjele: { navn: 'Bryggekjele', kort: 'Brygg', kat: 'maskin', stoff: 'stål', maskin: 'bryggeri', l: 3, b: 3, kw: -8, pris: 2.5e6, tid: 1, mat: { stål: 3 }, str: [1],
+      tekst: 'Brygger øl av korn: 0,2 t korn -> 0,75 kasser øl i timen – leiren drikker litt (moral), resten selges (2 folk, 8 kW)' },
+    bs_reaktor: { navn: 'Kjemireaktor', kort: 'Kjemi', kat: 'maskin', stoff: 'stål', maskin: 'kjemianlegg', l: 3, b: 3, tung: true, kw: -20, pris: 5e6, tid: 1.5, mat: { stål: 5, betong: 2 }, str: [1],
+      tekst: 'Lager medisin (smertestillende) av råolje: 0,05 t olje -> 0,6 kasser medisin i timen – sykestua bruker den (betonggulv, 2 folk, 20 kW)' },
     // LYS: lamper på gulvet/i taket i en rute; lyser opp så mange meter rundt seg (lys) og bruker strøm (kW). Claudes tall.
     bs_lysrør: { navn: 'Lysrør', kort: 'Lysrør', kat: 'lampe', stoff: 'stål', lys: 6, kw: -.3, pris: 4000, tid: .05, mat: { stål: .02 }, str: [1], tekst: 'Lyser opp 6 m rundt seg (0,3 kW)' },
     bs_lyskaster: { navn: 'Lyskaster', kort: 'Lyskaster', kat: 'lampe', stoff: 'stål', lys: 14, kw: -1.2, pris: 9000, tid: .08, mat: { stål: .05 }, str: [1], tekst: 'Lyser opp 14 m rundt seg (1,2 kW)' },
@@ -588,7 +596,7 @@
 
   // (ut8-hverdag) delene i fanen «Maskiner» i byggesett-visning.js: maskinene, lampene, så hyllene og skapene
   // (ut9-maskiner2) flishogger, filetmaskin, ballepresse og steinknuser står etter fyrkjelen; (ut9-mobler) de ti hyllene sist
-  const MASKINFANE = ['bs_sagbenk', 'bs_høvel', 'bs_vedkløyver', 'bs_fyrkjele', 'bs_flishogger', 'bs_filetmaskin', 'bs_ballepresse', 'bs_knuser', 'bs_lysrør', 'bs_lyskaster', 'bs_hylle', 'bs_pall', 'bs_pallreol', 'bs_kjøleskap', 'bs_kjølerom', 'bs_frys', 'bs_medisinskap', 'bs_verktøytavle', 'bs_garderobe', 'bs_kiste', 'bs_tønne',
+  const MASKINFANE = ['bs_sagbenk', 'bs_høvel', 'bs_vedkløyver', 'bs_fyrkjele', 'bs_flishogger', 'bs_filetmaskin', 'bs_ballepresse', 'bs_knuser', 'bs_kompressor', 'bs_bryggekjele', 'bs_reaktor', 'bs_lysrør', 'bs_lyskaster', 'bs_hylle', 'bs_pall', 'bs_pallreol', 'bs_kjøleskap', 'bs_kjølerom', 'bs_frys', 'bs_medisinskap', 'bs_verktøytavle', 'bs_garderobe', 'bs_kiste', 'bs_tønne',
     'bs_trehylle', 'bs_stålreol', 'bs_vitrine', 'bs_kjøkkenhylle', 'bs_kjølereol', 'bs_verktøyskap', 'bs_arkivskap', 'bs_smalhylle', 'bs_hjørnehylle', 'bs_tønnestativ'];
   const api = { MASKINFANE, U, G, H, ETASJER, GROV, SOKKEL, DELER, GAMLE, NYE, STOFF, HUS, erDel, registrer, størrelse, typeFor, celle, ruter, kanter, biter, midt, kantEnder, kantVed, hjørneVed, rad,
     nøkkel, indeks, norm, punkter, støttet, plassering, forslag, spenn, rasVedRiving, lagHus, husDeler, husForslag, dreiDel, tilMal, malGyldig, rom, ROMBRUK, ROMTYPER, romType, romSum, høyder, fraBygg, fraLeir, plassFor,

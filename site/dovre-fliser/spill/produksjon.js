@@ -50,10 +50,23 @@
       flishogger: { folk: 1, kw: 8, inn: [{ tømmer: 1 }], ut: { flis: .9 }, tom: 'tømmer' },
       filetmaskin: { folk: 1, kw: 6, inn: [{ fisk: .4 }], ut: { frossenfisk: .38 }, tom: 'fisk' },
       ballepresse: { folk: 1, kw: 7, inn: [{ skrap: .5 }], ut: { stål: .18 }, tom: 'skrap' },
+      // (ut11-bransjer 28. nov) BRANSJENE SOM MANGLET en produksjonsregel – gass, kraft, verft, bryggeri og kjemi (industribygg i kartet tatt i
+      // bruk som fabrikk, spill/fabrikkbygg.js; tre av dem også som deler i byggesettet). Claudes forslag, regnet så hver arbeider gir omtrent
+      // like mye som på saga eller raffineriet (docs/natt/ut11-bransjer.md). Det de nye varene brukes til, står i spill/bransjer.js:
+      //   gassanlegget skiller propan (flaskegass) av råoljen – propanen fyrer aggregatene i stedet for diesel (1 t = 100 l), eller selges,
+      //   kraftstasjonen (turbin og generator) gir strøm til leiren uten brensel (som fyrkjelen, men uten varme),
+      //   verftet bygger sjarker av planker og stål (en på ca. 67 timer) – en ferdig sjark kan sjøsettes ved en kai i stedet for å kjøpes,
+      //   bryggeriet brygger øl av korn – leiren drikker litt (moral, i hyllene), resten selges,
+      //   kjemianlegget lager medisin (smertestillende) av råolje – sykestua bruker den (raskere heling), resten selges.
+      gassanlegg: { folk: 2, kw: 15, inn: [{ olje: .15 }], ut: { propan: .1 }, tom: 'olje' },
+      kraftstasjon: { folk: 2, kw: 0, inn: [{}], ut: {}, gir: 60, varme: 0, innTekst: 'vannet i elva' },
+      verft: { folk: 3, kw: 12, inn: [{ tre: .6, stål: .1 }], ut: { båt: .015 }, tom: 'planker og stål' },
+      bryggeri: { folk: 2, kw: 8, inn: [{ korn: .2 }], ut: { øl: .75 }, tom: 'korn' },
+      kjemianlegg: { folk: 2, kw: 20, inn: [{ olje: .05 }], ut: { medisin: .6 }, tom: 'olje' },
     },
-    rekkefølge: ['fyrkjele', 'høvel', 'sagbruk', 'vedkløyver', 'steinbrudd', 'steinknuser', 'betongblander', 'fiskemottak', 'mølle', 'raffineri', 'smie', 'flishogger', 'filetmaskin', 'ballepresse'],
+    rekkefølge: ['fyrkjele', 'høvel', 'sagbruk', 'vedkløyver', 'steinbrudd', 'steinknuser', 'betongblander', 'fiskemottak', 'mølle', 'raffineri', 'smie', 'flishogger', 'filetmaskin', 'ballepresse', 'kraftstasjon', 'gassanlegg', 'verft', 'bryggeri', 'kjemianlegg'],
     // (ut6-kjeder) enheten per vare i tekstene (resten er m³)
-    enhet: { stål: 't', sement: 't', skrap: 't', deler: 't', fisk: 't', frossenfisk: 't', korn: 't', mel: 't', olje: 't', diesel: 'l' },
+    enhet: { stål: 't', sement: 't', skrap: 't', deler: 't', fisk: 't', frossenfisk: 't', korn: 't', mel: 't', olje: 't', diesel: 'l', propan: 't', båt: 'stk.', øl: 'kasser', medisin: 'kasser' },
     slitasje: .0015,          // hp per driftstime (en maskin i full drift er halvslitt etter ca. 14 døgn: da går den med halv fart til den er reparert)
     // KVALITET (planen 4.3): dyktige folk (snittferdighet på «maskin» over 1,2) gir 10 % mer ut av sagbruket og vedkløyveren
     kvalitet: { grense: 1.2, bonus: .1 },
@@ -72,7 +85,7 @@
   // (F3) med innmating og utmating (folk går og bærer, spill/baering.js): grunnene som planen 6.6 sier dem
   const MATETEKST = { av: 'slått av', ødelagt: 'i stykker', fullt: 'utmatingen full', folk: 'venter på folk', strøm: 'uten strøm', slitt: 'slitt – må repareres' };
   const VARENAVN = { tre: 'planker', tømmer: 'tømmer', flis: 'flis', ved: 'ved', betong: 'betong', stål: 'stål',
-    stein: 'stein', pukk: 'pukk', sement: 'sement', skrap: 'skrap', deler: 'deler', fisk: 'fisk', frossenfisk: 'frossen fisk', korn: 'korn', mel: 'mel', olje: 'olje', diesel: 'diesel' };
+    stein: 'stein', pukk: 'pukk', sement: 'sement', skrap: 'skrap', deler: 'deler', fisk: 'fisk', frossenfisk: 'frossen fisk', korn: 'korn', mel: 'mel', olje: 'olje', diesel: 'diesel', propan: 'propan', båt: 'sjark', øl: 'øl', medisin: 'medisin' };
   const enh = v => REGLER.enhet[v] || 'm³';
   // (B5) maskinene i byggesettet (bs_sagbenk_1 …) har maskinType i Leir.BYGG og bruker de samme reglene: REGLER.maskiner[type] peker
   // på det samme objektet som maskin-bygget (sagbruk …), så alle oppslag på b.type virker. base(t) gir maskintypen.
@@ -212,7 +225,7 @@
   function oppskrift(t) {
     const M = REGLER.maskiner[t]; if (!M) return '';
     if (M.tillegg) return `høvler plankene fra sagbenken i rommet: planker × ${nf(REGLER.høvleri.tre, 1)}, flis × ${nf(REGLER.høvleri.flis, 1)}`;
-    const inn = M.inn.map(r => Object.entries(r).map(([v, m]) => `${nf(m, 2)} ${enh(v)} ${VARENAVN[v] || v}`).join(' + ')).filter(Boolean).join(' eller ') || 'fjellet';
+    const inn = M.inn.map(r => Object.entries(r).map(([v, m]) => `${nf(m, 2)} ${enh(v)} ${VARENAVN[v] || v}`).join(' + ')).filter(Boolean).join(' eller ') || M.innTekst || 'fjellet';
     const ut = Object.entries(M.ut).map(([v, m]) => `${nf(m, 2)} ${enh(v)} ${VARENAVN[v] || v}`);
     if (M.gir) ut.push(`${M.gir} kW og varme`);
     return `${inn} → ${ut.join(' + ')} per time`;
@@ -223,7 +236,7 @@
     const d = s && s.går ? s.drift : 0;
     if (M.gir) return `${nf(M.gir * d, 0)} kW`;
     if (M.tillegg) return d > 0 ? `høvler` : '';
-    const [v, m] = Object.entries(M.ut)[0]; return `${nf(m * d, enh(v) === 'l' ? 0 : 1)} ${enh(v)}/t`;
+    const [v, m] = Object.entries(M.ut)[0]; return `${nf(m * d, enh(v) === 'l' ? 0 : m < .1 ? 2 : 1)} ${enh(v)}/t`;
   }
   // Andelen av varmebehovet kjelene dekker: varme (fyringssteder fra steg) mot behovet (FolkRegler.behov: fyring)
   const varmeAndel = (varme, fyring) => (fyring > 0 ? Math.max(0, Math.min(1, varme / fyring)) : 0);
