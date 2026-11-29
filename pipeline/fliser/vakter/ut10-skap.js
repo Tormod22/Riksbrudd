@@ -24,8 +24,11 @@ module.exports = {
         ok(sk.every(q => Math.hypot(q.x - q.bygg.x, q.y - q.bygg.y) < 8), 'et skap står utenfor bygget');
         // (3) trykk på kjøleskapet i 2D åpner Lageret på plassen
         const ks = sk.find(q => q.type === 'kjøleskap'); TL.legg(T, P, 'melk', 3, 0, { plass: ks.pid }); TL.legg(T, P, 'brunost', 2, 0, { plass: ks.pid });
-        kam.x = ks.x; kam.y = ks.y; kam.m = .08; let tatt = false; for (const f of KROKER.trykk) if (f(ks.x, ks.y)) { tatt = true; break; }
-        ut.trykk = { tatt, plass: TS.plass(), åpen: TS.erÅpen() }; ok(tatt && TS.erÅpen() && TS.plass() === ks.pid, 'trykk på kjøleskapet i 2D åpnet ikke Lageret på plassen ' + JSON.stringify(ut.trykk));
+        // (ut12-takt) i 3D er 2D-kartet skjult (ingen trykk i kartet, og 2D-kroken for skapene svarer bevisst nei når på3d) –
+        // da åpnes skapet slik knappen «Åpne kjøleskapet» / E gjør det i 3D (LeirskapSpill.åpne); i 2D trykkes det i kartet som før
+        kam.x = ks.x; kam.y = ks.y; kam.m = .08; let tatt = false; const i3 = typeof på3d !== 'undefined' && !!på3d; ut.vei = i3 ? '3D: åpne' : '2D: trykk';
+        if (i3) { LS.åpne(ks.pid); tatt = true; } else for (const f of KROKER.trykk) if (f(ks.x, ks.y)) { tatt = true; break; }
+        ut.trykk = { tatt, plass: TS.plass(), åpen: TS.erÅpen() }; ok(tatt && TS.erÅpen() && TS.plass() === ks.pid, (i3 ? 'Åpne kjøleskapet i 3D' : 'trykk på kjøleskapet i 2D') + ' åpnet ikke Lageret på plassen ' + JSON.stringify(ut.trykk));
         ok(/Kjøleskap/.test(document.getElementById('tingpanel').textContent), 'Lageret viser ikke kjøleskapet');
         // (4) døra står åpen med tingene
         const å = H3.skapÅpent(); ut.åpent = å && { type: å.type, k: å.k, fyll: Math.round(å.fyll * 100) / 100, kat: å.kat.map(q => q.kat).join('/') };
@@ -45,6 +48,6 @@ module.exports = {
       return ut;
     });
     if (d.mangler) return { ok: false, tekst: 'mangler: ' + JSON.stringify(d), data: d };
-    return { ok: !d.feil.length, tekst: d.feil.length ? 'FEIL: ' + d.feil.join('; ') : `ok – plassene ${d.plasser.join(', ')}; skap i 2D ${d.skap2d}; åpent ${JSON.stringify(d.åpent)}, klosser lukket/åpent ${d.klosser}`, data: d };
+    return { ok: !d.feil.length, tekst: d.feil.length ? 'FEIL: ' + d.feil.join('; ') : `ok (${d.vei}) – plassene ${d.plasser.join(', ')}; skap i 2D ${d.skap2d}; åpent ${JSON.stringify(d.åpent)}, klosser lukket/åpent ${d.klosser}`, data: d };
   },
 };
