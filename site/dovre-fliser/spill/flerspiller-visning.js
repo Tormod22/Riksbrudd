@@ -216,10 +216,11 @@
     sikkerLogg(`Verden har stått i ${t}. Regner tiden fram …`);
     const b = document.getElementById('sp4'); if (b) b.click();
   }
-  setInterval(() => {
+  Takt.intervall(() => {
     sendBilde(); sendLeir(); if (N.ventLeir) brukLeir(N.ventLeir);
     if (N.framTil != null && typeof tid !== 'undefined' && tid >= N.framTil) { N.framTil = null; const b = document.getElementById('sp1'); if (b) b.click(); sikkerLogg('Tiden er regnet fram.'); }
-  }, 100);
+  // (ut12-takt) bare når det er noe å gjøre: tilkoblet, en leir venter eller tiden regnes fram
+  }, 100, { når: () => !!(N.tilkoblet || N.ventLeir || N.framTil != null) });
   setInterval(() => { if (N.tilkoblet) send({ t: 'ping' }); }, PING_MS);
   setInterval(() => { if (N.gjest && N.tilkoblet && !N.vertBorte) { const p = minPos(); if (p) send({ t: 'kommando', k: { type: 'pos', x: Math.round(p.x), y: Math.round(p.y), går: p.går } }); } }, 2000);
 
@@ -469,7 +470,7 @@ body.nettgjest :is(#kommando,#kommer,#mkom,#mkommer) button[data-k="lagre"]{ dis
     if (e.key === 'Enter' && e.target.id === 'nmld') { const t = e.target.value.trim().slice(0, 300); if (t && send({ t: 'melding', tekst: t })) e.target.value = ''; }
     if (e.key === 'Escape') åpen(false);
   });
-  setInterval(() => { if (P.classList.contains('på') && N.rolle) vis(); }, 2000);
+  Takt.intervall(() => { if (P.classList.contains('på') && N.rolle) vis(); }, 2000);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && P.classList.contains('på')) åpen(false); });
   if (typeof KROKER !== 'undefined') KROKER.trykk.unshift(() => { if (P.classList.contains('på') && innerWidth < 1200) åpen(false); return false; });
 

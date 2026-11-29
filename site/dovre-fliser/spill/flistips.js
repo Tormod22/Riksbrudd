@@ -55,7 +55,7 @@
   const boks = document.createElement('div'); boks.id = 'tips'; boks.setAttribute('role', 'tooltip'); document.body.appendChild(boks);
   let viser = null, lukk = 0;
   // den vanlige tittelen (title) flyttes til data-tittel, så nettleserens egen grå rute ikke kommer oppå vår
-  const taTittel = d => { if (d.title) { d.dataset.tittel = d.title; d.removeAttribute('title'); } return d.dataset.tittel || ''; };
+  const taTittel = d => { if (d.title) { if (d.dataset.tittel !== d.title) d.dataset.tittel = d.title; d.removeAttribute('title'); } return d.dataset.tittel || ''; };
   function tekst(d) {
     if (d.dataset.tips) { const [t, ...r] = d.dataset.tips.split('|'); return { tittel: t, hva: r.join('|'), farge: '', nå: '', kl: '' }; }
     const id = d.dataset.s || ((d.querySelector('b[id]') || {}).id), F = FORKLAR[id]; if (!F) return null;
@@ -124,12 +124,12 @@
   const åpnePaneler = () => { const ids = [...new Set([...(window.Skjermlag && Skjermlag.SELV ? Skjermlag.SELV : []), ...PANELER])];
     return ids.filter(id => { const e = $(id); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none'; }); };
   // titlene ryddes jevnlig (andre deler setter dem på nytt hvert sekund), og ruta følger med mens den står oppe
-  setInterval(() => { for (const d of document.querySelectorAll('.stats > div[title]')) if (FORKLAR[d.dataset.s || ((d.querySelector('b[id]') || {}).id)]) taTittel(d); if (viser && !viser.isConnected) skjul(); }, 700);
+  Takt.intervall(() => { for (const d of document.querySelectorAll('.stats > div[title]')) if (FORKLAR[d.dataset.s || ((d.querySelector('b[id]') || {}).id)]) taTittel(d); if (viser && !viser.isConnected) skjul(); }, 700);
 
   // ---------- kassa: lapp når pengene endrer seg, og et lite blink i tallet ----------
   let forrige = null, sistLapp = 0; const KASSELAPP = { fort: 60, stor: 50000 };
   const kr = n => { const a = Math.abs(n); return (a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace('.', ',') + ' mill.' : Math.round(a).toLocaleString('nb-NO')) + ' kr'; };
-  setInterval(() => { const S = window.OppstartSpill && OppstartSpill.tilstand && OppstartSpill.tilstand(); if (!S || typeof S.penger !== 'number') { forrige = null; return; }
+  Takt.intervall(() => { const S = window.OppstartSpill && OppstartSpill.tilstand && OppstartSpill.tilstand(); if (!S || typeof S.penger !== 'number') { forrige = null; return; }
     const p = S.penger, b = $('sPenger'); if (forrige !== null && p !== forrige && b && b.getClientRects().length && Math.abs(p - forrige) >= 100) { const d = p - forrige, nå = performance.now();
       b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink');
       // (kritikerløkka r3, Jonas på telefon: «− 8 020 kr» og «− 6 262 kr» fløt fortsatt i hjørnet ved spoling) – når det går fort (fra 60×),

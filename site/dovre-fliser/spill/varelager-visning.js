@@ -87,7 +87,7 @@
   if (typeof KROKER !== 'undefined') KROKER.sim.push(dt => { try { steg(dt); } catch (e) { console.error(e); } });
   window.addEventListener('riksbrudd-spill', () => setTimeout(() => { if (leir()) last(); }, 300));
   window.addEventListener('pagehide', lagre);
-  setInterval(lagre, 5000);
+  Takt.intervall(lagre, 5000);
 
   // ---------- røverne tar bare det som ligger ute ----------
   // Spillet.Trussel.bytte(h) får det som ligger ute i stedet for hele lageret; det som tas, fjernes fra enhetene ute (grunn «stjålet»),

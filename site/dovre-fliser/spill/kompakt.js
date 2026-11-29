@@ -70,7 +70,7 @@ body.kort #leirmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + ${B}); 
   if (kilde) { kilde.title = 'Kilder – trykk for å vise alle'; kilde.addEventListener('click', () => kilde.classList.toggle('åpen')); }
 
   // navn i 3D tegnes ikke under knappene og kompasset øverst
-  setInterval(() => {
+  Takt.intervall(() => {
     const k = document.getElementById('kompass'), t = document.querySelector('.top');
     let y = t ? t.getBoundingClientRect().bottom : 0;
     if (k && k.classList.contains('på')) y = Math.max(y, k.getBoundingClientRect().bottom);
@@ -122,7 +122,7 @@ body.kort.tlfaktiv.tlfpanel #nestelapp{ display:none; }
       if (valgt && valgt.ombord) return `Trykk på kartet der ${valgt.ombord.navn} skal kjøre.`;
       return valgt ? `Trykk på kartet der ${valgt.navn} skal gå.` : 'Trykk på kartet for å velge mål.'; } catch (x) { return 'Trykk på kartet for å velge mål.'; } }
   let forrige = new Set(), sistTekst = '';
-  setInterval(() => { try {
+  Takt.intervall(() => { try {
     const B = document.body, på = aktiv() && B.classList.contains('kort');
     if (B.classList.contains('tlfaktiv') !== på) B.classList.toggle('tlfaktiv', på);
     if (window.Skjermlag) { for (const id of LØFT_TIL) if (Skjermlag.LØFT && !Skjermlag.LØFT.includes(id)) Skjermlag.LØFT.push(id); if (Skjermlag.SELV && !Skjermlag.SELV.includes('selskap')) Skjermlag.SELV.push('selskap'); }
@@ -174,6 +174,6 @@ body.kort.tlfaktiv.tlfpanel #nestelapp{ display:none; }
     const r = barn.map(c => c.getBoundingClientRect()), venstre = Math.min(...r.map(q => q.left)), høyre = Math.max(...r.map(q => q.right)), bunn = Math.max(...r.map(q => q.bottom)) + løftV;
     const ny = høyre > lr.left && venstre < lr.right && bunn > lr.top - REGLER.lappLuft ? Math.round(bunn - (lr.top - REGLER.lappLuft)) : 0;
     if (ny !== løftV) { løftV = ny; v.style.translate = ny ? `0 ${-ny}px` : ''; } }
-  setInterval(() => { try { varslerOverLapp(); } catch (x) { /* neste runde */ } }, REGLER.hver);
+  Takt.intervall(() => { try { varslerOverLapp(); } catch (x) { /* neste runde */ } }, REGLER.hver);
   Object.assign(window.Kompakt, { test: false, REGLER, ENE, stripe: () => stripe.classList.contains('på'), varslerLøft: () => løftV });
 })();

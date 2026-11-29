@@ -102,7 +102,7 @@
   bytt.onclick = () => velg((I.aktiv + 1) % I.våpen.length);
   rot.addEventListener('keydown', e => { if (!klar || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase();
     if (k === 'i' && (går() || åpen)) { åpne(!åpen); e.preventDefault(); } else if (går() && /^[1-4]$/.test(k)) { if (velg(+k - 1)) e.preventDefault(); } else if (k === 'escape' && åpen) åpne(false); });
-  setInterval(() => { const g = går(); sekkKnapp.hidden = !g; if (!g && åpen && !(typeof på3d !== 'undefined' && !på3d)) åpne(false); bytt.classList.toggle('på', g && VW < 900 && !(rot.KjorSpill && KjorSpill.fører())); if (åpen) vis(); }, 500);
+  Takt.intervall(() => { const g = går(); Takt.skjul(sekkKnapp, !g); if (!g && åpen && !(typeof på3d !== 'undefined' && !på3d)) åpne(false); bytt.classList.toggle('på', g && VW < 900 && !(rot.KjorSpill && KjorSpill.fører())); if (åpen) vis(); }, 500);
   // kjøp: våpen og pakker legges rett i sekken (så langt vekta rekker)
   function kjøp(id) { const V = VÅPEN[id], T = TING[id];
     if ((V && V.selges === false) || (T && T.del)) return logg('Det kan ikke kjøpes.');

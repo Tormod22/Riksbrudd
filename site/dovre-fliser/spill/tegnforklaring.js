@@ -94,6 +94,6 @@ body.kort #forklaring .lukk{ width:40px; height:40px; }
   leggInn();
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && åpen) vis(false); });
   // i 3D gjelder ikke kartmerkene: ruta lukkes (knappen skjules med CSS via body.på3d)
-  setInterval(() => { const tre = typeof på3d !== 'undefined' && på3d; if (document.body.classList.contains('på3d') !== tre) document.body.classList.toggle('på3d', tre); if (tre && åpen) vis(false); if (åpen && !P.isConnected) åpen = false; }, 500);
+  Takt.intervall(() => { const tre = typeof på3d !== 'undefined' && på3d; if (document.body.classList.contains('på3d') !== tre) document.body.classList.toggle('på3d', tre); if (tre && åpen) vis(false); if (åpen && !P.isConnected) åpen = false; }, 500);
   Object.assign(API, { vis, lukk: () => vis(false), erÅpen: () => åpen });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -145,7 +145,7 @@
   function sett(nivå, tone) { const K = nivå > 0 || LS.k ? lydKanal() : null; if (!K) return; const t = K.ac.currentTime; K.g.gain.setTargetAtTime(nivå, t, .25);
     if (tone) { K.o.frequency.setTargetAtTime(tone, t, .3); K.lp.frequency.setTargetAtTime(tone * 5, t, .3); } }
   // utenfor 3D eller i skjult fane: stille
-  setInterval(() => { if (LS.nivå > 0 && (typeof på3d === 'undefined' || !på3d || document.hidden || performance.now() / 1000 - (T.sistRamme || 0) > 4)) { LS.nivå = 0; sett(0, 0); } }, 500);
+  Takt.intervall(() => { if (LS.nivå > 0 && (typeof på3d === 'undefined' || !på3d || document.hidden || performance.now() / 1000 - (T.sistRamme || 0) > 4)) { LS.nivå = 0; sett(0, 0); } }, 500);
   if (typeof KROKER !== 'undefined') {
     KROKER.ramme3d.push(R => { try { ramme(R); } catch (e) { console.warn('maskinliv:', e.message); } });
     KROKER.ramme3d.push(R => { try { const nå = performance.now(); if (nå - LS.sist > 250) { LS.sist = nå; lyd(R, T.kilder); } } catch (e) { console.warn('maskinlyd:', e.message); } });

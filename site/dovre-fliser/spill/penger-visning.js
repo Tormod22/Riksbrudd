@@ -256,7 +256,7 @@
     // uten skog i nærheten letes det sjeldnere (hvert femte minutt)
     if (auto() && !leter && nå - sistLet > (S.ingenSkog ? 300 : P.REGLER.hogst.hverSek) * 1000) { sistLet = nå; finnHogst().catch(e => console.error(e)); }
   });
-  setInterval(lagre, 15000); rot.addEventListener('pagehide', lagre);
+  Takt.intervall(lagre, 15000); rot.addEventListener('pagehide', lagre);
 
   // HOGSTLAGET VELGER SELV: noen på «Hogst», ingen hogstfelt i gang → nærmeste skog innen 1,5 km. Gir jobben eller null.
   async function finnHogst(tvang) {

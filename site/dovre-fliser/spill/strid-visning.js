@@ -109,7 +109,7 @@ body.smal #stridpanel, body.kort #stridpanel{ left:0; right:0; top:auto; bottom:
     const ny = el('div'); ny.append(bygg(lag)); const html = ny.innerHTML + lag.navn; if (!tving && html === sist) return; sist = html; const topp = panel.scrollTop; panel.replaceChildren(...ny.childNodes); panel.scrollTop = topp; }
   function åpne(s) { lag = s; panel.classList.add('på'); sist = ''; vis(true); }
   function lukk() { panel.classList.remove('på'); lag = null; }
-  setInterval(() => vis(false), 1500);
+  Takt.intervall(() => vis(false), 1500);
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('på')) lukk(); });
   KROKER.lagKnapper.push((s, H) => { if (s.side !== 'blå' || s.karakter) return; H.appendChild(knapp('Stridsregler', panel.classList.contains('på') && lag === s, () => (panel.classList.contains('på') && lag === s ? lukk() : åpne(s)))); });
   KROKER.lagTekst.push(s => { if (s.karakter) return null; const r = regel(s); if (s.side !== 'blå') return 'bevæpning: ' + S.BEVÆPNING[r.bev].navn.toLowerCase();

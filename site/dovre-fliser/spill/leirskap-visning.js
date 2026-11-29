@@ -39,7 +39,7 @@
     // (lutens knapp for en hylle ved siden av skjules imens, så E ikke står på to knapper)
     document.body.classList.toggle('skapnær', !!her || !!(åpen && T.plass && S.les(T.plass())));
     if (!her) { knapp.classList.remove('på'); return; } const t = `Åpne ${bestemt(her.navn)}${grov() ? '' : ' (E)'}`; if (knapp.textContent !== t) knapp.textContent = t; knapp.classList.add('på'); }
-  setInterval(oppdater, 250);
+  Takt.intervall(oppdater, 250);
   knapp.addEventListener('click', e => { e.preventDefault(); const q = her || nærmeste(); if (q) { åpne(q.pid); oppdater(); } });
   // E: åpne skapet du står ved, eller lukk det som er åpent (i fangstfasen, før luten og andre taster)
   window.addEventListener('keydown', e => { if ((e.key !== 'e' && e.key !== 'E') || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;

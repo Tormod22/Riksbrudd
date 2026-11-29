@@ -191,7 +191,7 @@ body.nesteen #opplaering.ilapp{ display:none; }`;
   // MENYER = store paneler der ruta står som én linje nederst (og panelet får plass under linja: body.oppliten); DEKKER = paneler der
   // ruta viker helt på telefon – også mens «✓ Gjort» vises.
   const MENYER = ['leirmeny', 'folkmeny', 'tropppanel', 'krig', 'karakterark', 'sekk'], DEKKER = ['panel', 'stridpanel', 'byggvalg', 'ressursvalg'];
-  function skjul() { boks.classList.remove('på'); ring.classList.remove('på'); document.body.classList.remove('oppliten'); }
+  function skjul() { boks.classList.remove('på'); Takt.klasse(ring, 'på', false); document.body.classList.remove('oppliten'); }
   // RUNDE 10 (20. nov, brukerens iPhone liggende): opplæringslinja, hogstfelt-lappen og bunnmenyen lå oppå hverandre nederst. Nå står
   // bare én ting nederst: med en meny åpen på liggende telefon står linja øverst ved siden av menyen (body.oppved), og menyen går helt ned
   // til bunnmenyen. Er det ikke plass ved siden av (tropppanelet er bredt), viker linja. Lappene for hogst/riving og bygging (DEKKER) har
@@ -231,7 +231,7 @@ body.nesteen #opplaering.ilapp{ display:none; }`;
     const sett = (k, v) => boks.style.setProperty(k, v, 'important');
     sett('top', topp + 'px'); sett('bottom', 'auto'); sett('width', 'auto'); sett('max-width', Math.min(440, plass) + 'px');
     if (høyre) { sett('left', Math.round(r.right + 8) + 'px'); sett('right', 'auto'); } else { sett('left', 'auto'); sett('right', Math.round(W - r.left + 8) + 'px'); }
-    b.classList.add('oppved'); b.classList.remove('oppliten'); }
+    Takt.klasse(b, 'oppved', true); Takt.klasse(b, 'oppliten', false); }
   function kjørInn() {
     const klar = !!leirNøkkel() && (!navigator.webdriver || API.test === true) && !av, st = $('oppstart'), start = st && st.classList.contains('på'), kort = ($('hendelse') && synlig($('hendelse'))) || ($('hjelp') && synlig($('hjelp'))) || (document.body.classList.contains('kort') && ['morgenkort', 'samfunnkort', 'personkort'].some(id => $(id) && $(id).classList.contains('på') && synlig($(id))));
     if (!klar || start) { skjul(); return; }
@@ -260,12 +260,12 @@ body.nesteen #opplaering.ilapp{ display:none; }`;
     if (gjortKø.length) { const nå = performance.now(); if (!gjortTil) gjortTil = nå + VIS_GJORT;
       if (nå >= gjortTil) { gjortKø.shift(); gjortTil = gjortKø.length ? nå + VIS_GJORT : 0; }
       if (gjortKø.length && !document.body.classList.contains('gaar')) { const g = STEG.find(x => x.id === gjortKø[0]); if (g) { if (dekker) { skjul(); return; }
-        foldetNå = sammen || (angrep && !oppeAngrep) || (liggTlf() && !åpnetLigg); tegn(null, null, g); boks.classList.add('på'); ring.classList.remove('på'); liten(tlf && meny); return; } } }
+        foldetNå = sammen || (angrep && !oppeAngrep) || (liggTlf() && !åpnetLigg); tegn(null, null, g); Takt.klasse(boks, 'på', true); Takt.klasse(ring, 'på', false); liten(tlf && meny); return; } } }
     const s = Opplaering.neste(T);
     if (!s) { if (T.slutt) { skjul(); return; }
       // «Opplæringen er ferdig» lukker seg selv etter en stund (den ble stående under «Mer»)
       if (!ferdigFra) ferdigFra = performance.now(); if (performance.now() - ferdigFra > FERDIG_LUKK) { T.slutt = true; lagre(); skjul(); return; }
-      foldetNå = sammen; tegn(null, 'Opplæringen er ferdig'); boks.classList.add('på'); ring.classList.remove('på'); liten(tlf && meny); return; }
+      foldetNå = sammen; tegn(null, 'Opplæringen er ferdig'); Takt.klasse(boks, 'på', true); Takt.klasse(ring, 'på', false); liten(tlf && meny); return; }
     ferdigFra = 0;
     // mens du går (eller sitter i et kjøretøy) er menyene borte: da venter opplæringen til du er tilbake
     if (document.body.classList.contains('gaar') || document.body.classList.contains('ikontrollrom') || document.body.classList.contains('ikamera')) { skjul(); return; }
@@ -277,15 +277,15 @@ body.nesteen #opplaering.ilapp{ display:none; }`;
     if (åpnetLigg && åpnetLigg !== s.id) åpnetLigg = null;
     const lengeNå = Opplaering.lenge(stegFra, nå);
     foldetNå = !(utvidet === s.id && iLapp()) && (sammen || utsatt === s.id || lengeNå || (angrep && !oppeAngrep) || (liggTlf() && åpnetLigg !== s.id));
-    tegn(s); boks.classList.add('på'); liten(tlf && meny);
+    tegn(s); Takt.klasse(boks, 'på', true); liten(tlf && meny);
     const m = pekPå(s), inni = e => { const p = e && e.closest && e.closest('#leirmeny, #folkmeny, #tropppanel'); if (!p) return true; const a = e.getBoundingClientRect(), b = p.getBoundingClientRect(); return a.bottom > b.top + 4 && a.top < b.bottom - 4; };
     // (runde 8) ringen tegnes ikke rundt noe som er rullet ut av menyen (den sto over bunnmenyen)
     // RUNDE 12: ringen lyste rundt Tropper i flere spilldøgn mens steget var lagt sammen – den står ikke når steget er utsatt, har stått lenge
     // eller du har lagt opplæringen sammen selv (den korte linja liggende viser den fortsatt)
-    if (m && synlig(m) && inni(m) && !sammen && utsatt !== s.id && !lengeNå) { const r = m.getBoundingClientRect(); ring.style.left = r.left - 4 + 'px'; ring.style.top = r.top - 4 + 'px'; ring.style.width = r.width + 8 + 'px'; ring.style.height = r.height + 8 + 'px'; ring.classList.add('på'); } else ring.classList.remove('på'); }
+    if (m && synlig(m) && inni(m) && !sammen && utsatt !== s.id && !lengeNå) { const r = m.getBoundingClientRect(); ring.style.left = r.left - 4 + 'px'; ring.style.top = r.top - 4 + 'px'; ring.style.width = r.width + 8 + 'px'; ring.style.height = r.height + 8 + 'px'; Takt.klasse(ring, 'på', true); } else Takt.klasse(ring, 'på', false); }
   // (runde 13) et steg sjekkes straks etter et trykk (troppen er laget, noen er satt på Vakt …), ikke bare hvert 0,4 s
   document.addEventListener('click', () => setTimeout(kjør, 60));
-  setInterval(kjør, 400); window.addEventListener('riksbrudd-spill', () => { last(); setTimeout(kjør, 600); }); window.addEventListener('resize', kjør);
+  Takt.intervall(kjør, 400); window.addEventListener('riksbrudd-spill', () => { last(); setTimeout(kjør, 600); }); window.addEventListener('resize', kjør);
   // Leir-menyen, fanen Mål: slå opplæringen av og på, eller ta den en gang til
   (rot.LEIR_MENY = rot.LEIR_MENY || []).push((hode, { el, knapp }) => { hode.appendChild(el('h3', { 'data-fane': 'mål' }, 'Opplæring'));
     const ferdig = Opplaering.ferdig(T), tekst = av ? 'Opplæringen er slått av.' : ferdig ? 'Opplæringen er ferdig.' : `Steg ${Opplaering.nr(T)} av ${STEG.length}: ${Opplaering.neste(T).tittel}.`;

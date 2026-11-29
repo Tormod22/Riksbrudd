@@ -97,7 +97,7 @@ body.minikart3d:not(.kort) #kilde{ right:280px; }`;
     document.body.classList.toggle('kompass3d', på.kompass && i3d && !iRom); document.body.classList.toggle('minikart3d', på.minikart && i3d && !iRom);
   }
   for (const n in knapper) knapper[n].sett();
-  setInterval(synk, 300);
+  Takt.intervall(synk, 300);
   // statuslinja øverst kan bli høyere når knapper kommer til (f.eks. «Gå» i 3D): hold --topp riktig, så loggen og menyene ikke havner under den
   const topp = document.querySelector('.top');
   if (topp && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--topp', topp.getBoundingClientRect().bottom + 'px')).observe(topp);

@@ -280,7 +280,7 @@
     return true; }
   window.addEventListener('riksbrudd-spill', () => setTimeout(() => { if (på()) les(); }, 2700));
   window.addEventListener('pagehide', () => lagre());
-  setInterval(() => { if (auto()) lagre(); }, 20000);
+  Takt.intervall(() => { if (auto()) lagre(); }, 20000);
 
   Object.assign(api, { S: () => S, meldinger: MELD, sett: d => { S = ny(); if (d && d.sider) for (const sd of SIDER) if (d.sider[sd]) Object.assign(S.sider[sd], d.sider[sd]); }, nullstill: () => { S = ny(); VAKT.clear(); }, tak, inntekt, time, døgn, velgVei, sabotér, reparer, tarTilbud, kontrakter, byDøgn, styr, partnerTekst, veiLinje, lagre, les, NØKKEL,
     vei: side => S.sider[side] ? S.sider[side].vei : null, settVei: (side, v) => { if (S.sider[side] && RV.VEIER.includes(v)) S.sider[side].vei = v; } });

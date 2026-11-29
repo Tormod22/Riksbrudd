@@ -133,7 +133,7 @@ body.spill.minivik #mini2d, body.spill.minivik #minikart{ visibility:hidden; } b
       if (tempo !== p.satt) return;
       if (p.spoler && rot.FlytSpill && FlytSpill.spol) FlytSpill.spol(); else if (p.fra && $(p.fra)) $(p.fra).click(); } }
   Paneler.lesepause = () => lesePause;
-  setInterval(lesepause, 250);
-  setInterval(sjekk, 120);
+  Takt.intervall(lesepause, 250);
+  Takt.intervall(sjekk, 120);
   Paneler.sjekk = sjekk; Paneler.åpne = () => ALLE.filter(vises); Paneler.lukk = lukk; Paneler.NYE = NYE; Paneler.vik = vik;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -556,7 +556,7 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
       { const lm = document.getElementById('leirmeny'), lk = document.getElementById('leirknapp'); if (lm && lk && lm.classList.contains('på')) lk.click(); }
       melding = ''; tegn(true); }
   }
-  setInterval(() => { if (åpen && performance.now() - sistTegn > 900) tegn(false); }, 1000);
+  Takt.intervall(() => { if (åpen && performance.now() - sistTegn > 900) tegn(false); }, 1000);
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && åpen) vis(false); });
 
   // ---------- kartet: stedene i kontraktene ----------
@@ -661,7 +661,7 @@ body.kort #nestelapp small{ display:none; }
     const bunn = Math.round(window.innerHeight - topp + 6) + 'px'; if (lappEl.style.bottom !== bunn) lappEl.style.bottom = bunn;
   }
   // tråden sjekkes også her (steget i KROKER.sim går bare hvert spillminutt – ett minutt ekte tid på 1×), så lappen svarer straks
-  setInterval(() => { try { if (klar && !gjest() && !document.hidden) tråd(); plasserLapp(); } catch (e) { /* neste runde */ } }, 500);
+  Takt.intervall(() => { try { if (klar && !gjest() && !document.hidden) tråd(); plasserLapp(); } catch (e) { /* neste runde */ } }, 500);
 
   // ---------- R18-A: krigskartet viser kontraktene ved tettstedet ----------
   { const KT = window.KRIG_TILLEGG = window.KRIG_TILLEGG || {}; (KT.by = KT.by || []).push((by, eier) => {

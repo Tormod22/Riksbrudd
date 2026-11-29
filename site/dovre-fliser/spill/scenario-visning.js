@@ -57,7 +57,7 @@
     if (performance.now() - radioSagt > 1500) { radioSagt = performance.now(); logg(`${s.navn} er over ${R.radioKm} km fra leiren og hører deg ikke (utfordringen «Ingen radio»). Laget gjør ferdig ordren det har.`); } return false; });
   KROKER.lagTekst.push(s => { if (!window.SPILLREGLER.har('ingenRadio') || s.side !== 'blå' || s.karakter) return null; const S = spill(); return S && S.leir && Math.hypot(s.x - S.leir.x, s.y - S.leir.y) > R.radioKm * 1000 ? 'uten kontakt (ingen radio)' : null; });
   // utfordringen «Evig vinter»: årstiden holdes på vinter
-  setInterval(() => { if (!klar || !window.SPILLREGLER.har('evigVinter') || !window.VaerSpill || !window.Vaer) return; if (VaerSpill.S.årstid !== 'vinter') { Vaer.settÅrstid(VaerSpill.S, 'vinter', tid); VaerSpill.oppdater(); } }, 3000);
+  Takt.intervall(() => { if (!klar || !window.SPILLREGLER.har('evigVinter') || !window.VaerSpill || !window.Vaer) return; if (VaerSpill.S.årstid !== 'vinter') { Vaer.settÅrstid(VaerSpill.S, 'vinter', tid); VaerSpill.oppdater(); } }, 3000);
   // utfordringen «Ingen kjøp»: kjøp av materialer, diesel og mat avvises (reglene pakkes inn her; byggene koster fortsatt penger)
   const nekt = () => ({ feil: 'Utfordringen «Ingen kjøp»: dette kan ikke kjøpes. Hogg, riv, let i hus eller dyrk selv.' });
   function pakkInn(obj, navn) { if (!obj || typeof obj[navn] !== 'function' || obj[navn].spillform) return; const f = obj[navn]; obj[navn] = function (...a) { return window.SPILLREGLER.har('ingenKjøp') ? nekt() : f.apply(this, a); }; obj[navn].spillform = true; }
@@ -93,7 +93,7 @@ body.etterspill #kommando, body.etterspill #panel, body.etterspill #logg, body.e
   // (runde 12) body.formkortpå: krigspanelet og de andre panelene legges under det mørke sløret mens kortet står (d4-modal-13.png)
   const kortAv = () => { kort.classList.remove('på'); document.body.classList.remove('formkortpå'); };
   // det samme for krigskortene («Området er ditt», spill/strategi-visning.js)
-  setInterval(() => { const k2 = document.getElementById('krigkort'), på = kort.classList.contains('på') || !!(k2 && k2.classList.contains('på')); if (document.body.classList.contains('formkortpå') !== på) document.body.classList.toggle('formkortpå', på); }, 300);
+  Takt.intervall(() => { const k2 = document.getElementById('krigkort'), på = kort.classList.contains('på') || !!(k2 && k2.classList.contains('på')); if (document.body.classList.contains('formkortpå') !== på) document.body.classList.toggle('formkortpå', på); }, 300);
   function visKort(tittel, tekst, valg, ekstra) {
     const d = el('div', {}, el('h2', {}, tittel), el('p', {}, tekst)); if (ekstra) d.append(ekstra);
     const kn = el('div', { klasse: 'valg' }); d.append(kn);

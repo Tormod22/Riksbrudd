@@ -54,7 +54,7 @@
   function lagre() { if (!T || !leirId || speil()) return; try { const t = JSON.stringify({ leir: leirId, t: TL.tilJSON(T) }); if (t !== sistLagret) { localStorage.setItem(NØKKEL, t); sistLagret = t; } } catch (e) { /* privat vindu */ } }
   const sikre = () => { const L = leir(); if (L !== Lnå) last(); return !!(T && L); };
   window.addEventListener('riksbrudd-spill', () => setTimeout(() => { last(); vis(); }, 0));
-  window.addEventListener('pagehide', lagre); setInterval(lagre, 5000);
+  window.addEventListener('pagehide', lagre); Takt.intervall(lagre, 5000);
 
   // plassene nå (kjøl og frys virker bare med strøm)
   function plasser() { const L = leir(); if (!L) return []; const S = window.LeirSpill && LeirSpill.siste ? LeirSpill.siste() : null, M = S && S.mangler;
@@ -221,7 +221,7 @@ body.kort #tingpanel{ left:6px; right:6px; width:auto; top:auto; bottom:calc(6px
   function vis(tving) { if (!åpen) return; if (!sikre()) { listeEl.innerHTML = '<p class="tom">Ingen leir ennå.</p>'; return; }
     if (!tving && window.pekerNede && pekerNede(panel)) return; const h = html(); if (h === sistHtml && !tving) return; if (h !== sistHtml) { sistHtml = h; listeEl.innerHTML = h; } }
   function åpne(v, plass) { åpen = !!v && sikre(); if (plass !== undefined) { valgtPlass = plass; valgtTing = null; } panel.classList.toggle('på', åpen); sistHtml = ''; if (åpen) { if (document.pointerLockElement) document.exitPointerLock(); vis(true); } }
-  setInterval(() => { if (åpen) vis(); }, 1000);
+  Takt.intervall(() => { if (åpen) vis(); }, 1000);
 
   // ---------- Leir-menyen, fanen Lager ----------
   (window.LEIR_MENY = window.LEIR_MENY || []).push((hode, { el, knapp }) => { if (!sikre()) return; const P = plasser(), n = T.s.reduce((s, q) => s + q.n, 0), snart = TL.snartUt(T, P, 3);

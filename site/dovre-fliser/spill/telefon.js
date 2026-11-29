@@ -221,13 +221,13 @@ html, body{ touch-action:pan-x pan-y; } body.kort :is(#leirmeny, #folkmeny, #tro
     // stående: panelet går nesten over hele bredden -> laget over panelet; liggende: panelet står til venstre -> laget til høyre for det
     if (r.width > W * .6) kam.y = s.y - (H / 2 - (topp + r.top) / 2) * kam.m; else kam.x = s.x - ((r.right + W) / 2 - W / 2) * kam.m;
     if (typeof skitten !== 'undefined') skitten = true; }
-  setInterval(() => { if (document.body.classList.contains('kort')) seLag(); }, 250);
+  Takt.intervall(() => { if (document.body.classList.contains('kort')) seLag(); }, 250);
   // RUNDE 12 (kritiker E: «tastaturhint på telefon», f.eks. «… (Tab)», «Gå ut (F)»): på berøringsskjerm tas en tastetekst i parentes på
   // slutten av knappeteksten bort (bare den siste tekstbiten i knappen endres). Bare for spilleren – kontrollskriptet trykker etter teksten.
   const TAST = /\s*\((?:Tab|Esc|Enter|Shift|Mellomrom|Ctrl\+\w|F\d{0,2}|[A-ZÆØÅ])\)\s*$/;
   function utenTaster() { if (navigator.webdriver && !(window.Telefon && Telefon.test === true)) return; if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return;
     for (const b of document.querySelectorAll('button')) { const t = b.lastChild; if (!t || t.nodeType !== 3 || !TAST.test(t.nodeValue)) continue; t.nodeValue = t.nodeValue.replace(TAST, ''); } }
-  setInterval(utenTaster, 1500);
-  setInterval(pass, 350); window.addEventListener('resize', pass); pass();
+  Takt.intervall(utenTaster, 1500);
+  Takt.intervall(pass, 350); window.addEventListener('resize', pass); pass();
   window.Telefon = { pass, seLag, test: false, SIDE, mkomVed, iBanner, utenTaster, TAST, ligg: () => document.body.classList.contains('kort') && window.innerWidth > window.innerHeight * 1.2 };
 })();

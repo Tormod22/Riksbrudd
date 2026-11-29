@@ -77,6 +77,6 @@
     // et nytt spill: si hvor en begynner (ikke i testene, der loggen leses)
     if (!ferdige.size && !navigator.webdriver) setTimeout(() => logg('Tips: åpne «Leir» – øverst står neste mål, og fanen «Mål» viser hele lista.'), 1500); }
   window.addEventListener('riksbrudd-spill', () => setTimeout(start, 0));
-  setInterval(() => { if (klar && !document.hidden) { sjekk(false); visTeller(); } }, 2000);
+  Takt.intervall(() => { if (klar && !document.hidden) { sjekk(false); visTeller(); } }, 2000);
   window.MaalSpill = { sjekk, bilde, kort, ferdige: () => ferdige, stilling: () => Maal.stilling(ferdige), start, nullstill: () => { ferdige = new Set(); lagre(); } };
 })();

@@ -30,6 +30,6 @@ body.kort .knapper button[data-kn]{ font-size:0; padding:0 6px; } body.kort .kna
   document.addEventListener('click', e => { const k = $('karakterknapp'); if (!k) return; if (e.target === k || k.contains(e.target)) { if (meny.classList.contains('på')) { lukk(); e.stopImmediatePropagation(); e.preventDefault(); return; }
       if (fins('sekkknapp') || fins('tredjeknapp')) { e.stopImmediatePropagation(); e.preventDefault(); åpne(); } return; } if (!meny.contains(e.target)) lukk(); }, true);
   window.addEventListener('keydown', e => { if (e.key === 'Escape') lukk(); });
-  merk(); setInterval(merk, 1500);
+  merk(); Takt.intervall(merk, 1500);
   window.Knapper = { merk, åpen: () => meny.classList.contains('på'), lukk, IKON: Object.keys(IKON) };
 })();

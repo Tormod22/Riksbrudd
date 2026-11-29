@@ -100,7 +100,7 @@
     else { GITT.set(info.i | 0, t); if (!VENT.has(info.i | 0)) VENT.set(info.i | 0, { info: Object.assign({}, info), t0: performance.now() }); }
   };
   // hvert sekund: byggene som fikk et foreløpig svar, prøves igjen. Blir det endelige svaret et annet, tegnes plantegningen på nytt.
-  setInterval(() => {
+  Takt.intervall(() => {
     for (const [i, v] of VENT) {
       if (performance.now() - v.t0 > 180000) { VENT.delete(i); continue; }
       const o = fastOmg(v.info); if (!o) continue;

@@ -257,7 +257,7 @@
     // torden langt unna i 2D når været har torden
     if (!i3d && (V.torden || 0) > .2 && nå > tordenNeste) { if (tordenNeste) hør('torden'); tordenNeste = nå + 25 + Math.random() * 50; }
   }
-  setInterval(steg, 250);
+  Takt.intervall(steg, 250);
 
   // ---------- ☰ «Kartlyd» og «Meldingslyd» (meny.js sorterer dem inn under «Bilde og lyd», rett etter «Lyd») ----------
   const knapper = {};

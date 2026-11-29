@@ -169,7 +169,7 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     const u = O.fraJSON(JSON.stringify(d.utkast)); if (!u) return null; u.ferdig = false; u.leir = null; u.karakter.valgt = d.utkast.karakter.valgt || {};
     if (d.utkast.regler) u.regler = d.utkast.regler; return { steg: [1, 2, 3].includes(d.steg) ? d.steg : 1, utkast: u, velger: !!d.velger, kart: Array.isArray(d.kart) && d.kart.length === 3 && d.kart.every(Number.isFinite) && d.kart[2] > 0 ? d.kart : null }; } catch (e) { return null; } }
   const glemUtkast = () => { sistUtkast = ''; try { localStorage.removeItem(UTKAST); } catch (e) { /* ingen lagring */ } };
-  setInterval(() => { if (bak.classList.contains('på') || velger) lagreUtkast(); }, 1000);
+  Takt.intervall(() => { if (bak.classList.contains('på') || velger) lagreUtkast(); }, 1000);
   // Kameraet mens du velger (bare for vanlige spillere og når OppstartSpill.test er satt): spillområdet fyller skjermen.
   // dekk = true: hele skjermen er området (bakgrunnen bak startskjermen – før så man Agder bak steg 3 på /rogaland);
   // ellers hele området synlig, men på høy, smal skjerm (telefon) fyller det høyden – før var over halve skjermen tom og mørk.

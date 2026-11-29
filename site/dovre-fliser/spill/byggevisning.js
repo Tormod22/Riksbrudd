@@ -69,7 +69,7 @@
   // på små skjermer tar loggen og banneret mye plass: loggen skjules mens du bygger, og knappene i banneret er mindre
   { const css = document.createElement('style'); css.textContent = 'body.bygger2d.kort #logg{ display:none; } body.bygger2d.kort #byggvalg button{ padding:5px 9px; font-size:14px; min-height:36px; }'; document.head.appendChild(css); }
   // Overgangen til bygging. I de automatiske testene flyttes ikke kameraet av seg selv; vakten slår det på med test-bryteren.
-  setInterval(() => { const nå = på(); if (nå !== forrige) { forrige = nå; document.body.classList.toggle('bygger2d', nå); skitten = true; if (nå && (!navigator.webdriver || api.test)) gåInn(); }
+  Takt.intervall(() => { const nå = på(); if (nå !== forrige) { forrige = nå; document.body.classList.toggle('bygger2d', nå); skitten = true; if (nå && (!navigator.webdriver || api.test)) gåInn(); }
     if (nå && !pekerNede && (!navigator.webdriver || api.test)) visSkisse(); }, 150);
 
   // MED MUS: skissen følger pekeren til første trykk setter den fast (da ser du omrisset og om plassen er lovlig før du trykker).

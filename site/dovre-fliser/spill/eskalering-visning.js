@@ -250,7 +250,7 @@
   window.addEventListener('riksbrudd-spill', () => setTimeout(() => { if (på()) les(); }, 2500));
   window.addEventListener('pagehide', () => lagre(true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) lagre(true); });
-  setInterval(() => { if (auto()) lagre(); }, 15000);
+  Takt.intervall(() => { if (auto()) lagre(); }, 15000);
 
   Object.assign(api, { S: () => S, nullstill: () => { S = ny(); }, planlegg, oppdater, rute, økonomi, byer, fri, pakk, les, lagre, grad: g, fredSlutt });
 })();

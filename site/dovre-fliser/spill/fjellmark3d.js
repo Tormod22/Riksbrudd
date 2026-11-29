@@ -127,7 +127,7 @@
     senter = [c.x, c.y]; try { fordel(R); } catch (e) { console.warn('fjellmark:', e); }
   });
   // 3D slått av: alt bort (lages på nytt neste gang)
-  setInterval(() => { const R = r3(); if (M && R && typeof på3d !== 'undefined' && !på3d) bort(R); }, 500);
+  Takt.intervall(() => { const R = r3(); if (M && R && typeof på3d !== 'undefined' && !på3d) bort(R); }, 500);
   rot.Fjellmark.bort = () => { const R = r3(); if (R) bort(R); };
   rot.Fjellmark.antall = () => (M ? Object.fromEntries(Object.entries(M).map(([s, m]) => [s, m.visible ? m.count : 0])) : null);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

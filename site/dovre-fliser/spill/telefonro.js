@@ -70,7 +70,7 @@
     const P = document.getElementById('panel'); if (P && P.classList.contains('på') && P.getClientRects().length) { const r = P.getBoundingClientRect(); if (r.right - r.left > VW * .6) { const f = friFelt(VH, F.y0, r); if (f && f.y1 - f.y0 >= REGLER.minFri) F = { y0: Math.max(F.y0, f.y0), y1: Math.min(F.y1, f.y1) }; } }
     if (påSkjerm(q, F) && påSkjerm(s, F)) return null;
     const k = passInn(s, q, VW, F, kam.m); kam.x = k.x; kam.m = k.m; kam.y = k.y + (k.midtY - VH / 2) * k.m; skitten = true; api.sist = { marsj: q }; return q; };
-  setInterval(() => { try {
+  Takt.intervall(() => { try {
     const m = typeof modus !== 'undefined' ? modus : null, v = typeof valgt !== 'undefined' ? valgt : null, n = m === 'marsj' && v ? v : null;
     if (n && n !== forrige && på() && n.side === 'blå' && !(typeof på3d !== 'undefined' && på3d)) api.visMarsj(n);
     forrige = n; } catch (x) { /* neste runde */ } }, 150);
@@ -83,7 +83,7 @@
       const d = Math.hypot(p[0] - O.leir.x, p[1] - O.leir.y); if (d >= api.STEDER.min && d <= api.STEDER.maks) { ut.push([d, n]); sett.add(n); } }
     return ut.sort((a, b) => a[0] - b[0]).slice(0, api.STEDER.antall).map(q => q[1]); }
   let stedNøkkel = '';
-  setInterval(() => { try { if (!window.Samfunn) return; const O = window.OppstartSpill && OppstartSpill.tilstand(), k = O && O.leir ? Math.round(O.leir.x) + ',' + Math.round(O.leir.y) + ':' + (typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted ? INFRA.tettsted.length : 0) : '';
+  Takt.intervall(() => { try { if (!window.Samfunn) return; const O = window.OppstartSpill && OppstartSpill.tilstand(), k = O && O.leir ? Math.round(O.leir.x) + ',' + Math.round(O.leir.y) + ':' + (typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted ? INFRA.tettsted.length : 0) : '';
     if (k === stedNøkkel) return; stedNøkkel = k; const L = nærSteder(); Samfunn.nærSteder = L && L.length >= 3 ? L : null; } catch (x) { /* neste runde */ } }, 4000);
   api.nærSteder = nærSteder;
 

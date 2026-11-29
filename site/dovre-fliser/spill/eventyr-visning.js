@@ -188,7 +188,7 @@ body.smal #evpanel, body.kort #evpanel{ left:0; right:0; top:auto; bottom:0; tra
     const K = helse(); sover = { start: typeof tid !== 'undefined' ? tid : 0, ekte: performance.now(), fart: tempo, hp: K ? K.hp : 100, angrep: !!(rot.SpilletSpill && SpilletSpill.T && SpilletSpill.T() && SpilletSpill.T().aktiv), ute: ute || null, i2d: !!i2d };
     sov.textContent = 'Du sover …'; sov.classList.add('på'); settFart(600); return true; }
   // hver kvarte sekund mens du sover: ferdig, eller vekket
-  setInterval(() => { if (!sover || sover.straks) return; const K = helse(), sovet = ((typeof tid !== 'undefined' ? tid : 0) - sover.start) / TIME, andel = Math.min(1, sovet / R.tilflukt.sovTimer);
+  Takt.intervall(() => { if (!sover || sover.straks) return; const K = helse(), sovet = ((typeof tid !== 'undefined' ? tid : 0) - sover.start) / TIME, andel = Math.min(1, sovet / R.tilflukt.sovTimer);
     sov.textContent = `Du sover … ${tall(sovet)} av ${R.tilflukt.sovTimer} timer (trykk for å våkne)`;
     const angrep = !!(rot.SpilletSpill && SpilletSpill.T && SpilletSpill.T() && SpilletSpill.T().aktiv);
     if (andel >= 1) våkn(1, ''); else if (K && K.hp < sover.hp - 1) våkn(andel, 'du blir skadet!'); else if (fare()) våkn(andel, 'fiender i nærheten!'); else if (angrep && !sover.angrep) våkn(andel, 'leiren er under angrep!');
@@ -329,7 +329,7 @@ body.smal #evpanel, body.kort #evpanel{ left:0; right:0; top:auto; bottom:0; tra
     if (auto()) historieSteg();
     const ms = performance.now(); if (ms - sistLagret > 15000) { sistLagret = ms; lagre(); } if (slørEndret && ms - slørLagret > 30000) { slørLagret = ms; lagreSlør(); }
     oppdater(); }
-  setInterval(takt, 1000);
+  Takt.intervall(takt, 1000);
   rot.addEventListener('pagehide', () => { if (klar) { lagre(); if (slørEndret) lagreSlør(); } });
 
   // ---------- knapperaden når du går ----------

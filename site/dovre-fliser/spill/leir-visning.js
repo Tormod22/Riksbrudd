@@ -433,7 +433,7 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
   const hellingTekst = p => typeof på3d !== 'undefined' && på3d ? 'I 2D-kartet ser du hvor det er flatt nok (grønt) og for bratt (rødt).'
     : kam.m <= HellingVis.REGLER.maksM ? `Bakken for ${LB.BYGG[p.type].navn.toLowerCase()}: grønt = flatt, gult = skrått (${LB.følgerBakken && LB.følgerBakken(p.type) ? 'følger bakken, ingen grunnmur' : 'grunnmur'}), rødt = for bratt.` : 'Zoom inn for å se i kartet hvor det er flatt nok.';
   // (21. nov) teksten om fargene følger zoomen: zoomer du inn etter at banneret kom, byttes «Zoom inn …» ut med forklaringen av fargene
-  setInterval(() => { const h = banner.classList.contains('på') && banner.querySelector('.hellingtekst'), p = plassering; if (!h || !p || !p.type || !LB.BYGG[p.type]) return;
+  Takt.intervall(() => { const h = banner.classList.contains('på') && banner.querySelector('.hellingtekst'), p = plassering; if (!h || !p || !p.type || !LB.BYGG[p.type]) return;
     const t = hellingTekst(p); if (h.textContent !== t) h.textContent = t;
     // (R3-løkka, pakke «økonomi»: bålplassen ble tilbudt for 75 000 kr og bestilt for 72 000 – hogsten la inn tre mens banneret sto) prisen følger lageret
     if (!p.mal && !p.flytt && p.mat && !p.feil && !banner.querySelector('#byggja') && !(window.pekerNede && pekerNede(banner)) && matPris(p.mat) !== p.matPris) prøv(); }, 400);
@@ -962,7 +962,7 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
   function bygg3dPåNytt(nytt) { const R = r3(); if (!R || !R.ut || !window.THREE) return; lagLeir3d(R.ut, R); if (nytt) ryddTrær(R); }
   // byggene vokser mens de bygges (oppdateres hvert sekund)
   // (runde 8) byggeplassene lages på nytt når de er kommet et trinn (5 %) lenger
-  setInterval(() => { const R = r3(); if (!R || !L) return; for (const m of mesh) { const b = L.bygg.find(q => q.id === m.userData.id); if (!b || !(b.igjen > 0) || LB.BYGG[b.type].veg || m.userData.grunnmur) continue;
+  Takt.intervall(() => { const R = r3(); if (!R || !L) return; for (const m of mesh) { const b = L.bygg.find(q => q.id === m.userData.id); if (!b || !(b.igjen > 0) || LB.BYGG[b.type].veg || m.userData.grunnmur) continue;
     if (m.userData.byggeplass === undefined) { m.scale.z = Math.max(.08, LB.framdrift(b)) * (1 + ((b.nivå || 1) - 1) * .08); continue; }
     const p = LB.framdrift(b), n = window.Byggeplass.nøkkel(p); if (n === m.userData.byggeplass) continue;
     const k = 1 + ((b.nivå || 1) - 1) * .08, g0 = modell(b); if (!g0) continue; g0.computeBoundingBox(); const H = g0.boundingBox.max.z; g0.dispose();

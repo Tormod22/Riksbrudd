@@ -43,10 +43,10 @@
     vk.append(kn('×', skjulVarsel, 'x'), tittel, tekst, rad); vk.classList.add('på'); vkTid = performance.now(); vk.dataset.kam = String(c ? c.id : k.kam);
   }
   function skjulVarsel() { vk.classList.remove('på'); }
-  setInterval(() => { if (vk.classList.contains('på') && performance.now() - vkTid > 45000) skjulVarsel(); }, 2000);
+  Takt.intervall(() => { if (vk.classList.contains('på') && performance.now() - vkTid > 45000) skjulVarsel(); }, 2000);
   // uten folk på overvåking blir klippene liggende: si fra én gang i blant
   let sistMast = 0;
-  setInterval(() => { if (!klar || !auto()) return; const v = KV.venter(K); if (v >= 3 && tempo() <= 0 && performance.now() - sistMast > 240000) { sistMast = performance.now(); logg(`${v} klipp fra kameraene er ikke sett gjennom. ${rom() ? 'Sett noen på «overvåking» i Folk.' : 'Du trenger et kontrollrom som virker, og folk på «overvåking».'}`); } }, 5000);
+  Takt.intervall(() => { if (!klar || !auto()) return; const v = KV.venter(K); if (v >= 3 && tempo() <= 0 && performance.now() - sistMast > 240000) { sistMast = performance.now(); logg(`${v} klipp fra kameraene er ikke sett gjennom. ${rom() ? 'Sett noen på «overvåking» i Folk.' : 'Du trenger et kontrollrom som virker, og folk på «overvåking».'}`); } }, 5000);
   // ---------- kartet: merke der folk ble sett, og sporene ----------
   KROKER.tegn.push((g, vx0, vy1) => { if (!klar) return; const m = kam.m, sx = X => (X - vx0) / m, sy = Y => (vy1 - Y) / m, nå = performance.now(); merker = merker.filter(q => q.til > nå);
     g.save();
@@ -76,7 +76,7 @@
   function kam2d(c) { if (window.kartTil) kartTil(c.x, c.y, 1.2); skitten = true; }
   function ut() { if (!inne) return; inne = null; document.body.classList.remove('ikamera'); if (window.Gange) { Gange.settFører(null); Gange.stopp(); } if (window.Filtre && api.filterFør === 'ingen' && Filtre.valgt() === 'vhs') Filtre.velg('ingen'); }
   window.addEventListener('keydown', e => { if (inne && (e.key === 'Escape' || e.key === 'f' || e.key === 'F')) { e.stopPropagation(); ut(); } }, true);
-  setInterval(() => { if (inne && !(r3() && R3.fot)) ut(); }, 500);
+  Takt.intervall(() => { if (inne && !(r3() && R3.fot)) ut(); }, 500);
   const css = document.createElement('style');
   css.textContent = `#kamlapp{ position:fixed; left:50%; transform:translateX(-50%); top:calc(var(--topp,48px) + 46px); z-index:9; display:none; padding:6px 12px; background:rgba(12,10,8,.78); border:1px solid #8a7440; border-radius:3px; color:#e7dcc3; font-size:14px; text-align:center; letter-spacing:.03em; }
 #kamut{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(22px + env(safe-area-inset-bottom,0px)); z-index:9; display:none; }

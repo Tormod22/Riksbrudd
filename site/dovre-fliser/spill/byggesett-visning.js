@@ -658,7 +658,7 @@ body.kort #byggesett .tekst{ font-size:12px; margin-top:2px; } body.kort #bygges
   }
   // 3D lages på nytt når noe er endret (ny del, ferdig, revet) – sjekkes hvert sekund
   const nøkkel3d = () => { const l = L(); return l ? l.bygg.filter(b => D[b.type]).map(b => `${b.id}:${b.igjen > 0 ? Math.round(LB.framdrift(b) * 10) : 'f'}:${b.hp > .5 ? 1 : 0}`).join(',') : ''; };
-  setInterval(() => { const R = r3(); if (!R || !R.ut || !window.THREE || R.bygger) return; if (nøkkel3d() !== sistNøkkel) { lag3d(); skitten = true; } }, 1000);
+  Takt.intervall(() => { const R = r3(); if (!R || !R.ut || !window.THREE || R.bygger) return; if (nøkkel3d() !== sistNøkkel) { lag3d(); skitten = true; } }, 1000);
   KROKER.sett3d.push((u, R) => { lag3d(u, R); skisse3d(u, R); });
   // trærne i husene ryddes av leir-visning.js (omrisset til delene); ved nye deler kalles LeirSpill.oppdater3d(true)
 

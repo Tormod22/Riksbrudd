@@ -124,6 +124,6 @@
       if (tips.size !== antall) { antall = tips.size; try { localStorage.setItem(NØKKEL, JSON.stringify([...tips].slice(-100))); } catch (e) { /* fullt eller sperret */ } }
       return r; }, nullstill: D.nullstill, tips, modne: D.modne, venter: D.venter });
   // skifter som har ventet lenge nok (UTSETT), skrives i loggen
-  setInterval(() => { if (typeof rot.logg !== 'function') return; let nå = 0; try { nå = rot.tid !== undefined ? rot.tid : (typeof tid !== 'undefined' ? tid : 0); } catch (e) { return; }
+  Takt.intervall(() => { if (typeof rot.logg !== 'function') return; let nå = 0; try { nå = rot.tid !== undefined ? rot.tid : (typeof tid !== 'undefined' ? tid : 0); } catch (e) { return; }
     for (const t of D.modne(nå)) rot.logg(t); }, 500);
 })(typeof globalThis !== 'undefined' ? globalThis : this);

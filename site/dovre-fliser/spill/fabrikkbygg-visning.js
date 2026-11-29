@@ -203,7 +203,7 @@
   if (window.ProduksjonSpill && ProduksjonSpill.html && !ProduksjonSpill.html.fabrikkbygg) { const før = ProduksjonSpill.html; ProduksjonSpill.html = (...a) => før(...a) + html(); ProduksjonSpill.html.fabrikkbygg = true; }
 
   // revne hus: fabrikken forsvinner
-  setInterval(() => { try { if (!window.HUS_BORT) return; for (const i of Object.keys(D.hus)) if (HUS_BORT.has(+i)) { slipp(i); if (typeof logg === 'function') logg('Fabrikkbygget er revet – maskinene er borte.'); } } catch (e) { /* neste gang */ } }, 2000);
+  Takt.intervall(() => { try { if (!window.HUS_BORT) return; for (const i of Object.keys(D.hus)) if (HUS_BORT.has(+i)) { slipp(i); if (typeof logg === 'function') logg('Fabrikkbygget er revet – maskinene er borte.'); } } catch (e) { /* neste gang */ } }, 2000);
   // ny leir / lagret spill: les inn på nytt
   window.addEventListener('riksbrudd-spill', () => { lesInn(); });
   lesInn();

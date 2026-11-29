@@ -51,7 +51,7 @@ ${Object.entries(I).map(([n, s]) => `[data-ikon="${n}"]{ --ik:${url(s)}; }`).joi
     [...m.querySelectorAll('.faner button')].forEach((b, i) => { if (FANE[i] && b.dataset.ikon !== FANE[i]) b.dataset.ikon = FANE[i]; });
     for (const b of m.querySelectorAll('.liste .bygg[data-type]:not([data-ikon])')) { const n = BYGG[b.dataset.type]; if (n) b.dataset.ikon = n; }
   }
-  setInterval(merk, 400); new MutationObserver(() => merk()).observe(document.body, { childList: true, subtree: false });
+  Takt.intervall(merk, 400); new MutationObserver(() => merk()).observe(document.body, { childList: true, subtree: false });
   { const m = document.getElementById('leirmeny'); if (m) new MutationObserver(merk).observe(m, { childList: true }); else setTimeout(() => { const q = document.getElementById('leirmeny'); if (q) new MutationObserver(merk).observe(q, { childList: true }); }, 2000); }
   // andre moduler (f.eks. maskinene i produksjon-visning.js) legger inn sine egne ikoner her, så har() og vakta kjenner dem
   function legg(nye, bygg) {

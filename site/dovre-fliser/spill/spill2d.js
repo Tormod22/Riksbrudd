@@ -139,7 +139,7 @@
 
   // ---------- tellerne: gange og felte i kartet ----------
   let sist = null;
-  setInterval(() => {
+  Takt.intervall(() => {
     const k = karakter(); if (!k || k.ombord || går3d() || !S.leir) { sist = k && !går3d() ? { x: k.x, y: k.y } : null; return; }
     const nå = { x: k.x, y: k.y }, d = gått(sist, nå); sist = nå; if (!d) return;
     if (rot.EventyrSpill && EventyrSpill.leggTil) EventyrSpill.leggTil('gått', d);

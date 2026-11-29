@@ -140,7 +140,7 @@
     lagre(); skitten = true;
   }
   let sistTime = null, sistDag = null;
-  setInterval(() => { if (!klar || !auto()) { sistTime = null; sistDag = null; return; } const t = nåMin(), h = Math.floor(t / 60), d = Math.floor(t / 1440);
+  Takt.intervall(() => { if (!klar || !auto()) { sistTime = null; sistDag = null; return; } const t = nåMin(), h = Math.floor(t / 60), d = Math.floor(t / 1440);
     if (sistTime === null) { sistTime = h; sistDag = d; return; }
     for (let n = 0; sistTime < h && n < 48; n++) { sistTime++; timeSteg(); }
     sistTime = h; if (d > sistDag) { sistDag = d; døgnSteg(); } }, 1000);

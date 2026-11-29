@@ -158,7 +158,7 @@ body.kort #tidslinje, body.smal #tidslinje, body.foto #tidslinje, body.gaar #tid
     if (window.FlytSpill && FlytSpill.visKort) FlytSpill.visKort('Pause: ' + tekst.charAt(0).toUpperCase() + tekst.slice(1) + '.', false);
     logg('Pause: ' + tekst + '. (Pause av seg selv – Leir → Mål → Tid.)');
   }
-  setInterval(() => { try { pauseSteg(); tegnLinje(); if (åpen) tegnPanel(); } catch (e) { console.error(e); } }, 500);
+  Takt.intervall(() => { try { pauseSteg(); tegnLinje(); if (åpen) tegnPanel(); } catch (e) { console.error(e); } }, 500);
   addEventListener('resize', () => { linjeSist = ''; tegnLinje(); });
 
   // ---------- Leir-menyen (fanen Mål): «Tid» ----------

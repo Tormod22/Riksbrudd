@@ -165,7 +165,7 @@ body.kort #alarm{ width:max-content; max-width:min(560px, calc(100vw - 16px)); b
     for (const l of document.querySelectorAll('#alarm .alinje')) if (/kortet først|venter på svaret ditt/.test(l.textContent) && !l.hidden) l.hidden = true; }
   document.addEventListener('click', e => { if (!document.body.classList.contains('kortvent') || !e.target || !e.target.closest || !e.target.closest(SPERR)) return;
     e.preventDefault(); e.stopImmediatePropagation(); blinkLapp('Svar på kortet først'); }, true);
-  setInterval(() => { try { ettOmGangen(); vent(); lag(); underAlarm(); pause(); løft(); const l = løftet.size > 0; if (document.body.classList.contains('mkomloft') !== l) document.body.classList.toggle('mkomloft', l); } catch (e) { /* neste runde */ } }, 150);
+  Takt.intervall(() => { try { ettOmGangen(); vent(); lag(); underAlarm(); pause(); løft(); const l = løftet.size > 0; if (document.body.classList.contains('mkomloft') !== l) document.body.classList.toggle('mkomloft', l); } catch (e) { /* neste runde */ } }, 150);
   // (kritikerløkka 26. nov) LØFT og SELV kan utvides av andre filer (kompakt.js legger til Selskapet m.fl.)
   Object.assign(Skjermlag, { LØFT, BORT, ettOmGangen, kortVenter, lag, pause, løft, vent, angrepPågår, rekke: () => o.slice(), pauset: () => pauset, merke: () => merke.classList.contains('på'), løftet: () => [...løftet.keys()].map(e => e.id) });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

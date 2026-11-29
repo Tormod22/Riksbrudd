@@ -242,7 +242,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startKnapp); else setTimeout(startKnapp, 0);
   let sistKnapp = '';
   function oppdaterKnapp() { const t = status(true).kort; if (t === sistKnapp) return; sistKnapp = t; menyKn.lastChild.textContent = t; menyKn.classList.toggle('feil', /ikke|feilet/.test(t)); }
-  setInterval(oppdaterKnapp, 5000);
+  Takt.intervall(oppdaterKnapp, 5000);
   (rot.KOMMANDO_TILLEGG = rot.KOMMANDO_TILLEGG || []).push({ k: 'lagre', navn: 'Lagre', tast: '', tittel: 'Lagre og last: lagringsplasser og fil',
     ikon: "<path d='M5 4h11l3 3v13H5z'/><path d='M8 4v5h7V4'/><path d='M8 20v-6h8v6'/>", fins: () => true, på: () => åpen, trykk: () => (åpen ? lukk() : åpne()) });
   // på startskjermen (der ☰ ikke kan nås): «Last inn et lagret spill» rett under «Steg 1 av 3» (steg 1 kan være lang å bla i på telefon)
@@ -266,7 +266,7 @@
     oppdaterKnapp();
   }, 400));
   // hvert minutt: en automatisk kopi når det er REGLER.autoMin minutter siden sist (bare mens siden vises, ikke i testene)
-  setInterval(() => { if (!ekte() || !harSpill() || document.visibilityState === 'hidden' || LS.låst()) return;
+  Takt.intervall(() => { if (!ekte() || !harSpill() || document.visibilityState === 'hidden' || LS.låst()) return;
     if (Date.now() - sistAuto >= REGLER.autoMin * 60000) { const r = taAuto(); if (r.feil) sistAuto = Date.now(); } }, 60000);
   // en lagring som feiler: én melding i loggen per økt (og knappen sier «feilet»)
   let meldt = false;

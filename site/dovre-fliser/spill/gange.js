@@ -11,7 +11,7 @@
   const taster = new Set(); let sist = 0, spak = null, se = null, lagret = null, kropp = null, hoppVent = false, mobilHuk = false, fov = 50, kroppU = null, hoppHoldt = false, hukHoldt = false, fører = null, ligger = false, vedKar = null;
   const knapp = document.createElement('button'); knapp.id = 'gaaknapp'; knapp.textContent = 'Gå'; knapp.title = 'Gå selv i førsteperson'; knapp.hidden = true;
   document.querySelector('.knapper').insertBefore(knapp, document.getElementById('meny'));
-  setInterval(() => { knapp.hidden = !(typeof på3d !== 'undefined' && på3d); if (knapp.hidden && r3() && R3.fot) stopp(); if (knapp.hidden && valgÅpen() && !reise) lukkValg(); venteSteg(); dørKnapp(); kortVarsel(); pekerSteg(); innSteg(); venteGå(); }, 250);
+  Takt.intervall(() => { Takt.skjul(knapp, !(typeof på3d !== 'undefined' && på3d)); if (knapp.hidden && r3() && R3.fot) stopp(); if (knapp.hidden && valgÅpen() && !reise) lukkValg(); venteSteg(); dørKnapp(); kortVarsel(); pekerSteg(); innSteg(); venteGå(); }, 250);
   // (i testene – webdriver – starter knappen som før uten å spørre, utenom med Gange.test = true; sjekk.js trykker på «Gå»)
   const gåNå = () => (r3() && R3.fot ? stopp() : valgÅpen() ? lukkValg() : navigator.webdriver && window.Gange.test !== true ? start() : startValg());
   // (R17, funn 16: «Gå» trykket mens 3D bygges, ble glemt) – mens det første utsnittet bygges (kortet «Bygger 3D …»), huskes trykket:
