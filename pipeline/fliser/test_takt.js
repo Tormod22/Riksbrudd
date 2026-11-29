@@ -56,4 +56,9 @@ assert.strictEqual(takter, 20, 'alle jobbene går i de samme 20 taktene (før: 4
   assert.strictEqual(T.html(E, '<b>1</b>'), true); E.innerHTML = '<b>1</b>'; assert.strictEqual(T.html(E, '<b>1</b>'), false);
   assert.strictEqual(T.tekst(null, 'x'), false);
   assert.strictEqual(T.skrevet.n - n0, 7, 'sju skrivinger telt'); }
+// en jobb som er forsinket en hel periode, venter ikke på budsjettet (trege bilder: taktene kommer sjelden)
+{ let t = 0; const Q = T.lag({ grunn: 50, budsjett: 8, vekt: 1 }, () => t), kjørt = [0, 0, 0];
+  for (let i = 0; i < 3; i++) Q.hver(100, () => { t += 6; kjørt[i]++; });
+  t = 100; Q.steg(t); t = 1000; const før = kjørt.slice(); Q.steg(t);
+  assert.deepStrictEqual(kjørt.map((k, i) => k - før[i]), [1, 1, 1], 'forsinkede jobber går alle i samme takt: ' + kjørt); }
 console.log('test_takt: alle prøver ok');

@@ -20,12 +20,12 @@
  */
 (function (rot) {
   // Claudes forslag: rutenettet (ms; ingen jobb oftere enn dette), tidsbudsjettet per takt (ms) og hvor tungt en ny måling teller i
-  // snittet for en jobb (glidende snitt)
-  const REGLER = { grunn: 50, budsjett: 8, vekt: .2 };
+  // snittet for en jobb (glidende snitt), og hvor forsinket (ms, og minst to perioder) en jobb må være før den går uansett budsjett
+  const REGLER = { grunn: 50, budsjett: 8, vekt: .2, sen: 400 };
 
   // lag(R, klokke): en planlegger uten DOM. klokke() gir tiden i ms.
-  function lag(R = REGLER, klokke = () => Date.now(), meld = null) {
-    const jobber = []; let nr = 0;
+  function lag(R0 = REGLER, klokke = () => Date.now(), meld = null) {
+    const R = { ...REGLER, ...R0 }, jobber = []; let nr = 0;
     const rut = ms => Math.max(R.grunn, Math.round((+ms || 0) / R.grunn) * R.grunn);
     // neste plass på rutenettet etter t (jobber med samme ms – og ms som går opp i hverandre – faller på samme tid)
     const etter = (t, ms) => (Math.floor(t / ms) + 1) * ms;
@@ -50,7 +50,9 @@
         klare.push(j); }
       klare.sort((a, b) => (a.neste - b.neste) || (a.id - b.id));
       const ut = []; let sum = 0;
-      for (const j of klare) { if (ut.length && sum + j.kost > R.budsjett) break; ut.push(j); sum += j.kost; }
+      // (en jobb som alt er forsinket med to perioder og minst R.sen ms, venter ikke – når bildene er trege, kommer taktene sjelden, og
+      // da skulle grensesnittet ellers henge etter med flere takter)
+      for (const j of klare) { if (ut.length && sum + j.kost > R.budsjett && nå - j.neste < Math.max(2 * j.ms, R.sen)) break; ut.push(j); sum += j.kost; }
       return ut;
     }
     // kjør(liste): først alle les-delene, så alle skriv-delene (hver for seg i try – én feil stopper ikke de andre)
