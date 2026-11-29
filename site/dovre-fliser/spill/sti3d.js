@@ -214,7 +214,10 @@
     for (const [g, [x, y, z], [sx, sy, sz]] of deler) { g.scale(sx, sy, sz); g.translate(x, y, z); const gi = g.index ? g.toNonIndexed() : g, a = gi.attributes.position.array; for (let k = 0; k < a.length; k++) pos.push(a[k]); if (gi !== g) gi.dispose(); g.dispose(); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
   }
-  function lag(u, R, ut = mesh, zfPrøve = null) {
+  // (29. nov, ut12-hakk3d) lages som generator: i forbered3d-kroken i biter før byttet (kjørAsynk), ellers i ett strekk (kjørRett) –
+  // i sett3d tok stiene 35–45 ms av bildet der et nytt utsnitt settes inn
+  function lag(u, R, ut = mesh, zfPrøve = null) { const it = lagG(u, R, ut, zfPrøve); while (!it.next().done); }
+  function* lagG(u, R, ut = mesh, zfPrøve = null) {
     const zf = zfPrøve || ((x, y) => (typeof nettHoyde === 'function' ? nettHoyde(u, x, y) : (hoyde3d(x + u.cx, y + u.cy, u) - u.h0) * R.EX));
     const pos = [], uv = [], idx = [], stolper = [], vaier = [];
     for (const s of u.stier) {
@@ -227,6 +230,7 @@
         for (const [a, uu] of [[-.5, 0], [0, .25], [.5, .5]]) { const x = p[0] + nx * a * s.w * 1.25, y = p[1] + ny * a * s.w * 1.25; pos.push(x, y, zf(x, y) + .05); uv.push(u0 + uu, L / 3); }
         if (!s.t) { const sv = Regler.REGLER.utsatt.sidevei, g0 = zf(p[0], p[1]); utsatt.push(Regler.utsatt(g0, zf(p[0] + nx * sv, p[1] + ny * sv), zf(p[0] - nx * sv, p[1] - ny * sv), s.e.s)); }
       }
+      yield;
       for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 2; k++) { const a = n0 + i * 3 + k, c2 = a + 3; idx.push(a, c2, a + 1, a + 1, c2, c2 + 1); }
       // VAIER: på strekk som er utsatte minst «min» punkt på rad, på oppsiden av stien (stolpe hvert punkt, 3 m)
       for (const [a, b] of Regler.biter(utsatt, Regler.REGLER.utsatt.min)) {
@@ -282,5 +286,8 @@
     }
     if (ut === mesh) for (const m of mesh) { m.name = 'sti3d'; R.scene.add(m); }
   }
-  KROKER.sett3d.push((u, R) => { fjern(R); if (u.stier && u.stier.length) lag(u, R); });
+  if (KROKER.forbered3d && typeof kjørAsynk === 'function') KROKER.forbered3d.push(async (u, R) => { u.stiKlar = null; if (!u.stier || !u.stier.length || !R) return; const ut = []; await kjørAsynk(lagG(u, R, ut)); u.stiKlar = { ut, vaier: u.stiVaier }; });
+  KROKER.sett3d.push((u, R) => { fjern(R); const K = u.stiKlar; u.stiKlar = null;
+    if (K) { mesh = K.ut; u.stiVaier = K.vaier; for (const m of mesh) { m.name = 'sti3d'; R.scene.add(m); } }
+    else if (u.stier && u.stier.length) lag(u, R); });
 })();

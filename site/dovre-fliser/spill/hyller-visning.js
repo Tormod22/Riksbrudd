@@ -155,7 +155,8 @@
   function skapÅpent() { const TS = window.TinglagerSpill, pid = TS && TS.plass && TS.plass(), q = window.Leirskap && Leirskap.les(pid); if (!q) return null;
     const T = TS.T(), Ti = window.Ting, P = T && Ti && TS.plasser ? TS.plasser().find(p => p.id === pid) : null; if (!P) return null; const v = HY.innhold(T, pid, P.liter, Ti.TING);
     return { i: 9000000 + q.bid, type: q.møbel, k: q.k, fyll: v.fyll, kat: v.kat }; }
-  setInterval(() => { try { const I3 = window.Interior3d; if (!I3 || !I3.bygOm) return;
+  // (29. nov, ut12-hakk3d) bare i 3D (interiørene finnes bare der)
+  setInterval(() => { try { const I3 = window.Interior3d; if (!I3 || !I3.bygOm || typeof på3d === 'undefined' || !på3d) return;
     const å = åpentNå() || skapÅpent(), n = å ? `${å.i}:${å.type}:${å.k}:${HY.trinn(å.fyll)}:${(å.kat || []).map(q => q.kat).join('')}` : ''; if (n !== sistÅpen) { const før = window.MØBEL_ÅPEN; window.MØBEL_ÅPEN = å; sistÅpen = n; if (før && (!å || før.i !== å.i)) I3.bygOm(før.i); if (å) I3.bygOm(å.i); }
     // leirens bygg med interiør: lag det på nytt når tingene i leiren har endret seg et trinn
     const P = (I3.aktivP ? I3.aktivP() : []).filter(q => q.leir && q.bygg); const ln = P.map(q => { const v = I3.leirVarer(q); return q.bygg.i + ':' + (v ? HY.trinn(v.fyll) + v.kat.map(x => x.kat).join('') : ''); }).join(',');

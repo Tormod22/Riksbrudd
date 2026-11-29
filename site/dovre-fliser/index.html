@@ -454,17 +454,21 @@ function hoydeVed(X, Y) {
   return v === v ? v : null;
 }
 const nf = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 1 });
+// (29. nov, ut12-hakk3d) skriver bare det som er endret: tegnHud kalles i hvert bilde i 3D, og å sette textContent til den samme teksten
+// gjør likevel siden «skitten» – nettleseren regnet stil og oppsett for hele siden på nytt i hvert bilde (målt på telefon: 70 ms per sekund).
+const HUD_EL = {}, hudEl = id => { const e = HUD_EL[id]; return e && e.isConnected ? e : (HUD_EL[id] = document.getElementById(id)); };
+function hudTekst(id, t) { const e = hudEl(id); if (e && e.textContent !== t) e.textContent = t; }
 function tegnHud() {
   const z = niva(), r = kam.m;
-  document.getElementById('sDag').textContent = klokke();
-  document.getElementById('sKB').textContent = STAT.byte > 1e6 ? nf.format(STAT.byte / 1048576) + ' MB' : Math.round(STAT.byte / 1024) + ' KB';
-  document.getElementById('sReq').textContent = 'lastet (' + STAT.req + ' henting' + (STAT.req === 1 ? '' : 'er') + ')';
+  hudTekst('sDag', klokke());
+  hudTekst('sKB', STAT.byte > 1e6 ? nf.format(STAT.byte / 1048576) + ' MB' : Math.round(STAT.byte / 1024) + ' KB');
+  hudTekst('sReq', 'lastet (' + STAT.req + ' henting' + (STAT.req === 1 ? '' : 'er') + ')');
   const h = på3d && R3 && R3.ut ? hoyde3d(R3.ut.cx + R3.bane.x, R3.ut.cy + R3.bane.y) : peker ? hoydeVed(peker[0], peker[1]) : hoydeVed(kam.x, kam.y);
-  document.getElementById('sH').textContent = h == null ? '–' : Math.round(h);
-  document.getElementById('skala').hidden = på3d;
+  hudTekst('sH', h == null ? '–' : String(Math.round(h)));
+  const sk = hudEl('skala'); if (sk && sk.hidden !== !!på3d) sk.hidden = på3d;
   const mål = Kart2d.skalaMål(r);   // helt opp til 1000 km (før stoppet den på 20 km: en strek på 13 punkter når hele landet vises)
-  document.getElementById('skalaStrek').style.width = (mål / r) + 'px';
-  document.getElementById('skalaTekst').textContent = Kart2d.skalaTekst(mål);
+  const ss = hudEl('skalaStrek'), bredde = (mål / r) + 'px'; if (ss && ss.style.width !== bredde) ss.style.width = bredde;
+  hudTekst('skalaTekst', Kart2d.skalaTekst(mål));
 }
 // Kartdata som ikke lot seg hente. Nettleserens egne feiltekster er på engelsk («Failed to fetch»): uten nett sier vi det på norsk.
 // Flisene det gjelder lages på nytt av seg selv (kø), og meldingen tas bort når hentingen virker igjen (nettOk).
@@ -3738,7 +3742,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/tinglager.js?v=17d7237bd3"></script>
 <script src="/dovre-fliser/spill/hyller.js?v=adefc108cc"></script>
 <script src="/dovre-fliser/spill/tinglager-visning.js?v=5843290e77"></script>
-<script src="/dovre-fliser/spill/hyller-visning.js?v=e13e6463a1"></script>
+<script src="/dovre-fliser/spill/hyller-visning.js?v=ae14bea695"></script>
 <script src="/dovre-fliser/spill/folk-visning.js?v=aa7a1191aa"></script>
 <script src="/dovre-fliser/spill/jobber.js?v=42ab9dde90"></script>
 <script src="/dovre-fliser/spill/jobber-visning.js?v=8d34530b86"></script>
@@ -3810,7 +3814,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/kompass.js?v=c26f3be876"></script>
 <script src="/dovre-fliser/spill/byhus.js?v=6c2683f531"></script>
 <script src="/dovre-fliser/spill/bane3d.js?v=2fd83ead3e"></script>
-<script src="/dovre-fliser/spill/sti3d.js?v=55e55a6ac5"></script>
+<script src="/dovre-fliser/spill/sti3d.js?v=172e1b3f81"></script>
 <script src="/dovre-fliser/spill/gate.js?v=9ee37c3bc8"></script>
 <script src="/dovre-fliser/spill/gate3d.js?v=a14beb67ee"></script>
 <script src="/dovre-fliser/spill/leting.js?v=c7c6b3777c"></script>
@@ -3841,7 +3845,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/leirliv3d.js?v=e2543b8359"></script>
 <script src="/dovre-fliser/spill/karaktervern.js?v=84257572ce"></script>
 <script src="/dovre-fliser/spill/leirlyd.js?v=9732cf8d04"></script>
-<script src="/dovre-fliser/spill/byliv3d.js?v=e91e12eda8"></script>
+<script src="/dovre-fliser/spill/byliv3d.js?v=71a3dab93b"></script>
 <script src="/dovre-fliser/spill/narhud.js?v=ef882f7563"></script>
 <script src="/dovre-fliser/spill/ikoner.js?v=29006358ed"></script>
 <script src="/dovre-fliser/spill/panelpynt.js?v=a71edf6820"></script>
