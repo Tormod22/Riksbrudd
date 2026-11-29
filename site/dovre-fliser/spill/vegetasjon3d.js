@@ -383,7 +383,7 @@
     vekstJobb = { u, v: vekst, it: vekstG(R, u, K, c.x, c.y, VR, å) }; vekstBit(R);
   }
   function vekstBit(R) {
-    const J = vekstJobb, H = window.Hakk3d, treg = H && H.biter != null ? !H.biter : (R.rammeSnitt || 16) > VEKST_TREG, slutt = performance.now() + VEKST_MS;
+    const J = vekstJobb, H = window.Hakk3d, treg = H && H.biter != null ? !H.biter : (R.rammeSnitt || 16) > VEKST_TREG, slutt = performance.now() + (H && H.vekstMs != null ? H.vekstMs : VEKST_MS);
     while (!J.it.next().done) if (!treg && performance.now() > slutt) return;
     if (vekstJobb === J) vekstJobb = null;
   }
@@ -512,6 +512,8 @@
     // (runde 5) inne i et av leirens bygg (gress3d i index.html spør også her)
     iLeir: (x, y) => { const R = r3(); return !!(R && R.ut && iLeir(R.ut, x, y)); },
     // (runde 8) trærne som står rundt deg mens et utsnitt uten trær vises: { n, x, y } eller null
+    // (29. nov, ut12-hakk3d) sant mens plantene rundt deg regnes i biter (vakta ut12-hakk3d)
+    vekstJobb: () => !!vekstJobb,
     nærskog: () => (skog ? { n: skog.n, x: Math.round(skog.x), y: Math.round(skog.y) } : null), NÆRSKOG, LEIR_RYDD,
     leirLysning: (x, y) => { const R = r3(), f = R && R.ut && leirLysning(R.ut); return !!(f && f(x, y)); },
   };

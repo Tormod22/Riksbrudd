@@ -136,7 +136,7 @@
   // klar: punktene laget på forhånd (forbered3d-kroken) – brukes når de er for samme utsnitt og grafikknivå
   function bygg(R, ring, u = R.ut, klar) {
     rydd(R); if (!u) return; T.u = u; T.ring = ring; T.nivå = nivå(); T.vær = værNøkkel(værNå());
-    const p = klar && klar.u === u && klar.nivå === T.nivå && !ring ? klar.p : kjørRett(punkterG(u, ring, T.nivå)); if (!p) return;
+    const p = klar && klar.u === u && klar.nivå === T.nivå && (klar.ring || null) === (ring || null) ? klar.p : kjørRett(punkterG(u, ring, T.nivå)); if (!p) return;
     const { holt, hus, RAD } = p; T.holt = holt.length; T.hus = hus.length; T.ute = p.ute;
     const G = geo();
     if (holt.length) lagNett(R, holt, G.holt, () => materiale(true), 'holt', RAD);
@@ -157,7 +157,14 @@
         m.visible = F.fr.intersectsSphere(k) && d - k.radius < dis && !(m.userData.fjernby === 'holt' && d + k.radius < REGLER.nærFra); } }
     // fjernringen bygges litt etter utsnittet: se etter den av og til, og bygg på nytt når den er kommet (eller grafikknivået er byttet)
     if ((T.teller++ & 31) === 0) { const ring = R.scene.getObjectByName('fjernring') || null;
-      if (T.nivå !== nivå() || (ring && ring !== T.ring && ring !== T.gammel && ring.userData && ring.userData.punkt)) bygg(R, ring && ring !== T.gammel && ring.userData && ring.userData.punkt ? ring : null);
+      // (29. nov, ut12-hakk3d) punktene regnes i biter (kjørAsynk) og nettene byttes inn når de er klare – i ett strekk tok det 70 ms i
+      // ett bilde når ringen kom; testene (navigator.webdriver) og maskiner uten kjørAsynk gjør det i ett strekk som før
+      if (T.jobb) { /* venter på punktene */ }
+      else if (T.nivå !== nivå() || (ring && ring !== T.ring && ring !== T.gammel && ring.userData && ring.userData.punkt)) { const rg = ring && ring !== T.gammel && ring.userData && ring.userData.punkt ? ring : null;
+        if (typeof kjørAsynk !== 'function' || (navigator.webdriver && !(window.Hakk3d && Hakk3d.biter))) bygg(R, rg);
+        else { const u = R.ut, niv = nivå(); T.jobb = true;
+          kjørAsynk(punkterG(u, rg, niv)).then(p => { if (R.ut === u && nivå() === niv && p) bygg(R, rg, u, { u, nivå: niv, p, ring: rg }); })
+            .catch(e => { console.warn('fjernby:', e && e.message || e); bygg(R, rg); }).finally(() => { T.jobb = false; }); } }
       else if (T.vær !== værNøkkel(værNå())) farg(); }
   });
   window.FjernBy3d = { tall: () => ({ holt: T.holt, ute: T.ute, hus: T.hus, nett: T.nett.length, trekanter: T.holt * 12 + T.hus * 30 }),

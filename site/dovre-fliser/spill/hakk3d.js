@@ -52,7 +52,7 @@
   KROKER.ramme3d.push(R => { forvarm(R); hold(R); });
   KROKER.sett3d.push(() => { varm = 3; });
 
-  window.Hakk3d = { på: true, forvarm: true, HOLD, mål, tall, holdt: () => holdt, varmTid: () => varmTid,
+  window.Hakk3d = { på: true, forvarm: true, HOLD, mål, tall, holdt: () => holdt, varmTid: () => varmTid, holdNå: R => { sistLengde = -1; hold(R); },
     // for vakta: tving biter (true) eller ett strekk (false) i plantene rundt deg (vegetasjon3d.js); null = etter maskinens fart
     biter: null };
 })();
