@@ -41,7 +41,9 @@
   if (typeof window === 'undefined' || typeof KROKER === 'undefined') return;
 
   // ---------- visningen ----------
-  const mobil = () => (typeof innerWidth !== 'undefined' && innerWidth < 700);
+  // (29. nov, ut12-hakk3d) VW (lerretets bredde fra index.html) i stedet for innerWidth: å lese innerWidth i hvert bilde tvang nettleseren til
+  // å regne ut oppsettet av siden når noe var endret (målt 10–22 ms i ett bilde på telefon)
+  const mobil = () => (typeof VW !== 'undefined' && VW > 0 ? VW < 700 : typeof innerWidth !== 'undefined' && innerWidth < 700);
   const klokka = () => ((((6 + (typeof tid !== 'undefined' ? tid : 0) / 60) % 24) + 24) % 24);
   const JAKKER = [[.35, .42, .3], [.5, .32, .22], [.25, .33, .45], [.55, .5, .35], [.62, .46, .2], [.2, .36, .3], [.7, .7, .68], [.3, .3, .34]], BUKSER = [[.2, .21, .25], [.26, .22, .17], [.16, .2, .16], [.3, .3, .32]];
   const HÅR = [[.22, .17, .12], [.1, .08, .07], [.62, .5, .3], [.36, .2, .1], [.7, .7, .68]], HUD = [[.86, .69, .56], [.8, .62, .49], [.66, .48, .36], [.47, .33, .25]];
