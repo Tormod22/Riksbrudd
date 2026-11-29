@@ -31,6 +31,8 @@
     const etter = (t, ms) => (Math.floor(t / ms) + 1) * ms;
     function hver(ms, fn, valg = {}) {
       if (fn && typeof fn === 'object') { valg = { ...fn, ...valg }; fn = fn.skriv; }
+      // valg.leser: jobben bare leser (plass/stil) og skriver ingenting i siden – den kjøres sammen med les-delene, før alle skrivingene
+      if (valg.leser && fn) { valg = { ...valg, les: fn }; fn = null; }
       const j = { id: ++nr, ms: rut(ms), skriv: fn || null, les: valg.les || null, når: valg.når || null, skjult: !!valg.skjult, iPause: valg.iPause !== false,
         navn: valg.navn || '', neste: etter(klokke(), rut(ms)), n: 0, hoppet: 0, tid: 0, kost: 0, maks: 0, feil: 0 };
       jobber.push(j); return j.id;

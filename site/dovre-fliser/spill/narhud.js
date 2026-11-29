@@ -53,7 +53,9 @@ body.kort.gaar #evrad{ top:calc(var(--topp,40px) + 158px); }`;
     if (i3) for (const s of HULL) for (const e of document.querySelectorAll(s)) { if (!e.getClientRects().length) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue;
       const r = e.getBoundingClientRect(), y0 = Math.max(topp, r.top - 4), y1 = r.bottom + 4; if (r.width > 2 && y1 > y0) ut.push([Math.round(r.left - 4), Math.round(y0), Math.round(r.width + 8), Math.round(y1 - y0)]); }
     // (ut11-mobiltekst) på telefon i 3D også lappene og knappene som spill/mobiltekst.js ordner
-    window.UI_HULL3D = window.Mobiltekst && Mobiltekst.hull ? ut.concat(Mobiltekst.hull()) : ut; }, 400);
+    window.UI_HULL3D = window.Mobiltekst && Mobiltekst.hull ? ut.concat(Mobiltekst.hull()) : ut; }, 400,
+  // (ut12-takt) leser bare plassene (skriver ingenting i siden): i takten før skrivingene, og bare i 3D eller når det står hull igjen
+  { leser: true, når: () => (typeof på3d !== 'undefined' && !!på3d) || !!(window.UI_HULL3D && window.UI_HULL3D.length) });
   // RUNDE 10 (20. nov, brukerens iPhone liggende i gåmodus): (1) knapperaden øverst hadde ti knapper – på telefon står nå bare Gå, Deg,
   // ☰, pause og farten, resten (3D, Leir, Krig, ⏭, ? og det andre legger til) ligger bak «⋯»; (2) «Flaske …»/«Lag noe» lå over styrespaken –
   // raden står øverst til venstre (ved siden av kompasset) og loggen rett under den; (3) «Sett deg inn i feltbilen» sto midt i bildet – den

@@ -30,6 +30,11 @@ module.exports = {
         if (m.feilet.length) f.push(`${navn}: jobber feilet: ${m.feilet.join('; ')}`);
         return f; };
       let prøve = null, rogue = 0;
+      // i 3D slås tegningen av mens det måles: testmaskinen tegner i programvare (sekunder per bilde), og da får tidtakerne nesten
+      // ikke gå – verken spillets eller selvtestens. Med tegningen av måles det grensesnittet gjør, som på en maskin med grafikkort.
+      const R = typeof R3 !== 'undefined' && R3 && R3.renderer && typeof på3d !== 'undefined' && på3d ? R3.renderer : null, render0 = R ? R.render : null;
+      if (R) R.render = function () {};
+      ut.i3d = !!R;
       try {
         ut.jobber = T.plan.jobber.length; ok(ut.jobber >= 60, 'for få jobber i den felles takten: ' + ut.jobber);
         await vent(600);
@@ -45,10 +50,10 @@ module.exports = {
         const fs = sjekk(ut.selvtest, 'selvtest');
         ok(fs.some(f => /tidtakere/.test(f)) && fs.some(f => /DOM-skrivinger/.test(f)), 'SELVTEST: en tidtaker hvert 10. ms som skriver, ble ikke funnet: ' + JSON.stringify(ut.selvtest));
       } catch (e) { ut.feil.push('unntak: ' + String(e && e.stack || e).slice(0, 300)); }
-      finally { if (rogue) clearInterval(rogue); if (prøve) prøve.remove(); }
+      finally { if (rogue) clearInterval(rogue); if (prøve) prøve.remove(); if (R) R.render = render0; }
       return ut;
     }, profil !== 'PC');
     if (d.mangler) return { ok: false, tekst: 'mangler: window.Takt', data: d };
-    return { ok: !d.feil.length, tekst: (d.feil.length ? 'FEIL: ' + d.feil.join('; ') + ' – ' : 'ok – ') + `${d.jobber} jobber i takten; nå ${d.nå.tidtakere} tidtakere/s (${d.nå.takter} takter/s), ${d.nå.dom} DOM-skrivinger/s; selvtest ${d.selvtest ? d.selvtest.tidtakere + ' tidtakere/s, ' + d.selvtest.dom + ' skrivinger/s (funnet)' : '?'}`, data: d };
+    return { ok: !d.feil.length, tekst: (d.feil.length ? 'FEIL: ' + d.feil.join('; ') + ' – ' : 'ok – ') + (d.i3d ? '3D (tegningen av under målingen); ' : '2D; ') + `${d.jobber} jobber i takten; nå ${d.nå.tidtakere} tidtakere/s (${d.nå.takter} takter/s), ${d.nå.dom} DOM-skrivinger/s; selvtest ${d.selvtest ? d.selvtest.tidtakere + ' tidtakere/s, ' + d.selvtest.dom + ' skrivinger/s (funnet)' : '?'}`, data: d };
   },
 };

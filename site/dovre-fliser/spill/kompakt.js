@@ -75,7 +75,8 @@ body.kort #leirmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + ${B}); 
     let y = t ? t.getBoundingClientRect().bottom : 0;
     if (k && k.classList.contains('på')) y = Math.max(y, k.getBoundingClientRect().bottom);
     window.UI_TOPP3D = Math.round(y + 2);
-  }, 400);
+  // (ut12-takt) leser bare plassene: i takten før skrivingene
+  }, 400, { leser: true });
   window.Kompakt = { sjekk: () => ({ kort: document.body.classList.contains('kort'), topp: window.UI_TOPP3D || 0 }) };
 
   // ================= TELEFON: PANELENE (kritikerløkka 26. nov, runde 1, Jonas Bakke på 390 × 844 med berøring) =================

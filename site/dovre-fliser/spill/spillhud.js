@@ -242,12 +242,12 @@ body.spill #kommer.på{ display:flex; animation:kommeropp .16s ease-out; } @keyf
     // (kritikerløkka r2: «Skyet, 1…» i 3D, der knapperaden er bredere) – får ikke hele teksten plass, står bare temperaturen (og vinden);
     // hele været står i lista bak «Tall ▾» og i forklaringen
     const hel = v.textContent.trim(), kort = (hel.match(/-?[\d,]+\s*°C.*$/) || [hel])[0].trim();
-    if (tvB.textContent !== hel) tvB.textContent = hel; tlfVær.classList.add('på');
+    if (tvB.textContent !== hel) tvB.textContent = hel; Takt.klasse(tlfVær, 'på', true);
     if (tvB.scrollWidth > tvB.clientWidth + 1 && tvB.textContent !== kort) tvB.textContent = kort;
-    tlfVær.dataset.kort = tvB.textContent !== hel ? '1' : '';
+    Takt.attr(tlfVær, 'data-kort', tvB.textContent !== hel ? '1' : '');
     // ikonet: det samme som flisa i raden bruker (CSS-variabelen --kn/maske fra ikoner.js leses av flisa)
     if (!tlfVær.dataset.ikonSatt) { const d = v.parentElement, m = d ? getComputedStyle(d, '::before').webkitMaskImage || getComputedStyle(d, '::before').maskImage : ''; if (m && m !== 'none') { tlfVær.style.setProperty('--ikon-vaer', m); tlfVær.dataset.ikonSatt = '1'; } }
-    tlfVær.classList.add('på'); }
+    Takt.klasse(tlfVær, 'på', true); }
   Takt.intervall(visTlfVær, 1000);
   // (kritikerløkka r2) kasselappen («− 5 000 kr») plasseres nå av spill/flistips.js der den ikke dekker knapper (før: observatøren her)
   Takt.intervall(oppdater, 400); window.addEventListener('resize', oppdater); window.addEventListener('riksbrudd-spill', () => setTimeout(oppdater, 100)); oppdater();

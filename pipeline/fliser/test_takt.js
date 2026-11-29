@@ -20,6 +20,9 @@ assert.strictEqual(takter, 20, 'alle jobbene går i de samme 20 taktene (før: 4
   Q.hver(100, { les: () => { spor.push('les2'); return 8; }, skriv: v => spor.push('skriv2:' + v) });
   Q.hver(100, () => spor.push('skriv3'));
   nå = 100; Q.steg(nå); assert.deepStrictEqual(spor, ['les1', 'les2', 'skriv1:7', 'skriv2:8', 'skriv3'], 'les før skriv: ' + spor); }
+// valg.leser: en jobb som bare leser, går sammen med les-delene (før en skriver som ble lagt inn først)
+{ const Q = T.lag(undefined, klokke), spor = []; nå = 0; Q.hver(100, () => spor.push('skriv')); Q.hver(100, () => spor.push('leser'), { leser: true }); nå = 100; Q.steg(nå);
+  assert.deepStrictEqual(spor, ['leser', 'skriv'], 'leser før skriv: ' + spor); }
 // skjult fane, når() og pause
 { const Q = T.lag(undefined, klokke); let ja = 0, skj = 0, lukket = 0, pause = 0, åpen = false; nå = 0;
   Q.hver(100, () => ja++); Q.hver(100, () => skj++, { skjult: true }); Q.hver(100, () => lukket++, { når: () => åpen }); Q.hver(100, () => pause++, { iPause: false });
