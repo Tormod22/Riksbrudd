@@ -18,15 +18,17 @@ module.exports = {
       const vent = ms => new Promise(r => setTimeout(r, ms));
       async function mål(ms) {
         const t0 = { tidtakere: T.tell.tidtakere, takter: T.tell.takter }, f0 = T.plan.jobber.map(j => [j, j.feil]); let n = 0;
-        const o = new MutationObserver(l => { n += l.length; }); o.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
-        const s0 = performance.now(); await vent(ms); n += o.takeRecords().length; o.disconnect(); const sek = (performance.now() - s0) / 1000;
+        const hvem = new Map(), navn = x => { const e = x && (x.nodeType === 1 ? x : x.parentElement); let s = ''; for (let y = e, k = 0; y && k < 3; y = y.parentElement, k++) s = (y.id ? '#' + y.id : y.tagName.toLowerCase()) + (s ? '>' + s : ''); return s || '?'; };
+        const tell = l => { n += l.length; for (const m of l) { const k = navn(m.target) + ' ' + m.type + (m.attributeName ? ':' + m.attributeName : ''); hvem.set(k, (hvem.get(k) || 0) + 1); } };
+        const o = new MutationObserver(tell); o.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+        const s0 = performance.now(); await vent(ms); tell(o.takeRecords()); o.disconnect(); const sek = (performance.now() - s0) / 1000;
         const feilet = f0.filter(([j, f]) => j.feil > f).map(([j]) => j.navn + ': ' + String(j.sisteFeil && j.sisteFeil.message || j.sisteFeil).slice(0, 80));
-        return { tidtakere: +((T.tell.tidtakere - t0.tidtakere) / sek).toFixed(1), takter: +((T.tell.takter - t0.takter) / sek).toFixed(1), dom: +(n / sek).toFixed(1), feilet };
+        return { tidtakere: +((T.tell.tidtakere - t0.tidtakere) / sek).toFixed(1), takter: +((T.tell.takter - t0.takter) / sek).toFixed(1), dom: +(n / sek).toFixed(1), feilet, hvem: [...hvem].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ' ' + v) };
       }
       const sjekk = (m, navn) => { const f = [];
         if (m.tidtakere > B.tidtakere) f.push(`${navn}: ${m.tidtakere} tidtakere per s (budsjett ${B.tidtakere})`);
         if (m.takter > B.takter) f.push(`${navn}: ${m.takter} takter per s (budsjett ${B.takter})`);
-        if (m.dom > B.dom) f.push(`${navn}: ${m.dom} DOM-skrivinger per s (budsjett ${B.dom})`);
+        if (m.dom > B.dom) f.push(`${navn}: ${m.dom} DOM-skrivinger per s (budsjett ${B.dom}; mest: ${m.hvem.join(', ')})`);
         if (m.feilet.length) f.push(`${navn}: jobber feilet: ${m.feilet.join('; ')}`);
         return f; };
       let prøve = null, rogue = 0;
