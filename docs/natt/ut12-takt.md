@@ -36,7 +36,8 @@ Ekstra for de verste:
 - Skriv bare ved endring der det ble skrevet samme verdi hvert sekund eller oftere: kommandolinjas knapper (spillhud.js: hidden/på/aria-label),
   værflisa på telefon (spillhud.js), lagerflisenes tittel (lager-visning.js satte title hvert sekund, flistips.js flyttet den til data-tittel
   hvert 0,7 s – nå skrives data-tittel direkte), Gå-knappen (gange.js), Sekk (utstyr.js), Deg/Utenfra (karakter.js), opplæringsboksen
-  og ringen (opplaering.js: classList.add('på') ga en skriving hver gang).
+  og ringen (opplaering.js: classList.add('på') ga en skriving hver gang), mkomvedh (telefon.js), nesteen (neste.js), EK-flisa
+  (eksport-visning.js), #sStrom (leir-visning.js), #sKrig (strategi-visning.js).
 
 **Vakter** (alle grønne på PC og telefon i 2D og 3D: ut12-takt, ui, telefon, ut11-mobiltekst, ut12-hakk2d, ut12-hakk3d, skjerm-r2,
 skjerm-r3, ut8-kr-telefon, ut10-skap; regeltestene: alle 181 grønne)
@@ -94,7 +95,7 @@ må vente på en tidtaker) og at nettleseren slipper å regne ut stilen for hele
 Ny: spill/takt.js, pipeline/fliser/test_takt.js, pipeline/fliser/vakter/ut12-takt.js, dette notatet.
 Endret: index.html (skripttaggen for takt.js, første skript), 76 filer i spill/ (setInterval -> Takt.intervall), mobiltekst.js,
 bakkekamp-visning.js, narhud.js, kompakt.js, flerspiller-visning.js, strategi-visning.js, spillhud.js, lager-visning.js, flistips.js,
-gange.js, utstyr.js, karakter.js, opplaering.js; vaktene ut10-skap.js og ut8-kr-telefon.js.
+gange.js, utstyr.js, karakter.js, opplaering.js, telefon.js, neste.js, eksport-visning.js, leir-visning.js; vaktene ut10-skap.js og ut8-kr-telefon.js.
 Verktøy (scratchpad natt/ut12-takt/): maal.js (tidtakere per kilde, stil/layout, lange oppgaver, rammetid, DOM-skrivinger, jobbene i
 Takt; `{"mob","cpu","d3","sek"}`), probe-tom.js (skrivinger med samme verdi, med kilde), kn.js / k3n.js (vaktene i 2D / 3D), base/
 (claude/nattfiks før pakka, for før-målingene).
