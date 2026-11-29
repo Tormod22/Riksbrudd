@@ -721,7 +721,7 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
     if (!L) return; const m = kam.m, sx = X => (X - vx0) / m, sy = Y => (vy1 - Y) / m;
     // RUNDE 7 (kritikken: «leiren er bare grå bokser»): byggene tegnes som bygg sett ovenfra av spill/leir2d.js (tak, skygge, tilstand);
     // R2 = rammens nattfarge og lys, J2/n2 = jobblista (hvilke byggeplasser som er i arbeid nå). Uten Leir2d: boksene som før.
-    const R2 = window.Leir2d && !Leir2d.av ? Leir2d.ramme() : null, J2 = R2 ? LB.jobber(L) : [], n2 = R2 ? LB.byggelag(L) : 0;
+    const R2 = window.Leir2d && !Leir2d.av ? Leir2d.ramme() : null, J2 = R2 ? LB.jobber(L) : [], n2 = R2 ? LB.byggelag(L) : 0; let jobbBilde = null;
     const aktiv2 = b => { const i = J2.findIndex(j => j.b === b); return i < 0 ? true : i < n2 && !(J2[i].reise > 0); };
     const linje = (ledd, farge2, stipl) => { g.save(); g.strokeStyle = farge2; g.lineWidth = Math.max(1.5, 1.2 / m); if (stipl) g.setLineDash([6, 3]);
       for (const [a, b] of ledd) { g.beginPath(); g.moveTo(sx(a[0]), sy(a[1])); g.lineTo(sx(b[0]), sy(b[1])); g.stroke(); } g.restore(); };
@@ -753,7 +753,8 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
           g.strokeStyle = '#f0d79a'; g.lineWidth = 3; g.beginPath(); g.moveTo(f[0] - t[0] * w, f[1] - t[1] * w); g.lineTo(f[0] + t[0] * w, f[1] + t[1] * w); g.stroke(); } } }
       // (skissen har ikke navn i byggevisningen: der står målene rundt den, og navnet står i banneret)
       if (m < 1.2 && !(skisse && window.BYGGEVISNING && BYGGEVISNING.på())) { g.font = '600 14px "Cormorant Garamond", serif'; g.textAlign = 'center'; g.fillStyle = '#f2ead6'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3;
-        const J = LB.jobber(L), i = J.findIndex(j => j.b === b), kø = i >= LB.byggelag(L);
+        // (ut12-hakk2d) jobblista regnes én gang per bilde (før én gang per bygg – mange byggesettdeler ga tusenvis av sorteringer)
+        if (!jobbBilde) jobbBilde = R2 ? { J: J2, n: n2 } : { J: LB.jobber(L), n: LB.byggelag(L) }; const J = jobbBilde.J, i = J.findIndex(j => j.b === b), kø = i >= jobbBilde.n;
         const t = B.navn + ((b.nivå || 1) > 1 ? ` ${b.nivå}` : '') + (i >= 0 ? (kø ? ' (kø)' : J[i].reise > 0 ? ' (laget på vei)' : ` ${Math.round(LB.framdrift(b) * 100)} %`) : '') + (b.hp < 1 ? ` · ${Math.round(b.hp * 100)} % helt` : '');
         // (runde 7) helt nær står navnet under bygget, så taket (korset, panelene, skaden) synes
         const nærN = R2 && !skisse && m < Leir2d.REGLER.nær, y0 = nærN ? Math.max(...P.map(q => q[1])) + 14 : sy(b.y) + 4;

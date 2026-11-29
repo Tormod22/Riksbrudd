@@ -31,7 +31,14 @@
       if (u && typeof iVann3d === 'function' && Math.abs(x - u.cx) < u.S && Math.abs(y - u.cy) < u.S && iVann3d(u, x - u.cx, y - u.cy)) return false;
       return true; };
   }
-  const hundSim = dt => {
+  // (ut12-hakk2d) hundene regnes høyst ti ganger i sekundet (tida samles opp) – før hvert bilde, med byggliste og hjørner på nytt hver gang
+  // (Leirliv3d.steg – vaktene – regner rett: hundStegNå)
+  let hundAkk = 0, hundSist = 0;
+  const hundSim = dt0 => {
+    if (!(dt0 > 0)) { hunder = []; hundAkk = 0; return; }
+    hundAkk += dt0; const nå = performance.now(); if (nå - hundSist < 100) return; hundSist = nå; const dt = hundAkk; hundAkk = 0; hundStegNå(dt);
+  };
+  const hundStegNå = dt => {
     const lr = leirTils(), F = window.FolkSpill && FolkSpill.tilstand(); if (!lr || !F || !(dt > 0)) { hunder = []; return; }
     const n = Math.min(MAKS.hund, LL.antallHunder(F.personer.filter(p => !p.borte).length)), nøk = Math.round(lr.x) + ',' + Math.round(lr.y);
     if (nøk !== hundLeir) { hunder = []; hundLeir = nøk; }
@@ -42,7 +49,7 @@
     // høyst 20 steg på 0,5 s per kall (ved høy fart går hundene altså saktere enn tida – de er pynt)
     let s = Math.min(dt * 60, 10); while (s > 1e-3) { const d = Math.min(.5, s); for (const h of hunder) LL.hundSteg(h, d, ctx); s -= d; }
   };
-  hundSim.leirliv = true; KROKER.sim.push(hundSim);
+  hundSim.leirliv = true; hundSim.rå = hundStegNå; KROKER.sim.push(hundSim);
 
   // ---------- 2D ----------
   KROKER.tegn.push((g, vx0, vy1) => {
@@ -233,6 +240,6 @@
   // tvinger småtingene, vinduene og pipene til å legges på nytt i neste bilde (vakta, og når noe er endret utenom byggene)
   const oppdater = () => { tingNøk = ''; if (S) { S.nøk = ''; S.sistStatisk = 0; S.sistLys = ''; } };
   // ett steg for hundene (vakta): dt i spillminutter
-  const steg = dt => { for (const f of KROKER.sim) if (f.leirliv) f(dt); };
+  const steg = dt => { for (const f of KROKER.sim) if (f.leirliv) (f.rå || f)(dt); };
   window.Leirliv3d = { oppdater, steg, antall: () => (S ? Object.fromEntries(Object.entries(S.M).map(([k, m]) => [k, m.count !== undefined ? m.count : 0])) : null), ting: () => tingNå(), hunder: () => hunder, sjekk, kilder: () => (S ? S.kilder : []), vinduer: () => (S ? S.vinduer : []), MAKS };
 })();
