@@ -2,7 +2,7 @@
 // Måler i ca. 3 s mens spillet står som det er: (1) hvor mange tidtakere (setTimeout/setInterval) som går per sekund – Takt.tell teller
 // alle, uansett hvem som laget dem – og hvor mange takter den felles takten bruker; (2) hvor mange DOM-skrivinger (MutationObserver-
 // poster) det blir per sekund; (3) at ingen jobb i takten feilet underveis; (4) at Takt.tekst/klasse skriver bare når noe er endret.
-// Budsjettene er Claudes forslag (målt 29. nov: PC ca. 20 tidtakere og 25 skrivinger per sekund i 2D; før pakka ca. 280 og 53).
+// Budsjettene er Claudes forslag (målt 29. nov i testmodus: ca. 22–26 tidtakere og 7–36 skrivinger per sekund; før pakka ca. 280 og 53).
 // SELVTEST (feil lagt inn med vilje): en setInterval hvert 10. ms som skriver ny tekst – vakta MÅ finne den (både tidtakere og
 // skrivinger over budsjettet). Setter alt tilbake (prøveelementet og tidtakeren fjernes).
 module.exports = {
@@ -13,7 +13,7 @@ module.exports = {
       const T = window.Takt;
       if (!T || !T.tell || !T.plan || !T.hver) return { mangler: true };
       // Claudes forslag: høyst så mange tidtakere, takter og DOM-skrivinger per sekund (telefon litt mer: flere lapper flyttes)
-      const B = { tidtakere: 45, takter: 21, dom: mob ? 70 : 60 };
+      const B = { tidtakere: 45, takter: 21, dom: mob ? 55 : 45 };
       ut.budsjett = B;
       const vent = ms => new Promise(r => setTimeout(r, ms));
       async function mål(ms) {

@@ -125,15 +125,19 @@
   function skriv(d) {
     if (!d) { for (const e of [...flyttet.keys()]) tilbake(e); api.sist = null; api.hullListe = []; return; }
     const { svar, el, lapper, faste, bort } = d; for (const e of bort) tilbake(e);
+    // (ut12-takt) står alt likt flere ganger på rad, går regelen hvert 300. ms i stedet for hvert 150. (se når() under)
+    { const sig = window.innerWidth + 'x' + window.innerHeight + ':' + lapper.map(p => p.id + ':' + Math.round(p.r.l) + ',' + Math.round(p.r.t) + ':' + svar[p.id].dx + ',' + svar[p.id].dy + (svar[p.id].vent ? 'v' : '')).join('|') + '|' + faste.length;
+      ro = sig === sistSig ? ro + 1 : 0; sistSig = sig; }
     for (const [v, e] of el) { const s = svar[v]; sett(e, s.dx, s.dy, s.vent); }
     // hullene i klippingen av navn/merker i 3D-bildet (narhud.js legger dem til UI_HULL3D): lappene her og det som er reservert
     api.hullListe = lapper.filter(p => !svar[p.id].vent).map(p => { const q = flytt(p.r, svar[p.id].dx, svar[p.id].dy); return [Math.round(q.l - 4), Math.round(q.t - 4), Math.round(q.r - q.l + 8), Math.round(q.b - q.t + 8)]; });
     api.sist = { lapper: lapper.map(p => ({ id: p.id, pri: p.pri, ...svar[p.id] })), faste: faste.length };
   }
+  let ro = 0, sistSig = '', hopp = 0;
   const steg = () => skriv(les());
   api.steg = steg;
   // i den felles takten; bare når regelen gjelder (telefon i 3D) eller noe fortsatt er flyttet herfra (det settes tilbake)
   Takt.hver(150, { les: () => { try { return les(); } catch (e) { return null; } }, skriv: d => { try { skriv(d); } catch (e) { /* neste runde */ } } },
-    { når: () => aktiv() || flyttet.size > 0 || api.sist !== null || api.hullListe.length > 0, navn: 'mobiltekst' });
+    { når: () => { if (!aktiv()) return flyttet.size > 0 || api.sist !== null || api.hullListe.length > 0; if (ro < 4) return true; return (++hopp & 1) === 0; }, navn: 'mobiltekst' });
   api.flyttet = () => [...flyttet].map(([e, f]) => ({ id: e.id || e.className, dx: f.dx, dy: f.dy, vent: f.vent }));
 })(typeof globalThis !== 'undefined' ? globalThis : this);

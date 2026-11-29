@@ -77,7 +77,7 @@
     husk = Neste.sorter(kilder(l0)); huskT = t; huskL0 = l0 ? l0.tekst : null; return husk; }
   // det Neste-lappen skal vise: kontraktens lapp (urørt, så pilen og ringen i selskap-visning.js virker) eller en annen kilde, og «Så: …»
   function velg(l0) {
-    if (!aktiv()) return l0; document.body.classList.add('nesteen');
+    if (!aktiv()) return l0; Takt.klasse(document.body, 'nesteen', true);
     const L = liste(l0), topp = L[0], så = L[1]; if (!topp) return l0;
     const ekstra = så ? { så: 'Så: ' + så.tekst, såTrykk: så.l0 ? null : så.trykk || null } : { så: '' };
     if (topp.l0) return { ...topp.l0, ...ekstra };

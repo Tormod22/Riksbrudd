@@ -35,7 +35,7 @@ Ekstra for de verste:
 
 **Vakter**
 - `pipeline/fliser/vakter/ut12-takt.js` (ny): måler 3 s – tidtakere per sekund (Takt.tell, budsjett 45), takter per sekund (21) og
-  DOM-skrivinger per sekund (MutationObserver, budsjett 60 PC / 70 telefon), at ingen jobb feilet, og at Takt.tekst/klasse/skjul/attr
+  DOM-skrivinger per sekund (MutationObserver, budsjett 45 PC / 55 telefon), at ingen jobb feilet, og at Takt.tekst/klasse/skjul/attr
   skriver bare ved endring. I 3D slås tegningen av mens det måles (programvare-grafikk: sekunder per bilde, da går nesten ingen tidtakere).
   SELVTEST (feil lagt inn med vilje): en setInterval hvert 10. ms som skriver ny tekst – funnet hver gang (ca. 120 tidtakere og 110
   skrivinger per sekund). Før selvtesten virket i 3D, fant den IKKE feilen (5 tidtakere/s med programvare-tegning) – derfor tegningen av.

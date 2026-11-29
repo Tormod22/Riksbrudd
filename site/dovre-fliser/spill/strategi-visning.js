@@ -689,7 +689,7 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
   Takt.intervall(() => { try { sjekkTap(); } catch (e) { /* neste gang */ } }, 1000);
   function takt() { const T = bilde(); kn.hidden = stat.hidden = !T; if (!T) return; const L = leir(), id = Math.round(L.x) + ',' + Math.round(L.y); if (meldt.leir !== id) les(id);
     if (L && meldt.leir !== id) les(id);
-    const a = T.st.sider.blå.andel; document.getElementById('sKrig').textContent = S.prosent(a) + ' %' + (T.ut.fare.length ? ' ⚠' : '');
+    const a = T.st.sider.blå.andel; Takt.tekst(document.getElementById('sKrig'), S.prosent(a) + ' %' + (T.ut.fare.length ? ' ⚠' : ''));
     // (runde 13) radiodekningen med terrenget regnes ut på forhånd for forslagene og det valgte stedet, så «Neste trekk» og advarselen har den klar
     if (åpen && auto() && KR()) { let ny = 0; for (const p of [...T.trekk.slice(0, 4).map(t => t.by), ...(valgtBy ? [valgtBy] : [])]) if (terrengKjent(p) === undefined && ny++ < 2) terrengSjekk(p).then(() => { sist = ''; vis(false); }); }
     vis(false); if (!auto()) return; const R = S.REGLER;

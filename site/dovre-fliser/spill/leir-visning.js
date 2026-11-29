@@ -173,7 +173,7 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
   const kw = v => v.toLocaleString('nb-NO', { maximumFractionDigits: 1 });
   function visStatus() {
     st.hidden = !L || !L.bygg.length; if (st.hidden) return;
-    const m = siste.mangler.size; document.getElementById('sStrom').textContent = `${kw(siste.behov)}/${kw(Math.max(siste.kapasitet, siste.prod))} kW` + (siste.batKap > 0 ? ` · ${Math.round(siste.batteri / siste.batKap * 100)} % batteri` : '') + (m - (siste.avslått || 0) > 0 ? ' ⚠' : '');
+    const m = siste.mangler.size; Takt.tekst(document.getElementById('sStrom'), `${kw(siste.behov)}/${kw(Math.max(siste.kapasitet, siste.prod))} kW` + (siste.batKap > 0 ? ` · ${Math.round(siste.batteri / siste.batKap * 100)} % batteri` : '') + (m - (siste.avslått || 0) > 0 ? ' ⚠' : ''));
   }
   const HVA = { bygg: 'bygges', oppgrader: 'oppgraderes', flytt: 'flyttes', reparer: 'repareres' };
   // Forklaringen av de to slagene drivstoff (Leir-menyen og byggpanelet for tank og aggregat). Kjøretøy- og basepanelet og hjelpen sier det samme.

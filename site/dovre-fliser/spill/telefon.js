@@ -182,7 +182,7 @@ html, body{ touch-action:pan-x pan-y; } body.kort :is(#leirmeny, #folkmeny, #tro
       // så mye plass er det ved siden av panelet (zoomknappene til høyre tar 52 px)
       const plass = venstre ? W - r.right - 60 : r.left - 16; if (plass < 150) continue; ved = { x: Math.round(venstre ? r.right + 8 : W - r.left + 8), h: !venstre }; break; }
     if (b.classList.contains('mkomved') !== !!ved) b.classList.toggle('mkomved', !!ved);
-    if (ved) { b.classList.toggle('mkomvedh', ved.h); const v = ved.x + 'px'; if (b.style.getPropertyValue('--mkomx') !== v) b.style.setProperty('--mkomx', v); } else b.classList.remove('mkomvedh'); }
+    if (ved) { b.classList.toggle('mkomvedh', ved.h); const v = ved.x + 'px'; if (b.style.getPropertyValue('--mkomx') !== v) b.style.setProperty('--mkomx', v); } else Takt.klasse(b, 'mkomvedh', false); }
   function pass() {
     flyt(); stoppkortNed(); try { vedMeny(); } catch (e) { /* neste runde */ } try { mkomVed(); } catch (e) { /* neste runde */ }
     const b = document.body; if (!b.classList.contains('kort')) { for (const k of ['mkomfull', 'tlfdekk', 'tlfopp', 'tlfligg']) if (b.classList.contains(k)) b.classList.remove(k); return; }

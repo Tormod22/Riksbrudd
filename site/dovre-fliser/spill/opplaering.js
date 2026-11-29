@@ -191,7 +191,7 @@ body.nesteen #opplaering.ilapp{ display:none; }`;
   // MENYER = store paneler der ruta står som én linje nederst (og panelet får plass under linja: body.oppliten); DEKKER = paneler der
   // ruta viker helt på telefon – også mens «✓ Gjort» vises.
   const MENYER = ['leirmeny', 'folkmeny', 'tropppanel', 'krig', 'karakterark', 'sekk'], DEKKER = ['panel', 'stridpanel', 'byggvalg', 'ressursvalg'];
-  function skjul() { boks.classList.remove('på'); Takt.klasse(ring, 'på', false); document.body.classList.remove('oppliten'); }
+  function skjul() { Takt.klasse(boks, 'på', false); Takt.klasse(ring, 'på', false); Takt.klasse(document.body, 'oppliten', false); }
   // RUNDE 10 (20. nov, brukerens iPhone liggende): opplæringslinja, hogstfelt-lappen og bunnmenyen lå oppå hverandre nederst. Nå står
   // bare én ting nederst: med en meny åpen på liggende telefon står linja øverst ved siden av menyen (body.oppved), og menyen går helt ned
   // til bunnmenyen. Er det ikke plass ved siden av (tropppanelet er bredt), viker linja. Lappene for hogst/riving og bygging (DEKKER) har
