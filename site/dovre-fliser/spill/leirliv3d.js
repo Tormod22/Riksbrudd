@@ -31,7 +31,11 @@
       if (u && typeof iVann3d === 'function' && Math.abs(x - u.cx) < u.S && Math.abs(y - u.cy) < u.S && iVann3d(u, x - u.cx, y - u.cy)) return false;
       return true; };
   }
-  const hundSim = dt => {
+  // (ut12-hakk2d) hundene regnes høyst ti ganger i sekundet (tida samles opp) – før hvert bilde, med byggliste og hjørner på nytt hver gang
+  let hundAkk = 0, hundSist = 0;
+  const hundSim = dt0 => {
+    if (!(dt0 > 0)) { hunder = []; hundAkk = 0; return; }
+    hundAkk += dt0; const nå = performance.now(); if (nå - hundSist < 100) return; hundSist = nå; const dt = hundAkk; hundAkk = 0;
     const lr = leirTils(), F = window.FolkSpill && FolkSpill.tilstand(); if (!lr || !F || !(dt > 0)) { hunder = []; return; }
     const n = Math.min(MAKS.hund, LL.antallHunder(F.personer.filter(p => !p.borte).length)), nøk = Math.round(lr.x) + ',' + Math.round(lr.y);
     if (nøk !== hundLeir) { hunder = []; hundLeir = nøk; }

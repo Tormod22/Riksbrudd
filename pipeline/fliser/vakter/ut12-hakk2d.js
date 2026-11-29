@@ -3,7 +3,7 @@
 // i tillegg til hele sim() og tegn() per bilde, lagringen (lagre i lagring.js) og Folk-gangen. Feiler når én krok bruker mer enn
 // BUDSJETT per kall (snitt) eller sim/tegn per bilde blir for dyre. Selvtest: en krok som med vilje bruker 6 ms per kall, legges inn
 // og må bli funnet (årsak H: en kontroll som aldri slår ut, er ingen kontroll). Sjekker også kartbufferen: når kameraet står stille og
-// flisene er ferdige, tegnes bunnen fra bufferen, og bildet er likt det som tegnes uten.
+// flisene er ferdige, tegnes bunnen fra bufferen (og tåka/siktfeltene fra TSBUF), og bildet er likt det som tegnes uten.
 // Setter alt tilbake: byggene, folkene, kroklistene, tempo, tid, kamera og KARTBUF.av.
 // Tallene i BUDSJETT er Claudes forslag – romslige fordi testmaskinen deles (programvaregrafikk, fire kjerner); målet hos spilleren er
 // under 0,3 ms per krok og under 4 ms for alle krokene sammen per bilde.
@@ -60,9 +60,9 @@ module.exports = {
         // lagringen (lagring.js) – ett kall, uten å endre noe (lagrer det samme)
         if (window.LagringSpill && LagringSpill.lagre) { const t = performance.now(); LagringSpill.lagre(); ut.lagre = +(performance.now() - t).toFixed(1); krev(ut.lagre < BUDSJETT.lagre, `lagre() ${ut.lagre} ms (budsjett ${BUDSJETT.lagre})`); }
         // ---------- selvtest: en krok som med vilje bruker 6 ms per kall må bli funnet ----------
-        { const dyr = () => { const t = performance.now(); while (performance.now() - t < BUDSJETT.feil); }; KROKER.sim.push(dyr); sim0.push(dyr);
+        { const dyr = function vaktSelvtestDyrKrok() { const t = performance.now(); while (performance.now() - t < BUDSJETT.feil); }; KROKER.sim.push(dyr); sim0.push(dyr);
           const b = await kjørRunde(.8); sim0.pop(); KROKER.sim.splice(0, KROKER.sim.length, ...sim0);
-          const funnet = b.kroker.find(k => /performance\.now\(\) - t < BUDSJETT\.feil/.test(k.k));
+          const funnet = b.kroker.find(k => /vaktSelvtestDyrKrok/.test(k.k));
           ut.selvtest = funnet ? { snitt: funnet.snitt, over: funnet.snitt >= BUDSJETT.krokSnitt } : null;
           krev(funnet && funnet.snitt >= BUDSJETT.krokSnitt, 'selvtesten: den dyre kroken ble ikke funnet: ' + JSON.stringify(ut.selvtest)); }
         // ---------- kartbufferen: stille kamera og ferdige fliser -> bunnen fra bufferen, likt bilde ----------
@@ -73,9 +73,10 @@ module.exports = {
           const bilde = () => { const g = document.getElementById('c').getContext('2d'), w = 200, h = 200, x0 = Math.floor(document.getElementById('c').width / 2 - 100), y0 = Math.floor(document.getElementById('c').height / 2 - 100); return g.getImageData(x0, y0, w, h).data; };
           let ferdig = false; for (let i = 0; i < 60 && !ferdig; i++) { skitten = true; tegn(); skitten = true; tegn(); ferdig = KARTBUF.nøkkel !== '' && FLISLAST.sist && !FLISLAST.sist.reserve && !FLISLAST.sist.toner; if (!ferdig) await vent(250); }
           const treff0 = KARTBUF.treff; skitten = true; tegn(); const medBuf = bilde(); const brukt = KARTBUF.treff > treff0;
-          KARTBUF.av = true; skitten = true; tegn(); const utenBuf = bilde(); KARTBUF.av = av0;
+          const ts0 = typeof TSBUF !== 'undefined' ? TSBUF.av : null; if (ts0 !== null) TSBUF.av = true;
+          KARTBUF.av = true; skitten = true; tegn(); const utenBuf = bilde(); KARTBUF.av = av0; if (ts0 !== null) TSBUF.av = ts0;
           let sum = 0; for (let i = 0; i < medBuf.length; i++) sum += Math.abs(medBuf[i] - utenBuf[i]); const avvik = sum / medBuf.length;
-          ut.kartbuffer = { brukt, avvik: +avvik.toFixed(2), lagret: KARTBUF.lagret, treff: KARTBUF.treff };
+          ut.kartbuffer = { brukt, avvik: +avvik.toFixed(2), lagret: KARTBUF.lagret, treff: KARTBUF.treff, tsTreff: typeof TSBUF !== 'undefined' ? TSBUF.treff : null };
           KROKER.tegn.splice(0, 0, ...lagre);
           krev(brukt, 'kartbufferen ble ikke brukt med stille kamera og ferdige fliser: ' + JSON.stringify(ut.kartbuffer));
           krev(avvik < 2, 'kartet fra bufferen er ikke likt kartet uten buffer (snittavvik ' + avvik.toFixed(2) + ' av 255)');
