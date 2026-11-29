@@ -180,6 +180,7 @@ body.kort #ressursvalg{ bottom:calc(6px + env(safe-area-inset-bottom,0px)); padd
         g.beginPath(); g.arc(sx(c.x + Math.cos(a) * d), sy(c.y + Math.sin(a) * d), Math.max(1.2, .6 / m), 0, 6.283); g.fill(); } } }
     for (const j of R.jobber) if (j.type === 'riving') poly(j.hus.P, null, j.id === valgt ? '#f0d79a' : '#e8a25a', true);
   });
+  let loggRekt = { r: null, t: 0 };
   KROKER.tegn.push((g, vx0, vy1) => {
     const m = kam.m, sx = X => (X - vx0) / m, sy = Y => (vy1 - Y) / m, ute = (x, y, r) => sx(x + r) < -20 || sx(x - r) > VW + 20 || sy(y - r) < -20 || sy(y + r) > VH + 20;
     const poly = (P, fyll, strek, stipl) => { g.save(); g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(sx(x), sy(y)) : g.moveTo(sx(x), sy(y)))); g.closePath();
@@ -194,7 +195,11 @@ body.kort #ressursvalg{ bottom:calc(6px + env(safe-area-inset-bottom,0px)); padd
         const ty = window.Etikett ? Etikett.tekst(g, t, sx(j.x), sy(j.y) - 9, -1, j.id === valgt ? Etikett.REGLER.prio.valgt : Etikett.REGLER.prio.sted) : sy(j.y) - 9; g.strokeText(t, sx(j.x), ty); g.fillText(t, sx(j.x), ty); } }
     // (R17, funn 20: «hogst 3 % · 0,8 t haug» og sirkelen lå bak logglappene øverst til høyre) – ligger et felt (eller feltet du velger)
     // under loggen, blir loggen nesten gjennomsiktig til du peker på den (#logg.vik)
-    { const lg = document.getElementById('logg'), lr = lg && lg.childElementCount && !document.body.classList.contains('kort') ? lg.getBoundingClientRect() : null;
+    // (ut12-hakk2d) loggens plass leses bare når det finnes et felt å sjekke, og høyst hvert 0,4 s (getBoundingClientRect i hvert bilde
+    // tvang nettleseren til å regne ut hele siden på nytt midt i tegningen)
+    { const lg = document.getElementById('logg'), trengs = R.jobber.length || !!(velg && velg.x !== null), nå = performance.now();
+      if (trengs && lg && lg.childElementCount && !document.body.classList.contains('kort')) { if (!loggRekt.r || nå - loggRekt.t > 400) loggRekt = { r: lg.getBoundingClientRect(), t: nå }; } else loggRekt = { r: null, t: 0 };
+      const lr = loggRekt.r;
       const under = (x, y, r) => !!lr && sx(x) + r / m > lr.left && sx(x) - r / m < lr.right && sy(y) + r / m + 18 > lr.top && sy(y) - r / m - 18 < lr.bottom;
       const vik = !!lr && (R.jobber.some(j => under(j.x, j.y, j.r || 20)) || !!(velg && velg.x !== null && under(velg.x, velg.y, velg.r || 20)));
       if (lg && lg.classList.contains('vik') !== vik) lg.classList.toggle('vik', vik); }

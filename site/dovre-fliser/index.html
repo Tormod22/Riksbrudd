@@ -285,6 +285,24 @@ const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let dpr = 1, VW = 0, VH = 0;
 const kam = { x: 0, y: 0, m: 30 }; // sentrum (m), meter per CSS-piksel
 const FERDIG = new Map(), VENTER = new Set(); let aktive = 0, skitten = true;
+// KARTBUFFER (ut12-hakk2d, 29. nov, brukeren: «spillet er litt hakkete»): bunnen av 2D-kartet (bakgrunn, vest, fliser, kartlys) tas vare
+// på når kameraet står stille og alle flisene i bildet er ferdige, og tegnes da med én kopi (målt: forstørrede fliser og blandingsmoduser
+// var det meste av tiden per bilde i 2D). FLISVER øker når en flis kommer eller går, så bufferen aldri viser et gammelt kart.
+// KARTBUF.av = true slår den av (vakter som sammenligner).
+let FLISVER = 0;
+{ const s0 = FERDIG.set.bind(FERDIG), d0 = FERDIG.delete.bind(FERDIG), c0 = FERDIG.clear.bind(FERDIG);
+  FERDIG.set = (k, v) => { FLISVER++; return s0(k, v); }; FERDIG.delete = k => { FLISVER++; return d0(k); }; FERDIG.clear = () => { FLISVER++; return c0(); }; }
+const KARTBUF = { c: null, nøkkel: '', forrige: '', treff: 0, lagret: 0, av: false };
+// bildet av flisene står stille: ingen flis tones inn, ingen gammel utgave under og ingen ufullstendig flis som skal lages på nytt
+// (FLISLAST.sist fra tegnFliser). Fliser som mangler og tegnes med reserve, går fint: bildet endres først når en flis kommer (FLISVER),
+// og da tegnes kartet på nytt og ber om dem som fortsatt mangler.
+function kartFerdig(z, liste) { const S = FLISLAST.sist; if (!S || S.toner) return false;
+  for (const [x, y] of liste) { const t = FERDIG.get(z + '/' + x + '/' + y); if (t && (t.ufull || t.gml)) return false; } return true; }
+function kartTilBuffer(kn) {
+  try { if (!KARTBUF.c) KARTBUF.c = document.createElement('canvas'); const c = KARTBUF.c;
+    if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; }
+    const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-over';
+    KARTBUF.nøkkel = kn; KARTBUF.lagret++; } catch (e) { KARTBUF.nøkkel = ''; } }
 function niva() { return Math.max(ZMIN, Math.min(ZMAX, Math.round(Math.log2(G.res0 / (kam.m / dpr))))); }
 function storrelse() { dpr = Math.min(2, window.devicePixelRatio || 1); VW = cv.clientWidth; VH = cv.clientHeight; cv.width = VW * dpr; cv.height = VH * dpr; skitten = true;
   document.documentElement.style.setProperty('--topp', document.querySelector('.top').getBoundingClientRect().bottom + 'px'); }
@@ -312,7 +330,7 @@ function kø(z, x, y, k, forrang = false) {
       FERDIG.set(k, t);
       if (FERDIG.size > 320) { const [gk, gt] = FERDIG.entries().next().value; FERDIG.delete(gk); if (gt.c.close) gt.c.close(); } })
     .catch(e => { console.error(e); visFeil(e); })
-    .finally(() => { VENTER.delete(k); aktive--; skitten = true; });
+    .finally(() => { VENTER.delete(k); aktive--; skitten = true; FLISVER++; });
 }
 // ---------- KARTFLISENE I 2D MENS DE LASTES (runde 8, 20. nov, kritikken: «skarpe striper ved siden av uskarpe, rektangulære lyse og
 // mørke felt», «blekt, nesten tomt kart i liggende modus rett etter lasting») ----------
@@ -421,8 +439,13 @@ function tegn() {
   if (!(VW >= 1 && VH >= 1 && cv.width >= 1 && cv.height >= 1)) return;
   skitten = false;
   const z = niva(), s = span(z), px = s / kam.m;   // skjermflis i CSS-px
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = NORGE_BLOKKER ? HAV_CSS : '#1a1710'; ctx.fillRect(0, 0, VW, VH);   // Dovre-piloten: mørkt utenfor området (ikke hav)
   const vx0 = kam.x - VW / 2 * kam.m, vy1 = kam.y + VH / 2 * kam.m;
+  // KARTBUFFER (ut12-hakk2d): står kameraet stille og er alle flisene i bildet ferdige, tegnes bunnen (bakgrunn, vest, fliser og
+  // kartlyset) fra et ferdig bilde – én kopi i stedet for mange forstørrede fliser og blandingsmoduser hvert bilde
+  const kn = KARTBUF.av ? '' : [kam.x, kam.y, kam.m, VW, VH, dpr, z, FLISVER, VEST.bilde ? 1 : 0, window.KartLys && KartLys.nøkkel ? KartLys.nøkkel() : ''].join('|');
+  if (kn && kn === KARTBUF.nøkkel && KARTBUF.c) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(KARTBUF.c, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); KARTBUF.treff++; }
+  else {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = NORGE_BLOKKER ? HAV_CSS : '#1a1710'; ctx.fillRect(0, 0, VW, VH);   // Dovre-piloten: mørkt utenfor området (ikke hav)
   const x0 = Math.floor((vx0 - G.x0) / s), x1 = Math.floor((vx0 + VW * kam.m - G.x0) / s);
   const y0 = Math.floor((G.y0 - vy1) / s), y1 = Math.floor((G.y0 - (vy1 - VH * kam.m)) / s);
   const [ax, ay, bx, by] = NORGE_BLOKKER ? [G.x0, G.y0 - span(0), G.x0 + span(0) - 1, G.y0 - 1] : OMRÅDE, tx0 = Math.floor((ax - G.x0) / s), tx1 = Math.floor((bx - G.x0) / s), ty0 = Math.floor((G.y0 - by) / s), ty1 = Math.floor((G.y0 - ay) / s);
@@ -433,6 +456,10 @@ function tegn() {
   tegnFliser(z, s, px, liste, vx0, vy1);
   // natt og regn i 2D-kartet (spill/kartlys.js, runde 6): kartet mørkere og blåere om natta, gråere i regn – under navn og merker
   if (window.KartLys) KartLys.tegn(ctx);
+  // samme kamera to bilder på rad (ikke midt i en draing) og bunnen er ferdig: ta vare på den
+  if (kn && kn === KARTBUF.forrige && kartFerdig(z, liste)) kartTilBuffer(kn);
+  KARTBUF.forrige = kn;
+  }
   if (window.Etikett) Etikett.nullstill();   // navnene på lag, kjøretøy, base og leir får hver sin plass (spill/etikett.js)
   tegnInfra(vx0, vy1);
   // BYGGEVISNING (spill/byggevisning.js): mens du bygger i 2D, dempes kartet, lagene og navnene, og byggene tegnes øverst
@@ -454,17 +481,20 @@ function hoydeVed(X, Y) {
   return v === v ? v : null;
 }
 const nf = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 1 });
+// (ut12-hakk2d) tegnHud kalles hvert bilde i 2D: hudTekst skriver bare når teksten er endret – hver skriving ga ny stil og layout
+// i statuslinja, også når tallet var det samme
+function hudTekst(id, t) { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; }
 function tegnHud() {
   const z = niva(), r = kam.m;
-  document.getElementById('sDag').textContent = klokke();
-  document.getElementById('sKB').textContent = STAT.byte > 1e6 ? nf.format(STAT.byte / 1048576) + ' MB' : Math.round(STAT.byte / 1024) + ' KB';
-  document.getElementById('sReq').textContent = 'lastet (' + STAT.req + ' henting' + (STAT.req === 1 ? '' : 'er') + ')';
+  hudTekst('sDag', klokke());
+  hudTekst('sKB', STAT.byte > 1e6 ? nf.format(STAT.byte / 1048576) + ' MB' : Math.round(STAT.byte / 1024) + ' KB');
+  hudTekst('sReq', 'lastet (' + STAT.req + ' henting' + (STAT.req === 1 ? '' : 'er') + ')');
   const h = på3d && R3 && R3.ut ? hoyde3d(R3.ut.cx + R3.bane.x, R3.ut.cy + R3.bane.y) : peker ? hoydeVed(peker[0], peker[1]) : hoydeVed(kam.x, kam.y);
-  document.getElementById('sH').textContent = h == null ? '–' : Math.round(h);
-  document.getElementById('skala').hidden = på3d;
+  hudTekst('sH', h == null ? '–' : String(Math.round(h)));
+  { const e = document.getElementById('skala'); if (e.hidden !== på3d) e.hidden = på3d; }
   const mål = Kart2d.skalaMål(r);   // helt opp til 1000 km (før stoppet den på 20 km: en strek på 13 punkter når hele landet vises)
-  document.getElementById('skalaStrek').style.width = (mål / r) + 'px';
-  document.getElementById('skalaTekst').textContent = Kart2d.skalaTekst(mål);
+  { const e = document.getElementById('skalaStrek'), w = (mål / r) + 'px'; if (e.style.width !== w) e.style.width = w; }
+  hudTekst('skalaTekst', Kart2d.skalaTekst(mål));
 }
 // Kartdata som ikke lot seg hente. Nettleserens egne feiltekster er på engelsk («Failed to fetch»): uten nett sier vi det på norsk.
 // Flisene det gjelder lages på nytt av seg selv (kø), og meldingen tas bort når hentingen virker igjen (nettOk).
@@ -1071,24 +1101,43 @@ function tilSkjerm(X, Y, vx0, vy1) { return [(X - vx0) / kam.m, (vy1 - Y) / kam.
 // g = 2D-tegneflate, proj(X, Y) -> [x, y] i CSS-piksler (eller null bak kameraet), mPer(X, Y) = meter per piksel der.
 function tegnEnheter(vx0, vy1, mellom) {
   const proj = (X, Y) => tilSkjerm(X, Y, vx0, vy1);
-  if (VIS.taake) tegnTåke(vx0, vy1);
   const m = kam.m;
-  // (17. nov, brukeren: «det vises bare hva de ser når jeg trykker på dem – det skal vises hele veien så lenge de er innen
-  // radiorekkevidde, det samme gjelder kameraene»): det lyse feltet tegnes for alle egne lag du har kontakt med (siktLyser), ikke
-  // bare det valgte, og for kameraene (KROKER.siktlys, spill/kamera-visning.js). Det valgte laget er litt lysere.
-  // (runde 12, kritikk E: «utvasket mellomzoom med store gulhvite flekker») ti lag ved leiren la ti lyse felt oppå hverandre (0,17 hver),
-  // så åsene alle så ble nesten hvite. Nå samles feltene per side i ett bilde (unionen) og legges på én gang; det valgte litt lysere.
-  if (VIS.sikt) { const sider = new Map(); for (const s of ENHETER) if (s.sikt && siktLyser(s)) { const k = s.side === 'blå' ? 'blå' : 'andre'; if (!sider.has(k)) sider.set(k, []); sider.get(k).push(s); }
-    if (!siktC || siktC.width !== cv.width || siktC.height !== cv.height) siktC = lerret(cv.width, cv.height);
-    const q = siktC.getContext('2d'); ctx.imageSmoothingEnabled = true;
-    for (const [k, liste] of sider) { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, siktC.width, siktC.height); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.imageSmoothingEnabled = true;
-      for (const s of liste) { const [sx, sy] = tilSkjerm(s.sikt.x0, s.sikt.y0, vx0, vy1); q.drawImage(s.sikt.c, sx, sy, s.sikt.w / m, s.sikt.h / m); }
-      ctx.globalAlpha = k === 'blå' ? .17 : .2; ctx.drawImage(siktC, 0, 0, VW, VH);
-      if (k === 'blå' && valgt && liste.includes(valgt)) { const [sx, sy] = tilSkjerm(valgt.sikt.x0, valgt.sikt.y0, vx0, vy1); ctx.globalAlpha = .09; ctx.drawImage(valgt.sikt.c, sx, sy, valgt.sikt.w / m, valgt.sikt.h / m); } }
-    ctx.globalAlpha = 1; for (const f of KROKER.siktlys) f(ctx, vx0, vy1, m); }
+  // TÅKE OG SIKT SAMLET (ut12-hakk2d): tåka og de lyse siktfeltene er mange fullskjerms tegninger med forstørrede siktbilder (målt ca.
+  // 20 ms per bilde på testmaskinen, mer enn kartet). De tegnes i ett eget lag (TSBUF) som gjenbrukes så lenge kameraet, siktfeltene,
+  // det valgte laget, kameraene og dronene er de samme – høyst TSBUF.maksMs gammelt (for kroker som ikke har nøkkel). Bildet er det
+  // samme som før (lagene legges oppå hverandre i samme rekkefølge).
+  const nå = performance.now(), sider = new Map();
+  if (VIS.sikt) for (const s of ENHETER) if (s.sikt && siktLyser(s)) { const k = s.side === 'blå' ? 'blå' : 'andre'; if (!sider.has(k)) sider.set(k, []); sider.get(k).push(s); }
+  const nk = TSBUF.av ? '' : tåkeSiktNøkkel(sider);
+  if (!TSBUF.c || TSBUF.c.width !== cv.width || TSBUF.c.height !== cv.height) { TSBUF.c = lerret(cv.width, cv.height); TSBUF.nøkkel = ''; }
+  if (!(nk && nk === TSBUF.nøkkel && nå - TSBUF.tid < TSBUF.maksMs)) {
+    const tg = TSBUF.c.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.globalAlpha = 1; tg.clearRect(0, 0, TSBUF.c.width, TSBUF.c.height); tg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (VIS.taake) tegnTåke(tg);
+    if (VIS.sikt) tegnSiktLys(tg, sider, vx0, vy1, m);
+    tg.globalAlpha = 1; TSBUF.nøkkel = nk; TSBUF.tid = nå; TSBUF.tegnet++;
+  } else TSBUF.treff++;
+  if (VIS.taake || sider.size) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(TSBUF.c, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  if (VIS.sikt) { ctx.globalAlpha = 1; for (const f of KROKER.siktlys) f(ctx, vx0, vy1, m); }
   // (runde 7) tegnekroker med f.over = true (leirens bygg, folkene, feltbilen) tegnes over tåka og siktfeltet, men under lagene
   if (mellom) mellom();
   tegnLag(ctx, proj, () => kam.m);
+}
+// nøkkelen for TSBUF: alt tåka og siktfeltene avhenger av utenom tiden
+function tåkeSiktNøkkel(sider) {
+  const dr = typeof DRONER !== 'undefined' && Array.isArray(DRONER) ? DRONER.filter(d => d.fase !== 'tom').map(d => Math.round(d.x / (kam.m * 2)) + ',' + Math.round(d.y / (kam.m * 2))).join(';') : '';
+  const tåke = VIS.taake ? ENHETER.filter(s => s.side === 'blå' && s.sikt && levende(s) && !KROKER.skjul.some(f => f(s))).map(s => s.navn).join(',') : '';
+  const sikt = [...sider].map(([k, l]) => k + ':' + l.map(s => s.navn).join(',')).join(';');
+  return [kam.x, kam.y, kam.m, VW, VH, dpr, siktVersjon, VIS.taake, VIS.sikt, valgt ? valgt.navn : '', window.KAMERA_NOKKEL || '', dr, tåke, sikt, KROKER.tåke.length, KROKER.skjul.length].join('|');
+}
+// de lyse siktfeltene: samlet per side (unionen) og lagt på én gang; det valgte litt lysere
+function tegnSiktLys(tg, sider, vx0, vy1, m) {
+  if (!siktC || siktC.width !== cv.width || siktC.height !== cv.height) siktC = lerret(cv.width, cv.height);
+  const q = siktC.getContext('2d'); tg.imageSmoothingEnabled = true;
+  for (const [k, liste] of sider) { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, siktC.width, siktC.height); q.setTransform(dpr, 0, 0, dpr, 0, 0); q.imageSmoothingEnabled = true;
+    for (const s of liste) { const [sx, sy] = tilSkjerm(s.sikt.x0, s.sikt.y0, vx0, vy1); q.drawImage(s.sikt.c, sx, sy, s.sikt.w / m, s.sikt.h / m); }
+    tg.globalAlpha = k === 'blå' ? .17 : .2; tg.drawImage(siktC, 0, 0, VW, VH);
+    if (k === 'blå' && valgt && liste.includes(valgt)) { const [sx, sy] = tilSkjerm(valgt.sikt.x0, valgt.sikt.y0, vx0, vy1); tg.globalAlpha = .09; tg.drawImage(valgt.sikt.c, sx, sy, valgt.sikt.w / m, valgt.sikt.h / m); } }
+  tg.globalAlpha = 1;
 }
 // Fargene per side (fraksjonene i spill/fraksjoner.js; reserve: blå/rød).
 const sidefarge = (side, k) => ((window.Fraksjoner && Fraksjoner.FRAKSJONER[side]) || (side === 'blå' ? { farge: '#3b5878', lys: '#5b7ea8', sti: 'rgba(130,170,220,.9)' } : { farge: '#8f3c2f', lys: '#b5503d', sti: 'rgba(225,125,95,.9)' }))[k];
@@ -1165,7 +1214,10 @@ function tegnLag(g, proj, mPer) {
 }
 let tåkeC = null;
 let siktC = null;   // de lyse siktfeltene samlet (tegnEnheter)
-function tegnTåke() {
+// TSBUF: laget med tåka og siktfeltene (se tegnEnheter). maksMs = høyst så gammelt før det tegnes på nytt (Claudes forslag); av = true slår det av.
+const TSBUF = { c: null, nøkkel: '', tid: 0, maksMs: 250, treff: 0, tegnet: 0, av: false };
+// tegnTåke(mål): tåka tegnes på mål (TSBUF-laget; før rett på kartet)
+function tegnTåke(mål = ctx) {
   if (!tåkeC || tåkeC.width !== cv.width || tåkeC.height !== cv.height) tåkeC = lerret(cv.width, cv.height);
   const g = tåkeC.getContext('2d'), vx0 = kam.x - VW / 2 * kam.m, vy1 = kam.y + VH / 2 * kam.m;
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, tåkeC.width, tåkeC.height);
@@ -1173,7 +1225,7 @@ function tegnTåke() {
   g.globalCompositeOperation = 'destination-out'; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = true;
   for (const f of KROKER.tåke) f(g, vx0, vy1);
   for (const s of ENHETER) if (s.side === 'blå' && s.sikt && levende(s) && !KROKER.skjul.some(f => f(s))) { const [sx, sy] = tilSkjerm(s.sikt.x0, s.sikt.y0, vx0, vy1); g.drawImage(s.sikt.c, sx, sy, s.sikt.w / kam.m, s.sikt.h / kam.m); }
-  g.globalCompositeOperation = 'source-over'; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(tåkeC, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.globalCompositeOperation = 'source-over'; mål.setTransform(1, 0, 0, 1, 0, 0); mål.drawImage(tåkeC, 0, 0); mål.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 // NAVN I KARTET LANGT UTE (16. nov: ved start sto ni navn i en stabel over leiren). Når kartet er zoomet ut (over 14 m per punkt),
 // skrives ikke navnet på egne lag og kjøretøy som står ved leiren (innen 2,5 km) – leirens navn får i stedet «· 5 lag, 4 kjøretøy».

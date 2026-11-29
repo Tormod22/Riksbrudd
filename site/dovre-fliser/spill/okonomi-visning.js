@@ -19,7 +19,10 @@
   const OLJE_TEKST = 'Olje (tonn) hentes med lastebil fra oljeterminalene. Den bygger nye enheter og fyller drivstoff og ammunisjon på kjøretøy og lag som står ved basen. Leirens diesel (liter, kjøpes for kroner i Leir-menyen) er noe annet: den driver aggregatene og kan ikke fylles på kjøretøy.';
   const stat = document.createElement('div'); stat.innerHTML = '<b id="sOlje">0</b> <span>t olje</span>'; stat.title = 'Olje på basen. ' + OLJE_TEKST;
   document.querySelector('.stats').appendChild(stat);
-  const visTeller = () => { document.getElementById('sOlje').textContent = Math.floor(BASER[0].beholdning).toLocaleString('nb-NO'); };
+  // (ut12-hakk2d) kalles hvert simuleringssteg: skriv bare når tallet er endret (en skriving gir ny stil og layout i statuslinja)
+  let sistOlje = null, oljeEl = null;
+  const visTeller = () => { const v = Math.floor(BASER[0].beholdning); if (v === sistOlje && oljeEl && oljeEl.isConnected) return; sistOlje = v;
+    oljeEl = document.getElementById('sOlje'); if (oljeEl) oljeEl.textContent = v.toLocaleString('nb-NO'); };
 
   // ---------- simulering ----------
   KROKER.sim.push(dt => {

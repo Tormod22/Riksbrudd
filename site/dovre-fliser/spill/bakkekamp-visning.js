@@ -210,7 +210,8 @@ body.kort #siktknapp{ right:calc(152px + env(safe-area-inset-right,0px)); bottom
   // granatene har sin egen klokke (3D tegner bare fire bilder i sekundet når ingenting rører seg – sistAktiv holder tegningen i gang mens den flyr), i små steg
   setInterval(() => { const nå = sek(), dt = Math.min(1, Math.max(0, nå - (api._sist || nå))); api._sist = nå; if (!flyr.length) return; for (let t = dt; t > 1e-6; t -= 1 / 30) stegGranater(Math.min(1 / 30, t)); if (typeof sistAktiv !== 'undefined') sistAktiv = performance.now(); }, 33);
   setInterval(() => { const g = går(), vis = g && smal() && !fører(); siktKnapp.classList.toggle('på', vis); granatKnapp.classList.toggle('på', vis && antallGranater() > 0); lagKnapp.classList.toggle('på', g && smal());
-    granatKnapp.innerHTML = ''; granatKnapp.append('Granat', el('small', {}, String(antallGranater())));
+    // (ut12-hakk2d) knappen bygges bare på nytt når tallet er endret (før: ti ganger i sekundet, ny stil og layout hver gang)
+    { const n = String(antallGranater()); if (granatKnapp.dataset.n !== n || !granatKnapp.querySelector('small')) { granatKnapp.dataset.n = n; granatKnapp.innerHTML = ''; granatKnapp.append('Granat', el('small', {}, n)); } }
     if (!kanSikte() && sikter) api.sikt(false); ring.classList.toggle('på', api.kikkertPå()); if (!g && menyÅpen) api.meny(false); markørSteg(); dekningTekst(); visMeny(); }, 100);
   setInterval(() => følgSteg(false), 1000);
   // ---------- R18-C: dekning mot granater, granater i lagkampen, maskingevær og fiendens granater ----------

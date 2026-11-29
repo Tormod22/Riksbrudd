@@ -68,5 +68,7 @@
     g.restore(); };
   // kartet tegnes bare når noe er endret: tegn på nytt når tonen har flyttet seg merkbart (natt kommer gradvis)
   KROKER.sim.push(() => { if (!på()) return; const T = nå(), k = Math.round(T.natt * 40) + '|' + Math.round(T.grå * 40) + '|' + Math.round(T.mørk * 40); if (k !== sist) { sist = k; skitten = true; } });
+  // nøkkel(): det kartlyset avhenger av utenom kameraet – kartbufferen i index.html (ut12-hakk2d) tegner kartet på nytt når den endres
+  api.nøkkel = () => (på() ? sist + '|' + (mønster ? 1 : 0) : 'av');
   rot.KartLys = api;
 })(typeof window !== 'undefined' ? window : globalThis);

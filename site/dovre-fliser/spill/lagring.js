@@ -301,8 +301,11 @@
   const lagre0 = lagre;
   lagre = function () { const ok = lagre0(); if (ok) { sistLagretTid = tid; skrivKlokke(); } return ok; };
   function lagreStraks() { clearTimeout(straks); straks = setTimeout(() => { straks = 0; lagre(); }, LAGRE.straksMs); }
-  KROKER.sim.push(() => { const nå = performance.now(); if (nå - sistKlokke >= LAGRE.klokkeMs) { sistKlokke = nå; skrivKlokke(); } });
-  setInterval(() => { if (aktiv && !av && tid !== sistLagretTid) lagre(); }, LAGRE.pauseMs);
+  // (ut12-hakk2d) sistSim: når KROKER.sim sist gikk. Pauselagringen under gjelder bare når simuleringen står – før lagret den hele verden
+  // hvert sekund også mens spillet gikk (klokka flytter seg jo da hele tiden), uansett de 5 sekundene over.
+  let sistSim = 0;
+  KROKER.sim.push(() => { const nå = performance.now(); sistSim = nå; if (nå - sistKlokke >= LAGRE.klokkeMs) { sistKlokke = nå; skrivKlokke(); } });
+  setInterval(() => { if (aktiv && !av && tid !== sistLagretTid && performance.now() - sistSim > LAGRE.pauseMs * 1.5) lagre(); }, LAGRE.pauseMs);
   document.addEventListener('click', e => { if (aktiv && e.target && e.target.closest && e.target.closest('button, [role="button"], a, label, input, select')) lagreStraks(); });
   document.addEventListener('change', () => { if (aktiv) lagreStraks(); });
   document.addEventListener('keydown', e => { if (aktiv && !e.repeat) lagreStraks(); });
