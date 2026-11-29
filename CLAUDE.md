@@ -1704,3 +1704,9 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   spill/leirskap.js: skapene i leirens bygg er egne plasser i tinglageret (åpnes med E i 3D / trykk i 2D). spill/mobiltekst.js: på telefon
   i 3D får korte meldinger og knapper ledig plass etter prioritet (fiende/angrep først). Notater: docs/natt/ut10-*.md, ut11-*.md.
   Regelfiler bruker Tilfeldig.verden, aldri Math.random (test_tilfeldig fanger det).
+  HAKKING (29. nov, brukeren: «spillet er litt hakkete, fiks det»): 2D – tåke og sikt hurtiglagres (KARTBUF/FLISVER/TSBUF i index.html),
+  kartet tegnes fra et ferdig bilde når kameraet står stille, HUD-en skriver bare ved endring (hudEl/hudTekst), lagring 0,2/s. 3D – spill/hakk3d.js
+  holder skyggeprogrammene og varmer dem opp (renderer.compile), vegetasjonen rundt deg regnes i biter på 4 ms per bilde, leirmodellene huskes,
+  fjernby/fjernkart/sti3d spres over flere bilder. Grensesnittet – spill/takt.js (lastes først): Takt.hver(ms, fn, {les, skriv, når, skjult, iPause})
+  og Takt.intervall(fn, ms) i stedet for setInterval (ett rutenett, les før skriv, 8 ms budsjett), Takt.tekst/klasse/… skriver bare ved endring;
+  bruk dem i nye filer. Vakter: ut12-hakk2d, ut12-hakk3d, ut12-takt. Notater: docs/natt/ut12-*.md.
