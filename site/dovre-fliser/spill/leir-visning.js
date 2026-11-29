@@ -804,6 +804,15 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
       for (const sd of [-1, 1]) { const g = new THREE.BoxGeometry(3.3, 9.8, .06).toNonIndexed(); g.rotateY(sd * .55); g.translate(sd * 1.4, 0, 3.4); const n = g.attributes.position.count, f = new Float32Array(n * 3); for (let i = 0; i < n; i++) f.set(glass.map(v => v * 1.08), i * 3); g.setAttribute('color', new THREE.BufferAttribute(f, 3)); d.push(g); }
       for (let y = -4.8; y <= 4.9; y += 1.6) boks(d, 0, y, .3, 6, .08, 2.5, ramme); return d; },
   };
+  // (29. nov, ut12-hakk3d – «spillet er litt hakkete») modellene til FERDIGE bygg huskes mellom innsettingene av 3D-utsnitt: å lage
+  // dem på nytt for 18 bygg tok 70–110 ms i bildet der et nytt utsnitt ble satt inn. Modellen avhenger bare av typen, nivået og
+  // nummeret (modeller-leir2.js leser b.id og b.nivå), så nøkkelen er de tre. Geometrier som ikke brukes lenger, frigjøres i lagLeir3d.
+  const MODELL_LAGER = new Map();
+  function modellFra(b) {
+    const k = b && b.id != null && b.id >= 0 && LB.ferdig(b) ? b.type + '|' + (b.nivå || 1) + '|' + b.id : null; if (!k) return modell(b);
+    let g = MODELL_LAGER.get(k); if (g) { g.userData.brukt = true; return g; }
+    g = modell(b); if (!g) return g; g.userData.lager = k; g.userData.brukt = true; if (g.userData.fjern) g.userData.fjern.userData.lager = k; MODELL_LAGER.set(k, g); return g;
+  }
   function modell(b) {
     const B = LB.BYGG[b.type], M = window.MODELLER; if (!M) return null;
     // (22. nov) de nye og bedre leirmodellene i spill/modeller-leir2.js går foran (de får bygget, så nivået kan synes)
@@ -875,12 +884,16 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
     leirTing = BP.lagLeir(u, R, [sx, sy], BP.antallTelt(brakker), BP.hash(Math.round(sx), Math.round(sy)), opptatt);
   }
   function lagLeir3d(u, R) {
-    for (const m of mesh) { R.scene.remove(m); m.geometry.dispose(); if (m.userData.plan) m.material.dispose(); } mesh = [];
+    for (const m of mesh) { R.scene.remove(m); if (!(m.geometry.userData && m.geometry.userData.lager)) m.geometry.dispose(); if (m.userData.plan) m.material.dispose(); } mesh = [];
+    for (const g of MODELL_LAGER.values()) g.userData.brukt = false;
+    try { lagLeir3dInne(u, R); } finally { for (const [k, g] of [...MODELL_LAGER]) if (!g.userData.brukt) { MODELL_LAGER.delete(k); g.dispose(); } }
+  }
+  function lagLeir3dInne(u, R) {
     if (!L || !window.MODELLER) return; const mat = MODELLER.materiale();
     for (const b of L.bygg) {
       if (LB.BYGG[b.type].linje) { for (const m of gjerde3d(b, u, R, mat)) { R.scene.add(m); mesh.push(m); } continue; }
       const x = b.x - u.cx, y = b.y - u.cy; if (Math.abs(x) > u.S - 5 || Math.abs(y) > u.S - 5) continue;
-      let g; try { g = modell(b); } catch (e) { console.error(e); continue; } if (!g) continue;
+      let g; try { g = modellFra(b); } catch (e) { console.error(e); continue; } if (!g) continue;
       // bygget står i høyde med det høyeste punktet under seg (ingenting graves ned i bakken); i skråning fyller en grunnmur ned
       const G = grunn3d(b, u, R), m = new THREE.Mesh(g, mat), z = G.topp;
       m.position.set(x, y, z - .05); m.rotation.z = b.ret || 0;

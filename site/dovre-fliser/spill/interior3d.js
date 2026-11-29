@@ -783,7 +783,7 @@
       P.dør = T.side === 'y+' ? { x: d[0], y: d[1], ux: -c, uy: -s, w: T.w, hh: 2.05, z0: P.gulvFast } : { x: d[0], y: d[1], ux: -s, uy: c, w: T.w, hh: 2.05, z0: P.gulvFast };
       const o = { P }, nøkler = []; let ax = Infinity, ay = Infinity, bx = -Infinity, by = -Infinity; for (const p of P) { ax = Math.min(ax, p[0]); bx = Math.max(bx, p[0]); ay = Math.min(ay, p[1]); by = Math.max(by, p[1]); }
       for (let a = Math.floor(ax / 20); a <= Math.floor(bx / 20); a++) for (let q = Math.floor(ay / 20); q <= Math.floor(by / 20); q++) { const kk = a + ',' + q; if (!R.hindre.has(kk)) R.hindre.set(kk, []); R.hindre.get(kk).push(o); nøkler.push(kk); }
-      egne.push({ P, o, nøkler }); }
+      egne.push({ P, o, nøkler, bb: [ax - .5, ay - .5, bx + .5, by + .5] }); }
   }
   function oppdater(R, tving) {
     const u = R.ut;
@@ -873,7 +873,8 @@
     const ut = MODELLER.samle(d); for (const g of d) g.dispose(); return ut; }
   window.Interior3d = { leirVarer, funn: P => { const o = aktive.get(P); return o && o.funn ? o.funn.visible : null; }, LEIRBYGG, egne: () => egne,
     // sant når (x, y) ligger inne i (eller en halv meter fra) et av leirens bygg – gress og blomster settes ikke der
-    iLeirbygg: (x, y) => { for (const e of egne) { const P = e.P; if (Interior.inni(P, x, y) || Interior.avstKant(P, x, y) < .5) return true; } return false; }, høyde, inne, påTrapp, oppdater: tving => r3() && oppdater(R3, tving), bygOm, møbelGeo,
+    // (29. nov, ut12-hakk3d) en rask boks-test først (byggets ytterkant + 0,5 m): samme svar, men blomstene rundt deg prøver 18 000 steder
+    iLeirbygg: (x, y) => { for (const e of egne) { const P = e.P, b = e.bb; if (b && (x < b[0] || x > b[2] || y < b[1] || y > b[3])) continue; if (Interior.inni(P, x, y) || Interior.avstKant(P, x, y) < .5) return true; } return false; }, høyde, inne, påTrapp, oppdater: tving => r3() && oppdater(R3, tving), bygOm, møbelGeo,
     // (20. nov) byggingen i biter: tall for målingen og vakta (bygget, biter, lengste bit i ms, lengste steg per navn, siste bygg)
     stat: () => JSON.parse(JSON.stringify(Object.assign({ jobb: !!jobb, hvile: hvile.size }, STAT))), nullstillStat: () => { Object.assign(STAT, { bygget: 0, biter: 0, lengst: 0, gjenbrukt: 0, kastet: 0, steg: {}, sist: null }); },
     jobb: () => (jobb ? { i: jobb.P.bygg && jobb.P.bygg.i, biter: jobb.biter } : null), BIT, glem: P => { const R = r3(); if (R && aktive.has(P)) fjern(R, P); const h = hvile.get(P); if (h) { hvile.delete(P); kast(h.o); } if (jobb && jobb.P === P) jobb = null; }, drivBit: ms => { const R = r3(); if (R && jobb) steg(R, performance.now() + (ms || BIT.ms)); return !!jobb; },
