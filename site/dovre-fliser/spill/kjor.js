@@ -413,7 +413,7 @@ body.kjorer #kjorknapp{ left:auto; right:296px; transform:none; bottom:calc(136p
     // på telefonen står «Gå ut» i knapperaden nede til høyre (pUt) – da vises ikke den store knappen
     const iRaden = !!f && f.type === 'bil' && pUt.offsetParent !== null;
     knapp.classList.toggle('på', !!t && !!R.fot && !iRaden); if (t && knapp.textContent !== t) knapp.textContent = t; });
-  setInterval(() => { const R = r3(); if (!R || !R.fot || typeof på3d === 'undefined' || !på3d) knapp.classList.remove('på'); }, 500);
+  Takt.intervall(() => { const R = r3(); if (!R || !R.fot || typeof på3d === 'undefined' || !på3d) knapp.classList.remove('på'); }, 500);
 
   // farten, høyden og rotoren nederst i bildet
   KROKER.tegn3d.push(g => { const k = fører(); if (!k || window.NarHud) return; g.save(); g.font = '600 15px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.fillStyle = '#f0e2b0';

@@ -27,6 +27,6 @@
     ENHETER.push(k); ganger++; if (typeof skitten !== 'undefined') skitten = true;
     console.warn('Karaktervern: karakteren var tatt ut av ENHETER og er satt inn igjen (' + ganger + ')');
   }
-  setInterval(sjekk, 500);
+  Takt.intervall(sjekk, 500);
   window.KaraktervernSpill = { sjekk, ganger: () => ganger };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

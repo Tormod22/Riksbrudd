@@ -182,7 +182,7 @@ html, body{ touch-action:pan-x pan-y; } body.kort :is(#leirmeny, #folkmeny, #tro
       // så mye plass er det ved siden av panelet (zoomknappene til høyre tar 52 px)
       const plass = venstre ? W - r.right - 60 : r.left - 16; if (plass < 150) continue; ved = { x: Math.round(venstre ? r.right + 8 : W - r.left + 8), h: !venstre }; break; }
     if (b.classList.contains('mkomved') !== !!ved) b.classList.toggle('mkomved', !!ved);
-    if (ved) { b.classList.toggle('mkomvedh', ved.h); const v = ved.x + 'px'; if (b.style.getPropertyValue('--mkomx') !== v) b.style.setProperty('--mkomx', v); } else b.classList.remove('mkomvedh'); }
+    if (ved) { b.classList.toggle('mkomvedh', ved.h); const v = ved.x + 'px'; if (b.style.getPropertyValue('--mkomx') !== v) b.style.setProperty('--mkomx', v); } else Takt.klasse(b, 'mkomvedh', false); }
   function pass() {
     flyt(); stoppkortNed(); try { vedMeny(); } catch (e) { /* neste runde */ } try { mkomVed(); } catch (e) { /* neste runde */ }
     const b = document.body; if (!b.classList.contains('kort')) { for (const k of ['mkomfull', 'tlfdekk', 'tlfopp', 'tlfligg']) if (b.classList.contains(k)) b.classList.remove(k); return; }
@@ -221,13 +221,13 @@ html, body{ touch-action:pan-x pan-y; } body.kort :is(#leirmeny, #folkmeny, #tro
     // stående: panelet går nesten over hele bredden -> laget over panelet; liggende: panelet står til venstre -> laget til høyre for det
     if (r.width > W * .6) kam.y = s.y - (H / 2 - (topp + r.top) / 2) * kam.m; else kam.x = s.x - ((r.right + W) / 2 - W / 2) * kam.m;
     if (typeof skitten !== 'undefined') skitten = true; }
-  setInterval(() => { if (document.body.classList.contains('kort')) seLag(); }, 250);
+  Takt.intervall(() => { if (document.body.classList.contains('kort')) seLag(); }, 250);
   // RUNDE 12 (kritiker E: «tastaturhint på telefon», f.eks. «… (Tab)», «Gå ut (F)»): på berøringsskjerm tas en tastetekst i parentes på
   // slutten av knappeteksten bort (bare den siste tekstbiten i knappen endres). Bare for spilleren – kontrollskriptet trykker etter teksten.
   const TAST = /\s*\((?:Tab|Esc|Enter|Shift|Mellomrom|Ctrl\+\w|F\d{0,2}|[A-ZÆØÅ])\)\s*$/;
   function utenTaster() { if (navigator.webdriver && !(window.Telefon && Telefon.test === true)) return; if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return;
     for (const b of document.querySelectorAll('button')) { const t = b.lastChild; if (!t || t.nodeType !== 3 || !TAST.test(t.nodeValue)) continue; t.nodeValue = t.nodeValue.replace(TAST, ''); } }
-  setInterval(utenTaster, 1500);
-  setInterval(pass, 350); window.addEventListener('resize', pass); pass();
+  Takt.intervall(utenTaster, 1500);
+  Takt.intervall(pass, 350); window.addEventListener('resize', pass); pass();
   window.Telefon = { pass, seLag, test: false, SIDE, mkomVed, iBanner, utenTaster, TAST, ligg: () => document.body.classList.contains('kort') && window.innerWidth > window.innerHeight * 1.2 };
 })();

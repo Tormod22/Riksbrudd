@@ -110,17 +110,22 @@ module.exports = { navn: 'telefon (Jonas): trykk på høy fart, angrep som henge
     try { Telefonro.test = true;
       // marsj: troppen ved leiren, målet 1,3 km unna – begge i bildet
       const s = ENHETER.find(e => e.side === 'blå' && !e.karakter && !e.ai && levende(e)); kam.x = s.x; kam.y = s.y; kam.m = 1.2; valgt = s; modus = null; await vent(250); modus = 'marsj'; await vent(400);
+      // (ut12-takt) i 3D er 2D-kartet skjult, og telefonro.js flytter bevisst ikke 2D-kameraet da – vakta prøver da selve innrammingen
+      // (Telefonro.visMarsj, det samme som skjer når du går tilbake til kartet og velger Marsjer)
+      if (typeof på3d !== 'undefined' && på3d && Telefonro.visMarsj) { Telefonro.visMarsj(s); ut.i3d = true; }
       const sx = X => (X - kam.x) / kam.m + VW / 2, sy = Y => (kam.y - Y) / kam.m + VH / 2, på = (x, y) => x >= 0 && x <= VW && y >= 0 && y <= VH;
       ut.marsj = på(sx(o.x), sy(o.y)) && på(sx(s.x), sy(s.y)); modus = null; valgt = null; visPanel();
       // «Vis i kartet» i Leir → Mål: målet står ikke under menyen etterpå (telefon: menyen lukkes; PC: menyen står ved siden av)
       const lk = document.getElementById('leirknapp'); if (lk && !document.getElementById('leirmeny').classList.contains('på')) lk.click(); await vent(300); LeirSpill.fane('mål'); await vent(300);
       const b = [...document.querySelectorAll('#leirmeny .oppdrag')].filter(q => q.getClientRects().length).map(q => [...q.querySelectorAll('button')].find(k => /^Vis i kartet$/.test(k.textContent.trim()))).filter(Boolean).pop();
       ut.knapp = !!b; if (b) { b.click(); await vent(250); const M = document.getElementById('leirmeny'), r = M.classList.contains('på') && M.getClientRects().length ? M.getBoundingClientRect() : null;
-        const x = sx(o.x), y = sy(o.y); ut.under = !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; ut.sist = Telefonro.sist; }
+        const x = sx(o.x), y = sy(o.y); ut.under = !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; ut.sist = Telefonro.sist;
+        // (ut12-takt) i 3D flytter «Vis i kartet» bevisst ikke 2D-kartet (det er skjult) – den sier i loggen hvor oppdraget ligger
+        if (ut.i3d) { ut.under = false; ut.loggTekst = typeof loggLinjer !== 'undefined' && loggLinjer.some(l => /Oppdraget ligger/.test(String(l))); } }
       if (document.getElementById('leirmeny').classList.contains('på') && lk) lk.click();
     } finally { O.liste.splice(O.liste.indexOf(o), 1); Telefonro.test = t0; Object.assign(kam, kam0); valgt = v0; modus = m0; visPanel(); skitten = true; }
     return ut; });
-  if (!vis.mangler) { krev(vis.marsj, 'Marsjer: troppen og oppdraget står ikke begge i bildet'); krev(vis.knapp, 'fant ikke «Vis i kartet» i Leir → Mål'); krev(!vis.under, '«Vis i kartet» la målet under Leir-menyen'); }
+  if (!vis.mangler) { krev(vis.marsj, 'Marsjer: troppen og oppdraget står ikke begge i bildet'); krev(vis.knapp, 'fant ikke «Vis i kartet» i Leir → Mål'); krev(!vis.under, '«Vis i kartet» la målet under Leir-menyen'); if (vis.i3d) krev(vis.loggTekst, '«Vis i kartet» i 3D sa ikke i loggen hvor oppdraget ligger'); }
   data.vis = vis;
   // tilbake
   await pg.evaluate(f => { tid = f.tid; const S = RekrutteringSpill.tilstand(); S.lokk = f.lokkFør || null; const p = FolkSpill.tilstand().personer.find(q => q.id === f.pid); if (p) { p.lønn = f.lønn; p.lojal = f.lojal; } try { FolkSpill.åpne(!!f.folkÅpen); } catch (e) { /* lukket */ } const lm = document.getElementById('leirmeny'), lk = document.getElementById('leirknapp'); if (lm && lk && lm.classList.contains('på') !== !!f.leirÅpen) lk.click(); skitten = true; }, før);

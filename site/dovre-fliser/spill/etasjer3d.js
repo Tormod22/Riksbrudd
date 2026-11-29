@@ -260,7 +260,7 @@
     if (knapp.textContent !== t) knapp.textContent = t; knapp.style.display = t ? 'block' : 'none';
     if (t) { knapp.style.cssText = 'display:block;min-height:40px;padding:5px 16px;background:rgba(28,23,15,.92);border:1px solid #c9b26a;color:#f0e2b0;font:inherit;font-size:15px;cursor:pointer;pointer-events:auto'; }
   }
-  setInterval(() => { try { knappSteg(); } catch (e) { /* ingen knapp */ } }, 300);
+  Takt.intervall(() => { try { knappSteg(); } catch (e) { /* ingen knapp */ } }, 300);
 
   window.Etasjer3d = { BIT, STAT, modellG, tilpass, høyde, påTrapp, sperrer, aktiv: () => aktiv, etasje: P => (aktiv && (!P || P === aktiv.P) ? aktiv.n : 1),
     // vakta: hele byggingen nå (uten å vente på bildene)

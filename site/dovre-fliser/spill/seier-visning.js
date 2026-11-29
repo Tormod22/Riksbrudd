@@ -204,7 +204,7 @@ body.kort #krigkort.avslutning ul{ grid-template-columns:1fr; }`;
     if (!auto()) { if (endret) lagre(); return; }
     if (nye.length && !åpen && !annetOppe()) meld(nye[0]); else if (endret) lagre();
   }
-  setInterval(() => { try { takt(); } catch (e) { /* neste gang */ } }, 2000);
+  Takt.intervall(() => { try { takt(); } catch (e) { /* neste gang */ } }, 2000);
   window.addEventListener('riksbrudd-spill', () => setTimeout(() => { S.leir = '\u0000'; les(); sist = null; }, 200));
 
   Object.assign(API, { bilde: () => bilde(true), oversiktHtml, vis, lukk, erÅpen: () => !!åpen, takt, tilstand: () => (les(), S), lesPåNytt: () => { S.leir = '\u0000'; les(); }, NØKKEL, tall: tallForSpillet, minVerdi, rivalVerdi });

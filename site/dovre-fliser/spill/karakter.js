@@ -99,7 +99,7 @@
       if (rot.Bevegelse && Bevegelse.REGLER) { if (!takt.løp0 || Math.abs(Bevegelse.REGLER.løpTid - takt.satt) > 1e-9) takt.løp0 = Bevegelse.REGLER.løpTid; takt.satt = takt.løp0 * V.løp * (rot.LutSpill && LutSpill.løp ? LutSpill.løp() : 1); Bevegelse.REGLER.løpTid = takt.satt; }
       for (const k of Object.keys(K.BEHOV)) { const til = K.tilstand(T.behov[k]); if ((til === 'lite' || til === 'tomt') && (takt.meldt = takt.meldt || {})[k] !== til) { takt.meldt[k] = til; logg(`Du er ${K.ord(k, T.behov[k])}. ${råd(k).råd}`); } else if (!til && takt.meldt) delete takt.meldt[k]; } }
     if (performance.now() - sistLagret > 15000) { sistLagret = performance.now(); lagre(); } vis(false); }
-  setInterval(takt, 1000);
+  Takt.intervall(takt, 1000);
 
   // ---------- figuren i 3D ----------
   const farg = (g, c) => { const n = g.attributes.position.count, f = new Float32Array(n * 3); for (let q = 0; q < n; q++) f.set(c, q * 3); g.setAttribute('color', new THREE.BufferAttribute(f, 3)); return g; };
@@ -249,7 +249,7 @@ body.smal #karakterark, body.kort #karakterark{ left:0; right:0; top:auto; botto
   // spillet sto på pause) – mens morgenmøtet venter på svar, åpnes ikke panelet fra varslene
   function åpne() { if (!klar) return; const mk = document.getElementById('morgenkort'); if (mk && mk.classList.contains('på') && getComputedStyle(mk).display !== 'none') { logg('Svar på morgenmøtet først.'); return; } åpen = true; panel.classList.add('på'); kn.classList.add('på'); sistHtml = ''; vis(true); }
   function lukk() { åpen = false; panel.classList.remove('på'); kn.classList.remove('på'); }
-  setInterval(() => { kn.hidden = !klar; tk.hidden = !(klar && går() && !fører()); }, 500);
+  Takt.intervall(() => { Takt.skjul(kn, !klar); Takt.skjul(tk, !(klar && går() && !fører())); }, 500);
   Object.assign(ut, { start, åpne, lukk, vis, iLeiren, sted, harVann, erÅpen: () => åpen, T: () => T, klar: () => klar, treff: () => (klar && T ? K.virkning(T.behov).treff : 1), tredje: () => tredje, settTredje, figur: () => figur, spisRasjon, takt, lagre, varsler: () => (klar && T ? Object.keys(K.BEHOV).filter(k => T.behov[k] < K.R.lav).map(k => ({ id: k, tekst: K.ord(k, T.behov[k]), ...råd(k) })) : []) });
   rot.KarakterSpill = ut;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

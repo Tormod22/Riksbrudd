@@ -383,7 +383,7 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   // hvert sekund: alarmen, graving i stillingene, og slutten på angrepet
   // (runde 8) angrepet identifiseres med en nøkkel (røverbølgen «r2», en motstanders angrepsgruppe «erød…»): når den skifter, er angrepet over –
   // da kommer rapporten (om spillet.js ikke alt har gitt den), og forsvaret oppheves uten den gamle «Etter angrepet»-linja (rapporten sier det)
-  setInterval(() => { const t = T(), A = angrep(), aktiv = A ? A.id : t && t.aktiv ? 'r' + t.aktiv : '';
+  Takt.intervall(() => { const t = T(), A = angrep(), aktiv = A ? A.id : t && t.aktiv ? 'r' + t.aktiv : '';
     if (sistAktiv && sistAktiv !== aktiv) { if (!gitt.has(sistAktiv) && auto()) sluttAvSeg(sistAktiv); if (satt || snap || vakt) opphev(false); motFerdig(); if (auto()) etterAngrep(); }
     if (aktiv && aktiv !== sistAktiv) { sistV = NaN; startAngrep(A, aktiv);
       // (kritikerløkka r1) forsvaret var satt før de dro ut (kanten var ukjent): nå vet vi hvor de kommer fra – lagene flyttes dit

@@ -24,7 +24,7 @@ body:not(.kort) #logg.hel::after{ content:'▴ lukk'; } body:not(.kort) #logg:em
   new MutationObserver(() => { sist = performance.now(); L.style.opacity = ''; L.classList.remove('borte'); merk(); }).observe(L, { childList: true, subtree: true, characterData: true });
   L.addEventListener('click', () => { if (document.body.classList.contains('kort')) return; const å = L.classList.toggle('hel'); clearTimeout(lukk); sist = performance.now(); if (å) lukk = setTimeout(() => L.classList.remove('hel'), 10000); });
   // 12. nov: i 2D ble åpningsteksten og gamle meldinger stående oppå kartet for alltid – der tones loggen ut etter 30 s
-  setInterval(() => { if (L.classList.contains('hel')) return; const tre = typeof på3d !== 'undefined' && på3d, borte = performance.now() - sist > (tre ? 10000 : 30000); L.style.opacity = borte ? '0' : ''; L.classList.toggle('borte', borte); }, 500);
+  Takt.intervall(() => { if (L.classList.contains('hel')) return; const tre = typeof på3d !== 'undefined' && på3d, borte = performance.now() - sist > (tre ? 10000 : 30000); L.style.opacity = borte ? '0' : ''; L.classList.toggle('borte', borte); }, 500);
   merk();
   window.Hud = { slag, hel: () => L.classList.contains('hel') };
 })();

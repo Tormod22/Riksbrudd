@@ -235,7 +235,7 @@ body.kort #storliakort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }
     const bv = $('byggvalg'); if (bv && getComputedStyle(bv).display !== 'none') return; if (!Sp() || !Sp().leir) return;
     e.preventDefault(); vis(); });
   // vaktmesteren: tegner jevnlig, lukker panelet når et annet åpnes på samme plass, og tar kontraktpanelet inn når noe annet åpner det
-  setInterval(() => { try {
+  Takt.intervall(() => { try {
     const sel = $('selskap');
     // spilleren åpnet kontraktene et annet sted (Neste-lappen, Leir → Mål): de vises i fanen Kontrakter. I testene som før.
     if (auto() && sel && sel.classList.contains('på') && !lånt && sel.parentNode !== innleid) { vis(true, 'kontrakter'); return; }
@@ -247,7 +247,7 @@ body.kort #storliakort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }
     førÅpne = new Set(nå); tegn(false);
   } catch (e) { /* neste runde */ } }, 400);
   // telefonen: panelet slutter over bunnmenyen og står i rekka over de andre (spill/skjermlag.js)
-  setInterval(() => { const S = window.Skjermlag; if (!S) return; if (S.LØFT && !S.LØFT.includes('selskapet')) S.LØFT.push('selskapet'); if (S.SELV && !S.SELV.includes('selskapet')) S.SELV.push('selskapet'); }, 1000);
+  Takt.intervall(() => { const S = window.Skjermlag; if (!S) return; if (S.LØFT && !S.LØFT.includes('selskapet')) S.LØFT.push('selskapet'); if (S.SELV && !S.SELV.includes('selskapet')) S.SELV.push('selskapet'); }, 1000);
 
   // ---------- inngangene ----------
   // knappen «Selskapet» i kommandolinja (fra selskap-visning.js) åpner nå dette panelet; den heter «Selskap» og har tast S
@@ -262,7 +262,7 @@ body.kort #storliakort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }
   function sjekkTrinn() { if (!Sp() || !Sp().leir) return; const R = regnTrinn(); if (R.regnet > H.høyest) { const før = H.høyest; H.høyest = R.regnet; lagre();
     if (auto() && før >= 1) { const t = TR.REGLER.TRINN[R.regnet - 1]; if (typeof logg === 'function') logg(`Selskapet er nå på trinn ${t.nr} av ${TR.REGLER.TRINN.length}: ${t.navn} – ${t.du}. Se Selskap → Oversikt.`);
       try { if (window.DagbokSpill && DagbokSpill.noter) DagbokSpill.noter(`Selskapet nådde trinn ${t.nr}: ${t.navn}.`); } catch (e) { /* */ } } } }
-  setInterval(() => { if (performance.now() - sistTrinnSjekk < 1900) return; sistTrinnSjekk = performance.now(); try { sjekkTrinn(); } catch (e) { /* */ } }, 2000);
+  Takt.intervall(() => { if (performance.now() - sistTrinnSjekk < 1900) return; sistTrinnSjekk = performance.now(); try { sjekkTrinn(); } catch (e) { /* */ } }, 2000);
   // spill/neste.js spør her: steget mot neste trinn (når ingenting mer akutt står foran det i lista)
   function lappInfo() { if (!Sp() || !Sp().leir) return null; const R = regnTrinn(); if (!R.steg) return null;
     return { tekst: R.steg.tekst, hjelp: R.steg.hjelp, om: R.steg.om, trinn: R.nr, trykk: () => gåTilSteg(R.steg.om) }; }

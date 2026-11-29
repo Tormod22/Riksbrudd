@@ -84,7 +84,7 @@
     const steg = Math.max(1, Math.ceil(r.noder.length / 200)), sti = [[job.a.x, job.a.y]];
     for (let i = 0; i < r.noder.length; i += steg) sti.push(g.punkt(r.noder[i])); sti.push(g.punkt(r.noder[r.noder.length - 1]), [job.b.x, job.b.y]);
     const brutt = r.lenker.filter(e => spSett.has(e)); VEG.set(job.k, { sti, brutt: brutt.length ? brutteNavn(g, brutt) : null, meter: r.meter }); statusTid = -1e9; }
-  setInterval(() => { if (!klar || !vegKø.length || !window.VEGNETT) return; const t0 = performance.now(); while (vegKø.length && performance.now() - t0 < 40) regnVeg(vegKø.shift()); }, 500);
+  Takt.intervall(() => { if (!klar || !vegKø.length || !window.VEGNETT) return; const t0 = performance.now(); while (vegKø.length && performance.now() - t0 < 40) regnVeg(vegKø.shift()); }, 500);
   // (Ø3) en by som er redd dere og har en garnison (api.lydig, spill/byavtale-visning.js), betaler som en rolig by (lojalitet minst 50) selv om
   // tilliten er lav – frykten holder den lydig. Lojaliteten selv (tilliten) stiger som før.
   const stFor = q => ({ loj: q.garnison && api.lydig && api.lydig(q.by.e.id) ? Math.max(q.b.loj, 50) : q.b.loj, skatt: q.b.skatt, strøm: q.strøm, rute: q.rute.status, uro: q.b.uro, garnison: q.garnison, utenStrøm: G.REGLER.strøm.uten, holdt: q.b.holdt });
@@ -164,7 +164,7 @@
     lagre();
   }
   KROKER.sim.push(dt => { spillAkk += dt / 1440; });
-  setInterval(() => { if (!klar || !leir()) return; if (typeof tempo !== 'undefined' && tempo > 0 && !document.hidden) { const d = spillAkk; spillAkk = 0; if (auto() && d > 0) steg(d); } else spillAkk = 0;
+  Takt.intervall(() => { if (!klar || !leir()) return; if (typeof tempo !== 'undefined' && tempo > 0 && !document.hidden) { const d = spillAkk; spillAkk = 0; if (auto() && d > 0) steg(d); } else spillAkk = 0;
     if (åpen) { const lm = document.getElementById('leirmeny'); if ((window.StrategiSpill && StrategiSpill.erÅpen && StrategiSpill.erÅpen()) || (lm && lm.classList.contains('på') && performance.now() - åpnet > 1500)) lukk(); else vis(); } }, 1000);
 
   // ---------- svartebørsen ----------

@@ -259,7 +259,7 @@
     gråHimmel(R); partikler(R, dt, nå); tåke(R, dt);
   });
   // vinden i statuslinja (også i 2D)
-  setInterval(() => {
+  Takt.intervall(() => {
     const V = window.VAER; if (!V || !V.vind) return; let el = document.getElementById('sVind');
     if (!el) { const sv = document.getElementById('sVaer'); if (!sv) return; el = document.createElement('span'); el.id = 'sVind'; sv.parentNode.insertBefore(el, sv.nextSibling); sv.parentNode.insertBefore(document.createTextNode(' '), el); }
     const f = Math.round(V.vind.fart), r = fra(V.vind.retning), t = `${f} m/s ${RETN[r]}`;

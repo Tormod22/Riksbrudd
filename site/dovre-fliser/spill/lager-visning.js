@@ -43,10 +43,10 @@
   if (stats) for (const [k, id] of Object.entries(ID)) { const b = el('div', { klasse: 'lager' + (k === 'diesel' ? ' viktig' : ''), 'data-ikon': { diesel: 'tank', tre: 'tommer', betong: 'betong', stål: 'staal' }[k] }, el('b', { id }, '–'), ' ', el('span', {}, k === 'diesel' ? 'diesel' : k)); b.hidden = true; b.onclick = åpneLager; stats.appendChild(b); bokser[k] = b; }
   function oppdater() { const S = stilling(); for (const b of Object.values(bokser)) b.hidden = !S; if (!S) return;
     for (const t of S) { const b = bokser[t.id]; if (!b) continue; const tekst = t.plass > 0 ? `${tall(t.har)}/${tall(t.plass)}${t.id === 'diesel' ? ' l' : ''}` : t.id === 'diesel' ? 'ingen tank' : tall(t.har), kl = 'lager' + (t.id === 'diesel' ? ' viktig' : '') + (t.tilstand ? ' ' + t.tilstand : '');
-      const e = b.firstChild; if (e.textContent !== tekst) e.textContent = tekst; if (b.className !== kl) b.className = kl; const tittel = `${t.navn}: ${tall(t.har)} ${t.enhet}` + (t.plass > 0 ? ` av ${tall(t.plass)} ${t.enhet} plass` : '') + (t.merk ? '. ' + t.merk : '') + ' Trykk for lageret.'; if (b.title !== tittel) b.title = tittel; }
+      const e = b.firstChild; if (e.textContent !== tekst) e.textContent = tekst; if (b.className !== kl) b.className = kl; const tittel = `${t.navn}: ${tall(t.har)} ${t.enhet}` + (t.plass > 0 ? ` av ${tall(t.plass)} ${t.enhet} plass` : '') + (t.merk ? '. ' + t.merk : '') + ' Trykk for lageret.'; if (b.dataset.tittel != null) { if (b.dataset.tittel !== tittel) b.dataset.tittel = tittel; } else if (b.title !== tittel) b.title = tittel; }
     // flisa «Diesel til leiren» i Leir-menyen
     const m = document.getElementById('leirmeny'); if (m && m.classList.contains('på')) { const d = S[0]; for (const f of m.querySelectorAll('.flis')) if (/diesel/i.test(f.textContent)) f.classList.toggle('tom', d.tilstand === 'tomt'); } }
-  setInterval(oppdater, 1000); window.addEventListener('riksbrudd-spill', () => setTimeout(oppdater, 400));
+  Takt.intervall(oppdater, 1000); window.addEventListener('riksbrudd-spill', () => setTimeout(oppdater, 400));
 
   // ---------- fanen Lager: oversikten ----------
   // (først blant tilleggene, så oversikten står rett under materiallista og ikke nederst i fanen)

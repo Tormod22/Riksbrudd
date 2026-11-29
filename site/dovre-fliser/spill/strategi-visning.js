@@ -686,10 +686,10 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
       iLive.set(s, !ute); if (før === true && ute) { (meldt.tap = meldt.tap || []).push({ x: Math.round(s.x), y: Math.round(s.y), tid: Math.round(tid), navn: s.navn }); endret = true; } }
     if (meldt.tap && meldt.tap.length) { const n = meldt.tap.length; meldt.tap = meldt.tap.filter(q => tid - q.tid <= R.tid && q.tid <= tid + 1).slice(-12); if (meldt.tap.length !== n) endret = true; }
     if (endret) { lagre(); sist = ''; } }
-  setInterval(() => { try { sjekkTap(); } catch (e) { /* neste gang */ } }, 1000);
+  Takt.intervall(() => { try { sjekkTap(); } catch (e) { /* neste gang */ } }, 1000);
   function takt() { const T = bilde(); kn.hidden = stat.hidden = !T; if (!T) return; const L = leir(), id = Math.round(L.x) + ',' + Math.round(L.y); if (meldt.leir !== id) les(id);
     if (L && meldt.leir !== id) les(id);
-    const a = T.st.sider.blå.andel; document.getElementById('sKrig').textContent = S.prosent(a) + ' %' + (T.ut.fare.length ? ' ⚠' : '');
+    const a = T.st.sider.blå.andel; Takt.tekst(document.getElementById('sKrig'), S.prosent(a) + ' %' + (T.ut.fare.length ? ' ⚠' : ''));
     // (runde 13) radiodekningen med terrenget regnes ut på forhånd for forslagene og det valgte stedet, så «Neste trekk» og advarselen har den klar
     if (åpen && auto() && KR()) { let ny = 0; for (const p of [...T.trekk.slice(0, 4).map(t => t.by), ...(valgtBy ? [valgtBy] : [])]) if (terrengKjent(p) === undefined && ny++ < 2) terrengSjekk(p).then(() => { sist = ''; vis(false); }); }
     vis(false); if (!auto()) return; const R = S.REGLER;
@@ -714,11 +714,11 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
   // (runde 14, kritiker I: den kompakte stripa lå oppå «⏭ Stoppet: …» og «Spol videre») står stoppkortet (#flytkort) der stripa ville
   // ligget, flyttes stripa ned under kortet; når kortet er borte, går den tilbake
   let flyttetNed = false;
-  setInterval(() => { const fk = document.getElementById('flytkort'), oppe = åpen && inne && fk && fk.classList.contains('på') && fk.getClientRects().length;
+  Takt.intervall(() => { const fk = document.getElementById('flytkort'), oppe = åpen && inne && fk && fk.classList.contains('på') && fk.getClientRects().length;
     if (!oppe) { if (flyttetNed) { panel.style.top = ''; panel.style.bottom = ''; flyttetNed = false; } return; }
     const a = fk.getBoundingClientRect(); if (flyttetNed) { panel.style.top = ''; panel.style.bottom = ''; } const b = panel.getBoundingClientRect();
-    if (a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) { panel.style.top = Math.round(a.bottom + 6) + 'px'; panel.style.bottom = 'auto'; flyttetNed = true; } else if (flyttetNed) { panel.style.bottom = ''; flyttetNed = false; } }, 250);
-  setInterval(takt, 2000); window.addEventListener('riksbrudd-spill', () => setTimeout(takt, 300));
+    if (a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) { panel.style.top = Math.round(a.bottom + 6) + 'px'; panel.style.bottom = 'auto'; flyttetNed = true; } else if (flyttetNed) { panel.style.bottom = ''; flyttetNed = false; } }, 250, { når: () => åpen || flyttetNed });
+  Takt.intervall(takt, 2000); window.addEventListener('riksbrudd-spill', () => setTimeout(takt, 300));
   const api = { test: false, avtale: (id, etter) => { const by = område().find(b => b.id === id); return by ? avtale(by, etter) : false; }, boks, skjul, skjult: () => inne, passInn, friDel, nivå: () => meldt.nivå || 0, seire: () => meldt.seire || 0, størreRegion, sterkere, seierKort, område, åpne, lukk, erÅpen: () => åpen, bilde, send, advarsel: () => advarsel, kontakt, utenforRadio, terrengSjekk, terrengKjent, settTerreng: (p, blokk) => { if (blokk === null) TERRENG.delete(terrengNøkkel(p)); else TERRENG.set(terrengNøkkel(p), { blokk: !!blokk }); }, rekkeviddeTil, farer, vern, kjentForsvar, ruteSjekk, ruteKjent, ruteTest: false, glemRuter: () => RUTER.clear(), sjekkTap, tap: () => (meldt.tap || []), fredSlutt, hvorforIkkeTar, speid, speider, sendTil, varsel: () => flyt, mannTekst, scenarioBoks, velg: id => { valgtBy = område().find(b => b.id === id) || null; vis(true); skitten = true; return !!valgtBy; }, takt, tegn };
   window.StrategiSpill = api;
 })();

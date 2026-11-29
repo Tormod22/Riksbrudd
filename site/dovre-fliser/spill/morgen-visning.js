@@ -434,7 +434,7 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
   rot.addEventListener('riksbrudd-spill', () => setTimeout(() => { start(); koblSkjermlag(); }, 0));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(koblSkjermlag, 0)); else setTimeout(koblSkjermlag, 0);
   // et kort som venter (et annet kort sto oppe), kommer fram straks plassen er ledig; SamfunnSpill kan komme etter oss
-  setInterval(() => { if (!klar || !S) return; koblValg(); sjekkFold(); const K = S.kort;
+  Takt.intervall(() => { if (!klar || !S) return; koblValg(); sjekkFold(); const K = S.kort;
     if (K && !K.ferdig && auto() && !kort.classList.contains('på') && rot.Kortkø && !Kortkø.åpent() && performance.now() >= storVent) vis();
     // et kort med hastverk fra en annen modul (forræderen) har kommet oppå: morgenmøtet viker og venter
     if (kort.classList.contains('på') && rot.Kortkø) { const a = ['hendelse', 'samfunnkort', 'formkort', 'krigkort'].find(id => { const e = document.getElementById(id); return e && e.classList.contains('på'); });

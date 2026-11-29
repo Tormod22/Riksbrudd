@@ -155,7 +155,7 @@ body.kort #statistikk .valg button, body.smal #statistikk .valg button{ flex:non
   function åpne(id) { if (id) valgt = St.GRAFER[id] ? id : valgt; åpen = true; panel.classList.add('på'); tegnPanel(true); }
   function lukk() { åpen = false; panel.classList.remove('på'); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && åpen) lukk(); });
-  setInterval(() => { if (åpen && performance.now() - tegnTid > 2000) { tegnTid = performance.now(); try { tegnPanel(); } catch (e) { console.error(e); } } }, 500);
+  Takt.intervall(() => { if (åpen && performance.now() - tegnTid > 2000) { tegnTid = performance.now(); try { tegnPanel(); } catch (e) { console.error(e); } } }, 500);
   addEventListener('resize', () => { if (åpen) tegnPanel(true); });
   // lesepausen (spill/paneler.js lastes etter denne fila): farten går ned til 1× mens du leser grafene i 600×
   window.addEventListener('riksbrudd-spill', () => setTimeout(() => { if (window.Paneler && Paneler.LESEPAUSE && !Paneler.LESEPAUSE.paneler.includes('statistikk')) Paneler.LESEPAUSE.paneler.push('statistikk'); }, 0));

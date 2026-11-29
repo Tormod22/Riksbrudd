@@ -165,7 +165,7 @@
   (window.PLAN2D_RAD = window.PLAN2D_RAD || []).push((h, n) => rad(h, n));
   (window.PLAN2D_KLIKK = window.PLAN2D_KLIKK || []).push(hva => klikk(hva));
   // velgeren viser nedtellingen mens det letes
-  setInterval(() => { if (S.leter) visPå(); }, 1000);
+  Takt.intervall(() => { if (S.leter) visPå(); }, 1000);
 
   // ---------- huspanelet: etasjene ----------
   async function husKnapper(X, Y) {

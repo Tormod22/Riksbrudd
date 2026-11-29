@@ -202,7 +202,7 @@
   }
   let sistMin = -1;
   if (typeof KROKER !== 'undefined' && KROKER.sim) KROKER.sim.push(() => { const m = Math.floor(nå()); if (m === sistMin) return; sistMin = m; try { inntakSteg(); } catch (e) { console.warn('husvern:', e); } });
-  setInterval(() => { try { plasser(); oppdaterKap(); } catch (e) { console.warn('husvern:', e); } }, 1000);
+  Takt.intervall(() => { try { plasser(); oppdaterKap(); } catch (e) { console.warn('husvern:', e); } }, 1000);
 
   // ---------- kommandoene ----------
   function registrer() {

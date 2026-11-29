@@ -181,7 +181,7 @@
     if (!euro) { euro = document.createElement('div'); euro.className = 'viktig'; euro.dataset.s = 'sEuro'; euro.innerHTML = '<b id="sEuro">0</b> <span>eurokreditt</span>'; euro.hidden = true; euro.title = 'Eurokreditt – utenlandske penger fra eksport. Taper seg ikke med inflasjonen. Veksles i Selskap → Oversikt → Eksport.';
       const p = document.getElementById('sPenger'), f = p && p.parentNode && p.parentNode.parentNode === st ? p.parentNode : null; if (f && f.nextSibling) st.insertBefore(euro, f.nextSibling); else st.appendChild(euro);
       euro.addEventListener('click', () => åpne()); }
-    const ek = klar ? Math.floor(S.ek) : 0, t = ek.toLocaleString('nb-NO').replace(/\s/g, ' ') + ' EK'; euro.hidden = !(klar && S.ek >= 1); const b = euro.querySelector('b'); if (b.textContent !== t) b.textContent = t; }
+    const ek = klar ? Math.floor(S.ek) : 0, t = ek.toLocaleString('nb-NO').replace(/\s/g, ' ') + ' EK'; Takt.skjul(euro, !(klar && S.ek >= 1)); const b = euro.querySelector('b'); if (b.textContent !== t) b.textContent = t; }
   function åpne() { if (window.SelskapetSpill && SelskapetSpill.vis) SelskapetSpill.vis(true, 'oversikt'); setTimeout(() => { const h = document.getElementById('eksport'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }, 60); }
 
   // ---------- delen «Eksport» i Selskap → Oversikt ----------

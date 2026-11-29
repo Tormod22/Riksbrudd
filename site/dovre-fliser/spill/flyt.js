@@ -470,7 +470,7 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
   cv.addEventListener('pointerup', shiftOpp, true); cv.addEventListener('pointercancel', shiftOpp, true);
   window.addEventListener('keydown', e => { if (e.key === 'Escape') { køModus = false; if (gruppe.length) velg([]); } });
   // velger du ett lag på vanlig måte, oppheves gruppa
-  setInterval(() => { if (gruppe.length && valgt) { gruppe = []; køModus = false; } if (modus !== 'marsj') køModus = false; visGruppe(); visUtkast(); }, 300);
+  Takt.intervall(() => { if (gruppe.length && valgt) { gruppe = []; køModus = false; } if (modus !== 'marsj') køModus = false; visGruppe(); visUtkast(); }, 300);
 
   // ---------- tegning: køen, gruppa, ramma og marsjtida ved pekeren ----------
   KROKER.tegn.push((g, vx0, vy1) => {

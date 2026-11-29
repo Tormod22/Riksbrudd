@@ -350,7 +350,7 @@
     if (window.HusEndring && HusEndring.velg) try { HusEndring.velg(null); } catch (e) { /* uten valg */ } skjul(); tegnPå(); }
   // åpne det igjen (trykk på huset, «Se inn»)
   function åpneIgjen() { S.lukket = null; sistHtml = ''; }
-  setInterval(() => { if (S.nær.length || velger.classList.contains('på')) visVelger(); }, VINDU.sjekk * 2);
+  Takt.intervall(() => { if (S.nær.length || velger.classList.contains('på')) visVelger(); }, VINDU.sjekk * 2);
   velger.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
     if (b.dataset.et !== undefined) { for (const f of window.PLAN2D_KLIKK || []) try { f(b.dataset.et); } catch (e) { console.warn('plantegning:', e); } }
@@ -486,7 +486,7 @@
   }
   if (typeof KROKER !== 'undefined' && KROKER.sett3d) KROKER.sett3d.push((u, R) => { try { planker3d(u, R); } catch (e) { console.warn('planker i 3D:', e); } });
   // etasjevelgeren hører til kartet: skjult i 3D (tegnekroken kjøres ikke der)
-  setInterval(() => { if (velger.classList.contains('på') && typeof på3d !== 'undefined' && på3d) visVelger(); }, 1000);
+  Takt.intervall(() => { if (velger.classList.contains('på') && typeof på3d !== 'undefined' && på3d) visVelger(); }, 1000);
 
   // nærmere zoom når en plantegning vises (zoom() i index.html leser window.MIN_ZOOM_M)
   try { Object.defineProperty(window, 'MIN_ZOOM_M', { configurable: true, get: () => (aktiv() && (S.fokus || S.nær.some(h => h.klar)) ? R.minZoom : .1) }); } catch (e) { /* finnes */ }

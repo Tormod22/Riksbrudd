@@ -118,7 +118,7 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
     // kortet i køen som står oppe, viker (skjules og står først i køen) – velkomsten kommer først
     vik() { if (!eier || eier === 'loggvelkommen' || !kortSynlig(eier)) return null; const id = eier; eier = null; document.getElementById(id).classList.remove('på'); Kortkø.be(id, null, { først: true }); return id; },
     venter: () => kø.map(q => ({ id: q.id, tittel: q.tittel })), eier: () => eier, pause: KORT_PAUSE, sist: () => sistÅpent };
-  setInterval(() => {
+  Takt.intervall(() => {
     if (eier && !kortSynlig(eier)) Kortkø.ferdig(eier);
     // et kort utenfor køen (seier, tap) har kommet oppå: kortet i køen viker og står først i køen igjen
     if (eier && KORT_ID.some(k => k !== eier && kortSynlig(k))) { const id = eier; eier = null; document.getElementById(id).classList.remove('på'); Kortkø.be(id, null, { først: true }); }
@@ -280,7 +280,7 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
     if (u.hendelser.length || u.kort) lagre();
   });
   // hvert sekund: kort, panel, mekanikeren
-  setInterval(() => {
+  Takt.intervall(() => {
     if (!S || !spill()) return; const f = F(); if (!f) return;
     if (auto()) mekaniker();
     visKort();

@@ -102,8 +102,10 @@
   const aktiv = () => api.på && document.body.classList.contains('kort') && (api.tving || (typeof på3d !== 'undefined' && !!på3d)) && !document.body.classList.contains('foto');
   api.aktiv = aktiv;
 
-  function steg() {
-    if (!aktiv()) { for (const e of [...flyttet.keys()]) tilbake(e); api.sist = null; api.hullListe = []; return; }
+  // (ut12-takt) delt i les (plassene: getBoundingClientRect/getComputedStyle) og skriv (flytt/skjul), så den felles takten kan
+  // la alle jobbene lese før noen skriver – siden regnes da ut høyst én gang per takt
+  function les() {
+    if (!aktiv()) return null; const bort = [];
     const W = window.innerWidth, H = window.innerHeight, nå = performance.now(), faste = [], lapper = [], el = new Map();
     for (const v of FASTE) for (const e of document.querySelectorAll(v)) if (synlig(e) && getComputedStyle(e).visibility !== 'hidden') { const r = rekt(e); if (r.r - r.l > 2 && r.b - r.t > 2) faste.push(r); }
     // det gange.js tegner rett i bildet på smale skjermer: styrespaken (radius 55, startplass 90, VH − 120) og utholdenhetsmåleren
@@ -114,17 +116,28 @@
     const sett1 = new Set();
     for (const [v, pri] of LAPPER) { let n = 0; for (const e of document.querySelectorAll(v)) { if (sett1.has(e)) continue; sett1.add(e); const id = e.id ? '#' + e.id : v + ':' + n++;
       // en lapp som skjules/vises av sin egen fil: synlig() ser bort fra visibility (den kan være skjult herfra fordi den venter)
-      if (!synlig(e)) { tilbake(e); continue; }
+      if (!synlig(e)) { bort.push(e); continue; }
       const f = flyttet.get(e); if (!f && getComputedStyle(e).visibility === 'hidden') continue;
-      const r = hjem(e); if (r.r - r.l < 2 || r.b - r.t < 2) { tilbake(e); continue; }
+      const r = hjem(e); if (r.r - r.l < 2 || r.b - r.t < 2) { bort.push(e); continue; }
       lapper.push({ id, r, pri }); el.set(id, e); } }
-    const svar = ordne(lapper, W, H, faste);
+    return { svar: ordne(lapper, W, H, faste), el, lapper, faste, bort };
+  }
+  function skriv(d) {
+    if (!d) { for (const e of [...flyttet.keys()]) tilbake(e); api.sist = null; api.hullListe = []; return; }
+    const { svar, el, lapper, faste, bort } = d; for (const e of bort) tilbake(e);
+    // (ut12-takt) står alt likt flere ganger på rad, går regelen hvert 300. ms i stedet for hvert 150. (se når() under)
+    { const sig = window.innerWidth + 'x' + window.innerHeight + ':' + lapper.map(p => p.id + ':' + Math.round(p.r.l) + ',' + Math.round(p.r.t) + ':' + svar[p.id].dx + ',' + svar[p.id].dy + (svar[p.id].vent ? 'v' : '')).join('|') + '|' + faste.length;
+      ro = sig === sistSig ? ro + 1 : 0; sistSig = sig; }
     for (const [v, e] of el) { const s = svar[v]; sett(e, s.dx, s.dy, s.vent); }
     // hullene i klippingen av navn/merker i 3D-bildet (narhud.js legger dem til UI_HULL3D): lappene her og det som er reservert
     api.hullListe = lapper.filter(p => !svar[p.id].vent).map(p => { const q = flytt(p.r, svar[p.id].dx, svar[p.id].dy); return [Math.round(q.l - 4), Math.round(q.t - 4), Math.round(q.r - q.l + 8), Math.round(q.b - q.t + 8)]; });
     api.sist = { lapper: lapper.map(p => ({ id: p.id, pri: p.pri, ...svar[p.id] })), faste: faste.length };
   }
+  let ro = 0, sistSig = '', hopp = 0;
+  const steg = () => skriv(les());
   api.steg = steg;
-  setInterval(() => { try { steg(); } catch (e) { /* neste runde */ } }, 150);
+  // i den felles takten; bare når regelen gjelder (telefon i 3D) eller noe fortsatt er flyttet herfra (det settes tilbake)
+  Takt.hver(150, { les: () => { try { return les(); } catch (e) { return null; } }, skriv: d => { try { skriv(d); } catch (e) { /* neste runde */ } } },
+    { når: () => { if (!aktiv()) return flyttet.size > 0 || api.sist !== null || api.hullListe.length > 0; if (ro < 4) return true; return (++hopp & 1) === 0; }, navn: 'mobiltekst' });
   api.flyttet = () => [...flyttet].map(([e, f]) => ({ id: e.id || e.className, dx: f.dx, dy: f.dy, vent: f.vent }));
 })(typeof globalThis !== 'undefined' ? globalThis : this);

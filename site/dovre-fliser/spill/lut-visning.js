@@ -48,7 +48,7 @@
   let S = nyS(), leirId = '', klar = false, sistLagret = 0, endret = false;
   const lagreNå = () => { endret = false; sistLagret = performance.now(); try { localStorage.setItem(NØKKEL, JSON.stringify({ leir: leirId, d: S })); } catch (e) { /* fullt eller sperret */ } };
   const lagre = () => { endret = true; if (performance.now() - sistLagret > 800) lagreNå(); };
-  setInterval(() => { if (endret) lagreNå(); }, 1500);
+  Takt.intervall(() => { if (endret) lagreNå(); }, 1500);
   rot.addEventListener('pagehide', () => { if (endret) lagreNå(); });
   function start() {
     registrer(); const O = rot.OppstartSpill && OppstartSpill.tilstand(); if (!O || !O.leir) return;
@@ -106,7 +106,7 @@
     const O = rot.OverlevSpill, D = O && O.D && O.D(); if (!D || !D.strøm) return -Infinity;
     if (!D.strøm.nede) return Infinity; return S.strømAv !== null ? S.strømAv : Math.min(D.strøm.spill || 0, nå());
   }
-  setInterval(() => { const O = rot.OverlevSpill, D = klar && O && O.D && O.D(); if (D && D.strøm && D.strøm.nede && S.strømAv === null) { S.strømAv = Math.min(D.strøm.spill || nå(), nå()); lagre(); } }, 3000);
+  Takt.intervall(() => { const O = rot.OverlevSpill, D = klar && O && O.D && O.D(); if (D && D.strøm && D.strøm.nede && S.strømAv === null) { S.strømAv = Math.min(D.strøm.spill || nå(), nå()); lagre(); } }, 3000);
   // beholderne i bygget du står i, med avstanden fra deg; nærmest først
   function beholdereHer() {
     const Q = r3(); if (!Q || !Q.fot || !rot.Interior3d) return { P: null, liste: [] };
@@ -405,7 +405,7 @@ body.kort #lutpanel .maal, body.smal #lutpanel .maal{ font-size:12px; margin:2px
     else if (k === 'Escape' && åpen) { e.preventDefault(); e.stopImmediatePropagation(); åpne(false); } }, true);
   // (runde 12) går du ut av bygget, gjelder «hele huset» ikke lenger
   const iHelHus = () => { const Q = r3(), P = Q && Q.fot && rot.Interior3d ? Interior3d.inne(Q.bane.x, Q.bane.y) : null; return !!(P && P.bygg && P.bygg.i === helHus); };
-  setInterval(() => { if (helHus !== null && !iHelHus()) helHus = null; oppdaterKnapp(); if (åpen) { if (!går() && !(typeof på3d !== 'undefined' && !på3d)) åpne(false); else { sistListe = []; vis(false); } } }, 400);
+  Takt.intervall(() => { if (helHus !== null && !iHelHus()) helHus = null; oppdaterKnapp(); if (åpen) { if (!går() && !(typeof på3d !== 'undefined' && !på3d)) åpne(false); else { sistListe = []; vis(false); } } }, 400);
 
   // ---------- inn i sekken (#sekk, spill/utstyr.js) ----------
   // knapper på tingene i sekken: Spis/Drikk, Til beltet, Ta på (feltrasjonen og vannet har sine fra spill/eventyr-visning.js)

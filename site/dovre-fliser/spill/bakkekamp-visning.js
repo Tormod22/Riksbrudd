@@ -208,12 +208,16 @@ body.kort #siktknapp{ right:calc(152px + env(safe-area-inset-right,0px)); bottom
       g.restore(); }
   });
   // granatene har sin egen klokke (3D tegner bare fire bilder i sekundet når ingenting rører seg – sistAktiv holder tegningen i gang mens den flyr), i små steg
-  setInterval(() => { const nå = sek(), dt = Math.min(1, Math.max(0, nå - (api._sist || nå))); api._sist = nå; if (!flyr.length) return; for (let t = dt; t > 1e-6; t -= 1 / 30) stegGranater(Math.min(1 / 30, t)); if (typeof sistAktiv !== 'undefined') sistAktiv = performance.now(); }, 33);
-  setInterval(() => { const g = går(), vis = g && smal() && !fører(); siktKnapp.classList.toggle('på', vis); granatKnapp.classList.toggle('på', vis && antallGranater() > 0); lagKnapp.classList.toggle('på', g && smal());
+  // (ut12-takt) klokka går bare mens en granat er i lufta (før: 30 tidtakere i sekundet hele tiden); flyr.push startes via granatKlokke()
+  let granatUr = 0;
+  const granatTikk = () => { const nå = sek(), dt = Math.min(1, Math.max(0, nå - (api._sist || nå))); api._sist = nå; if (!flyr.length) { clearInterval(granatUr); granatUr = 0; return; } for (let t = dt; t > 1e-6; t -= 1 / 30) stegGranater(Math.min(1 / 30, t)); if (typeof sistAktiv !== 'undefined') sistAktiv = performance.now(); };
+  function granatKlokke() { if (granatUr) return; api._sist = sek(); granatUr = setInterval(granatTikk, 33); }
+  { const p0 = flyr.push; flyr.push = function () { const n = p0.apply(this, arguments); granatKlokke(); return n; }; }
+  Takt.intervall(() => { const g = går(), vis = g && smal() && !fører(); siktKnapp.classList.toggle('på', vis); granatKnapp.classList.toggle('på', vis && antallGranater() > 0); lagKnapp.classList.toggle('på', g && smal());
     // (ut12-hakk2d) knappen bygges bare på nytt når tallet er endret (før: ti ganger i sekundet, ny stil og layout hver gang)
     { const n = String(antallGranater()); if (granatKnapp.dataset.n !== n || !granatKnapp.querySelector('small')) { granatKnapp.dataset.n = n; granatKnapp.innerHTML = ''; granatKnapp.append('Granat', el('small', {}, n)); } }
     if (!kanSikte() && sikter) api.sikt(false); ring.classList.toggle('på', api.kikkertPå()); if (!g && menyÅpen) api.meny(false); markørSteg(); dekningTekst(); visMeny(); }, 100);
-  setInterval(() => følgSteg(false), 1000);
+  Takt.intervall(() => følgSteg(false), 1000);
   // ---------- R18-C: dekning mot granater, granater i lagkampen, maskingevær og fiendens granater ----------
   // Dekning mot en granat gjelder bare når veggen (bilen, steinen) står MELLOM deg og granaten – hele veien, ikke bare de første metrene.
   // Inne i et hus tar veggene av for en granat som går av ute (og omvendt).
@@ -258,7 +262,7 @@ body.kort #siktknapp{ right:calc(152px + env(safe-area-inset-right,0px)); bottom
       for (let i = blink.length - 1; i >= 0; i--) { const b = blink[i], a = (nå - b.t) / 1200; if (a >= 1) { blink.splice(i, 1); continue; }
         const x = (b.X - vx0) / kam.m, y = (vy1 - b.Y) / kam.m, r = 6 + 18 * a; g.save(); g.globalAlpha = 1 - a; g.fillStyle = 'rgba(255,214,90,.85)'; g.strokeStyle = 'rgba(255,120,40,.95)'; g.lineWidth = 2;
         g.beginPath(); for (let k = 0; k < 16; k++) { const v = k * Math.PI / 8, rr = k % 2 ? r * .45 : r; g.lineTo(x + Math.cos(v) * rr, y + Math.sin(v) * rr); } g.closePath(); g.fill(); g.stroke(); g.restore(); } });
-    setInterval(() => { if (blink.length && typeof skitten !== 'undefined') skitten = true; }, 120);
+    Takt.intervall(() => { if (blink.length && typeof skitten !== 'undefined') skitten = true; }, 120);
   }
   api.blink = () => blink;
   // ditt lette maskingevær: hvert skudd mot et lag holder det nede litt (spillet-visning.js skyt)
@@ -282,7 +286,7 @@ body.kort #siktknapp{ right:calc(152px + env(safe-area-inset-right,0px)); bottom
       if (rot.AI && typeof AI.hvile === 'function' && AI.hvile(e.side, 'blå')) continue; if (Lagkamp.antall(e) <= 0) continue;
       const f = EV ? EV.fiendeFaktor(d, e) : (synligLag(e) ? 1 : 0); if (!(f > 0)) continue;
       if (Fiende3d.kaster(avst, sek() - (e.sistGranat || -99), Math.min(1, f) * Undertrykk.ild(e, nåTid()), tilfV())) fiendeKast(e, d); } }
-  setInterval(fiendeSteg, 1000);
+  Takt.intervall(fiendeSteg, 1000);
   // «GRANAT!» midt på skjermen mens en fiendegranat flyr: pil mot granaten (sett fra blikket), avstand og sekunder til smellet
   KROKER.tegn3d.push(g => { if (!går()) return; const Q = r3(), d = deg(); if (!Q || !d) return; const fg = flyr.filter(q => q.fiende && q.ut === Q.ut); if (!fg.length) return;
     const W = typeof VW !== 'undefined' ? VW : innerWidth, H = typeof VH !== 'undefined' ? VH : innerHeight, cx = W / 2, cy = H * .3;

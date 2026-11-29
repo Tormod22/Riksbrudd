@@ -49,6 +49,6 @@ body.spill.mini2d #kilde{ right:${64 + REGLER.px + 12}px; } @media (prefers-redu
     const km = R >= 1000 ? (R / 1000).toFixed(R < 10000 ? 1 : 0).replace('.', ',') + ' km' : Math.round(R) + ' m'; g.font = '10.5px "Cormorant Garamond",serif'; g.fillStyle = 'rgba(231,220,195,.75)'; g.strokeText('r ' + km, P / 2, P - 10); g.fillText('r ' + km, P / 2, P - 10);
   }
   c.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (!tilstand) return; const r = c.getBoundingClientRect(), [x, y] = kart((e.clientX - r.left) / r.width * REGLER.px, (e.clientY - r.top) / r.height * REGLER.px, tilstand.cx, tilstand.cy, tilstand.R, REGLER.px); kam.x = x; kam.y = y; skitten = true; setTimeout(tegn, 30); });
-  setInterval(tegn, 500); window.addEventListener('resize', tegn);
+  Takt.intervall(tegn, 500); window.addEventListener('resize', tegn);
   API.tegn = tegn; API.vises = () => c.classList.contains('på'); API.tilstand = () => tilstand; window.Minikart2d = API;
 })();

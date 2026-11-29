@@ -97,14 +97,14 @@
   };
   const brønner = () => { const l = L(); return l && LB ? l.bygg.filter(b => b.type === 'brønn' && LB.ferdig(b)).length + (rot.LeirvirkningSpill && LeirvirkningSpill.leiren().vann ? 1 : 0) : 0; };   // (R18-B) vannrenseanlegget gir også vann
   // hvert sekund: forfallet, og ferdighetene som vokser av å gå og løpe
-  setInterval(() => { if (!klar || !S0() || !S0().leir) return; if (tempo > 0 && !document.hidden) ekte++;
+  Takt.intervall(() => { if (!klar || !S0() || !S0().leir) return; if (tempo > 0 && !document.hidden) ekte++;
     if (auto() && tempo > 0 && D) for (const h of Forfall.steg(D, tid, ekte)) { const t = { 'strøm-varsel': 'Strømmen i området flimrer. Strømnettet holder ikke lenge til – sørg for aggregat eller solceller.', 'strøm-nede': 'Strømnettet er nede for godt. Leiren har bare sin egen strøm nå.',
         'vann-varsel': 'Vanntrykket faller. Vannverket svikter snart – bygg en brønn i leiren.', 'vann-nede': brønner() ? 'Vannverket har sviktet. Brønnen holder leiren med vann.' : 'Vannverket har sviktet, og leiren har ingen brønn. Folk må bære vann – moralen faller til dere bygger en.' }[h]; logg(t); lagre(); if (rot.LeirSpill && LeirSpill.visMeny) LeirSpill.visMeny(); }
     if (auto() && tempo > 0 && D) for (const h of Forfall.stegMer(D, tid, ekte)) { logg(MER_TEKST[h] ? MER_TEKST[h]() : h); lagre(); if (rot.LeirSpill && LeirSpill.visMeny) LeirSpill.visMeny(); }
     const Q = r3(), kr = rot.Gange && Gange.kropp && Gange.kropp(); if (!Q || !Q.fot || !Q.ut || !kr || (rot.KjorSpill && KjorSpill.fører())) { sistPos = null; return; }
     const p = { x: Q.ut.cx + kr.x, y: Q.ut.cy + kr.y }, d = sistPos ? Math.hypot(p.x - sistPos.x, p.y - sistPos.y) : 0; sistPos = p; if (d < .3 || d > 12) return;
     if (kr.løper) øk('utholdenhet', d / 12); if (rot.Utstyr && rot.UtstyrSpill && UtstyrSpill.klar() && Utstyr.vekt(UtstyrSpill.tilstand()) > Utstyr.MAKS_VEKT * .5) øk('styrke', d / 15); }, 1000);
-  setInterval(() => { if (klar) lagre(); }, 15000);
+  Takt.intervall(() => { if (klar) lagre(); }, 15000);
 
   // ----- tilfluktssteder -----
   const her = () => { const Q = r3(); if (!Q || !Q.fot || !rot.Interior3d) return null; const P = Interior3d.inne(Q.bane.x, Q.bane.y); return P && P.bygg && !P.leir ? P : null; };
@@ -124,7 +124,7 @@
   document.head.appendChild(css);
   const knapp = document.createElement('button'); knapp.id = 'sikreknapp'; knapp.type = 'button'; document.body.appendChild(knapp);
   knapp.addEventListener('click', e => { e.preventDefault(); if (iTilflukt()) hvil(); else sikre(); });
-  setInterval(() => { const P = klar ? her() : null, t = !P ? '' : iTilflukt() ? 'Hvil her' : `Sikre huset (${Tilflukt.TRE} m³ planker)`; knapp.classList.toggle('på', !!t); if (t && knapp.textContent !== t) knapp.textContent = t; }, 400);
+  Takt.intervall(() => { const P = klar ? her() : null, t = !P ? '' : iTilflukt() ? 'Hvil her' : `Sikre huset (${Tilflukt.TRE} m³ planker)`; knapp.classList.toggle('på', !!t); if (t && knapp.textContent !== t) knapp.textContent = t; }, 400);
   // kartet: et husmerke på tilfluktsstedene; i 3D navnet når du er nær
   KROKER.tegn.push((g, vx0, vy1) => { if (!klar || !T.length || kam.m > 30) return; g.save();
     for (const q of T) { const x = (q.x - vx0) / kam.m, y = (vy1 - q.y) / kam.m; if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) continue; g.fillStyle = 'rgba(22,18,12,.85)'; g.strokeStyle = '#9fc46a'; g.lineWidth = 1.5;

@@ -434,7 +434,7 @@
   }
   window.addEventListener('riksbrudd-spill', () => setTimeout(lastInn, 0));
   window.addEventListener('pagehide', () => { if (L.endret) lagre(); });
-  setInterval(() => { if (L.endret) lagre(); }, 5000);
+  Takt.intervall(() => { if (L.endret) lagre(); }, 5000);
 
   window.Effekter3d = { krater, kratere: () => T.kratere, lagre, lastInn, lyngLys, lagring: () => ({ ...L }), eksplosjon(X, Y, r) { const R = r3(); if (R) { const x = X - R.ut.cx, y = Y - R.ut.cy; eksplosjon(x, y, zVed(R, x, y), r || 4); } },
     røyk(X, Y, mengde) { const R = r3(); if (R) { const x = X - R.ut.cx, y = Y - R.ut.cy; røyk(x, y, zVed(R, x, y) + 1, mengde || 3); } },

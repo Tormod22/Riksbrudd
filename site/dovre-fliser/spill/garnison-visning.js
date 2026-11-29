@@ -173,7 +173,7 @@ body.kort #bykamp{ top:calc(var(--topp,58px) + 42px); font-size:13px; padding:4p
     bk.replaceChildren(sp, vb, lb); }
   // under angrepsbanneret for leiren når begge står
   function plasserBk() { const a = document.getElementById('alarm'); if (a && a.classList.contains('på') && a.getClientRects().length && getComputedStyle(a).display !== 'none') { const r = a.getBoundingClientRect(); bk.style.top = Math.round(r.bottom + 6) + 'px'; } else bk.style.top = ''; }
-  setInterval(() => { try { bykampSteg(); } catch (e) { /* neste runde */ } }, 1000);
+  Takt.intervall(() => { try { bykampSteg(); } catch (e) { /* neste runde */ } }, 1000);
   Object.assign(window.GarnisonSpill, { BYKAMP, kampOm, fienderVed, bykamp: () => [...KAMPER.entries()].map(([id, k]) => ({ id, start: k.start, skudd: k.skudd })), bykampSteg, visBy });
 
   // ---------- panelene ----------

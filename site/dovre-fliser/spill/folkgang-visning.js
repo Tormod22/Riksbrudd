@@ -115,7 +115,7 @@
     if (typeof skitten !== 'undefined') skitten = true;
   }
   // kortet holder seg oppdatert mens det står (hva personen gjør, endrer seg)
-  setInterval(() => { if (valgtId === null) return; const F = Fo(), p = F && F.personer.find(q => q.id === valgtId); if (!p) visKort(null); else visKort(p); }, 1000);
+  Takt.intervall(() => { if (valgtId === null) return; const F = Fo(), p = F && F.personer.find(q => q.id === valgtId); if (!p) visKort(null); else visKort(p); }, 1000);
   const innenfor = (P, x, y) => { let inn = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) inn = !inn; return inn; };
   function nærmeste(X, Y, maks) { const F = Fo(); if (!F) return null; let best = null, bd = maks;
     for (const p of F.personer) { const q = plass2d(p); if (!q) continue; const d = Math.hypot(q.x - X, q.y - Y); if (d < bd) { bd = d; best = p; } } return best; }

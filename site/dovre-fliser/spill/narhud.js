@@ -49,11 +49,13 @@ body.kort.gaar #evrad{ top:calc(var(--topp,40px) + 158px); }`;
   // (runde 6) navnelappene i 3D tegnes ikke under rutene på skjermen (de lå under «Flaske …», helsa og våpenruta): hullene i klippingen
   // i tegn3d (index.html). Rutene som overlapper hverandre, slås ikke sammen – de står hver for seg (målt: ingen overlapp).
   const HULL = ['#evrad > *', '#nhud .helse', '#nhud .vapen', '#nhud .felt', '#kjorknapp', '#byttvapen', '#minikart', '#logg > div', '#letknapp', '#innelapp'];
-  setInterval(() => { const i3 = typeof på3d !== 'undefined' && på3d, topp = window.UI_TOPP3D || 0, ut = [];
+  Takt.intervall(() => { const i3 = typeof på3d !== 'undefined' && på3d, topp = window.UI_TOPP3D || 0, ut = [];
     if (i3) for (const s of HULL) for (const e of document.querySelectorAll(s)) { if (!e.getClientRects().length) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue;
       const r = e.getBoundingClientRect(), y0 = Math.max(topp, r.top - 4), y1 = r.bottom + 4; if (r.width > 2 && y1 > y0) ut.push([Math.round(r.left - 4), Math.round(y0), Math.round(r.width + 8), Math.round(y1 - y0)]); }
     // (ut11-mobiltekst) på telefon i 3D også lappene og knappene som spill/mobiltekst.js ordner
-    window.UI_HULL3D = window.Mobiltekst && Mobiltekst.hull ? ut.concat(Mobiltekst.hull()) : ut; }, 400);
+    window.UI_HULL3D = window.Mobiltekst && Mobiltekst.hull ? ut.concat(Mobiltekst.hull()) : ut; }, 400,
+  // (ut12-takt) leser bare plassene (skriver ingenting i siden): i takten før skrivingene, og bare i 3D eller når det står hull igjen
+  { leser: true, når: () => (typeof på3d !== 'undefined' && !!på3d) || !!(window.UI_HULL3D && window.UI_HULL3D.length) });
   // RUNDE 10 (20. nov, brukerens iPhone liggende i gåmodus): (1) knapperaden øverst hadde ti knapper – på telefon står nå bare Gå, Deg,
   // ☰, pause og farten, resten (3D, Leir, Krig, ⏭, ? og det andre legger til) ligger bak «⋯»; (2) «Flaske …»/«Lag noe» lå over styrespaken –
   // raden står øverst til venstre (ved siden av kompasset) og loggen rett under den; (3) «Sett deg inn i feltbilen» sto midt i bildet – den
@@ -87,7 +89,7 @@ body.kort.tlfligg.gaar:not(.kjorer) #nhud .vapen b{ font-size:16px; } body.kort.
     if (rad) { rad.appendChild(m); rad.addEventListener('click', e => { if (e.target !== m && document.body.classList.contains('gaamer')) setTimeout(() => sett(false), 0); }); }
     document.addEventListener('pointerdown', e => { if (document.body.classList.contains('gaamer') && rad && !rad.contains(e.target)) sett(false); });
     // loggen rett under raden øverst til venstre; slutter du å gå, settes alt tilbake
-    setInterval(() => { const b = document.body, lg = $('logg'), ev = $('evrad'), på = b.classList.contains('kort') && b.classList.contains('tlfligg') && b.classList.contains('gaar') && !b.classList.contains('kjorer');
+    Takt.intervall(() => { const b = document.body, lg = $('logg'), ev = $('evrad'), på = b.classList.contains('kort') && b.classList.contains('tlfligg') && b.classList.contains('gaar') && !b.classList.contains('kjorer');
       if (!b.classList.contains('gaar') && b.classList.contains('gaamer')) sett(false);
       // i testene (navigator.webdriver) står alle knappene som før, til NarHud.test = true
       const rydd = b.classList.contains('kort') && b.classList.contains('gaar') && (!navigator.webdriver || (window.NarHud && NarHud.test === true)); if (b.classList.contains('gaarydd') !== rydd) b.classList.toggle('gaarydd', rydd);
@@ -115,7 +117,7 @@ body.kort.tlfligg.gaar:not(.kjorer) #nhud .vapen b{ font-size:16px; } body.kort.
       if (I && nøkkel !== feltNøkkel) { feltNøkkel = nøkkel; felt.innerHTML = ''; I.våpen.forEach((w, n) => felt.append(el('div', { klasse: n === I.aktiv ? 'aktiv' : '' }, el('b', {}, String(n + 1)), Utstyr.VÅPEN[w.id].navn))); } }
     // tones ned når du er frisk, uthvilt og ikke har gjort noe på noen sekunder
     hud.classList.toggle('rolig', h >= 100 && (!kr || kr.utholdenhet > .98) && nå - sistEndret > 5000); }
-  setInterval(tegnHud, 100);
+  Takt.intervall(tegnHud, 100);
 
   // ---------- våpenet i hånda (førsteperson) ----------
   // Kameraets rom: x mot høyre, y opp, −z framover. Hvert våpen er noen få klosser; hånda holder rundt grepet.
@@ -283,7 +285,7 @@ body.kort #varsler button{ max-width:62vw; } body.kort #varsler button small{ ov
   function løftVarsler() { if (!document.body.classList.contains('kort')) { if (varsler.style.bottom) varsler.style.bottom = ''; return; }
     let topp = Infinity; for (const id of ['nordpil', 'skala', 'kilde', 'opplaering']) { const e = $(id); if (id === 'opplaering' && e && !e.classList.contains('på')) continue; if (!e || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') continue; const r = e.getBoundingClientRect(); if (r.left < 220 && r.height > 0 && r.top > innerHeight / 2) topp = Math.min(topp, r.top); }
     const b = topp < Infinity ? Math.round(innerHeight - topp + 6) + 'px' : ''; if (varsler.style.bottom !== b) varsler.style.bottom = b; }
-  setInterval(() => { tegnVarsler(); løftVarsler(); }, 1000);
+  Takt.intervall(() => { tegnVarsler(); løftVarsler(); }, 1000);
   // ---------- (runde 8) samme skrift på navnelappene i 3D ----------
   // PC-kritikeren: «navnelappene i 3D bruker en annen skrift (hvit, uten seriffer) enn resten av spillet («Vestlandsvakta»)». Modulene
   // tegner navn i overlegget (#c3o) med «bold 13px sans-serif»; her byttes en slik skrift i overleggets tegneflate til spillets egen

@@ -25,7 +25,7 @@
   // ---------- lagring ----------
   const lagreNå = () => { endret = false; sistLagret = performance.now(); try { localStorage.setItem(NØKKEL, JSON.stringify({ leir: leirId, F, bær })); } catch (e) { /* fullt eller sperret */ } };
   const lagre = () => { endret = true; if (performance.now() - sistLagret > 800) lagreNå(); };
-  setInterval(() => { if (endret) lagreNå(); }, 1500);
+  Takt.intervall(() => { if (endret) lagreNå(); }, 1500);
   rot.addEventListener('pagehide', () => { if (endret) lagreNå(); });
   function start() {
     const O = rot.OppstartSpill && OppstartSpill.tilstand(); if (!O || !O.leir) return;
@@ -179,7 +179,7 @@ body.bærermøbel #skytknapp, body.bærermøbel #byttvapen, body.bærermøbel #l
       m ? el('div', { klasse: 'meld' }, m) : '');
   }
   const btn = (tekst, fn, id, kl) => { const b = el('button', { type: 'button', 'data-mobel': id, klasse: kl }, tekst); b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(); visBar(); }); return b; };
-  setInterval(() => { oppdaterKnapp(); visBar(); }, 300);
+  Takt.intervall(() => { oppdaterKnapp(); visBar(); }, 300);
 
   // ---------- tastene: P plukker opp; mens du bærer: E/Enter setter ned, R/Q dreier. Klikk med låst mus setter ned (og skyter ikke) ----------
   rot.addEventListener('keydown', e => {

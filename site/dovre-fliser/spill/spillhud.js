@@ -151,7 +151,7 @@ body.spill #kommer.på{ display:flex; animation:kommeropp .16s ease-out; } @keyf
     // RUNDE 13 (kritiker G: «MER +8» øverst og «Mer 4» nederst betyr to ulike ting): knappen nederst heter «Mer» uten tall (tallet så ut som
     // fire uleste meldinger); forklaringen sier hvor mange kommandoer og hvilke. Flisa øverst heter «+8 tall».
     const hva = `Mer|${T.length} kommandoer til: ${T.map(K => K.navn).join(', ')}`;
-    for (const b of merKn) { b.hidden = !samle; b.classList.toggle('på', noePå || komMerÅpen); const m = b.querySelector('.merke'); if (m) m.remove(); if (samle) { b.setAttribute('aria-label', hva.split('|')[1]); if (b === merKn[0] && b.dataset.tips !== hva) b.dataset.tips = hva; } } }
+    for (const b of merKn) { Takt.skjul(b, !samle); Takt.klasse(b, 'på', noePå || komMerÅpen); const m = b.querySelector('.merke'); if (m) m.remove(); if (samle) { Takt.attr(b, 'aria-label', hva.split('|')[1]); if (b === merKn[0] && b.dataset.tips !== hva) b.dataset.tips = hva; } } }
   // paneler som ligger nederst eller dekker skjermen på telefon: mens ett av dem vises, viker raden
   const DEKKER = ['panel', 'leirmeny', 'folkmeny', 'krig', 'karakterark', 'tropppanel', 'stridpanel', 'sekk', 'hjelp', 'kontrollrom', 'hendelse', 'lagmeny', 'byggvalg', 'byggesett', 'alarm', 'degmeny', 'region', 'samfunnmeny', 'personkort', 'samfunnkort', 'krigpanel', 'verdenpanel', 'sjopanel', 'evpanel', 'flytkort', 'flytgruppe', 'marsjvalg', 'formkort', 'krigkort', 'etterspill'];
   // (runde 10) lutpanelet (inventar og beholdere) tar hele skjermen på telefon – bunnmenyen lå oppå det nederste
@@ -209,7 +209,7 @@ body.spill #kommer.på{ display:flex; animation:kommeropp .16s ease-out; } @keyf
       // ordet som er skjult i spillskjermen, står i verktøytipset
       if (!d.title && !window.FlisTips) { const o = d.querySelector('span:not([id])'); if (o && o.textContent.trim()) d.title = o.textContent.trim(); } } }
   function oppdater() { const bred = window.innerWidth >= 900 && !document.body.classList.contains('kort'); if (document.body.classList.contains('spill') !== bred) document.body.classList.toggle('spill', bred); merkStats(bred); let noen = false;
-    for (const K of KN) { let f = false, p = false; try { f = !!K.fins(); p = f && !!K.på(); } catch (e) { f = false; } K.el.hidden = !f; K.el.classList.toggle('på', p); K.el2.hidden = !f; K.el2.classList.toggle('på', p); if (f) noen = true;
+    for (const K of KN) { let f = false, p = false; try { f = !!K.fins(); p = f && !!K.på(); } catch (e) { f = false; } Takt.skjul(K.el, !f); Takt.klasse(K.el, 'på', p); Takt.skjul(K.el2, !f); Takt.klasse(K.el2, 'på', p); if (f) noen = true;
       if (K.merke) for (const kel of [K.el, K.el2]) { let m = ''; try { m = K.merke(); } catch (e) { m = ''; } let s = kel.querySelector('.merke'); if (m !== '' && m !== undefined) { if (!s) { s = document.createElement('span'); s.className = 'merke'; s.style.background = '#5a4a2a'; kel.appendChild(s); } if (s.textContent !== String(m)) s.textContent = String(m); } else if (s) s.remove(); } }
     // kommandolinja viker for bygging (banneret står der), for gange (egen skjerm) og for startskjermen
     // når du går, er kommandolinja borte: da står Deg (med Sekk og Utenfra under) oppe i raden som før
@@ -242,15 +242,19 @@ body.spill #kommer.på{ display:flex; animation:kommeropp .16s ease-out; } @keyf
     // (kritikerløkka r2: «Skyet, 1…» i 3D, der knapperaden er bredere) – får ikke hele teksten plass, står bare temperaturen (og vinden);
     // hele været står i lista bak «Tall ▾» og i forklaringen
     const hel = v.textContent.trim(), kort = (hel.match(/-?[\d,]+\s*°C.*$/) || [hel])[0].trim();
-    if (tvB.textContent !== hel) tvB.textContent = hel; tlfVær.classList.add('på');
-    if (tvB.scrollWidth > tvB.clientWidth + 1 && tvB.textContent !== kort) tvB.textContent = kort;
-    tlfVær.dataset.kort = tvB.textContent !== hel ? '1' : '';
+    // (ut12-takt) samme vær og samme plass som sist: teksten står (før: hel tekst inn, måling, kort tekst inn – to skrivinger og en
+    // utregning av siden hvert sekund når været ikke fikk plass)
+    const nøkkel = hel + '|' + w;
+    if (tlfVær.__nøkkel !== nøkkel || !tlfVær.classList.contains('på')) { tlfVær.__nøkkel = nøkkel;
+      if (tvB.textContent !== hel) tvB.textContent = hel; Takt.klasse(tlfVær, 'på', true);
+      if (tvB.scrollWidth > tvB.clientWidth + 1 && tvB.textContent !== kort) tvB.textContent = kort;
+      Takt.attr(tlfVær, 'data-kort', tvB.textContent !== hel ? '1' : ''); }
     // ikonet: det samme som flisa i raden bruker (CSS-variabelen --kn/maske fra ikoner.js leses av flisa)
     if (!tlfVær.dataset.ikonSatt) { const d = v.parentElement, m = d ? getComputedStyle(d, '::before').webkitMaskImage || getComputedStyle(d, '::before').maskImage : ''; if (m && m !== 'none') { tlfVær.style.setProperty('--ikon-vaer', m); tlfVær.dataset.ikonSatt = '1'; } }
-    tlfVær.classList.add('på'); }
-  setInterval(visTlfVær, 1000);
+    Takt.klasse(tlfVær, 'på', true); }
+  Takt.intervall(visTlfVær, 1000);
   // (kritikerløkka r2) kasselappen («− 5 000 kr») plasseres nå av spill/flistips.js der den ikke dekker knapper (før: observatøren her)
-  setInterval(oppdater, 400); window.addEventListener('resize', oppdater); window.addEventListener('riksbrudd-spill', () => setTimeout(oppdater, 100)); oppdater();
+  Takt.intervall(oppdater, 400); window.addEventListener('resize', oppdater); window.addEventListener('riksbrudd-spill', () => setTimeout(oppdater, 100)); oppdater();
   // «Tekniske tall» i ☰: moh., MB lastet og bilder per sekund
   { const m = $('lagmeny'); if (m) { const b = document.createElement('button'); b.id = 'tekniskknapp'; b.textContent = 'Tekniske tall'; let på = false; try { på = localStorage.getItem('riksbrudd-teknisk') === '1'; } catch (e) { på = false; } const sett = () => { document.body.classList.toggle('teknisk', på); b.textContent = 'Tekniske tall: ' + (på ? 'vises' : 'skjult'); }; b.onclick = () => { på = !på; try { localStorage.setItem('riksbrudd-teknisk', på ? '1' : '0'); } catch (e) { /* sperret */ } sett(); }; sett();
       // rett inn i gruppen «Måling» ved siden av FPS-telleren (lagt rett i menyen ordner meny.js seg i ring)

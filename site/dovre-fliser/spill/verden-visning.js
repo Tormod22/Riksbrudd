@@ -55,7 +55,7 @@
   }
   window.addEventListener('riksbrudd-spill', () => setTimeout(start, 0));
   window.addEventListener('pagehide', () => { if (skittenLagring) lagre(); });
-  setInterval(() => { if (skittenLagring) lagre(); }, 5000);
+  Takt.intervall(() => { if (skittenLagring) lagre(); }, 5000);
   const endret = () => { skittenLagring = true; };
 
   // ---------- terrenget: høyde og klasse der vi trenger det (vinduer fra lagVindu, husket) ----------
@@ -601,7 +601,7 @@
     g.restore();
   });
   // brannen blaffer: tegn kartet på nytt et par ganger i sekundet mens det brenner
-  setInterval(() => { if (BRANNER.length && typeof på3d !== 'undefined' && !på3d) skitten = true; }, 400);
+  Takt.intervall(() => { if (BRANNER.length && typeof på3d !== 'undefined' && !på3d) skitten = true; }, 400);
   KROKER.tegn3d.push((g, proj) => {
     if (!klar) return; g.save(); g.font = 'italic 12px "Cormorant Garamond",serif'; g.textAlign = 'center';
     if (BRANNER.length) { let x = 0, y = 0; for (const c of BRANNER) { x += c.x; y += c.y; } const q = proj(x / BRANNER.length, y / BRANNER.length); if (q) { g.fillStyle = '#ffb347'; g.fillText('BRANN', q[0], q[1]); } }
@@ -804,7 +804,7 @@
   }
   function tegnPanel() { if (!åpen) return; if (typeof pekerNede === 'function' && pekerNede(P)) return; const h = html(); if (h !== sistHtml) { const topp = P.scrollTop; sistHtml = h; P.innerHTML = h; P.scrollTop = topp; } }
   function vis(på) { åpen = !!på && klar; P.classList.toggle('på', åpen); if (åpen) { beskjed = ''; sistHtml = ''; tegnPanel(); } }
-  setInterval(tegnPanel, 1500);
+  Takt.intervall(tegnPanel, 1500);
   P.addEventListener('change', e => { const s = e.target.closest('select[data-velg]'); if (!s) return; if (s.dataset.velg === 'a') valgA = s.value; else valgB = s.value; sistHtml = ''; tegnPanel(); });
   P.addEventListener('click', e => {
     const b = e.target.closest('button[data-gjør]'); if (!b || b.disabled) return; const hva = b.dataset.gjør; let r = null;
@@ -824,7 +824,7 @@
     const b = el('button', { type: 'button', id: 'verdenknapp' }, 'Åpne «Verden rundt dere»'); b.onclick = () => vis(true);
     hode.append(el('p', { klasse: 'verdenlinje' }, linjer().join(' · ')), b);
   });
-  setInterval(() => { if (klar) visForhold(); }, 3000);
+  Takt.intervall(() => { if (klar) visForhold(); }, 3000);
 
   Object.assign(api, { tilstand: () => V, vis, erÅpen: () => åpen, linjer, lagre, start, tenn, flom, ras, islagt, iSoneV, lagFlomfelt, felt: id => feltFor.get(id), undersøk, funnVed, funnNær, funnI, plasserFunn, funnFlytt: () => funnFlytt, startJakt, viltHer, ryddÅker, anleggÅker, åkerStykker, åkerVed, syncÅker, så, radioNå, harRadio, togStart, stasjoner, settAuto,
     punkt: punktA, tilpassSti, marsjSteg, kuldeTime, snøVegSteg, snøRuter, snøTilbake() { åpneSnø(); snøGrense = null; sistSnø = -1e9; lenkeH.clear(); }, snøLenker: () => snøLenker, snøGrense: () => snøGrense, lenkeHøyder, brannSteg: d => { const v = vær(); if (v) brannSteg(v, d); }, brannSkade, sjekkFunn, jaktSteg, togSteg, isSteg, regnHendelse, finnFlomsted, finnRassted,
