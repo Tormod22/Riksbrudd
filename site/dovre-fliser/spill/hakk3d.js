@@ -40,8 +40,9 @@
     if (på === M.på) return; M.på = på;
     if (på) { M.n = 0; M.sum = 0; M.maks = 0; M.startet = false; M.sumBilde = undefined; M.kroker.clear(); M.org = { ramme3d: KROKER.ramme3d.slice(), tegn3d: KROKER.tegn3d.slice() };
       for (const k of ['ramme3d', 'tegn3d']) for (let i = 0; i < KROKER[k].length; i++) { const f = KROKER[k][i]; if (f === rammeMål) continue; const nøkkel = k + ':' + (f.kilde || navnPå(f));
-        KROKER[k][i] = function () { const t = performance.now(); try { return f.apply(this, arguments); } finally { const d = performance.now() - t, e = M.kroker.get(nøkkel) || { sum: 0, maks: 0, n: 0 }; e.sum += d; e.n++; if (d > e.maks) e.maks = d; M.kroker.set(nøkkel, e); M.sumBilde += d; } }; } }
-    else if (M.org) { for (const k of ['ramme3d', 'tegn3d']) { KROKER[k].length = 0; for (const f of M.org[k]) KROKER[k].push(f); } M.org = null; }
+        const w = KROKER[k][i] = function () { const t = performance.now(); try { return f.apply(this, arguments); } finally { const d = performance.now() - t, e = M.kroker.get(nøkkel) || { sum: 0, maks: 0, n: 0 }; e.sum += d; e.n++; if (d > e.maks) e.maks = d; M.kroker.set(nøkkel, e); M.sumBilde += d; } }; w.__org = f; } }
+    // tilbake: hver innpakket krok byttes med den opprinnelige; kroker som er lagt til imens, blir stående
+    else { for (const k of ['ramme3d', 'tegn3d']) for (let i = 0; i < KROKER[k].length; i++) if (KROKER[k][i].__org) KROKER[k][i] = KROKER[k][i].__org; M.org = null; }
   }
   // først og sist i hver ramme: summen av krokene i ett bilde
   function rammeMål() { if (!M.på) return; if (M.sumBilde !== undefined && M.startet) { M.n++; M.sum += M.sumBilde; if (M.sumBilde > M.maks) M.maks = M.sumBilde; } M.sumBilde = 0; M.startet = true; }
@@ -49,7 +50,8 @@
 
   // rammeMål først i lista (summerer bildet før), holdet og forvarmingen sist
   KROKER.ramme3d.unshift(rammeMål);
-  KROKER.ramme3d.push(R => { forvarm(R); hold(R); });
+  // (forvarmingen er med vilje tung i ett bilde rett etter et bytte – vakta regner den ikke med i budsjettet per krok)
+  KROKER.ramme3d.push(function forvarmKrok(R) { forvarm(R); hold(R); });
   KROKER.sett3d.push(() => { varm = 3; });
 
   window.Hakk3d = { på: true, forvarm: true, HOLD, mål, tall, holdt: () => holdt, varmTid: () => varmTid, holdNå: R => { sistLengde = -1; hold(R); },

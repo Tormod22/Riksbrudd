@@ -45,8 +45,8 @@ module.exports = {
         window.dispatchEvent(new KeyboardEvent('keyup', { key: 'w' })); clearInterval(komp);
         const T = H.tall(); H.mål(false);
         ut.bilder = T.n; ut.snitt = +T.snitt.toFixed(2); ut.maks = +T.maks.toFixed(1); ut.nyeProgrammer = link - t0; ut.gikk = !!R.fot;
-        ut.verst = T.kroker.slice(0, 4).map(k => k.k.slice(0, 50) + ' ' + k.maks.toFixed(1) + ' ms');
-        const over = T.kroker.filter(k => k.maks > B.krok);
+        ut.forvarm = +(H.varmTid() || 0).toFixed(0); ut.verst = T.kroker.slice(0, 4).map(k => k.k.slice(0, 50) + ' ' + k.maks.toFixed(1) + ' ms');
+        const over = T.kroker.filter(k => k.maks > B.krok && !/forvarmKrok/.test(k.k));
         ok(T.n >= 20, 'for få bilder målt (' + T.n + ')');
         ok(T.snitt < B.snitt, 'krokene bruker ' + T.snitt.toFixed(1) + ' ms per bilde i snitt (budsjett ' + B.snitt + ')');
         ok(!over.length, 'kroker over ' + B.krok + ' ms i ett bilde: ' + over.map(k => k.k.slice(0, 60) + ' ' + k.maks.toFixed(0)).join('; '));

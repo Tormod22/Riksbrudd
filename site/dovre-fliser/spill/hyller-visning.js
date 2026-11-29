@@ -159,7 +159,13 @@
     const å = åpentNå() || skapÅpent(), n = å ? `${å.i}:${å.type}:${å.k}:${HY.trinn(å.fyll)}:${(å.kat || []).map(q => q.kat).join('')}` : ''; if (n !== sistÅpen) { const før = window.MØBEL_ÅPEN; window.MØBEL_ÅPEN = å; sistÅpen = n; if (før && (!å || før.i !== å.i)) I3.bygOm(før.i); if (å) I3.bygOm(å.i); }
     // leirens bygg med interiør: lag det på nytt når tingene i leiren har endret seg et trinn
     const P = (I3.aktivP ? I3.aktivP() : []).filter(q => q.leir && q.bygg); const ln = P.map(q => { const v = I3.leirVarer(q); return q.bygg.i + ':' + (v ? HY.trinn(v.fyll) + v.kat.map(x => x.kat).join('') : ''); }).join(',');
-    if (ln !== sistLeir) { const før = sistLeir; sistLeir = ln; if (før) for (const q of P) I3.bygOm(q.bygg.i); } } catch (e) { /* 3D ikke klart */ } }, 600);
+    if (ln !== sistLeir) { const før = sistLeir; sistLeir = ln; if (før) for (const q of P) bygOmSnart(q.bygg.i); } } catch (e) { /* 3D ikke klart */ } }, 600);
+  // (29. nov, ut12-hakk3d – «spillet er litt hakkete») når tingene i leiren endrer seg et trinn, lages interiøret i leirens bygg på nytt –
+  // før alle i samme øyeblikk (ett bygg tar 10–60 ms). Nå ett bygg per bilde fra en kø; i testene (navigator.webdriver) som før, straks.
+  const omKø = [];
+  function bygOmSnart(i) { const I3 = window.Interior3d; if (!I3 || !I3.bygOm) return; if (navigator.webdriver && !(window.Hakk3d && Hakk3d.biter)) { I3.bygOm(i); return; }
+    if (omKø.includes(i)) return; omKø.push(i); if (omKø.length === 1) requestAnimationFrame(nesteOm); }
+  function nesteOm() { const i = omKø.shift(); try { if (i != null && window.Interior3d) Interior3d.bygOm(i); } catch (e) { console.warn('interiør:', e && e.message || e); } if (omKø.length) requestAnimationFrame(nesteOm); }
 
   window.Hyller3d = { åpentNå, skapÅpent, bygg, tegn2d, innhold, trinnNøkkel, F, FARGE2D };
 })();
