@@ -1214,8 +1214,9 @@ function tegnLag(g, proj, mPer) {
 }
 let tåkeC = null;
 let siktC = null;   // de lyse siktfeltene samlet (tegnEnheter)
-// TSBUF: laget med tåka og siktfeltene (se tegnEnheter). maksMs = høyst så gammelt før det tegnes på nytt (Claudes forslag); av = true slår det av.
-const TSBUF = { c: null, nøkkel: '', tid: 0, maksMs: 250, treff: 0, tegnet: 0, av: false };
+// TSBUF: laget med tåka og siktfeltene (se tegnEnheter). maksMs = høyst så gammelt før det tegnes på nytt (Claudes forslag: 1 s – alt
+// tåka avhenger av står i nøkkelen; 250 ms var kortere enn et bilde på en treg telefon, så laget ble tegnet hver gang); av = true slår det av.
+const TSBUF = { c: null, nøkkel: '', tid: 0, maksMs: 1000, treff: 0, tegnet: 0, av: false };
 // tegnTåke(mål): tåka tegnes på mål (TSBUF-laget; før rett på kartet)
 function tegnTåke(mål = ctx) {
   if (!tåkeC || tåkeC.width !== cv.width || tåkeC.height !== cv.height) tåkeC = lerret(cv.width, cv.height);
