@@ -368,7 +368,7 @@
   let vekstJobb = null;
   function oppdaterVekst(R) {
     const u = R.ut, K = u && u.vegKart; if (!K) return;
-    const nær = R.fot || R.bane.avst < 110, c = R.cam.position;
+    const nær = R.fot || R.bane.avst < 110 || !!(window.Vegetasjon3d && Vegetasjon3d.tving), c = R.cam.position;
     if (!vekst || vekst.blomst.parent !== R.scene) { vekst = lagVekst(R); vekstJobb = null; }
     const VR = window.VAER || { årstid: 'sommer', høst: 0, snøgrense: 1900 }, å = VR.årstid || 'sommer', bakke = hoyde3d(u.cx + c.x, u.cy + c.y);
     const synlig = nær && å !== 'vinter' && bakke < VR.snøgrense && (!window.KVAL || KVAL.p.blomster);
@@ -514,6 +514,8 @@
     // (runde 8) trærne som står rundt deg mens et utsnitt uten trær vises: { n, x, y } eller null
     // (29. nov, ut12-hakk3d) sant mens plantene rundt deg regnes i biter (vakta ut12-hakk3d)
     vekstJobb: () => !!vekstJobb,
+    // (vakta) tving = true: plantene settes rundt kameraet også fra lufta; nyVekst() begynner på nytt der kameraet er
+    tving: false, nyVekst: () => { vekstSenter = null; },
     nærskog: () => (skog ? { n: skog.n, x: Math.round(skog.x), y: Math.round(skog.y) } : null), NÆRSKOG, LEIR_RYDD,
     leirLysning: (x, y) => { const R = r3(), f = R && R.ut && leirLysning(R.ut); return !!(f && f(x, y)); },
   };
