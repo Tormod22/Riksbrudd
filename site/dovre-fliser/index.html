@@ -481,9 +481,10 @@ function hoydeVed(X, Y) {
   return v === v ? v : null;
 }
 const nf = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 1 });
-// (ut12-hakk2d) tegnHud kalles hvert bilde i 2D: hudTekst skriver bare når teksten er endret – hver skriving ga ny stil og layout
-// i statuslinja, også når tallet var det samme
-function hudTekst(id, t) { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; }
+// (29. nov, ut12-hakk3d) skriver bare det som er endret: tegnHud kalles i hvert bilde i 3D, og å sette textContent til den samme teksten
+// gjør likevel siden «skitten» – nettleseren regnet stil og oppsett for hele siden på nytt i hvert bilde (målt på telefon: 70 ms per sekund).
+const HUD_EL = {}, hudEl = id => { const e = HUD_EL[id]; return e && e.isConnected ? e : (HUD_EL[id] = document.getElementById(id)); };
+function hudTekst(id, t) { const e = hudEl(id); if (e && e.textContent !== t) e.textContent = t; }
 function tegnHud() {
   const z = niva(), r = kam.m;
   hudTekst('sDag', klokke());
@@ -491,9 +492,9 @@ function tegnHud() {
   hudTekst('sReq', 'lastet (' + STAT.req + ' henting' + (STAT.req === 1 ? '' : 'er') + ')');
   const h = på3d && R3 && R3.ut ? hoyde3d(R3.ut.cx + R3.bane.x, R3.ut.cy + R3.bane.y) : peker ? hoydeVed(peker[0], peker[1]) : hoydeVed(kam.x, kam.y);
   hudTekst('sH', h == null ? '–' : String(Math.round(h)));
-  { const e = document.getElementById('skala'); if (e.hidden !== på3d) e.hidden = på3d; }
+  const sk = hudEl('skala'); if (sk && sk.hidden !== !!på3d) sk.hidden = på3d;
   const mål = Kart2d.skalaMål(r);   // helt opp til 1000 km (før stoppet den på 20 km: en strek på 13 punkter når hele landet vises)
-  { const e = document.getElementById('skalaStrek'), w = (mål / r) + 'px'; if (e.style.width !== w) e.style.width = w; }
+  const ss = hudEl('skalaStrek'), bredde = (mål / r) + 'px'; if (ss && ss.style.width !== bredde) ss.style.width = bredde;
   hudTekst('skalaTekst', Kart2d.skalaTekst(mål));
 }
 // Kartdata som ikke lot seg hente. Nettleserens egne feiltekster er på engelsk («Failed to fetch»): uten nett sier vi det på norsk.
@@ -2569,7 +2570,8 @@ async function smått3d(u, px, b) {
   const TETTHET = { 0: [7, .5], 2: [2.5, 6], 6: [.3, 4], 4: [1.5, 0] };   // klasse: [steiner, busker] per rute (snaufjell, hei, myr, snø)
   // (runde 9) husenes rutenett i biter før første nærHus (som ellers lager det i ett strekk – 100–180 ms i byene); det samme rutenettet
   if (!u.husRute && u.hus && u.hus.omriss) u.husRute = await kjørAsynk(hindringerG({ hus: u.hus }));
-  for (let j = 0; j < kv.h; j++) for (let i = 0; i < kv.w; i++) {
+  // (29. nov, ut12-hakk3d) pust mellom radene: steinene og buskene tok 50–80 ms i ett strekk i et utsnitt med hus (nærHus per stein)
+  for (let j = 0; j < kv.h; j++) { if (børPuste()) await pust(); for (let i = 0; i < kv.w; i++) {
     const t = TETTHET[kv.K[j * kv.w + i]]; if (!t) continue;
     const X = kv.x0 + (i + .5) * kv.r, Y = kv.y0 - (j + .5) * kv.r; if (Math.abs(X - u.cx) > u.S || Math.abs(Y - u.cy) > u.S) continue;
     for (const [n, liste, k0] of [[t[0], stein, 0], [t[1], busk, 7]]) for (let k = 0; k < Math.ceil(n); k++) {
@@ -2585,7 +2587,7 @@ async function smått3d(u, px, b) {
       liste.push(x - u.cx, y - u.cy, (hoyde3d(x, y, u) - u.h0) * R3.EX, liste === stein ? .5 + Math.pow(hash(frø + 3e6), 2.5) * 2.8 : .45 + hash(frø + 3e6) * .7, hash(frø + 4e6));
     }
     if (stein.length + busk.length > MAKS * 5) break;
-  }
+  } }
   return { stein: new Float32Array(stein), busk: new Float32Array(busk) };
 }
 // Tre-modeller (høyde 1, z opp, foten i 0), med farger i hjørnene: gran = stamme + tre lag grener, mørkt innerst og nederst,
@@ -3447,6 +3449,7 @@ function lodTrær(R) {
 // Ytelse (12. nov): 3D tegnes med lavere pikseltetthet enn skjermen (PC høyst 1,5, mobil høyst 1,25), og størrelsen settes bare når den endres
 // (setSize hver ramme satte lerretet på nytt). Går det tregt (over 28 ms per bilde i snitt), senkes oppløsningen trinnvis til 60 %; går det
 // lett (under 17 ms), heves den igjen. R3.skala og R3.pr viser hva som brukes (ytelsesmåleren og testene).
+const SKALA_TAK = 60;
 function størrelse3d(R) {
   const nå = performance.now(), dt = R.sistRamme ? nå - R.sistRamme : 16; R.sistRamme = nå;
   // pausene (tegning fire ganger i sekundet når ingenting rører seg) teller ikke: de er ikke trege bilder
@@ -3455,9 +3458,13 @@ function størrelse3d(R) {
   const aktiv3d = (typeof tempo !== 'undefined' && tempo > 0) || (typeof sistAktiv !== 'undefined' && nå - sistAktiv < 1200);
   R.aktivRamme = aktiv3d && dt < 2000;
   if (dt < 240 || R.aktivRamme) R.rammeSnitt = (R.rammeSnitt || 16) * .95 + Math.min(200, dt) * .05;
+  // (29. nov, ut12-hakk3d) oppløsningen styres av et snitt der ett bilde teller høyst SKALA_TAK ms: før ga to hakk på 250 ms (et nytt
+  // utsnitt) et snitt over 28 ms, oppløsningen ble senket og hevet igjen litt etter – og hvert bytte (setSize) var et nytt hakk.
+  // Jevnt trege bilder (30–60 ms) teller som før. Claudes forslag (ms).
+  if (dt < 240 || R.aktivRamme) R.skalaSnitt = (R.skalaSnitt || 16) * .95 + Math.min(SKALA_TAK, dt) * .05;
   if (!R.skala) R.skala = 1;
   if (!R.måler && (!R.skalaVed || nå - R.skalaVed > 1500)) { R.skalaVed = nå;
-    if (R.rammeSnitt > 28 && R.skala > (R.skalaMin || .6)) R.skala = Math.max(R.skalaMin || .6, R.skala - .1); else if (R.rammeSnitt < 17 && R.skala < 1) R.skala = Math.min(1, R.skala + .1); }
+    if (R.skalaSnitt > 28 && R.skala > (R.skalaMin || .6)) R.skala = Math.max(R.skalaMin || .6, R.skala - .1); else if (R.skalaSnitt < 17 && R.skala < 1) R.skala = Math.min(1, R.skala + .1); }
   const kp = window.KVAL ? KVAL.p.pr : [1.5, 1.25], pr = Math.round(Math.min(window.devicePixelRatio || 1, VW < 900 ? kp[1] : kp[0]) * R.skala * (R.målPr || 1) * 20) / 20;
   if (pr !== R.pr || VW !== R.prW || VH !== R.prH) { R.pr = pr; R.prW = VW; R.prH = VH; R.renderer.setPixelRatio(pr); R.renderer.setSize(VW, VH, false); }
 }
@@ -3752,7 +3759,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/ferje3d.js?v=3a6a6a7ddd"></script>
 <script src="/dovre-fliser/spill/modeller.js?v=574924a872"></script>
 <script src="/dovre-fliser/spill/fjern3d.js?v=d9452e01e0"></script>
-<script src="/dovre-fliser/spill/fjernkart3d.js?v=2fb00fc18a"></script>
+<script src="/dovre-fliser/spill/fjernkart3d.js?v=07ef0b5a6b"></script>
 <script src="/dovre-fliser/spill/forut3d.js?v=14aab932fc"></script>
 <script src="/dovre-fliser/spill/tilfeldig.js?v=cd3e4749be"></script>
 <script src="/dovre-fliser/spill/vaer.js?v=801f2b4c4c"></script>
@@ -3762,8 +3769,9 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/lyd.js?v=07fc26d9cc"></script>
 <script src="/dovre-fliser/spill/lyd2d.js?v=2c2a0614c8"></script>
 <script src="/dovre-fliser/spill/kvalitet.js?v=e39a2df16d"></script>
+<script src="/dovre-fliser/spill/hakk3d.js?v=6c381aa4d0"></script>
 <script src="/dovre-fliser/spill/vegetasjon.js?v=ba29a3df5b"></script>
-<script src="/dovre-fliser/spill/vegetasjon3d.js?v=b6a120575f"></script>
+<script src="/dovre-fliser/spill/vegetasjon3d.js?v=dbde62f6b8"></script>
 <script src="/dovre-fliser/spill/lave3d.js?v=807b267441"></script>
 <script src="/dovre-fliser/spill/kraft.js?v=12cae959d3"></script>
 <script src="/dovre-fliser/spill/kraft3d.js?v=7a2a69c128"></script>
@@ -3776,7 +3784,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/helling.js?v=14983ad6c3"></script>
 <script src="/dovre-fliser/spill/helling-visning.js?v=55533490bc"></script>
 <script src="/dovre-fliser/spill/kontrollrom.js?v=e3181ca8ce"></script>
-<script src="/dovre-fliser/spill/leir-visning.js?v=1c1ba14b5c"></script>
+<script src="/dovre-fliser/spill/leir-visning.js?v=6bca672036"></script>
 <script src="/dovre-fliser/spill/varelager.js?v=9debd674ad"></script>
 <script src="/dovre-fliser/spill/varelager-visning.js?v=300cc314f8"></script>
 <script src="/dovre-fliser/spill/ting.js?v=0850527911"></script>
@@ -3784,7 +3792,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/tinglager.js?v=17d7237bd3"></script>
 <script src="/dovre-fliser/spill/hyller.js?v=adefc108cc"></script>
 <script src="/dovre-fliser/spill/tinglager-visning.js?v=5843290e77"></script>
-<script src="/dovre-fliser/spill/hyller-visning.js?v=e06c8e7a37"></script>
+<script src="/dovre-fliser/spill/hyller-visning.js?v=ae14bea695"></script>
 <script src="/dovre-fliser/spill/folk-visning.js?v=aa7a1191aa"></script>
 <script src="/dovre-fliser/spill/jobber.js?v=42ab9dde90"></script>
 <script src="/dovre-fliser/spill/jobber-visning.js?v=8d34530b86"></script>
@@ -3846,7 +3854,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/utpost-visning.js?v=11dde1d933"></script>
 <script src="/dovre-fliser/spill/trafikkart.js?v=9de608b8d0"></script>
 <script src="/dovre-fliser/spill/trafikkart-visning.js?v=2649b93460"></script>
-<script src="/dovre-fliser/spill/interior3d.js?v=5364ddabf4"></script>
+<script src="/dovre-fliser/spill/interior3d.js?v=6feacbca35"></script>
 <script src="/dovre-fliser/spill/leirskap-visning.js?v=bdc626cbe9"></script>
 <script src="/dovre-fliser/spill/etasjer.js?v=7c7d6ccf4a"></script>
 <script src="/dovre-fliser/spill/etasjer-visning.js?v=fcd08435a2"></script>
@@ -3856,7 +3864,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/kompass.js?v=c26f3be876"></script>
 <script src="/dovre-fliser/spill/byhus.js?v=6c2683f531"></script>
 <script src="/dovre-fliser/spill/bane3d.js?v=2fd83ead3e"></script>
-<script src="/dovre-fliser/spill/sti3d.js?v=55e55a6ac5"></script>
+<script src="/dovre-fliser/spill/sti3d.js?v=172e1b3f81"></script>
 <script src="/dovre-fliser/spill/gate.js?v=9ee37c3bc8"></script>
 <script src="/dovre-fliser/spill/gate3d.js?v=a14beb67ee"></script>
 <script src="/dovre-fliser/spill/leting.js?v=c7c6b3777c"></script>
@@ -3887,7 +3895,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/leirliv3d.js?v=97857c7635"></script>
 <script src="/dovre-fliser/spill/karaktervern.js?v=84257572ce"></script>
 <script src="/dovre-fliser/spill/leirlyd.js?v=9732cf8d04"></script>
-<script src="/dovre-fliser/spill/byliv3d.js?v=e91e12eda8"></script>
+<script src="/dovre-fliser/spill/byliv3d.js?v=d7bc090341"></script>
 <script src="/dovre-fliser/spill/narhud.js?v=ef882f7563"></script>
 <script src="/dovre-fliser/spill/ikoner.js?v=29006358ed"></script>
 <script src="/dovre-fliser/spill/panelpynt.js?v=a71edf6820"></script>
@@ -3974,7 +3982,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/luft3d.js?v=3cbd5cb14f"></script>
 <script src="/dovre-fliser/spill/tema.js?v=98796f2053"></script>
 <script src="/dovre-fliser/spill/effekter3d.js?v=9b3d2dc2ec"></script>
-<script src="/dovre-fliser/spill/fjernby3d.js?v=fcce2ba8ce"></script>
+<script src="/dovre-fliser/spill/fjernby3d.js?v=d87222a569"></script>
 <script src="/dovre-fliser/spill/knapper.js?v=952462e96e"></script>
 <script src="/dovre-fliser/spill/merker.js?v=4fa8dcce21"></script>
 <script src="/dovre-fliser/spill/kartlapper.js?v=80a560d892"></script>

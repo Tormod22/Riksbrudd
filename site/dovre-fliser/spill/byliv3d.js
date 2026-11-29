@@ -41,7 +41,9 @@
   if (typeof window === 'undefined' || typeof KROKER === 'undefined') return;
 
   // ---------- visningen ----------
-  const mobil = () => (typeof innerWidth !== 'undefined' && innerWidth < 700);
+  // (29. nov, ut12-hakk3d) VW (lerretets bredde fra index.html) i stedet for innerWidth: å lese innerWidth i hvert bilde tvang nettleseren til
+  // å regne ut oppsettet av siden når noe var endret (målt 10–22 ms i ett bilde på telefon)
+  const mobil = () => (typeof VW !== 'undefined' && VW > 0 ? VW < 700 : typeof innerWidth !== 'undefined' && innerWidth < 700);
   const klokka = () => ((((6 + (typeof tid !== 'undefined' ? tid : 0) / 60) % 24) + 24) % 24);
   const JAKKER = [[.35, .42, .3], [.5, .32, .22], [.25, .33, .45], [.55, .5, .35], [.62, .46, .2], [.2, .36, .3], [.7, .7, .68], [.3, .3, .34]], BUKSER = [[.2, .21, .25], [.26, .22, .17], [.16, .2, .16], [.3, .3, .32]];
   const HÅR = [[.22, .17, .12], [.1, .08, .07], [.62, .5, .3], [.36, .2, .1], [.7, .7, .68]], HUD = [[.86, .69, .56], [.8, .62, .49], [.66, .48, .36], [.47, .33, .25]];
@@ -63,6 +65,13 @@
     S = { scene: R.scene, fl, hund: lagI(hund, 20), sykkel: lagI(sykkel, 12), mat, geo: [hund, sykkel], u: null, benk: [], sykler: [], o: new THREE.Object3D(), nøk: '' };
   }
   function kast() { if (!S) return; S.fl.kast(); for (const m of [S.hund, S.sykkel]) { if (m.parent) m.parent.remove(m); m.dispose(); } for (const g of S.geo) g.dispose(); S.mat.dispose(); S = null; }
+  // (29. nov, ut12-hakk3d) fargene per figur og hvem som sitter på benkene huskes (før: nye tabeller for hver figur i hvert bilde –
+  // søppelinnsamling midt i gangen på telefon). Samme svar som før: begge avhenger bare av tallene i nøkkelen.
+  const fargeLager = new Map();
+  const fargerFast = n => { let f = fargeLager.get(n); if (!f) { if (fargeLager.size > 600) fargeLager.clear(); f = farger(n); fargeLager.set(n, f); } return f; };
+  let sitterNøkkel = null, sitterBenk = null, sitterListe = [];
+  const sitterFast = (benk, h, mob, våt) => { const k = Math.floor(h * 60) + '|' + mob + '|' + våt + '|' + benk.length;
+    if (benk !== sitterBenk || k !== sitterNøkkel) { sitterBenk = benk; sitterNøkkel = k; sitterListe = benkFolk(benk, h, mob, våt); } return sitterListe; };
   const farger = n0 => { const nr = Math.abs(Math.round(n0)) >>> 0; return Figur3d.farger(JAKKER[nr % JAKKER.length], BUKSER[(nr >>> 3) % BUKSER.length], HÅR[(nr >>> 5) % HÅR.length], HUD[(nr >>> 7) % HUD.length]); };
   KROKER.ramme3d.push(R => {
     if (!R.ut || typeof THREE === 'undefined' || !window.Figur3d || !window.MODELLER || !window.Liv3d) return; const u = R.ut;
@@ -70,14 +79,14 @@
     const T = Liv3d.trafikk(), h = klokka(), V = window.VAER || {}, våt = (V.nedbør || V.regn || V.snø || 0) > .2, mob = mobil();
     if (S.u !== u || (!S.sykler.length && (T.folk || []).length)) { S.u = u; S.sykler = syklister((T.folk || []).map(o => o.v).filter((v, i, a) => a.indexOf(v) === i), mob); }
     const nå = performance.now(), dt = typeof tempo !== 'undefined' && tempo > 0 ? Math.min(.25, (nå - (sistMs || nå)) / 1000) : 0; sistMs = nå;
-    const benk = (u.gate && u.gate.benk) || [], sitter = benkFolk(benk, h, mob, våt), dag = iTid(h, REGLER.dag), fl = S.fl, o = S.o, c = R.cam.position;
+    const benk = (u.gate && u.gate.benk) || [], sitter = sitterFast(benk, h, mob, våt), dag = iTid(h, REGLER.dag), fl = S.fl, o = S.o, c = R.cam.position;
     fl.start();
     for (const p of sitter) { o.position.set(p.x, p.y, p.z); o.rotation.set(0, 0, p.a); o.scale.setScalar(.95 + hash(p.nr, 2) * .1); o.updateMatrix();
-      fl.legg(o.matrix, { fase: 0, sving: 0, bære: hash(p.nr, 3) < .3 ? .5 : 0, kne: -1, maske: Figur3d.DEL.hår | (hash(p.nr, 4) < .3 ? Figur3d.DEL.langt : 0), farger: farger(p.nr) }); }
+      fl.legg(o.matrix, { fase: 0, sving: 0, bære: hash(p.nr, 3) < .3 ? .5 : 0, kne: -1, maske: Figur3d.DEL.hår | (hash(p.nr, 4) < .3 ? Figur3d.DEL.langt : 0), farger: fargerFast(p.nr) }); }
     // syklistene: figuren står på pedalene over sykkelen, beina går fort
     let ns = 0; if (dag && !våt && T.punkt) for (const q of S.sykler) { sykkelSteg(q, dt); const [x, y, z, v] = T.punkt(q.v, q.s, q.side * q.dir), a = v + (q.dir < 0 ? Math.PI : 0), zz = z + (q.v.g ? .02 : .17);
       if ((x - c.x) ** 2 + (y - c.y) ** 2 > 400 * 400) continue; o.position.set(x, y, zz); o.rotation.set(0, 0, a); o.scale.setScalar(1); o.updateMatrix(); S.sykkel.setMatrixAt(ns++, o.matrix);
-      o.position.set(x - Math.cos(a) * .1, y - Math.sin(a) * .1, zz + .38); o.updateMatrix(); fl.legg(o.matrix, { fase: q.fase, sving: .55, bære: .85, krum: .35, maske: Figur3d.DEL.hår, farger: farger(q.nr * 11 + 5) }); }
+      o.position.set(x - Math.cos(a) * .1, y - Math.sin(a) * .1, zz + .38); o.updateMatrix(); fl.legg(o.matrix, { fase: q.fase, sving: .55, bære: .85, krum: .35, maske: Figur3d.DEL.hår, farger: fargerFast(q.nr * 11 + 5) }); }
     S.sykkel.count = ns; S.sykkel.instanceMatrix.needsUpdate = true; fl.slutt();
     // hundene går like bak eierne sine
     let nh = 0; const F = T.folk || []; if (dag && T.punkt) for (const i of medHund(F.length)) { const q = F[i]; if (!q || nh >= 20) continue; const [x, y, z, v] = T.punkt(q.v, Math.max(0, Math.min(q.v.L, q.s - q.dir * REGLER.hund.bak)), (q.side || 1.7) * q.dir), a = v + (q.dir < 0 ? Math.PI : 0);

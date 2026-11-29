@@ -39,7 +39,10 @@
         const t = typeof FERDIG !== 'undefined' ? FERDIG.get(z + '/' + x + '/' + y) : null; if (t && t.c) tegnFlis(z, x, y, t); else if (z === zt) mangler.push([x, y]); } }
     const valg = { ...VIS, skygge: false, koter: false, traer: false, asfalt: true };
     // samme naturfarger som det detaljerte kartbildet (ellers skiller fargene seg ved kanten)
-    if (typeof naturfarger === 'function') { const im = g.getImageData(0, 0, TW, TW); naturfarger(im.data, TW); g.putImageData(im, 0, 0); }
+    // (29. nov, ut12-hakk3d) i striper på 64 rader med pust mellom (i ett strekk tok 1024² punkter 100–120 ms i ett bilde mens du flyr)
+    if (typeof naturfarger === 'function') { const im = g.getImageData(0, 0, TW, TW);
+      for (let r = 0; r < TW; r += 64) { naturfarger(im.data, TW, r, Math.min(TW, r + 64)); if (typeof børPuste === 'function' && børPuste()) await pust(); }
+      g.putImageData(im, 0, 0); }
     const v = await høyder, H = new Float32Array(N * N);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const h = bilin(v, cx - S + i * steg, cy + S - j * steg); H[j * N + i] = h === h ? h : 0; }
     relieff(g, H, N, steg, TW);

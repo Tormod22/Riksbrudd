@@ -359,25 +359,47 @@
       m.count = 0; m.frustumCulled = false; m.userData.vekst = type; R.scene.add(m); return m; };
     return { blomst: lag('blomst', 2, mob() ? 2200 : 6000), bregne: lag('bregne', 3, mob() ? 260 : 700), siv: lag('siv', 2, mob() ? 600 : 1600) };
   }
+  // (29. nov, ut12-hakk3d – brukeren: «spillet er litt hakkete») plantene rundt deg settes i biter som gresset (gressG i index.html):
+  // 18 000 forsøk i ett strekk tok 60–90 ms i ett bilde hver 12. meter du gikk. Nå regnes de i en generator (vekstG) ca. VEKST_MS ms per
+  // bilde inn i egne tallrekker, og de gamle plantene står til de nye er klare. Samme regning og samme tilfeldighet i samme rekkefølge.
+  // På en svært treg maskin (over VEKST_TREG ms per bilde i snitt – programvare-grafikk og testene) regnes alt i ett strekk som før.
+  // Claudes forslag (ms).
+  const VEKST_MS = 4, VEKST_TREG = 120;
+  let vekstJobb = null;
   function oppdaterVekst(R) {
     const u = R.ut, K = u && u.vegKart; if (!K) return;
-    const nær = R.fot || R.bane.avst < 110, c = R.cam.position;
-    if (!vekst || vekst.blomst.parent !== R.scene) vekst = lagVekst(R);
+    const nær = R.fot || R.bane.avst < 110 || !!(window.Vegetasjon3d && Vegetasjon3d.tving), c = R.cam.position;
+    if (!vekst || vekst.blomst.parent !== R.scene) { vekst = lagVekst(R); vekstJobb = null; }
     const VR = window.VAER || { årstid: 'sommer', høst: 0, snøgrense: 1900 }, å = VR.årstid || 'sommer', bakke = hoyde3d(u.cx + c.x, u.cy + c.y);
     const synlig = nær && å !== 'vinter' && bakke < VR.snøgrense && (!window.KVAL || KVAL.p.blomster);
     for (const m of Object.values(vekst)) m.visible = synlig;
-    if (!synlig) return;
+    if (!synlig) { vekstJobb = null; return; }
+    // en jobb for et annet utsnitt eller etter en nullstilling (vekstSenter = null) begynner på nytt
+    if (vekstJobb && (vekstJobb.u !== u || vekstJobb.v !== vekst || vekstSenter === null)) vekstJobb = null;
+    if (vekstJobb) { vekstBit(R); return; }
     const nøkkel = å + '|' + (R.fot ? 1 : 0);
     if (vekstSenter && nøkkel === vekstNøkkel && Math.hypot(c.x - vekstSenter[0], c.y - vekstSenter[1]) < 12) return;
     vekstSenter = [c.x, c.y]; vekstNøkkel = nøkkel;
-    const RAD = R.fot ? 45 : 70, d = new THREE.Object3D(), col = new THREE.Color(), W = K.W, bl = V.blomstring(å), høst = å === 'høst', tg = V.tregrense(u.cy, u.cx);
+    vekstJobb = { u, v: vekst, it: vekstG(R, u, K, c.x, c.y, VR, å) }; vekstBit(R);
+  }
+  function vekstBit(R) {
+    const J = vekstJobb, H = window.Hakk3d, treg = H && H.biter != null ? !H.biter : (R.rammeSnitt || 16) > VEKST_TREG, slutt = performance.now() + (H && H.vekstMs != null ? H.vekstMs : VEKST_MS);
+    while (!J.it.next().done) if (!treg && performance.now() > slutt) return;
+    if (vekstJobb === J) vekstJobb = null;
+  }
+  function* vekstG(R, u, K, cx, cy, VR, å) {
+    const v = vekst, c = { x: cx, y: cy };
+    const RAD = R.fot ? 45 : 70, d = new THREE.Object3D(), W = K.W, bl = V.blomstring(å), høst = å === 'høst', tg = V.tregrense(u.cy, u.cx);
     let f = (Math.floor(c.x) * 73856093 ^ Math.floor(c.y) * 19349663) >>> 0; const rnd = () => (f = (f * 1664525 + 1013904223) >>> 0) / 4294967296;
+    // midlertidige tallrekker per type (legges inn i nettene når alt er regnet)
+    const T = {}; for (const [type, m] of Object.entries(v)) T[type] = m.userData.tmp || (m.userData.tmp = { M: new Float32Array(m.instanceMatrix.count * 16), C: new Float32Array(m.instanceMatrix.count * 3) });
     const n = { blomst: 0, bregne: 0, siv: 0 }, STED = [null, 'eng', 'hei', 'skog', 'veikant'];
-    const sett = (type, x, y, s, h, farge, moh) => { const m = vekst[type]; if (n[type] >= m.instanceMatrix.count || !fri(u, x, y)) return;
+    const sett = (type, x, y, s, h, farge, moh) => { const m = v[type]; if (n[type] >= m.instanceMatrix.count || !fri(u, x, y)) return;
       d.position.set(x, y, (moh - u.h0) * R.EX - .04); d.rotation.set(0, 0, rnd() * 3.14); d.scale.set(s, s, h); d.updateMatrix();
-      m.setMatrixAt(n[type], d.matrix); col.setRGB(...farge); m.setColorAt(n[type], col); n[type]++; };
-    const forsøk = vekst.blomst.instanceMatrix.count * 3;
+      d.matrix.toArray(T[type].M, n[type] * 16); T[type].C[n[type] * 3] = farge[0]; T[type].C[n[type] * 3 + 1] = farge[1]; T[type].C[n[type] * 3 + 2] = farge[2]; n[type]++; };
+    const forsøk = v.blomst.instanceMatrix.count * 3;
     for (let t = 0; t < forsøk; t++) {
+      if ((t & 63) === 63) yield;
       const a = rnd() * 6.283, rr = RAD * Math.pow(rnd(), .7), x = c.x + Math.cos(a) * rr, y = c.y + Math.sin(a) * rr;
       const i = Math.floor((x + u.S) / (2 * u.S) * W), j = Math.floor((u.S - y) / (2 * u.S) * W); if (i < 0 || j < 0 || i >= W || j >= W) continue;
       const k = j * W + i, st = K.sted[k], r = rnd();
@@ -396,9 +418,12 @@
       if (rnd() > V.STEDTETTHET[sted] * bl * vk * (dyrk > .5 ? 1.4 : 1)) continue;
       const art = V.blomst(sted, å, rnd()); if (!art) continue;
       const fa = V.BLOMSTER[art].farge, l = .88 + rnd() * .24, høy = art === 'geitrams' ? .7 + rnd() * .5 : art === 'røsslyng' ? .16 + rnd() * .1 : .2 + rnd() * .22;
-      sett('blomst', x, y, art === 'røsslyng' ? .35 : .22 + rnd() * .12, høy * (.6 + .4 * vk), fa.map(v => Math.min(1, v * l)), moh);
+      sett('blomst', x, y, art === 'røsslyng' ? .35 : .22 + rnd() * .12, høy * (.6 + .4 * vk), fa.map(q => Math.min(1, q * l)), moh);
     }
-    for (const [type, m] of Object.entries(vekst)) { m.count = n[type]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+    if (vekst !== v || R.ut !== u) return;
+    for (const [type, m] of Object.entries(v)) { const k = n[type];
+      m.instanceMatrix.array.set(T[type].M.subarray(0, k * 16)); m.instanceColor.array.set(T[type].C.subarray(0, k * 3));
+      m.count = k; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
   }
 
   // ---------- NÆRSKOG MENS DU GÅR (runde 8, 20. nov) ----------
@@ -487,6 +512,10 @@
     // (runde 5) inne i et av leirens bygg (gress3d i index.html spør også her)
     iLeir: (x, y) => { const R = r3(); return !!(R && R.ut && iLeir(R.ut, x, y)); },
     // (runde 8) trærne som står rundt deg mens et utsnitt uten trær vises: { n, x, y } eller null
+    // (29. nov, ut12-hakk3d) sant mens plantene rundt deg regnes i biter (vakta ut12-hakk3d)
+    vekstJobb: () => !!vekstJobb,
+    // (vakta) tving = true: plantene settes rundt kameraet også fra lufta; nyVekst() begynner på nytt der kameraet er
+    tving: false, nyVekst: () => { vekstSenter = null; },
     nærskog: () => (skog ? { n: skog.n, x: Math.round(skog.x), y: Math.round(skog.y) } : null), NÆRSKOG, LEIR_RYDD,
     leirLysning: (x, y) => { const R = r3(), f = R && R.ut && leirLysning(R.ut); return !!(f && f(x, y)); },
   };
