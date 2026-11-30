@@ -42,7 +42,8 @@
     s.nid = n; return n;
   }
   const fjern = ctx => !!(ctx && ctx.spiller != null && !ctx.erVert);
-  function finnLag(k, ctx) { const L = (ctx && ctx.lag) || []; return L.find(s => s && s.nid != null && s.nid === k.lag) || null; }
+  // (flerspiller) en annen spillers lag (s.spøkelse, spill/spillere.js) har eierens nid og kan aldri få en kommando her
+  function finnLag(k, ctx) { const L = (ctx && ctx.lag) || []; return L.find(s => s && !s.spøkelse && s.nid != null && s.nid === k.lag) || null; }
 
   // Det som sjekkes for alle kommandoer før handlingens egen sjekk: finnes kommandoen og laget, og får den som spør lov.
   // Gir { feil } eller { def, s }. Brukes også hos en gjest før kommandoen sendes til verten.

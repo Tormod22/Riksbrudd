@@ -13,7 +13,10 @@
 (function (rot) {
   const FORHOLD = ['eget', 'fiende', 'nøytral'], SLAG = ['lag', 'kjøretøy', 'bygg', 'kai', 'tettsted', 'ukjent'];
   const form = f => (f === 'fiende' ? 'rute' : f === 'nøytral' ? 'kvadrat' : 'rektangel');
-  const forhold = side => (side === 'blå' ? 'eget' : side === 'rød' || side === 'grønn' ? 'fiende' : 'nøytral');
+  // flerspiller: en annen spiller (side 'sp:x', spill/spillere.js) er fiende i krig, «eget» merke (vennlig) i allianse, ellers nøytral
+  const spForhold = side => { const S = typeof globalThis !== 'undefined' && globalThis.Spillere; if (!S) return 'nøytral'; const p = (S.alle() || []).find(q => 'sp:' + q.id === side);
+    return !p ? 'nøytral' : S.fiende('blå', side) ? 'fiende' : p.forhold === 'allianse' ? 'eget' : 'nøytral'; };
+  const forhold = side => (side === 'blå' ? 'eget' : side === 'rød' || side === 'grønn' ? 'fiende' : typeof side === 'string' && side.slice(0, 3) === 'sp:' ? spForhold(side) : 'nøytral');
   // halve bredden og høyden på formen for radien r (alle tre dekker omtrent samme flate)
   const mål = (f, r) => (f === 'fiende' ? [r * 1.18, r * 1.18] : f === 'nøytral' ? [r * .85, r * .85] : [r, r * .7]);
   function treff(f, dx, dy, r) { const [w, h] = mål(f, r); return f === 'fiende' ? Math.abs(dx) / w + Math.abs(dy) / h <= 1 : Math.abs(dx) <= w && Math.abs(dy) <= h; }

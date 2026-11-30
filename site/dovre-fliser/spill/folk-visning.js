@@ -325,7 +325,8 @@ body.kort #folkmeny h2{ font-size:19px; } body.kort #folkmeny .opp button{ min-h
   // vaktene melder fiender nær leiren (én gang i timen per fiende)
   function vakter() {
     const S = spill(), f = forsvar(); if (!f.varsling || !S || !S.leir) return;
-    for (const e of ENHETER) { if (e.side === 'blå' || !levende(e)) continue; const d = Math.hypot(e.x - S.leir.x, e.y - S.leir.y);
+    // (flerspiller) en annen spillers lag meldes bare når dere er i krig (Spillere.fiende, spill/spillere.js)
+    for (const e of ENHETER) { if (e.side === 'blå' || !(e.spøkelse ? window.Spillere && Spillere.fiende('blå', e) && levendeAlle(e) : levende(e))) continue; const d = Math.hypot(e.x - S.leir.x, e.y - S.leir.y);
       if (d < f.varsling && !(meldt.get(e) > tid - 60)) { meldt.set(e, tid); logg(`Vakta melder: ${e.navn} ${nf(Math.round(d / 10) * 10)} m fra leiren!`); } }
   }
 
@@ -338,7 +339,7 @@ body.kort #folkmeny h2{ font-size:19px; } body.kort #folkmeny .opp button{ min-h
     let f = 1; if (a.side === 'blå' && nær(forsvar().tårn, a, 100)) f *= 1.2;
     if (b.side === 'blå' && nær(forsvar().sekker, b, 15)) f *= .6; return f;
   });
-  KROKER.ser.push(e => { const S = spill(), f = forsvar(); return !!(f.varsling && S && S.leir && e.side !== 'blå' && Math.hypot(e.x - S.leir.x, e.y - S.leir.y) < f.varsling); });
+  KROKER.ser.push(e => { const S = spill(), f = forsvar(); return !!(f.varsling && S && S.leir && e.side !== 'blå' && (!e.spøkelse || (window.Spillere && Spillere.fiende('blå', e))) && Math.hypot(e.x - S.leir.x, e.y - S.leir.y) < f.varsling); });
 
   // ---------- 3D: kjøkkenet (rødmalt trehus med pipe og tak over døra) ----------
   if (window.MODELLER) MODELLER.kjøkken = function () {

@@ -221,7 +221,8 @@
   const egneLag = () => ENHETER.filter(s => s.side === 'blå' && !s.ai && !s.karakter && !s.leirvakt);   // leirvakta (spill/forsvar.js) finnes bare mens angrepet varer
   const egneKj = () => (rot.KJORETOY || []).filter(k => k.side === 'blå');
   // (18. nov) fiendens lag: motstandernes AI-lag og patruljen. Røverne i et angrep og sivile vern lagres ikke.
-  const fiendeLag = () => ENHETER.filter(s => s.side !== 'blå' && !s.raid && !s.leirvakt && !s.vern && !s.post && Array.isArray(s.menn));
+  // (flerspiller) de andre spillernes lag (s.spøkelse, spill/spillere.js) lagres aldri
+  const fiendeLag = () => ENHETER.filter(s => s.side !== 'blå' && !s.spøkelse && !s.raid && !s.leirvakt && !s.vern && !s.post && Array.isArray(s.menn));
   let lagretFiender = null;
   function brukFiender(d) {
     if (!d) return 0;

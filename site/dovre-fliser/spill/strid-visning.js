@@ -30,7 +30,9 @@
     if (a.side === 'blå' && !a.karakter && !S.ildLov(a.strid, { avstand: d, beskutt: beskutt(a) })) f = 0; return f; }
   KROKER.ild.push((a, b) => faktor(a, b, Math.hypot(a.x - b.x, a.y - b.y)));
   // Vurderingen laget gjør: nærmeste fiende det ser, og styrkeforholdet med alt regnet inn (uten ildforbudet – det er vårt eget valg)
-  function vurdering(s) { regel(s); let fi = null, d = Infinity; for (const e of ENHETER) { if (e.side === s.side || !levende(e)) continue; const q = Math.hypot(e.x - s.x, e.y - s.y); if (q < d && q < 1600 && (ser(s, e.x, e.y) || (s.side === 'blå' && synlig(e)))) { d = q; fi = e; } }
+  // (flerspiller) en annen spillers lag (e.spøkelse) er fiende bare i krig (Spillere.fiende, spill/spillere.js); levende() er false for spøkelser
+  const fiendeLever = (a, e) => (e.spøkelse ? !!window.Spillere && Spillere.fiende(a, e) && levendeAlle(e) : levende(e));
+  function vurdering(s) { regel(s); let fi = null, d = Infinity; for (const e of ENHETER) { if (e.side === s.side || !fiendeLever(s, e)) continue; const q = Math.hypot(e.x - s.x, e.y - s.y); if (q < d && q < 1600 && (ser(s, e.x, e.y) || (s.side === 'blå' && synlig(e)))) { d = q; fi = e; } }
     if (!fi) return null; regel(fi); const hf = S.høydeRett(dh(s, fi)), of = S.oppdagelse(kontakt(s, fi), tid), vår = S.kraft(s.menn, d, forholdF(s, fi), hf * of, Terreng.treffsjanse), deres = S.kraft(fi.menn, d, forholdF(fi, s), S.høydeRett(dh(fi, s)) * S.oppdagelse(kontakt(fi, s), tid), Terreng.treffsjanse);
     return { fi, d, vår, deres, forhold: S.forhold(vår, deres), høyde: dh(s, fi), høydeF: S.høyde(dh(s, fi)), oppdag: of, ute: Terreng.uteAvKamp(s.menn), rekkevidde: rekkevidde(s) }; }
 
@@ -60,7 +62,7 @@
   let akk = 0;
   KROKER.sim.push(dt => { akk += dt; if (akk < 1) return; akk = 0;   // hvert spillminutt
     for (const k of SKUDD) if (k.b) k.b.beskuttTid = tid;
-    for (const a of ENHETER) { if (!levende(a)) continue; for (const b of ENHETER) { if (a.side === b.side || !levende(b)) continue; const d = Math.hypot(a.x - b.x, a.y - b.y), k = nøkkel(a, b);
+    for (const a of ENHETER) { if (!levende(a)) continue; for (const b of ENHETER) { if (a.side === b.side || !fiendeLever(a, b)) continue; const d = Math.hypot(a.x - b.x, a.y - b.y), k = nøkkel(a, b);
         if (d > 2500) { SETT.delete(k); continue; } if (!SETT.has(k) && d < 1600 && ser(a, b.x, b.y)) { SETT.set(k, tid);
           if (a.side === 'blå' && !a.karakter && auto() && !SETT.has(nøkkel(b, a))) logg(`${a.navn} har oppdaget ${b.navn} (${Math.round(d)} m) uten å bli sett.`); } } }
     if (!auto()) return;
