@@ -198,6 +198,7 @@ async function main() {
   påstå((await venteKl(A, (m) => m.tempo === 1 && !m.forslag, 'nei -> 1×')).tempo === 1, 'nei gir 1×');
   // alle ja, så kommer en ny spiller inn: 1×
   A.send({ t: 'fart', tempo: 60 });
+  await venteKl(D, (m) => m.forslag && m.forslag.tempo === 60, 'forslag 60× hos Liv');
   for (const k of [B, Cn, D]) k.send({ t: 'stemme', ja: true });
   await venteKl(A, (m) => m.tempo === 60, '60×');
   await D.lukk();

@@ -580,12 +580,13 @@ function håndterEget(k, m) {
     case 'utsnitt': utsnitt(v, p, m); return;
     case 'skade': {
       const til = m.til, mål = m.mål, treff = Math.round(+m.treff);
-      const målOk = mål && typeof mål === 'object' && ((mål.lag != null && (typeof mål.lag === 'string' || Number.isFinite(mål.lag))) || (mål.bygg != null && (typeof mål.bygg === 'string' || Number.isFinite(mål.bygg))));
+      const okId = (x) => (typeof x === 'string' && x.length > 0 && x.length <= 40) || Number.isFinite(x);
+      const målOk = mål && typeof mål === 'object' && (okId(mål.lag) || okId(mål.bygg)) && (m.fra == null || okId(m.fra));
       if (typeof til !== 'string' || !v.spillere.has(til) || til === p.id || !målOk || !(treff >= 1 && treff <= FS.REGLER.maksTreff)) { feilPause(k, 'skade', 'Ugyldig skade.'); return; }
       const q = v.spillere.get(til);
       if (FS.forhold(v.diplomati, p.id, til, klokkeTid(v)) !== 'krig') { feilPause(k, 'skade', 'Dere er ikke i krig med ' + q.selskap.navn + ' – skaden telles ikke.', til + ':fred'); return; }
       if (!q.k) { feilPause(k, 'skade', q.selskap.navn + ' er ikke pålogget og kan ikke skades.', til + ':borte'); return; }
-      const ut = { t: 'skade', fra: p.id, til, mål: mål.lag != null ? { lag: mål.lag } : { bygg: mål.bygg }, treff };
+      const ut = { t: 'skade', fra: p.id, til, mål: okId(mål.lag) ? { lag: mål.lag } : { bygg: mål.bygg }, treff };
       if (m.fra != null) ut.fraLag = m.fra;
       q.k.sendJSON(ut);
       return;
