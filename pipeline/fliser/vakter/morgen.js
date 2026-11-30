@@ -34,6 +34,9 @@ module.exports = {
         krev(K && K.stor && K.stor.id === 'nabo', 'den store beslutningen (nabogården) kom ikke');
         ut.åpen = MorgenSpill.åpen(); krev(ut.åpen || (window.Kortkø && Kortkø.venter().some(q => q.id === 'morgenkort')), 'kortet står ikke oppe og venter ikke i køen');
         if (!ut.åpen) MorgenSpill.vis();
+        // (30. nov) når kortet ikke kom fram: hvilket kort sto oppe, og hva sto i køen
+        if (!knapper().length) { const K2 = window.Kortkø; ut.hvorfor = { åpent: K2 && K2.åpent ? K2.åpent() : null, venter: K2 && K2.venter ? K2.venter().map(q => q.id) : null,
+          oppe: [...document.querySelectorAll('.på')].map(e => e.id).filter(Boolean).join(','), tekst: (() => { const id = K2 && K2.åpent && K2.åpent(); const e = id && document.getElementById(id); return e ? e.textContent.slice(0, 300) : ''; })() }; }
         krev(knapper().length === valg.length + 1 && knapper().some(b => /Ingen endring i dag/.test(b.textContent)), 'knappene: ' + knapper().map(b => b.textContent.slice(0, 20)).join(' | '));
         // «Send to på jakt og fiske»
         const n0 = F.personer.filter(p => !p.borte).length; krev(klikk(/^Send to på jakt/), 'ingen jaktknapp');
