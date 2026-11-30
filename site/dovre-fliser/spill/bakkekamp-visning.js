@@ -181,7 +181,7 @@ body.kort #siktknapp{ right:calc(152px + env(safe-area-inset-right,0px)); bottom
 
   // ---------- treffmarkør, skadeindikator og dekningen i helseruta ----------
   const buer = []; let sistTreff = 0, treffTid = -9, drapTid = -9, sistSkadd = 0, døde = 0;
-  const dødeNå = () => (typeof ENHETER === 'undefined' ? 0 : ENHETER.reduce((n, s) => n + (s.side !== 'blå' && s.menn ? s.menn.filter(m => !(m.hp > 0)).length : 0), 0));
+  const dødeNå = () => (typeof ENHETER === 'undefined' ? 0 : ENHETER.reduce((n, s) => n + (s.side !== 'blå' && !s.spøkelse && s.menn ? s.menn.filter(m => !(m.hp > 0)).length : 0), 0));
   function markørSteg() { const k = K(); if (!k) return; const nå = sek();
     if (k.treff && k.treff !== sistTreff) { sistTreff = k.treff; treffTid = nå; const n = dødeNå(); if (n > døde) drapTid = nå; døde = n; } else if (nå - treffTid > 1) døde = dødeNå();
     if (k.skadd && k.skadd !== sistSkadd) { sistSkadd = k.skadd; const d = deg(), tot = kandidater.reduce((s, q) => s + q.w, 0) || 1; if (d) for (const q of kandidater) if (q.w > 0) Indikator.legg(buer, Math.atan2(q.y - d.y, q.x - d.x), Math.min(1, .35 + q.w / tot), nå); }

@@ -141,10 +141,10 @@
     const menn = hpListe(l.menn, l.hp).map((hp, n) => ({ navn: 'Soldat ' + (n + 1), rolle: REGLER.roller[n] || 'rifle', hp, loy: 1 }));
     return { navn: lagNavn(l.navn, p.info), x: +l.x, y: +l.y, side: p.side, speider: l.type === 'speider', leder: 0, sti: null, steg: null, seg: 0, prog: 0, timerIgjen: 0,
       retning: -Math.PI / 2, menn, sikt: null, siktVed: [+l.x, +l.y], siktJobb: false, siktSkitten: false, her: null, planlegger: false,
-      spøkelse: true, spiller: p.id, nid: l.nid, spType: l.type || null, spMål: Array.isArray(l.mål) ? l.mål : null, glid: null, spNøkkel: '' };
+      spøkelse: true, spiller: p.id, nid: l.nid, spType: l.type || null, spMål: Array.isArray(l.mål) ? l.mål : null, glid: null };
   }
   function oppdaterMenn(s, l) {
-    const k = l.menn + '|' + l.hp; if (s.spNøkkel === k) return; s.spNøkkel = k;
+    // skrives hver gang (billig): noe lokalt kan ha rørt mennene, men bare eieren bestemmer helsa
     const hp = hpListe(l.menn, l.hp); while (s.menn.length > hp.length) s.menn.pop();
     hp.forEach((v, n) => { if (s.menn[n]) s.menn[n].hp = v; else s.menn.push({ navn: 'Soldat ' + (n + 1), rolle: REGLER.roller[n] || 'rifle', hp: v, loy: 1 }); });
     if (!s.menn[s.leder] || s.menn[s.leder].hp < 1) s.leder = Math.max(0, s.menn.findIndex(q => q.hp >= 1));

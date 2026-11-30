@@ -1013,7 +1013,7 @@ let SIMULERING = null;
 function simulering() {
   return SIMULERING || (SIMULERING = Simulering.lag({
     lag: () => ENHETER, Terreng, kroker: KROKER, rng: KRNG, TIME, hentTid: () => tid, settTid: t => { tid = t; },
-    logg, ordre, ser, synlig, levende, patruljelag: () => PATRULJELAG, patruljeMål, patruljeAntall: PATRULJE.length,
+    logg, ordre, ser, synlig, levende: levendeAlle, patruljelag: () => PATRULJELAG, patruljeMål, patruljeAntall: PATRULJE.length,
     hvile: (a, b) => !!(window.AI && AI.hvile && AI.hvile(a, b)), herjer: () => window.HERJER || null,
     // flerspiller (spill/spillere.js): fiende etter forholdet til de andre spillerne, og treff på dem sendes til eieren
     fiende: (a, b) => (window.Spillere ? Spillere.fiende(a, b) : a.side !== b.side), påSkade: (a, b, treff) => { if (window.Spillere) Spillere.treffSpøkelse(a, b, treff); },
@@ -1031,7 +1031,10 @@ function sim(dt) {
 }
 // ---------- kamp og tåke ----------
 const KRNG = Terreng.frø(1987), SKUDD = [];
-const levende = s => s.menn.some(m => m.hp > 0);
+// (flerspiller) de andre spillernes lag (s.spøkelse, spill/spillere.js) er ikke «levende» for reglene her: de telles ikke i statistikk,
+// morgenmøte, seier, trusler eller av Ravnsund/Mosevakt. Bare kamprunden (og kanonen) skyter på dem – med levendeAlle – når dere er i krig.
+const levendeAlle = s => s.menn.some(m => m.hp > 0);
+const levende = s => !s.spøkelse && levendeAlle(s);
 // hvor mann nr. n står i laget: [fram, side] i meter (spill/formasjon.js; kile når modulen mangler, kolonne på marsj)
 const FORMPLASS = (s, n) => (window.Formasjon ? Formasjon.plass(s.formasjon, n, !!s.sti) : s.sti ? [-n * 4, (n % 2 ? 1 : -1) * 1.2] : [-Math.floor((n + 1) / 2) * 4, (n % 2 ? 1 : -1) * Math.floor((n + 1) / 2) * 4]);
 function ser(s, X, Y) { const v = s.sikt; if (!v) return false; const i = Math.floor((X - v.x0) / v.r), j = Math.floor((v.y0 - Y) / v.r);

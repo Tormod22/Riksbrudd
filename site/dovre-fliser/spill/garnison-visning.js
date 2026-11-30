@@ -89,7 +89,8 @@
 
   // ---------- (R2-løkka 26. nov) LAGENE I ET TETTSTED REGNES SAMMEN – OG HVEM SOM SPERRER ----------
   // lagene som regnes med i inntaket: alle, unntatt lag som bare går gjennom et tettsted der en annen side har lag som står
-  function holdere() { const B = byer(); return ENHETER.filter(s => { if (!s.sti || !s.sti.length) return true; const by = B.find(b => s.x >= b.bb[0] && s.x <= b.bb[2] && s.y >= b.bb[1] && s.y <= b.bb[3] && G.inni(b, s.x, s.y));
+  // (flerspiller) de andre spillernes lag (s.spøkelse) tar og holder ikke tettsteder her – bare eieren regner dem
+  function holdere() { const B = byer(); return ENHETER.filter(s => { if (s.spøkelse) return false; if (!s.sti || !s.sti.length) return true; const by = B.find(b => s.x >= b.bb[0] && s.x <= b.bb[2] && s.y >= b.bb[1] && s.y <= b.bb[3] && G.inni(b, s.x, s.y));
     if (!by || !passerer(s, by)) return true; return !ENHETER.some(q => q !== s && q.side !== s.side && levende(q) && !(q.sti && passerer(q, by)) && G.inni(by, q.x, q.y)); }); }
   // «Vaktlaget og 2. tropp»
   const liste = L => (L.length <= 1 ? (L[0] ? L[0].navn : 'Laget') : L.slice(0, -1).map(q => q.navn).join(', ') + ' og ' + L[L.length - 1].navn);

@@ -84,7 +84,7 @@
   }
   function kanon(k) {
     // (19. nov) bare mål vogna selv ser, eller som et eget lag rett ved ser – det andre har meldt, gir ikke skudd (kanonF)
-    const lag = ENHETER.filter(b => b.side !== k.side && levende(b) && !Terreng.slattUt(b.menn) && !(window.AI && AI.hvile && AI.hvile(k.side, b.side)));
+    const lag = ENHETER.filter(b => b.side !== k.side && (b.spøkelse ? levendeAlle(b) : levende(b)) && !Terreng.slattUt(b.menn) && !(window.AI && AI.hvile && AI.hvile(k.side, b.side)));
     const valg = E.velgKanonmål(k, lag, b => kanonF(k, b));
     let best = valg && valg.mål, bd = valg ? valg.avstand : R.stridsvogn.rekkevidde;
     // ROLLER (18. nov): ingen lag i sikte – da skyter kanonen på fiendens kjøretøy
