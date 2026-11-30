@@ -1732,6 +1732,36 @@ window.HJELP_TILLEGG = [
 "Kom i gang"
 ],
 [
+"Spill sammen med eget selskap",
+"Under «Spill sammen» i ☰ velger du «Eget selskap». Skriv navnet ditt, adressen til tjeneren (fra den som er vert) og koden til verden – eller lim inn invitasjonslenken. Tom kode lager en ny verden. Første gang lager du selskapet og velger en leirplass minst 2 km fra de andres leirer. Spillet ditt i verden lagres for seg: ditt eget spill røres ikke. «Gå ut av verden» tar deg tilbake til det.",
+"Kom i gang"
+],
+[
+"Farten i en felles verden",
+"Farten er felles. Trykker du 10× eller 60×, blir det et forslag: alle som er pålogget, får det øverst på skjermen og svarer Ja eller Nei innen ett minutt. Sier noen nei, eller kommer noen inn, går farten tilbake til 1×. Pause, 600× og ⏭ brukes ikke. Var du borte, regnes leiren din fram til den felles klokka når du kommer tilbake.",
+"Kom i gang"
+],
+[
+"Allianse, krig og fred",
+"I «Spill sammen» står de andre spillerne med selskap, farge og forholdet dere har. Alle begynner i fred. Allianse og fred krever ja fra begge. Krig erklærer du alene (du må bekrefte), og den gjelder etter 30 spillminutter – begge får varsel og nedtelling. Spillere som er logget av, er vernet.",
+"Lag og strid"
+],
+[
+"Handel med andre spillere",
+"Trykk «Handel» ved en spiller i «Spill sammen»: skriv hva du gir og hva du ber om (penger, planker, betong, stål, diesel og mat). Mottakeren svarer Ja eller Nei. Sier hun ja, trekkes og legges alt til hos begge, og loggen sier hva som ble byttet. Det som ikke får plass i lageret eller tankene, går tapt.",
+"Leiren"
+],
+[
+"Andre spillere i kartet",
+"I en delt verden ser du de andre spillerne i sin egen farge: lagene, kjøretøyene og leiren deres. Grå med «borte» betyr at spilleren ikke er pålogget – da kan de ikke skades. Allierte ser du alltid; ellers må et av lagene dine se dem. Trykk på leiren deres for å se hvem det er.",
+"Lag og strid"
+],
+[
+"Krig mot en annen spiller",
+"Bare spillere dere er i krig med, er fiender. Lagene dine skyter på dem som på Ravnsund og Mosevakt, og artilleri eller lag inne i leiren deres skader byggene. Skaden regnes hos den som skyter og sendes til eieren. Blir dine lag beskutt, står det i loggen hvem som skjøt.",
+"Lag og strid"
+],
+[
 "Byene på laget",
 "Tettstedene kan vinnes med avtaler i stedet for med våpen. Åpne Selskap → Byer og trykk «Åpne» ved en by: der står byrådets leder og holdning, og tre målere – TILLIT (har dere holdt det dere lovet?), FRYKT (hvor hardhendte dere er) og BEHOV (hva byen mangler: trygghet, strøm, mat, ved). Trinnene er kunde (dere har levert en kontrakt for byen) → beskyttelse (tillit 40) → handel (tillit 55, etter fem døgn med beskyttelse) → medlem (tillit 70, frykt under 50, etter sju døgn med handel). Tilliten stiger når dere leverer kontrakter for byen, når dere vokter den med et lag (opp til 50), og hvert døgn dere holder avtalen.",
 "Lag og strid"
