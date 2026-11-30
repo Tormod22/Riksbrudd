@@ -91,12 +91,16 @@ maksKj 40, maksBygg 400, meldSek 20. 3D: bygghøyde 3,2 m, kjøretøy 4,5 × 2,2
 - `spill/garnison-visning.js`: `holdere()` uten spøkelser.
 - `spill/folk-visning.js`: vakta melder bare spøkelser i krig (`Spillere.fiende`).
 - `spill/bakkekamp-visning.js`: falne fiender uten spøkelser.
+- `spill/strid-visning.js`: vurderingen (reaksjonene) og «hvem så hvem» (SETT) ser spøkelser bare i krig (`fiendeLever`).
+- `spill/kontrollrom-visning.js`: «Fiende sett» tar med spøkelser i krig.
 
 ## Prøvd
 - `node pipeline/fliser/test_spillere.js` (fiende-tabellen, farger, menn, utsnitt-pakking, gliding, tekster), test_simulering, test_merker,
   test_lagring, test_kommando, test_leir, test_flerspiller, test_tjener og test_flerspiller_e2e (den gamle måten) – alle grønne.
 - Vakta `pipeline/fliser/vakter/ut13-fs-strid.js` på PC (2D og med 3D på) og mobil: grønn, ca. 1 s. Feil med vilje (spøkelser lagret i
   lagring.js) ble funnet («spøkelser lagres ikke»).
+- Spillet i gang (60×, utsnitt to ganger i sekundet): et eget lag 40 m fra en spiller i krig skjøt, påSkade ble kalt, spøkelset var helt, den
+  allierte ble ikke beskutt, ingen sidefeil. På 150 m i skogen så laget ikke spøkelset (som mot Ravnsund).
 - Bilder (PC 1400 og mobil 390, 2D og 3D) av en spiller i krig og en alliert som er borte: lagene i spillerens farge (krig = rød rute,
   allianse = vennlig merke), grått og «· borte», leirene med navn, byggene i 2D og 3D, kjøretøyet i 3D.
 
@@ -106,8 +110,6 @@ maksKj 40, maksBygg 400, meldSek 20. 3D: bygghøyde 3,2 m, kjøretøy 4,5 × 2,2
 - A/B: protokollen har `fra` to ganger (browserens `skade.fra` = skytterens nid, tjenerens `skade {fra, …}` = avsenderens id). Forslag: tjeneren
   sender `{ fra: spillerId, fraLag: <nid fra nettleseren>, til, mål, treff }`. `brukSkade` tåler begge (`av`/`spiller`/`fra` for spilleren,
   `fraLag`/`fra` for laget).
-- Egne lags stridsreaksjoner (strid-visning: trekk/fram/dekning) og kontrollrommets «Fiende sett» ser ikke spøkelser i krig (de bruker `levende`).
-  Egne lag skyter likevel på dem i kamprunden, og vakta melder dem.
 - Kjøretøyene til en annen spiller kan ikke skytes på (de er ikke i KJORETOY), og deres lag om bord vises ikke som om bord.
 - Andre spilleres lag kan ikke ta tettsteder hos deg (eierskapet er lokalt; felles tettsteder hører til F2).
 - Spøkelser ses ikke av kompasset/minikartet i 3D som fiender (levende), men tegnes i 2D-minikartet når de er synlige.
