@@ -40,7 +40,7 @@ module.exports = {
       for (let i = 0; i < 12 && !sendt.some(m => m.til === 'vk'); i++) kamprunde();
       const tilK = sendt.filter(m => m.til === 'vk'), tilA = sendt.filter(m => m.til === 'va');
       data.påSkade = tilK.slice(0, 2);
-      sjekk(tilK.length > 0 && tilK.every(m => m.mål && m.mål.lag === 'vk-1' && m.treff > 0 && m.fra != null), 'egen kamprunde mot krigsspilleren kaller påSkade({ til, mål: { lag }, treff, fra })');
+      sjekk(tilK.length > 0 && tilK.every(m => m.mål && m.mål.lag === 'vk-1' && m.treff >= 1 && m.treff <= 20 && m.fra != null), 'egen kamprunde mot krigsspilleren kaller påSkade({ til, mål: { lag }, treff, fra })');
       sjekk(!tilA.length, 'ingen skade sendes til den allierte');
       sjekk(gk.menn.every(m => m.hp === 1), 'spøkelset tar ingen skade lokalt');
       sjekk(!ga.skyterPå || !ga.skyterPå.size, 'spøkelser skyter ikke hos deg');
@@ -54,7 +54,9 @@ module.exports = {
       // brukSkade: eget lag og eget bygg
       const b = egne[egne.length - 1], nid = KOMMANDO.nid(b), før = b.menn.reduce((n, m) => n + m.hp, 0);
       sjekk(!Spillere.brukSkade({ til: 'meg', mål: { lag: nid }, treff: 4, fra: 'va-1', av: 'va' }) && b.menn.reduce((n, m) => n + m.hp, 0) === før, 'brukSkade fra en alliert gjør ingenting');
-      sjekk(Spillere.brukSkade({ til: 'meg', mål: { lag: nid }, treff: 4, fra: 'vk-1', av: 'vk' }) && b.menn.reduce((n, m) => n + m.hp, 0) < før, 'brukSkade gir eget lag treff');
+      // tjenerens form: fra = avsenderens spiller-id, fraLag = skytterens lag
+      sjekk(Spillere.brukSkade({ til: 'meg', mål: { lag: nid }, treff: 4, fra: 'vk', fraLag: 'vk-1' }) && b.menn.reduce((n, m) => n + m.hp, 0) < før, 'brukSkade gir eget lag treff');
+      sjekk(!Spillere.brukSkade({ til: 'meg', mål: { lag: nid }, treff: 4, fra: 'va', fraLag: 'va-1' }), 'brukSkade fra en alliert (tjenerens form) gjør ingenting');
       if (LS) { LS.bygg.push(testBygg); Spillere.brukSkade({ til: 'meg', mål: { bygg: testBygg.id }, treff: 5, fra: 'vk-1', av: 'vk' });
         sjekk(testBygg.hp < 1 && testBygg.hp > 0, 'brukSkade skader eget bygg (Leir.skade)'); }
       // artilleri / herjing mot krigsspillerens leir sender skade på bygget
@@ -81,6 +83,10 @@ module.exports = {
       sjekk(ENHETER.length === nE && ENHETER.filter(s => s.spøkelse).length === 2, 'les inn igjen: like mange lag, spøkelsene står');
       // utsnitt
       const u = Spillere.utsnitt(); data.utsnitt = { lag: u.lag.length, kj: u.kjøretøy.length, bygg: u.leir ? u.leir.bygg.length : null, byte: JSON.stringify(u).length };
+      if (window.Flerspiller && Flerspiller.sjekkUtsnitt) { const s = Flerspiller.sjekkUtsnitt(u); sjekk(s.ok, 'tjenerens sjekkUtsnitt godtar utsnittet (' + (s.feil || '') + ')'); }
+      // mange treff deles i meldinger på høyst 20
+      { Spillere.sett('vk', { navn: 'Ola', selskap: 'Nordfjell AS', farge: '#c0503a', på: true, forhold: 'krig' }, null);
+        const n1 = sendt.length; Spillere.treffBygg(a, 'vk', 1, 45); const d = sendt.slice(n1); sjekk(d.length === 3 && d.every(m => m.treff <= 20) && d.reduce((n, m) => n + m.treff, 0) === 45, '45 treff blir tre meldinger på høyst 20'); }
       sjekk(u.lag.length >= egne.length && !u.lag.some(q => /\((Ola|Per)\)/.test(q.navn)) && u.leir && Number.isInteger(u.leir.x), 'utsnitt(): egne lag og leiren, uten spøkelser');
       // billig: sett() med 12 lag, 4 kjøretøy og 40 bygg, 200 ganger
       { const u12 = { lag: Array.from({ length: 12 }, (_, i) => ({ nid: 'vk-' + i, navn: i + '. lag', x: Math.round(L0.x + 3000 + i * 30), y: Math.round(L0.y), mål: null, menn: 12, hp: 12 })),

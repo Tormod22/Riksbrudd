@@ -29,7 +29,7 @@ Lastes rett etter `merker.js` i `index.html`.
   (`REGLER.byggPerTreff` = 0,02 helse per treff), `LeirSpill.oppdater3d()` når det er ødelagt, `LeirSpill.lagre()`. Loggen: «1. lag, Dombås ble
   beskutt av Nordfjell AS.» (høyst hvert 20. s per lag) / «Brakke ble beskutt av … (82 % helse).» / «… er ødelagt av …!».
   Skuddstreken tegnes fra spøkelseslaget når det finnes, og skytteren står i `skyterPå` til neste kamprunde (stridsregelen «bare svar»).
-  Hvem som skjøt: `m.av` eller `m.spiller` (spillerens id), ellers `m.fra` hvis det er en kjent spillers id; skytterlaget: `m.fraLag`, ellers `m.fra`.
+  Hvem som skjøt: `m.fra` (spillerens id fra tjeneren; `m.av`/`m.spiller` går foran); skytterlaget: `m.fraLag`.
   En skade fra en spiller vi vet er i fred/allianse, avvises lokalt (forsvar i dybden – tjeneren skal ha stoppet den).
 - `sidefarge('sp:x', 'farge'|'lys'|'sti')` gir spillerens farge (`Spillere.farge`): `info.farge` = lys (figurene), mørk = ×0,7 (merkene),
   sti = lysnet rgba; borte = grått `#8a8a82`. `Merker.forhold('sp:x')` = 'fiende' i krig, 'eget' (vennlig merke) i allianse, ellers 'nøytral'.
@@ -107,9 +107,11 @@ maksKj 40, maksBygg 400, meldSek 20. 3D: bygghøyde 3,2 m, kjøretøy 4,5 × 2,2
 ## Ikke gjort / for B og A
 - B: kall `Spillere.sett` for hver spiller (også med `utsnitt = null` når bare info endres), `Spillere.fjern(id)` når en spiller går ut av
   verdenen, `Spillere.påSkade(m => send({ t: 'skade', ...m }))` og `Spillere.brukSkade(m)` for innkommende `skade`.
-- A/B: protokollen har `fra` to ganger (browserens `skade.fra` = skytterens nid, tjenerens `skade {fra, …}` = avsenderens id). Forslag: tjeneren
-  sender `{ fra: spillerId, fraLag: <nid fra nettleseren>, til, mål, treff }`. `brukSkade` tåler begge (`av`/`spiller`/`fra` for spilleren,
-  `fraLag`/`fra` for laget).
+- Avklart med A (tjeneren i nattfiks): i `skade` fra tjeneren er `m.fra` avsenderens SPILLER-id (gir selskapsnavnet) og `m.fraLag`
+  skytterens lag-nid; `brukSkade` bruker dem slik (`m.av`/`m.spiller` godtas også). Tjeneren godtar 1–20 treff per melding: `påSkade`
+  deler flere treff i flere meldinger (REGLER.maksTreff = 20), og `brukSkade` tar høyst 20. `Spillere.utsnitt()` består
+  `Flerspiller.sjekkUtsnitt` fra nattfiks (prøvd i spillet: ok, 822 byte; ting uten gyldig nid eller sted hoppes over i utsnittet).
+  test_spillere.js og vakta sjekker det når `Flerspiller.sjekkUtsnitt` finnes (etter flettingen).
 - Kjøretøyene til en annen spiller kan ikke skytes på (de er ikke i KJORETOY), og deres lag om bord vises ikke som om bord.
 - Andre spilleres lag kan ikke ta tettsteder hos deg (eierskapet er lokalt; felles tettsteder hører til F2).
 - Spøkelser ses ikke av kompasset/minikartet i 3D som fiender (levende), men tegnes i 2D-minikartet når de er synlige.

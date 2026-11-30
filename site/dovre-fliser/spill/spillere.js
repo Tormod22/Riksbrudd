@@ -34,6 +34,8 @@
     salveM: 60,
     // høyst så mange ting fra én spiller (et utsnitt som er større, kuttes)
     maksLag: 60, maksKj: 40, maksBygg: 400,
+    // tjeneren godtar 1–20 treff per skade-melding (spill/flerspiller.js) – flere treff sendes som flere meldinger
+    maksTreff: 20,
     // «Lag X ble beskutt av …» meldes høyst hvert 20. sekund per lag
     meldSek: 20,
     // menn i et spøkelseslag (rollene som i nyttLag)
@@ -76,15 +78,17 @@
   // nid(ting, liste) gir ting en nid (Kommando.nid i siden). BYGG = Leir.BYGG (linjer – gjerder – tas ikke med).
   function pakkUtsnitt(lag, kj, leir, L, nid, BYGG) {
     const ut = { lag: [], kjøretøy: [], leir: null };
-    for (const s of lag || []) { if (!s || s.spøkelse || !Array.isArray(s.menn)) continue; const lev = s.menn.filter(q => q.hp > 0);
-      const o = { nid: nid ? nid(s, lag) : s.nid, navn: String(s.navn || 'Lag').slice(0, 40), x: rundt(s.x), y: rundt(s.y), mål: mål(s), menn: lev.length,
+    // (tjenerens Flerspiller.sjekkUtsnitt avviser hele utsnittet når én ting mangler nid eller sted – slike hoppes over her)
+    const okNid = v => (typeof v === 'string' && v.length > 0 && v.length <= 40) || (Number.isFinite(v) && v >= 0), okXY = t => Number.isFinite(+t.x) && Number.isFinite(+t.y);
+    for (const s of lag || []) { if (!s || s.spøkelse || !Array.isArray(s.menn) || !okXY(s)) continue; const lev = s.menn.filter(q => q.hp > 0), n = nid ? nid(s, lag) : s.nid; if (!okNid(n)) continue;
+      const o = { nid: n, navn: String(s.navn || 'Lag').slice(0, 40), x: rundt(s.x), y: rundt(s.y), mål: mål(s), menn: lev.length,
         hp: Math.round(lev.reduce((n, q) => n + Math.min(1, q.hp), 0) * 10) / 10 };
       const type = s.karakter ? 'karakter' : s.ingeniør ? 'ingeniør' : s.speider ? 'speider' : null; if (type) o.type = type;
       ut.lag.push(o); if (ut.lag.length >= REGLER.maksLag) break; }
-    for (const k of kj || []) { if (!k || k.spøkelse) continue; ut.kjøretøy.push({ nid: nid ? nid(k, kj) : k.nid, type: k.type, x: rundt(k.x), y: rundt(k.y), mål: mål(k) });
+    for (const k of kj || []) { if (!k || k.spøkelse || !okXY(k)) continue; const n = nid ? nid(k, kj) : k.nid; if (!okNid(n)) continue; ut.kjøretøy.push({ nid: n, type: k.type, x: rundt(k.x), y: rundt(k.y), mål: mål(k) });
       if (ut.kjøretøy.length >= REGLER.maksKj) break; }
     if (leir && Number.isFinite(leir.x)) { ut.leir = { x: rundt(leir.x), y: rundt(leir.y), bygg: [] };
-      for (const b of (L && L.bygg) || []) { const B = BYGG && BYGG[b.type]; if (B && B.linje) continue; if (!Number.isFinite(b.x)) continue;
+      for (const b of (L && L.bygg) || []) { const B = BYGG && BYGG[b.type]; if (B && B.linje) continue; if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || !okNid(b.id)) continue;
         ut.leir.bygg.push({ id: b.id, type: b.type, x: rundt(b.x), y: rundt(b.y), ret: Math.round((b.ret || 0) * 100) / 100, nivå: b.nivå || 1, hp: Math.round((b.hp == null ? 1 : b.hp) * 100) / 100 });
         if (ut.leir.bygg.length >= REGLER.maksBygg) break; } }
     return ut;
@@ -218,7 +222,11 @@
   function farge(side, k) { const p = spiller(side); return farger(p ? p.info.farge : null, p ? p.info.på : false)[k]; }
 
   // ---------- skade mellom spillere ----------
-  function send(m) { for (const f of lyttere) { try { f(m); } catch (e) { console.error('Spillere.påSkade', e); } } }
+  function send(m) {
+    let igjen = Math.max(0, Math.round(m.treff || 0));
+    while (igjen > 0) { const t = Math.min(REGLER.maksTreff, igjen); igjen -= t; const del = Object.assign({}, m, { treff: t });
+      for (const f of lyttere) { try { f(del); } catch (e) { console.error('Spillere.påSkade', e); } } }
+  }
   // egen ild (kamprunden, stridsvogna, artilleriet) traff et spøkelseslag: eieren tar skaden
   function treffSpøkelse(a, b, treff) {
     if (!b || !b.spøkelse || !(treff > 0)) return false;
@@ -251,15 +259,16 @@
   // En skade-melding fra en annen spiller: m = { til, mål: { lag } | { bygg }, treff, fra } (+ av/spiller: hvem som skjøt, når tjeneren sender det)
   function brukSkade(m) {
     if (!m || !m.mål || !(+m.treff > 0)) return false;
-    const treff = Math.min(60, Math.round(+m.treff));
-    const avId = m.av != null ? m.av : m.spiller != null ? m.spiller : SP.has(String(m.fra)) ? m.fra : null, p = avId != null ? SP.get(String(avId)) : null;
+    const treff = Math.min(REGLER.maksTreff, Math.round(+m.treff));
+    // fra tjeneren: m.fra = avsenderens spiller-id, m.fraLag = skytterens lag-nid (m.av/m.spiller godtas også)
+    const avId = m.av != null ? m.av : m.spiller != null ? m.spiller : m.fra != null ? m.fra : null, p = avId != null ? SP.get(String(avId)) || null : null;
     // en spiller vi vet er i fred eller allianse med oss, kan ikke skade (tjeneren skal ha stoppet det)
     if (p && p.info.forhold !== 'krig') return false;
     const hvem = p ? (p.info.selskap || p.info.navn) : 'en annen spiller';
     if (m.mål.lag != null) {
       const s = enheter().find(q => q.side === 'blå' && !q.spøkelse && q.nid != null && String(q.nid) === String(m.mål.lag)); if (!s || !Array.isArray(s.menn)) return false;
       // skytteren (spøkelseslaget) for skuddstreken
-      const a = p ? [...p.lag.values()].find(q => String(q.nid) === String(m.fraLag != null ? m.fraLag : m.fra)) || null : null;
+      const a = p && m.fraLag != null ? [...p.lag.values()].find(q => String(q.nid) === String(m.fraLag)) || null : null;
       if (a && typeof SKUDD !== 'undefined') SKUDD.push({ a, b: s, til: nå() + 1400 });
       // skytteren «skyter på» laget til neste kamprunde: stridsreglene «bare svar» og meldingene om ildkamp ser det (kamprunden nullstiller det)
       if (a) { a.skyterPå = a.skyterPå || new Set(); a.skyterPå.add(s); }
