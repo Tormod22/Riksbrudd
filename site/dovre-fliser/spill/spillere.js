@@ -66,7 +66,8 @@
   function farger(farge, på = true) {
     let v = hex(på === false ? REGLER.borte : farge); if (v === null) v = hex('#c9a24a');
     const r = v >> 16, g = (v >> 8) & 255, b = v & 255, mørk = k => Math.round(k * .7), lys = k => Math.round(k + (255 - k) * .25);
-    return { farge: tilHex((mørk(r) << 16) | (mørk(g) << 8) | mørk(b)), lys: tilHex(v), sti: `rgba(${lys(r)},${lys(g)},${lys(b)},.9)` };
+    const tekst = k => Math.round(k + (255 - k) * .55);
+    return { farge: tilHex((mørk(r) << 16) | (mørk(g) << 8) | mørk(b)), lys: tilHex(v), sti: `rgba(${lys(r)},${lys(g)},${lys(b)},.9)`, tekst: tilHex((tekst(r) << 16) | (tekst(g) << 8) | tekst(b)) };
   }
 
   const rundt = v => Math.round(Number(v) || 0);
@@ -311,7 +312,8 @@
           g.beginPath(); g.moveTo(lx, ly - 7); g.lineTo(lx, ly - 22); g.strokeStyle = '#e7dcc3'; g.stroke(); g.fillStyle = F.lys; g.fillRect(lx, ly - 22, 10, 7);
           g.font = '600 13px "Cormorant Garamond",serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(15,11,7,.85)';
           const t = (p.info.selskap || p.info.navn) + (p.info.på ? '' : ' · borte') + (p.info.forhold === 'krig' ? ' · krig' : p.info.forhold === 'allianse' ? ' · allianse' : '');
-          g.strokeText(t, lx, ly + 22); g.fillStyle = F.lys; g.fillText(t, lx, ly + 22);
+          const yT = rot.Etikett ? Etikett.tekst(g, t, lx, ly + 22, 1) : ly + 22;
+          g.strokeText(t, lx, yT); g.fillStyle = F.tekst; g.fillText(t, lx, yT);
           g.restore();
         }
       }
@@ -339,7 +341,9 @@
     const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     M3 = { geo, mat, bygg: null, kj: null, u };
     const d = new THREE.Object3D(), c = new THREE.Color();
-    if (nb) { const m = new THREE.InstancedMesh(geo, mat, nb); m.name = 'spillere-bygg'; let i = 0;
+    // instanceColor lages selv i full størrelse (setColorAt på et nett med count 0 lager den for liten – da blir alt svart)
+    const farget = (n, navn) => { const m = new THREE.InstancedMesh(geo, mat, n); m.name = navn; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); return m; };
+    if (nb) { const m = farget(nb, 'spillere-bygg'); let i = 0;
       for (const p of SP.values()) { if (!p.leir) continue; c.set(farger(p.info.farge, p.info.på).lys);
         for (const b of p.leir.bygg) { const x = b.x - u.cx, y = b.y - u.cy; if (Math.abs(x) > u.S - 5 || Math.abs(y) > u.S - 5) continue;
           const B = rot.Leir && Leir.BYGG[b.type], f = B && B.fot ? B.fot : [-4, 4, -4, 4], k = 1 + ((b.nivå || 1) - 1) * .08;
@@ -348,7 +352,7 @@
           d.rotation.set(0, 0, b.ret || 0); d.scale.set(Math.max(1, (f[1] - f[0]) * k), Math.max(1, (f[3] - f[2]) * k), BYGG_H * k * (b.hp == null ? 1 : .4 + .6 * Math.max(0, b.hp))); d.updateMatrix();
           m.setMatrixAt(i, d.matrix); m.setColorAt(i, c); i++; } }
       m.count = i; if (m.instanceColor) m.instanceColor.needsUpdate = true; R.scene.add(m); M3.bygg = m; }
-    if (nk) { const m = new THREE.InstancedMesh(geo, mat, nk); m.name = 'spillere-kjøretøy'; m.count = 0; R.scene.add(m); M3.kj = m; plasserKj(R); }
+    if (nk) { const m = farget(nk, 'spillere-kjøretøy'); m.count = 0; R.scene.add(m); M3.kj = m; plasserKj(R); }
     nøkkel3d = nøkkel3dNå(u);
   }
   function plasserKj(R) {
@@ -364,7 +368,7 @@
     for (const p of SP.values()) { if (!p.leir) continue; const q = proj(p.leir.x, p.leir.y); if (!q) continue; const F = farger(p.info.farge, p.info.på);
       if (typeof bakÅs === 'function' && bakÅs(q)) continue;
       g.save(); g.font = '600 13px "Cormorant Garamond",serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(15,11,7,.85)';
-      const t = (p.info.selskap || p.info.navn) + (p.info.på ? '' : ' · borte'); g.strokeText(t, q[0], q[1] - 26); g.fillStyle = F.lys; g.fillText(t, q[0], q[1] - 26); g.restore(); }
+      const t = (p.info.selskap || p.info.navn) + (p.info.på ? '' : ' · borte'); g.strokeText(t, q[0], q[1] - 26); g.fillStyle = F.tekst; g.fillText(t, q[0], q[1] - 26); g.restore(); }
   }
 
   function koble() {
@@ -374,6 +378,12 @@
     KROKER.lagTekst.push(s => (s && s.spøkelse ? panelTekst((SP.get(String(s.spiller)) || {}).info) : null));
     KROKER.tegn.push((g, vx0, vy1) => { try { tegn2d(g, vx0, vy1); } catch (e) { console.error('spillere 2d', e); } });
     KROKER.sim.push(dt => { if (SP.size) herj(dt); });
+    // trykk på leiren til en annen spiller (merket eller et bygg): hvem det er og forholdet, i loggen
+    KROKER.trykk.push((X, Y) => { if (!SP.size || typeof kam === 'undefined') return false; const r = Math.max(12, 14 * kam.m);
+      for (const p of SP.values()) { if (!p.leir) continue; const b = Math.hypot(X - p.leir.x, Y - p.leir.y) < r ? null : p.leir.bygg.find(q => Math.hypot(X - q.x, Y - q.y) < Math.max(8, 8 * kam.m));
+        if (b === undefined) continue; const B = b && rot.Leir && Leir.BYGG[b.type];
+        if (typeof logg === 'function') logg(`${B ? B.navn + ' i leiren til ' : 'Leiren til '}${panelTekst(p.info)}${b ? ` (${Math.round((b.hp == null ? 1 : b.hp) * 100)} %)` : ''}.`); return true; }
+      return false; });
     KROKER.sett3d.push((u, R) => { try { bygg3d(R); } catch (e) { console.error('spillere 3d', e); } });
     KROKER.ramme3d.push(R => { if (!R || !R.ut) return; if (nøkkel3dNå(R.ut) !== nøkkel3d || (M3 && M3.u !== R.ut)) { try { bygg3d(R); } catch (e) { console.error('spillere 3d', e); } } else if (M3 && M3.kj) plasserKj(R); });
     KROKER.tegn3d.push((g, proj) => { try { tegn3dOverlegg(g, proj); } catch (e) { /* overlegget er pynt */ } });

@@ -82,6 +82,13 @@ module.exports = {
       // utsnitt
       const u = Spillere.utsnitt(); data.utsnitt = { lag: u.lag.length, kj: u.kjøretøy.length, bygg: u.leir ? u.leir.bygg.length : null, byte: JSON.stringify(u).length };
       sjekk(u.lag.length >= egne.length && !u.lag.some(q => /\((Ola|Per)\)/.test(q.navn)) && u.leir && Number.isInteger(u.leir.x), 'utsnitt(): egne lag og leiren, uten spøkelser');
+      // billig: sett() med 12 lag, 4 kjøretøy og 40 bygg, 200 ganger
+      { const u12 = { lag: Array.from({ length: 12 }, (_, i) => ({ nid: 'vk-' + i, navn: i + '. lag', x: Math.round(L0.x + 3000 + i * 30), y: Math.round(L0.y), mål: null, menn: 12, hp: 12 })),
+          kjøretøy: Array.from({ length: 4 }, (_, i) => ({ nid: 'k' + i, type: 'lastebil', x: Math.round(L0.x + 3000 + i * 20), y: Math.round(L0.y + 50), mål: null })),
+          leir: { x: L0.x + 3500, y: L0.y, bygg: Array.from({ length: 40 }, (_, i) => ({ id: i, type: 'brakke', x: L0.x + 3500 + (i % 8) * 20, y: L0.y + Math.floor(i / 8) * 20, ret: 0, nivå: 1, hp: 1 })) } };
+        const t0 = performance.now(); for (let i = 0; i < 200; i++) { u12.lag[0].x += 1; Spillere.sett('vk', { navn: 'Ola', selskap: 'Nordfjell AS', farge: '#c0503a', på: true, forhold: 'krig' }, u12); }
+        data.msPerSett = Math.round((performance.now() - t0) / 200 * 1000) / 1000; sjekk(data.msPerSett < 2, 'sett() er billig (' + data.msPerSett + ' ms per kall)');
+        sjekk(ENHETER.filter(s => s.spiller === 'vk').length === 12, 'tolv spøkelseslag etter 200 kall'); }
       // fjern
       Spillere.fjern('vk'); Spillere.fjern('va');
       sjekk(!ENHETER.some(s => s.spøkelse) && Spillere.alle().length === 0, 'fjern() rydder alt');
