@@ -177,3 +177,58 @@ Oracle «Always Free» (krever betalingskort, kvoten ble halvert i 2026).
 M0 er størst: anslagsvis 3–5 runder med hjelpere (simuleringen ut av index.html i biter, kommandoer, frø, tester). M1: 1–2 runder.
 M2: 2–3 runder, inkludert tjenerprogrammet for Windows. M3 og M4: flere runder hver. W1–W4 (selskap, anlegg, kamp, kjøretøy) kan bygges samtidig,
 så lenge alt nytt følger M0-reglene (kommandoer, ren tilstand, side-id, frø).
+
+## 9. Skikkelig flerspiller: eget selskap i en felles verden (30. nov)
+
+Brukeren: «Vi trenger en skikkelig multiplayer-versjon av spillet.» Valgt av brukeren 30. nov: **tjeneren på vertens PC**,
+**begge deler** (hver spiller har sitt eget selskap og sin egen leir i samme Norge – allianse, handel eller krig mot hverandre),
+**fart ved avstemning** (sanntid som standard, raskere bare når alle som er pålogget sier ja).
+
+### 9.1 Modellen (Claudes valg)
+Å flytte hele simuleringen (over 300 moduler, 75 som leser «den ene leiren») inn i tjeneren er mange runder arbeid. Derfor:
+- **Din egen leir regnes i din egen nettleser**, akkurat som i enspiller (du er «blå» hos deg selv). Alt som finnes i spillet virker da også i flerspiller.
+- **Det felles ligger i tjeneren på vertens PC:** spillerlista, den felles klokka og avstemningen, diplomatiet, handelsboka, meldingene og
+  siste bilde («utsnitt») av hver spillers lag, kjøretøy og leir. Tjeneren lagrer alt i `verdener/KODE.json` og går videre selv om verten ikke spiller.
+- **De andre spillerne** vises hos deg som egne sider `sp:<id>` (i sin farge): lagene deres glir i kartet og i 3D, leirene deres står i kartet.
+  De er «spøkelser» hos deg – bare eieren regner dem.
+- **Kamp mellom spillere:** den som skyter, regner treffet (som i dag mot Ravnsund/Mosevakt) og sender `skade` via tjeneren til eieren,
+  som tar skaden på sitt eget lag/bygg. Tjeneren slipper bare gjennom skade mellom spillere som er i krig.
+- **Ravnsund og Mosevakt** er fortsatt hver spillers egne (lokale) fiender. De bryr seg ikke om de andre spillernes spøkelser.
+- **Borte = vernet:** er en spiller ikke pålogget, vises lagene og leiren grå («borte») og kan ikke skades (tjeneren slipper ikke skade til dem).
+  Når du kommer tilbake, regnes din egen leir fram til den felles klokka med «mens du var borte».
+- **Den gamle måten** (gjesten hjelper til i vertens leir, kap. 0) beholdes som valget «Hjelp til i en annens leir».
+- **Lagring:** i en verden lagres ditt spill under egne nøkler `riksbrudd@KODE/…` (lagringsnøklene «riksbrudd-…» ledes dit), så enspillerspillet
+  ditt og hver verden er hver for seg.
+
+### 9.2 Regler (Claudes forslag, i REGLER i spill/flerspiller.js)
+- Forholdet mellom to spillere er **fred** når de møtes. **Krig** kan den ene erklære; den gjelder etter 30 spillminutter (varsel til begge).
+  **Allianse** og **fred etter krig** krever ja fra begge. Allierte ser hverandres lag gjennom tåka.
+- Ny leir i en verden må ligge minst 2 km fra de andre spillernes leirer.
+- Fart: 1× er standard. En spiller foreslår 10× eller 60×; forslaget gjelder når alle påloggede har sagt ja (frist 60 sekunder). Blir noen
+  med, eller noen sier nei, går farten tilbake til 1×. ⏭ og 600× brukes ikke i flerspiller.
+- Handel: tilbud med penger og varer begge veier; når mottakeren sier ja, sender tjeneren «utfør» til begge, som trekker og legger til sin del.
+  Bare mellom påloggede spillere.
+- Høyst 5 spillere per verden (som før).
+
+### 9.3 Protokoll v2 (WebSocket, JSON, `v: 2`; de gamle meldingene for «Hjelp til i leiren» virker som før)
+Fra nettleseren:
+- `hei {kode, navn, token?, modus: 'eget'|'leir', selskap: {navn, farge, flagg?}, v: 2}`
+- `utsnitt {lag: [{nid, navn, x, y, mål: [x, y]|null, menn, hp, type?}], kjøretøy: [{nid, type, x, y, mål}], leir: {x, y, bygg: [{id, type, x, y, ret, nivå, hp}]}|null}` – høyst 2 per s
+- `skade {til, mål: {lag: nid} | {bygg: id}, treff, fra: nid}`
+- `fart {tempo}` (forslag) og `stemme {ja}`
+- `diplomati {med, vil: 'allianse'|'fred'|'krig'}`
+- `handel-tilbud {til, gir: {penger, varer: {navn: mengde}}, ber: {…}, tekst}`, `handel-svar {id, ja}`, `handel-ferdig {id}`
+- `melding {tekst}`, `ping`
+Fra tjeneren:
+- `velkommen {id, token, vert, verden: {spillere, klokke, diplomati, handel, utsnitt: {id: utsnitt}}}`
+- `spillere [{id, navn, selskap, farge, på, leir: {x, y}|null, sist}]`
+- `utsnitt {fra, …}` (videresendt til de andre), `skade {fra, …}` (bare til målet, bare ved krig, bare når målet er pålogget)
+- `klokke {tid, tempo, forslag: {tempo, av, ja: [id], frist}|null}` (hvert 5. s og ved endring; tid i spillminutter)
+- `diplomati {par: {'a|b': {forhold, siden, forslag: {av, vil}|null, krigFra?}}}`
+- `handel {liste: [{id, fra, til, gir, ber, tekst, status}]}`, `handel-utfør {id, gir, ber, fra, til}`
+- `melding {fra, navn, tekst}`, `feil {tekst}`, `pong`
+
+### 9.4 Faser
+- **F1 (ut13, tre hjelpere samtidig):** A tjeneren og reglene (Node), B nettlaget og panelene i nettleseren, C spøkelser og kamp mellom spillere
+  i spillet. Så setter jeg det sammen og prøver med tre nettlesere mot tjeneren.
+- **F2:** felles Ravnsund/Mosevakt (verten regner dem), angrep på leirer når eieren er borte (forsvar-hjemme.js), kontrakter mellom spillere.
