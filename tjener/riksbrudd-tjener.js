@@ -11,6 +11,17 @@ const path = require('path');
 const os = require('os');
 const { spawn, spawnSync } = require('child_process');
 
+// Reglene for eget selskap (spill/flerspiller.js) brukes både her og i nettleseren. I zip-pakka ligger fila ved siden av
+// programmet; i repoet ligger den i site/dovre-fliser/spill/.
+function lesRegler() {
+  for (const fil of [path.join(__dirname, 'flerspiller.js'), path.join(__dirname, '..', 'site', 'dovre-fliser', 'spill', 'flerspiller.js')]) {
+    if (fs.existsSync(fil)) return require(fil);
+  }
+  console.log('Fant ikke flerspiller.js (reglene). Den skal ligge i samme mappe som riksbrudd-tjener.js. Pakk ut hele zip-fila på nytt.');
+  process.exit(1);
+}
+const FS = lesRegler();
+
 // ---------- Innstillinger ----------
 
 function argVerdi(navn) {
@@ -23,7 +34,7 @@ const MED_TUNNEL = process.argv.includes('--tunnel');
 const SPILL_ADRESSE = 'https://riksbrudd.vercel.app/norge';
 
 const MAKS_MELDING = 4 * 1024 * 1024;
-const MAKS_SPILLERE = 5;
+const MAKS_SPILLERE = FS.REGLER.maksSpillere;
 const LAGRE_HVERT_MS = 30 * 1000;
 const PING_HVERT_MS = 20 * 1000;
 const TIDSAVBRUDD_MS = 60 * 1000;
@@ -57,6 +68,7 @@ function lesVerden(kode) {
   for (const fil of [filFor(kode), path.join(MAPPE, kode + '.bak.json')]) {
     try {
       const o = JSON.parse(fs.readFileSync(fil, 'utf8'));
+      if (o && o.modus === 'eget') return egenFraFil(kode, o);
       const v = nyVerden(kode);
       if (o && o.data !== undefined) {
         v.tilstand = { data: o.data, tid: o.tid === undefined ? null : o.tid, lagretKl: o.lagretKl || new Date().toISOString() };
@@ -76,10 +88,11 @@ function finnVerden(kode) {
 }
 
 function lagre(v) {
-  if (!v.tilstand) return;
+  if (v.modus !== 'eget' && !v.tilstand) return;
   const fil = filFor(v.kode);
   const tmp = fil + '.' + process.pid + '.tmp';
-  const innhold = JSON.stringify({ kode: v.kode, lagretKl: v.tilstand.lagretKl, tid: v.tilstand.tid, data: v.tilstand.data });
+  const innhold = v.modus === 'eget' ? JSON.stringify(egenTilFil(v))
+    : JSON.stringify({ kode: v.kode, lagretKl: v.tilstand.lagretKl, tid: v.tilstand.tid, data: v.tilstand.data });
   try {
     fs.writeFileSync(tmp, innhold);
     if (fs.existsSync(fil)) fs.copyFileSync(fil, path.join(MAPPE, v.kode + '.bak.json'));
@@ -100,6 +113,7 @@ setInterval(() => {
 }, 2000).unref();
 
 function spillere(v) {
+  if (v.modus === 'eget') return [...v.spillere.values()].map((p) => ({ id: p.id, navn: p.navn, rolle: p.k ? 'pålogget' : 'borte' }));
   const l = [];
   if (v.vert) l.push({ id: v.vert.id, navn: v.vert.navn, rolle: 'vert' });
   for (const g of v.gjester) l.push({ id: g.id, navn: g.navn, rolle: 'gjest' });
@@ -224,6 +238,7 @@ class Forbindelse {
     this.lukket = true;
     const v = this.verden;
     if (!v) return;
+    if (v.modus === 'eget') { egenBorte(this); return; }
     this.verden = null;
     if (v.vert === this) {
       v.vert = null;
@@ -253,7 +268,11 @@ setInterval(() => {
 
 function håndter(k, m) {
   if (m.t === 'ping') { k.sendJSON({ t: 'pong' }); return; }
-  if (!k.verden) { if (m.t === 'hei' && !k.rolle) hei(k, m); return; }
+  if (!k.verden) {
+    if (m.t === 'hei' && !k.rolle) { if (m.modus === 'eget') heiEget(k, m); else hei(k, m); }
+    return;
+  }
+  if (k.rolle === 'eget') { håndterEget(k, m); return; }
   const v = k.verden;
   switch (m.t) {
     case 'tilstand':
@@ -312,11 +331,13 @@ function hei(k, m) {
       v = nyVerden(ny);
       verdener.set(ny, v);
     }
+    if (v.modus === 'eget') { k.feil('Verden ' + kode + ' er for eget selskap. Velg «Eget selskap» for å bli med.', true); return; }
     if (v.vert) { k.feil('Verden har alt en vert.', true); return; }
     if (v.gjester.size + 1 > MAKS_SPILLERE) { k.feil('Verden er full (5 spillere).', true); return; }
     v.vert = k;
   } else {
     v = kode ? verdener.get(kode) : null;
+    if (v && v.modus === 'eget') { k.feil('Verden ' + kode + ' er for eget selskap. Velg «Eget selskap» for å bli med.', true); return; }
     if (!v || !v.vert) { k.feil('Fant ingen verden med koden ' + (kode || '(tom)') + ' (er verten på?)', true); return; }
     if (spillere(v).length >= MAKS_SPILLERE) { k.feil('Verden er full (5 spillere).', true); return; }
     v.gjester.add(k);
@@ -341,6 +362,353 @@ function hei(k, m) {
     console.log(k.navn + ' koblet til verden ' + v.kode + '.');
   }
   tilAlle(v, { t: 'spillere', spillere: spillere(v) });
+}
+
+// ---------- Eget selskap i en felles verden (protokoll v2, docs/plan-flerspiller.md kapittel 9) ----------
+// Hver spiller regner sin egen leir i sin egen nettleser. Tjeneren holder det felles: spillerlista (med token, så du får samme
+// id når du kommer tilbake), den felles klokka og avstemningen om fart, diplomatiet, handelsboka, meldingene og siste utsnitt av
+// hver spiller. Verden går videre (klokka) så lenge tjeneren går, også når ingen er pålogget.
+// Valg (Claudes): når ingen er pålogget, går farten tilbake til 1×. Går én av flere, beholdes farten (de som er igjen, sa ja).
+// Kommer noen inn (ny eller tilbake), går farten tilbake til 1× og et forslag strykes.
+
+const STEMME_MS = FS.REGLER.stemmeFristS * 1000;
+// Bare for testene: --klokkefaktor 600 lar klokka gå 600 ganger fortere enn sanntid (krigsvarselet tar da 3 s)
+const KLOKKE_FAKTOR = Math.max(1, +(argVerdi('--klokkefaktor') || 1) || 1);
+const KLOKKE_MS = FS.REGLER.klokkeHvertS * 1000;
+// En leir som flytter seg mindre enn 50 m, regnes som den samme (ikke ny sjekk mot de andre) – Claudes forslag
+const LEIR_SAMME_M = 50;
+// Feil om utsnitt og skade sendes høyst hvert 5. sekund til samme spiller (ellers fylles loggen) – Claudes forslag
+const FEIL_PAUSE_MS = 5000;
+
+function nyEgenVerden(kode) {
+  return { kode, modus: 'eget', vert: null, spillere: new Map(), klokke: { tid: 0, ms: Date.now(), tempo: 1, forslag: null },
+    diplomati: { par: {} }, handel: [], nesteHandel: 1, endret: true, sistLagret: 0, sistKlokke: 0 };
+}
+
+function egenFraFil(kode, o) {
+  const v = nyEgenVerden(kode);
+  v.vert = typeof o.vert === 'string' ? o.vert : null;
+  const tid = o.klokke && Number.isFinite(+o.klokke.tid) ? +o.klokke.tid : 0;
+  // etter omstart er ingen pålogget: farten er 1×
+  v.klokke = { tid, ms: Date.now(), tempo: 1, forslag: null };
+  v.diplomati = o.diplomati && typeof o.diplomati.par === 'object' && o.diplomati.par ? { par: o.diplomati.par } : { par: {} };
+  v.handel = Array.isArray(o.handel) ? o.handel : [];
+  v.nesteHandel = Number.isFinite(+o.nesteHandel) ? +o.nesteHandel : v.handel.length + 1;
+  for (const p of Array.isArray(o.spillere) ? o.spillere : []) {
+    if (!p || typeof p.id !== 'string' || typeof p.token !== 'string') continue;
+    v.spillere.set(p.id, { id: p.id, token: p.token, navn: p.navn || 'Spiller', selskap: p.selskap || { navn: '', farge: '' },
+      leir: p.leir || null, sist: p.sist || 0, utsnitt: p.utsnitt || null, k: null, utsnittKl: [], ventUtsnitt: null, ventTimer: null, feilKl: {} });
+  }
+  v.endret = false;
+  return v;
+}
+
+function egenTilFil(v) {
+  return {
+    kode: v.kode, modus: 'eget', v: 2, lagretKl: new Date().toISOString(), vert: v.vert,
+    klokke: { tid: klokkeTid(v), tempo: v.klokke.tempo }, diplomati: v.diplomati, handel: v.handel, nesteHandel: v.nesteHandel,
+    spillere: [...v.spillere.values()].map((p) => ({ id: p.id, token: p.token, navn: p.navn, selskap: p.selskap, leir: p.leir, sist: p.sist, utsnitt: p.utsnitt })),
+  };
+}
+
+// ----- klokka -----
+function klokkeTid(v) { const k = v.klokke; return k.tid + (Date.now() - k.ms) / 60000 * k.tempo * KLOKKE_FAKTOR; }
+function klokkeMelding(v) {
+  const f = v.klokke.forslag;
+  return { t: 'klokke', tid: Math.round(klokkeTid(v) * 1000) / 1000, tempo: v.klokke.tempo, forslag: f ? { tempo: f.tempo, av: f.av, ja: f.ja.slice(), frist: f.frist } : null };
+}
+function settTempo(v, tempo) {
+  v.klokke.tid = klokkeTid(v); v.klokke.ms = Date.now();
+  v.klokke.tempo = tempo; v.klokke.forslag = null; v.endret = true;
+}
+function sendKlokke(v) { v.sistKlokke = Date.now(); tilPålogget(v, klokkeMelding(v)); }
+// Ser på forslaget: ja -> ny fart, nei -> 1×, venter -> ingenting. Gir true når noe ble endret.
+function vurderForslag(v) {
+  const f = v.klokke.forslag;
+  if (!f) return false;
+  const svar = FS.tellStemmer(f, pålogget(v), Date.now());
+  if (svar === 'ja') { settTempo(v, f.tempo); return true; }
+  if (svar === 'nei') {
+    // utløpt frist: forslaget strykes, farten er som før
+    v.klokke.forslag = null;
+    return true;
+  }
+  return false;
+}
+
+// ----- spillerne -----
+function pålogget(v) { return [...v.spillere.values()].filter((p) => p.k).map((p) => p.id); }
+function spillerInfo(p) {
+  const s = p.selskap || {};
+  const o = { id: p.id, navn: p.navn, selskap: s.navn || '', farge: s.farge || '', på: !!p.k, leir: p.leir ? { x: p.leir.x, y: p.leir.y } : null, sist: p.sist || 0 };
+  if (s.flagg) o.flagg = s.flagg;
+  return o;
+}
+function spillerListe(v) { return [...v.spillere.values()].map(spillerInfo); }
+function tilPålogget(v, o, unntatt) { const t = JSON.stringify(o); for (const p of v.spillere.values()) if (p.k && p.id !== unntatt) p.k.sendTekst(t); }
+function tilSpiller(v, id, o) { const p = v.spillere.get(id); if (p && p.k) p.k.sendJSON(o); }
+function sendSpillere(v) { tilPålogget(v, { t: 'spillere', spillere: spillerListe(v) }); }
+function sendDiplomati(v, hendelse) { const o = { t: 'diplomati', par: v.diplomati.par }; if (hendelse) o.hendelse = hendelse; tilPålogget(v, o); }
+function handelFor(v, id) { return v.handel.filter((h) => h.fra === id || h.til === id); }
+function sendHandel(v, ider) { for (const id of new Set(ider)) tilSpiller(v, id, { t: 'handel', liste: handelFor(v, id) }); }
+function utsnittFor(v, unntatt) {
+  const ut = {};
+  for (const p of v.spillere.values()) if (p.utsnitt && p.id !== unntatt) ut[p.id] = Object.assign({}, p.utsnitt, { på: !!p.k });
+  return ut;
+}
+// Feil til én spiller, men samme feil (om + nøkkel) høyst hvert FEIL_PAUSE_MS
+function feilPause(k, om, tekst, nøkkel) {
+  const p = k.spiller; const nå = Date.now(), n = om + ':' + (nøkkel || '');
+  if (p && p.feilKl[n] && nå - p.feilKl[n] < FEIL_PAUSE_MS) return;
+  if (p) p.feilKl[n] = nå;
+  k.sendJSON({ t: 'feil', tekst, om });
+}
+function rensSelskap(s, navn) {
+  const o = s && typeof s === 'object' ? s : {};
+  const ut = { navn: FS.rensNavn(o.navn || navn + 's selskap'), farge: /^#[0-9a-fA-F]{3,8}$/.test(String(o.farge || '')) ? String(o.farge) : '#8a9bb0' };
+  if (o.flagg && typeof o.flagg === 'object') { try { if (JSON.stringify(o.flagg).length <= 2000) ut.flagg = o.flagg; } catch (e) { /* uten flagg */ } }
+  return ut;
+}
+
+function heiEget(k, m) {
+  const kode = normKode(m.kode);
+  let v;
+  if (kode) {
+    if (!gyldigKode(kode)) { k.feil('Ugyldig kode.', true); return; }
+    v = finnVerden(kode);
+    if (!v) { k.feil('Fant ingen verden med koden ' + kode + '.', true); return; }
+    if (v.modus !== 'eget') { k.feil('Verden ' + kode + ' er for «Hjelp til i en annens leir», ikke for eget selskap.', true); return; }
+  } else {
+    let ny;
+    do { ny = tilfeldig(KODETEGN, 6); } while (verdener.has(ny) || fs.existsSync(filFor(ny)));
+    v = nyEgenVerden(ny);
+    verdener.set(ny, v);
+  }
+  const navn = FS.rensNavn(m.navn);
+  let p = null;
+  if (typeof m.token === 'string' && m.token) for (const q of v.spillere.values()) if (q.token === m.token) p = q;
+  if (p && p.k && p.k !== k) {
+    // samme spiller fra et annet vindu: det gamle kobles fra
+    const gammel = p.k; p.k = null; gammel.spiller = null; gammel.verden = null;
+    gammel.feil('Du koblet til fra et annet sted.', true);
+  }
+  if (!p) {
+    if (v.spillere.size >= FS.REGLER.maksSpillere) { k.feil('Verden er full (' + FS.REGLER.maksSpillere + ' spillere).', true); return; }
+    let id;
+    do { id = tilfeldig(ID_TEGN, 8); } while (v.spillere.has(id));
+    p = { id, token: tilfeldig(ID_TEGN, 24), navn, selskap: null, leir: null, sist: 0, utsnitt: null, k: null, utsnittKl: [], ventUtsnitt: null, ventTimer: null, feilKl: {} };
+    v.spillere.set(id, p);
+    console.log(navn + ' er ny i verden ' + v.kode + '.');
+  }
+  p.navn = navn;
+  p.selskap = rensSelskap(m.selskap, navn);
+  p.k = k; p.sist = Date.now();
+  if (!v.vert) v.vert = p.id;
+  k.verden = v; k.rolle = 'eget'; k.id = p.id; k.navn = p.navn; k.spiller = p;
+  v.endret = true;
+  // noen kom inn: farten tilbake til 1× (de nye har ikke sagt ja)
+  const fartEndret = v.klokke.tempo !== 1 || !!v.klokke.forslag;
+  if (fartEndret) settTempo(v, 1);
+  k.sendJSON({ t: 'velkommen', v: 2, id: p.id, token: p.token, kode: v.kode, vert: v.vert, modus: 'eget',
+    verden: { spillere: spillerListe(v), klokke: klokkeMelding(v), diplomati: { par: v.diplomati.par }, handel: handelFor(v, p.id), utsnitt: utsnittFor(v, p.id) } });
+  sendSpillere(v);
+  if (fartEndret) tilPålogget(v, klokkeMelding(v), p.id);
+  // handler som er godtatt, men som denne spilleren ikke har sagt ferdig på: send «utfør» igjen (nettleseren kjenner igjen id-en)
+  for (const h of v.handel) if (h.status === 'godtatt' && (h.fra === p.id || h.til === p.id) && !(h.ferdig || []).includes(p.id)) k.sendJSON(utførMelding(h));
+  console.log(p.navn + ' (' + p.selskap.navn + ') er pålogget i verden ' + v.kode + '.');
+}
+
+function egenBorte(k) {
+  const v = k.verden, p = k.spiller;
+  k.verden = null; k.spiller = null;
+  if (!v || !p || p.k !== k) return;
+  p.k = null; p.sist = Date.now();
+  if (p.ventTimer) { clearTimeout(p.ventTimer); p.ventTimer = null; p.ventUtsnitt = null; }
+  v.endret = true;
+  if (!pålogget(v).length) { if (v.klokke.tempo !== 1 || v.klokke.forslag) settTempo(v, 1); }
+  else if (vurderForslag(v)) sendKlokke(v);
+  sendSpillere(v);
+  console.log(p.navn + ' forlot verden ' + v.kode + '.');
+}
+
+function utførMelding(h) { return { t: 'handel-utfør', id: h.id, gir: h.gir, ber: h.ber, fra: h.fra, til: h.til }; }
+
+function taImotUtsnitt(v, p, m) {
+  const r = FS.sjekkUtsnitt(m);
+  if (!r.ok) { feilPause(p.k, 'utsnitt', 'Utsnittet ble avvist: ' + r.feil); return; }
+  const u = r.u;
+  let nyLeir = false;
+  if (u.leir) {
+    const samme = p.leir && Math.hypot(p.leir.x - u.leir.x, p.leir.y - u.leir.y) < LEIR_SAMME_M;
+    if (!samme) {
+      const andre = [...v.spillere.values()].filter((q) => q.id !== p.id && q.leir).map((q) => q.leir);
+      if (!FS.leirLovlig(u.leir.x, u.leir.y, andre)) {
+        const a = Math.round(FS.leirAvstand(u.leir.x, u.leir.y, andre));
+        feilPause(p.k, 'leir', 'Leiren din ligger ' + a + ' m fra en annen spillers leir (minst ' + FS.REGLER.leirAvstand + ' m). De andre ser den ikke.');
+        u.leir = null;
+      } else { p.leir = { x: u.leir.x, y: u.leir.y }; nyLeir = true; }
+    }
+  }
+  p.utsnitt = { fra: p.id, tid: Math.round(klokkeTid(v) * 1000) / 1000, lag: u.lag, kjøretøy: u.kjøretøy, leir: u.leir };
+  v.endret = true;
+  tilPålogget(v, Object.assign({ t: 'utsnitt' }, p.utsnitt, { på: true }), p.id);
+  if (nyLeir) sendSpillere(v);
+}
+
+// høyst REGLER.utsnittPerS per sekund; kommer de tettere, sendes det siste videre så snart det er lov
+function utsnitt(v, p, m) {
+  const nå = Date.now(), n = FS.REGLER.utsnittPerS, kl = p.utsnittKl;
+  if (kl.length >= n && nå - kl[kl.length - n] < 1000) {
+    p.ventUtsnitt = m;
+    if (!p.ventTimer) {
+      p.ventTimer = setTimeout(() => {
+        p.ventTimer = null;
+        const neste = p.ventUtsnitt; p.ventUtsnitt = null;
+        if (neste && p.k) utsnitt(v, p, neste);
+      }, 1000 - (nå - kl[kl.length - n]) + 5);
+    }
+    return;
+  }
+  kl.push(nå); if (kl.length > n) kl.shift();
+  taImotUtsnitt(v, p, m);
+}
+
+function håndterEget(k, m) {
+  const v = k.verden, p = k.spiller;
+  if (!p) return;
+  switch (m.t) {
+    case 'utsnitt': utsnitt(v, p, m); return;
+    case 'skade': {
+      const til = m.til, mål = m.mål, treff = Math.round(+m.treff);
+      const okId = (x) => (typeof x === 'string' && x.length > 0 && x.length <= 40) || Number.isFinite(x);
+      const målOk = mål && typeof mål === 'object' && (okId(mål.lag) || okId(mål.bygg)) && (m.fra == null || okId(m.fra));
+      if (typeof til !== 'string' || !v.spillere.has(til) || til === p.id || !målOk || !(treff >= 1 && treff <= FS.REGLER.maksTreff)) { feilPause(k, 'skade', 'Ugyldig skade.'); return; }
+      const q = v.spillere.get(til);
+      if (FS.forhold(v.diplomati, p.id, til, klokkeTid(v)) !== 'krig') { feilPause(k, 'skade', 'Dere er ikke i krig med ' + q.selskap.navn + ' – skaden telles ikke.', til + ':fred'); return; }
+      if (!q.k) { feilPause(k, 'skade', q.selskap.navn + ' er ikke pålogget og kan ikke skades.', til + ':borte'); return; }
+      const ut = { t: 'skade', fra: p.id, til, mål: okId(mål.lag) ? { lag: mål.lag } : { bygg: mål.bygg }, treff };
+      if (m.fra != null) ut.fraLag = m.fra;
+      q.k.sendJSON(ut);
+      return;
+    }
+    case 'fart': {
+      const tempo = +m.tempo;
+      if (!FS.gyldigTempo(tempo)) { k.sendJSON({ t: 'feil', tekst: 'Farten kan bare være ' + FS.REGLER.farter.join('×, ') + '×.', om: 'fart' }); return; }
+      if (tempo === 1) {
+        // sakte ned kan alle gjøre alene
+        if (v.klokke.tempo === 1 && !v.klokke.forslag) return;
+        settTempo(v, 1); sendKlokke(v); return;
+      }
+      if (tempo === v.klokke.tempo && !v.klokke.forslag) return;
+      v.klokke.forslag = { tempo, av: p.id, ja: [p.id], frist: Date.now() + STEMME_MS };
+      vurderForslag(v);
+      sendKlokke(v);
+      return;
+    }
+    case 'stemme': {
+      const f = v.klokke.forslag;
+      if (!f) return;
+      if (m.ja) { if (!f.ja.includes(p.id)) f.ja.push(p.id); vurderForslag(v); }
+      else settTempo(v, 1);
+      sendKlokke(v);
+      return;
+    }
+    case 'diplomati': {
+      const med = m.med;
+      if (typeof med !== 'string' || !v.spillere.has(med)) { k.sendJSON({ t: 'feil', tekst: 'Fant ikke den spilleren.', om: 'diplomati' }); return; }
+      const r = FS.nyDiplomati(v.diplomati, p.id, med, m.vil, klokkeTid(v));
+      if (r.feil) { k.sendJSON({ t: 'feil', tekst: r.feil, om: 'diplomati' }); return; }
+      v.diplomati = { par: r.par };
+      v.endret = true;
+      sendDiplomati(v, { av: p.id, med, vil: m.vil, hva: r.endret });
+      return;
+    }
+    case 'handel-tilbud': {
+      const r = FS.sjekkHandel(m);
+      if (!r.ok) { k.sendJSON({ t: 'feil', tekst: r.feil, om: 'handel' }); return; }
+      const til = r.tilbud.til, q = v.spillere.get(til);
+      if (!q || til === p.id) { k.sendJSON({ t: 'feil', tekst: 'Fant ikke den spilleren.', om: 'handel' }); return; }
+      if (!q.k) { k.sendJSON({ t: 'feil', tekst: q.selskap.navn + ' er ikke pålogget. Handel er bare mellom påloggede.', om: 'handel' }); return; }
+      const h = { id: 'h' + v.nesteHandel++, fra: p.id, til, gir: r.tilbud.gir, ber: r.tilbud.ber, tekst: r.tilbud.tekst, status: 'tilbud', kl: Date.now(), ferdig: [] };
+      v.handel.push(h);
+      // boka holdes liten: de eldste avsluttede tas ut først
+      while (v.handel.length > FS.REGLER.maksHandler) {
+        const i = v.handel.findIndex((x) => x.status !== 'tilbud' && x.status !== 'godtatt');
+        v.handel.splice(i >= 0 ? i : 0, 1);
+      }
+      v.endret = true;
+      sendHandel(v, [p.id, til]);
+      return;
+    }
+    case 'handel-svar': {
+      const h = v.handel.find((x) => x.id === m.id);
+      if (!h || (h.fra !== p.id && h.til !== p.id)) { k.sendJSON({ t: 'feil', tekst: 'Fant ikke handelen.', om: 'handel' }); return; }
+      if (h.status !== 'tilbud') { k.sendJSON({ t: 'feil', tekst: 'Handelen er alt avgjort.', om: 'handel' }); return; }
+      if (h.fra === p.id) {
+        if (m.ja) return;
+        h.status = 'trukket';
+      } else if (!m.ja) h.status = 'avslått';
+      else {
+        const fra = v.spillere.get(h.fra);
+        if (!fra || !fra.k) { k.sendJSON({ t: 'feil', tekst: 'Den andre er ikke pålogget nå. Prøv igjen når de er tilbake.', om: 'handel' }); return; }
+        h.status = 'godtatt'; h.ferdig = [];
+        const u = utførMelding(h);
+        tilSpiller(v, h.fra, u); tilSpiller(v, h.til, u);
+      }
+      v.endret = true;
+      sendHandel(v, [h.fra, h.til]);
+      return;
+    }
+    case 'handel-ferdig': {
+      const h = v.handel.find((x) => x.id === m.id);
+      if (!h || (h.fra !== p.id && h.til !== p.id) || h.status !== 'godtatt') return;
+      if (!h.ferdig.includes(p.id)) h.ferdig.push(p.id);
+      if (h.ferdig.includes(h.fra) && h.ferdig.includes(h.til)) h.status = 'ferdig';
+      v.endret = true;
+      sendHandel(v, [h.fra, h.til]);
+      return;
+    }
+    case 'melding': {
+      if (typeof m.tekst !== 'string') return;
+      const tekst = m.tekst.slice(0, 300);
+      if (!tekst.trim()) return;
+      tilPålogget(v, { t: 'melding', fra: p.id, navn: p.navn, selskap: p.selskap.navn, tekst });
+      return;
+    }
+    default: return;
+  }
+}
+
+// Klokka, avstemningsfristen og krigsvarslene (hvert sekund)
+setInterval(() => {
+  const nå = Date.now();
+  for (const v of verdener.values()) {
+    if (v.modus !== 'eget') continue;
+    if (v.klokke.forslag && vurderForslag(v)) sendKlokke(v);
+    const startet = FS.startKriger(v.diplomati, klokkeTid(v));
+    if (startet.length) {
+      v.endret = true;
+      for (const k of startet) {
+        const [a, b] = k.split('|'), av = v.diplomati.par[k].erklærtAv || a;
+        sendDiplomati(v, { av, med: av === a ? b : a, vil: 'krig', hva: 'krig begynt' });
+      }
+    }
+    if (nå - v.sistKlokke >= KLOKKE_MS) {
+      sendKlokke(v);
+      // klokka går: lagre den av og til
+      v.endret = true;
+    }
+  }
+}, 1000).unref();
+
+// Verdener for eget selskap lastes når tjeneren starter, så klokka deres går (de gamle lastes først når verten kommer).
+for (const fil of fs.readdirSync(MAPPE)) {
+  const m = /^([A-Z0-9]{4,12})\.json$/.exec(fil);
+  if (!m || verdener.has(m[1])) continue;
+  try {
+    const o = JSON.parse(fs.readFileSync(path.join(MAPPE, fil), 'utf8'));
+    if (o && o.modus === 'eget') { const v = lesVerden(m[1]); if (v) verdener.set(m[1], v); }
+  } catch (e) { /* lastes heller når noen ber om koden (da prøves .bak også) */ }
 }
 
 // ---------- Adresser og invitasjon ----------
@@ -401,7 +769,8 @@ function esc(s) {
 function statusJSON() {
   const liste = [];
   for (const v of verdener.values()) {
-    liste.push({ kode: v.kode, spillere: spillere(v), harVert: !!v.vert, tid: v.tilstand ? v.tilstand.tid : null });
+    if (v.modus === 'eget') liste.push({ kode: v.kode, modus: 'eget', spillere: spillere(v), harVert: pålogget(v).length > 0, tid: Math.round(klokkeTid(v) * 10) / 10, tempo: v.klokke.tempo });
+    else liste.push({ kode: v.kode, spillere: spillere(v), harVert: !!v.vert, tid: v.tilstand ? v.tilstand.tid : null });
   }
   return { verdener: liste, tunnel: tunnelAdresse };
 }

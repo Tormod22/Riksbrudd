@@ -42,6 +42,34 @@ La vinduet stå åpent så lenge dere spiller. Windows kan spørre om brannmuren
 
 Du kan også se alt på statussiden: <http://localhost:8787/>.
 
+## 4b. Hver sitt selskap i samme Norge (ny måte)
+
+Dere kan også spille med **hvert sitt selskap og hver sin leir** i det samme Norge. Da er dere naboer: dere kan
+holde fred, inngå allianse, handle med hverandre – eller gå til krig.
+
+1. Start tjeneren som før. I «Spill sammen» velger du **eget selskap** og åpner en ny verden. Du får en kode og en lenke.
+2. Vennene trykker på lenken, velger også **eget selskap**, og lager sin egen karakter og leir. Leiren må ligge minst
+   **2 km** fra de andres leirer.
+3. Alle ser hverandres lag, kjøretøy og leirer i kartet (i selskapets farge). Er noen ikke pålogget, står tingene
+   deres grått og kan ikke skades.
+
+Slik virker det:
+- **Tiden** er felles og går i sanntid (1×). Vil du spille fortere, foreslår du 10× eller 60×. Det skjer først når
+  **alle som er pålogget** har sagt ja (innen ett minutt). Sier noen nei, eller kommer noen inn i verden, går farten
+  tilbake til 1×. Når alle har gått, går den også tilbake til 1×.
+- **Krig** kan én spiller erklære alene, men den begynner først **30 spillminutter** senere (begge får varsel). Bare
+  spillere i krig kan skade hverandre, og bare når den andre er pålogget.
+- **Allianse**, og **fred etter en krig**, krever ja fra begge. Den som erklærte krig, kan ta den tilbake før den begynner.
+- **Handel**: send et tilbud med penger og varer begge veier. Sier den andre ja, får begge sin del. Bare mellom
+  spillere som er pålogget.
+- Høyst 5 selskaper i én verden.
+- Tjeneren husker hvem du er (nettleseren din får en nøkkel), så du får tilbake samme selskap når du kobler til igjen –
+  også etter at tjeneren er startet på nytt. Bruk samme nettleser.
+- Klokka i verden går så lenge tjeneren går, også når ingen spiller. Når tjeneren er av, står den stille.
+
+Den gamle måten – å hjelpe til i vertens leir – finnes fortsatt («Hjelp til i en annens leir», punkt 4 over). En verden
+er enten den ene eller den andre.
+
 ## 5. Avslutte
 
 Trykk **Ctrl+C** i det svarte vinduet (eller lukk det). Verden lagres først. Neste gang du starter tjeneren og åpner
@@ -51,8 +79,10 @@ spillet, åpnes verden igjen av seg selv (eller trykk «Åpne verden … igjen»
 
 - Verdenene ligger i mappa `verdener` ved siden av programmet (`KODE.json`, og forrige utgave som `KODE.bak.json`).
   Ta gjerne en kopi av mappa av og til.
+- Pakk ut **hele** zip-fila: tjeneren trenger `flerspiller.js` (spillereglene) i samme mappe.
 - Tunneladressen skifter hver gang du starter. Send en ny lenke til vennene da.
 - Når PC-en er av eller sover, står verden stille.
 - Annen port: åpne et kommandovindu i mappa og skriv `node riksbrudd-tjener.js --port 8788 --tunnel`.
-- Dette er første utgave (M2a): det er nettleseren din som regner verden, så hold spillet åpent mens dere spiller. Vennene
-  kan foreløpig bare gi marsjordre til lagene du gir dem, og de ser din leir som et merke i kartet. Se docs/plan-flerspiller.md.
+- Med «Hjelp til i en annens leir» er det vertens nettleser som regner verden, så verten må holde spillet åpent mens dere
+  spiller. Med hvert sitt selskap regner hver nettleser sin egen leir; tjeneren holder styr på det dere har felles.
+  Se docs/plan-flerspiller.md (kapittel 9).

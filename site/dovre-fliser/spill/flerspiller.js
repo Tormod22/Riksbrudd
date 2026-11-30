@@ -209,6 +209,222 @@
     }
   }
 
+  // ================= Eget selskap i en felles verden (F1, 30. nov – docs/plan-flerspiller.md kapittel 9) =================
+  // Reglene her brukes både av tjeneren (tjener/riksbrudd-tjener.js) og nettleseren. Alle tall er Claudes forslag (kap. 9.2).
+  const REGLER = {
+    // Krig gjelder først 30 spillminutter etter at den er erklært (varsel til begge)
+    krigsvarselMin: 30,
+    // En ny leir må ligge minst 2000 m fra de andre spillernes leirer
+    leirAvstand: 2000,
+    // Fartene som kan velges i en felles verden (⏭ og 600× brukes ikke)
+    farter: [1, 10, 60],
+    // Et fartsforslag gjelder når alle påloggede har sagt ja innen 60 sekunder (virkelig tid)
+    stemmeFristS: 60,
+    maksSpillere: 5,
+    // Utsnitt: høyst 2 per sekund per spiller, høyst 64 KB, høyst så mange lag/kjøretøy/bygg
+    utsnittPerS: 2, maksUtsnittByte: 64 * 1024, maksLag: 100, maksKjøretøy: 60, maksBygg: 400, maksMenn: 200,
+    // Skade: høyst 20 treff i én melding
+    maksTreff: 20,
+    // Handel: høyst 20 varer per side, høyst 10 mrd. kr, tekst høyst 200 tegn, høyst 60 handler i boka per verden
+    maksVarer: 20, maksPenger: 1e10, maksMengde: 1e9, maksHandelTekst: 200, maksHandler: 60,
+    // Tjeneren sender klokka hvert 5. sekund
+    klokkeHvertS: 5,
+  };
+  const FORHOLD = ['fred', 'krig', 'allianse'];
+
+  // Nøkkelen for et par spillere er de to id-ene sortert og satt sammen med «|» (samme svar uansett rekkefølge)
+  function parNøkkel(a, b) { const x = String(a), y = String(b); return x < y ? x + '|' + y : y + '|' + x; }
+
+  // Forholdet mellom a og b: 'fred' | 'krig' | 'allianse'. En erklært krig (krigFra) gjelder fra spillminutt krigFra.
+  // Uten tid regnes en erklært krig som ikke begynt ennå.
+  function forhold(diplomati, a, b, tid) {
+    if (a === b) return 'allianse';
+    const p = diplomati && diplomati.par ? diplomati.par[parNøkkel(a, b)] : null;
+    if (!p) return 'fred';
+    if (p.krigFra != null && Number.isFinite(+tid) && +tid >= +p.krigFra) return 'krig';
+    return FORHOLD.includes(p.forhold) ? p.forhold : 'fred';
+  }
+  // Er krigen erklært, men ikke begynt? Gir spillminuttet den begynner, ellers null.
+  function krigVarsel(diplomati, a, b, tid) {
+    const p = diplomati && diplomati.par ? diplomati.par[parNøkkel(a, b)] : null;
+    if (!p || p.krigFra == null) return null;
+    return Number.isFinite(+tid) && +tid >= +p.krigFra ? null : +p.krigFra;
+  }
+  const kopiDiplomati = d => ({ par: JSON.parse(JSON.stringify((d && d.par) || {})) });
+
+  // av vil endre forholdet til med (vil = 'allianse' | 'fred' | 'krig') ved spillminutt tid. Gir en NY diplomati-tilstand
+  // (den gamle røres ikke) med { endret: tekst } eller { feil: tekst }.
+  //  - krig: én side bestemmer; gjelder etter REGLER.krigsvarselMin (en allianse brytes straks).
+  //  - allianse: krever ja fra begge (første gang blir det et forslag, den andre sier ja ved å foreslå det samme).
+  //  - fred etter krig: krever ja fra begge. Den som erklærte krig, kan ta den tilbake før den begynner.
+  //  - fred fra allianse: én side kan bryte alliansen.
+  function nyDiplomati(diplomati, av, med, vil, tid) {
+    if (!av || !med) return { feil: 'Mangler spiller.' };
+    if (String(av) === String(med)) return { feil: 'Du kan ikke ha et forhold til deg selv.' };
+    if (!FORHOLD.includes(vil)) return { feil: 'Ukjent forhold: ' + vil };
+    const t = Number.isFinite(+tid) ? +tid : 0;
+    const d = kopiDiplomati(diplomati), k = parNøkkel(av, med);
+    const p = d.par[k] || { forhold: 'fred', siden: t, forslag: null };
+    if (!('forslag' in p)) p.forslag = null;
+    const nå = forhold(d, av, med, t), varsel = krigVarsel(d, av, med, t);
+    const fraAndre = p.forslag && p.forslag.av !== av ? p.forslag : null;
+    const fraMeg = p.forslag && p.forslag.av === av ? p.forslag : null;
+    const ferdig = tekst => { d.par[k] = p; d.endret = tekst; return d; };
+    if (vil === 'krig') {
+      if (nå === 'krig') return { feil: 'Dere er alt i krig.' };
+      if (varsel != null) return { feil: 'Krigen er alt erklært.' };
+      p.forhold = 'fred'; p.krigFra = t + REGLER.krigsvarselMin; p.erklærtAv = av; p.siden = t; p.forslag = null;
+      return ferdig('krig erklært');
+    }
+    if (vil === 'allianse') {
+      if (nå === 'krig' || varsel != null) return { feil: 'Dere er i krig. Slutt fred først.' };
+      if (nå === 'allianse') return { feil: 'Dere er alt allierte.' };
+      if (fraMeg && fraMeg.vil === 'allianse') return { feil: 'Du har alt foreslått allianse.' };
+      if (fraAndre && fraAndre.vil === 'allianse') { p.forhold = 'allianse'; p.siden = t; p.forslag = null; return ferdig('allianse'); }
+      p.forslag = { av, vil: 'allianse' };
+      return ferdig('allianse foreslått');
+    }
+    // vil === 'fred'
+    if (varsel != null && p.erklærtAv === av) { delete p.krigFra; delete p.erklærtAv; p.forslag = null; p.forhold = 'fred'; return ferdig('krigen tatt tilbake'); }
+    if (nå === 'allianse') { p.forhold = 'fred'; p.siden = t; p.forslag = null; return ferdig('alliansen brutt'); }
+    if (nå === 'krig' || varsel != null) {
+      if (fraMeg && fraMeg.vil === 'fred') return { feil: 'Du har alt foreslått fred.' };
+      if (fraAndre && fraAndre.vil === 'fred') { p.forhold = 'fred'; p.siden = t; p.forslag = null; delete p.krigFra; delete p.erklærtAv; return ferdig('fred'); }
+      p.forslag = { av, vil: 'fred' };
+      return ferdig('fred foreslått');
+    }
+    if (fraAndre) { p.forslag = null; return ferdig('forslaget avslått'); }
+    return { feil: 'Dere har alt fred.' };
+  }
+  // Gjør erklærte kriger som har begynt (tid >= krigFra) om til forhold 'krig'. Gir de nøklene som ble endret.
+  function startKriger(diplomati, tid) {
+    const ut = [];
+    if (!diplomati || !diplomati.par) return ut;
+    for (const [k, p] of Object.entries(diplomati.par)) {
+      if (p.krigFra != null && +tid >= +p.krigFra) { p.forhold = 'krig'; p.siden = +p.krigFra; delete p.krigFra; ut.push(k); }
+    }
+    return ut;
+  }
+
+  // Avstemningen om fart. forslag = { tempo, av, ja: [id], nei?: [id], frist (ms) }, pålogget = id-ene til de påloggede.
+  // 'ja' når alle påloggede har sagt ja, 'nei' når noen har sagt nei eller fristen er ute, ellers 'venter'.
+  function tellStemmer(forslag, pålogget, nå) {
+    if (!forslag) return 'nei';
+    if (Array.isArray(forslag.nei) && forslag.nei.length) return 'nei';
+    if (Number.isFinite(+nå) && Number.isFinite(+forslag.frist) && +nå > +forslag.frist) return 'nei';
+    const ja = new Set((forslag.ja || []).map(String));
+    const på = (pålogget || []).map(String);
+    if (!på.length) return 'nei';
+    return på.every(id => ja.has(id)) ? 'ja' : 'venter';
+  }
+  const gyldigTempo = t => REGLER.farter.includes(+t);
+
+  // ---------- handel ----------
+  // Én side av et tilbud: { penger, varer: { navn: mengde } }. Gir den rensede siden eller { feil }.
+  function rensSide(s, hvilken) {
+    const o = s && typeof s === 'object' ? s : {};
+    const penger = o.penger == null ? 0 : +o.penger;
+    if (!Number.isFinite(penger) || penger < 0) return { feil: `Ugyldig beløp i det du ${hvilken}.` };
+    if (penger > REGLER.maksPenger) return { feil: 'Beløpet er for stort.' };
+    const varer = {};
+    const inn = o.varer && typeof o.varer === 'object' && !Array.isArray(o.varer) ? o.varer : {};
+    const navn = Object.keys(inn);
+    if (navn.length > REGLER.maksVarer) return { feil: `Høyst ${REGLER.maksVarer} slags varer.` };
+    for (const n of navn) {
+      const m = +inn[n], rn = String(n).replace(/[<>&"]/g, '').trim().slice(0, 40);
+      if (!rn) return { feil: 'En vare mangler navn.' };
+      if (!Number.isFinite(m) || m <= 0) return { feil: `Ugyldig mengde ${rn}.` };
+      if (m > REGLER.maksMengde) return { feil: `For mye ${rn}.` };
+      varer[rn] = Math.round(m * 1000) / 1000;
+    }
+    return { penger: Math.round(penger), varer };
+  }
+  const tomSide = s => !s.penger && !Object.keys(s.varer).length;
+  // Et handelstilbud { til, gir, ber, tekst }. Gir { ok: true, tilbud: renset } eller { ok: false, feil }.
+  function sjekkHandel(tilbud) {
+    if (!tilbud || typeof tilbud !== 'object') return { ok: false, feil: 'Ugyldig tilbud.' };
+    if (typeof tilbud.til !== 'string' || !tilbud.til) return { ok: false, feil: 'Hvem er tilbudet til?' };
+    const gir = rensSide(tilbud.gir, 'gir'); if (gir.feil) return { ok: false, feil: gir.feil };
+    const ber = rensSide(tilbud.ber, 'ber om'); if (ber.feil) return { ok: false, feil: ber.feil };
+    if (tomSide(gir) && tomSide(ber)) return { ok: false, feil: 'Tilbudet er tomt.' };
+    const tekst = String(tilbud.tekst || '').replace(/[<>]/g, '').slice(0, REGLER.maksHandelTekst);
+    return { ok: true, tilbud: { til: tilbud.til, gir, ber, tekst } };
+  }
+
+  // ---------- utsnitt (det de andre ser av deg) ----------
+  const tallEller = (v, d) => (v == null ? d : Number.isFinite(+v) ? +v : NaN);
+  const m0 = v => Math.round(+v);
+  const kort = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const okNid = v => (typeof v === 'string' && v.length > 0 && v.length <= 40) || (Number.isFinite(v) && v >= 0);
+  const okSted = (x, y) => Number.isFinite(+x) && Number.isFinite(+y) && Math.abs(+x) < 1e8 && Math.abs(+y) < 1e8;
+  function rensMål(m) {
+    if (m == null) return { mål: null };
+    if (!Array.isArray(m) || m.length !== 2 || !okSted(m[0], m[1])) return { feil: 'ugyldig mål' };
+    return { mål: [m0(m[0]), m0(m[1])] };
+  }
+  // Sjekker et utsnitt { lag, kjøretøy, leir } (kap. 9.3): størrelse, felt og grenser. Gir { ok: true, u: renset } eller
+  // { ok: false, feil }. Bare feltene i protokollen tas med (pluss retningen r, valgfri).
+  function sjekkUtsnitt(u) {
+    if (!u || typeof u !== 'object') return { ok: false, feil: 'Utsnittet mangler.' };
+    let n;
+    try { n = JSON.stringify(u).length; } catch (e) { return { ok: false, feil: 'Utsnittet kan ikke leses.' }; }
+    if (n > REGLER.maksUtsnittByte) return { ok: false, feil: `Utsnittet er for stort (${Math.round(n / 1024)} KB, høyst ${REGLER.maksUtsnittByte / 1024} KB).` };
+    const lag = u.lag == null ? [] : u.lag, kj = u.kjøretøy == null ? [] : u.kjøretøy;
+    if (!Array.isArray(lag) || !Array.isArray(kj)) return { ok: false, feil: 'lag og kjøretøy må være lister.' };
+    if (lag.length > REGLER.maksLag) return { ok: false, feil: `For mange lag (høyst ${REGLER.maksLag}).` };
+    if (kj.length > REGLER.maksKjøretøy) return { ok: false, feil: `For mange kjøretøy (høyst ${REGLER.maksKjøretøy}).` };
+    const ut = { lag: [], kjøretøy: [], leir: null };
+    for (const s of lag) {
+      if (!s || !okNid(s.nid) || !okSted(s.x, s.y)) return { ok: false, feil: 'Et lag mangler nid eller sted.' };
+      const mål = rensMål(s.mål); if (mål.feil) return { ok: false, feil: 'Et lag har ' + mål.feil + '.' };
+      const menn = tallEller(s.menn, 0), hp = tallEller(s.hp, 0);
+      if (!(menn >= 0 && menn <= REGLER.maksMenn) || !(hp >= 0 && hp <= 1e4)) return { ok: false, feil: 'Et lag har ugyldig menn eller hp.' };
+      const q = { nid: s.nid, navn: rensNavn(s.navn), x: m0(s.x), y: m0(s.y), mål: mål.mål, menn: Math.round(menn), hp: Math.round(hp * 100) / 100 };
+      if (s.type != null) q.type = kort(s.type, 30);
+      if (s.r != null && Number.isFinite(+s.r)) q.r = Math.round(+s.r * 100) / 100;
+      ut.lag.push(q);
+    }
+    for (const k of kj) {
+      if (!k || !okNid(k.nid) || !okSted(k.x, k.y)) return { ok: false, feil: 'Et kjøretøy mangler nid eller sted.' };
+      const mål = rensMål(k.mål); if (mål.feil) return { ok: false, feil: 'Et kjøretøy har ' + mål.feil + '.' };
+      const q = { nid: k.nid, type: kort(k.type || 'lastebil', 30), x: m0(k.x), y: m0(k.y), mål: mål.mål };
+      if (k.r != null && Number.isFinite(+k.r)) q.r = Math.round(+k.r * 100) / 100;
+      ut.kjøretøy.push(q);
+    }
+    if (u.leir != null) {
+      const L = u.leir;
+      if (typeof L !== 'object' || !okSted(L.x, L.y)) return { ok: false, feil: 'Leiren mangler sted.' };
+      const bygg = L.bygg == null ? [] : L.bygg;
+      if (!Array.isArray(bygg)) return { ok: false, feil: 'Leirens bygg må være en liste.' };
+      if (bygg.length > REGLER.maksBygg) return { ok: false, feil: `For mange bygg (høyst ${REGLER.maksBygg}).` };
+      ut.leir = { x: m0(L.x), y: m0(L.y), bygg: [] };
+      for (const b of bygg) {
+        if (!b || !okNid(b.id) || !okSted(b.x, b.y)) return { ok: false, feil: 'Et bygg mangler id eller sted.' };
+        const ret = tallEller(b.ret, 0), nivå = tallEller(b.nivå, 1), hp = tallEller(b.hp, 1);
+        if (!Number.isFinite(ret) || !(nivå >= 0 && nivå <= 100) || !(hp >= 0 && hp <= 1e6)) return { ok: false, feil: 'Et bygg har ugyldige tall.' };
+        ut.leir.bygg.push({ id: b.id, type: kort(b.type || 'bygg', 30), x: Math.round(+b.x * 10) / 10, y: Math.round(+b.y * 10) / 10, ret: Math.round(ret * 100) / 100, nivå: Math.round(nivå), hp: Math.round(hp * 100) / 100 });
+      }
+    }
+    return { ok: true, u: ut };
+  }
+
+  // ---------- leiren ----------
+  // andre = liste med { x, y } eller spillere med leir: { leir: { x, y } } (null hoppes over). Avstand til nærmeste leir (Infinity uten).
+  function leirAvstand(x, y, andre) {
+    let best = Infinity;
+    for (const a of andre || []) {
+      const p = a && a.leir !== undefined ? a.leir : a;
+      if (!p || !Number.isFinite(+p.x) || !Number.isFinite(+p.y)) continue;
+      best = Math.min(best, Math.hypot(+p.x - x, +p.y - y));
+    }
+    return best;
+  }
+  // true når (x, y) ligger minst REGLER.leirAvstand fra alle de andres leirer
+  function leirLovlig(x, y, andre) {
+    if (!Number.isFinite(+x) || !Number.isFinite(+y)) return false;
+    return leirAvstand(+x, +y, andre) >= REGLER.leirAvstand;
+  }
+
   // Hjørnene til et bygg i kartets meter (fot = [x0, x1, y0, y1] rundt modellens origo, fronten mot +x, dreid med r)
   function hjørner(b, fot) {
     const c = Math.cos(b.r || 0), s = Math.sin(b.r || 0);
@@ -216,6 +432,7 @@
   }
   const F = { VERSJON, hjørner, lesLenke, lesVertLenke, lagLenke, rensAdresse, rensKode, statusAdresse, kanKoble, rensNavn, pakkLag, pakkKj, bilde, brukBilde,
     sjekkKommando, nesteEier, framTid, tynnSti,
-    TILLAT, TILLAT_STANDARD, rensTillat, leirLov, BARE_HOS_VERTEN, REGLER_LEIR, pakkLeir, brukLeirNå, leirTekst };
+    TILLAT, TILLAT_STANDARD, rensTillat, leirLov, BARE_HOS_VERTEN, REGLER_LEIR, pakkLeir, brukLeirNå, leirTekst,
+    REGLER, FORHOLD, parNøkkel, forhold, krigVarsel, nyDiplomati, startKriger, tellStemmer, gyldigTempo, sjekkHandel, sjekkUtsnitt, leirAvstand, leirLovlig };
   if (typeof module !== 'undefined' && module.exports) module.exports = F; else rot.Flerspiller = F;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
