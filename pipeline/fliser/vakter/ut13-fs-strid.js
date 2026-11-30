@@ -13,7 +13,7 @@ module.exports = {
     if (!egne.length) return { ok: false, tekst: 'ingen egne lag', data };
     // alt som kan endres, huskes
     const tempo0 = tempo, tid0 = tid, valgt0 = valgt, kopi = new Map();
-    for (const s of ENHETER) kopi.set(s, { x: s.x, y: s.y, hp: s.menn.map(m => m.hp), leder: s.leder, ammo: s.ammo, sko: s.skyterPå, ut: s.slattUtMeldt, sti: s.sti, sett: s.sett, erf: s.menn.map(m => m.erf) });
+    for (const s of ENHETER) kopi.set(s, { x: s.x, y: s.y, hp: s.menn.map(m => m.hp), leder: s.leder, ammo: s.ammo, sko: s.skyterPå, ut: s.slattUtMeldt, sti: s.sti, steg: s.steg, seg: s.seg, prog: s.prog, ti: s.timerIgjen, pl: s.planlegger, ret: s.retning, sett: s.sett, erf: s.menn.map(m => m.erf) });
     const lagret0 = localStorage.getItem(LagringSpill.NØKKEL), SK0 = SKUDD.length;
     const sendt = [], av = Spillere.påSkade(m => sendt.push(m));
     const LS = window.LeirSpill && LeirSpill.tilstand(), testBygg = { id: 987654, type: 'brakke', x: L0.x + 30, y: L0.y + 30, ret: 0, nivå: 1, hp: 1, igjen: 0 };
@@ -46,8 +46,8 @@ module.exports = {
       sjekk(!ga.skyterPå || !ga.skyterPå.size, 'spøkelser skyter ikke hos deg');
       sjekk(!egne.some(s => s.skyterPå && s.skyterPå.has(ga)), 'egne lag skyter ikke på den allierte');
       // Ravnsund ved spøkelset: ingen ild mot det
-      const fi = PATRULJELAG; rød0 = { x: fi.x, y: fi.y, sti: fi.sti };
-      if (fi) { fi.sti = null; fi.x = gk.x + 40; fi.y = gk.y + 15; for (let i = 0; i < 4; i++) kamprunde();
+      const fi = PATRULJELAG; rød0 = true;
+      if (fi) { fi.x = gk.x + 40; fi.y = gk.y + 15; for (let i = 0; i < 4; i++) kamprunde();
         sjekk(!(fi.skyterPå && (fi.skyterPå.has(gk) || fi.skyterPå.has(ga))), 'Ravnsund skyter ikke på spøkelser');
         sjekk(gk.menn.every(m => m.hp === 1) && ga.menn.every(m => m.hp === 1), 'spøkelsene er hele etter Ravnsunds runde');
         sjekk(!(window.AI && AI.hvile) || (AI.hvile('rød', 'sp:vk') && AI.hvile('blå', 'sp:va') && !AI.hvile('blå', 'sp:vk')), 'AI.hvile: lokale fiender og fred/allianse gir ingen ild, krig gir ild'); }
@@ -95,8 +95,7 @@ module.exports = {
     } catch (e) { feil.push('unntak: ' + e.message); }
     finally {
       av(); Spillere.fjern('vk'); Spillere.fjern('va');
-      for (const [s, k] of kopi) { if (!ENHETER.includes(s)) continue; s.x = k.x; s.y = k.y; k.hp.forEach((v, i) => { if (s.menn[i]) s.menn[i].hp = v; }); s.leder = k.leder; s.ammo = k.ammo; s.skyterPå = k.sko; s.slattUtMeldt = k.ut; s.sti = k.sti; s.sett = k.sett; k.erf.forEach((v, i) => { if (s.menn[i]) s.menn[i].erf = v; }); }
-      if (rød0 && PATRULJELAG) { PATRULJELAG.x = rød0.x; PATRULJELAG.y = rød0.y; PATRULJELAG.sti = rød0.sti; }
+      for (const [s, k] of kopi) { if (!ENHETER.includes(s)) continue; s.x = k.x; s.y = k.y; k.hp.forEach((v, i) => { if (s.menn[i]) s.menn[i].hp = v; }); s.leder = k.leder; s.ammo = k.ammo; s.skyterPå = k.sko; s.slattUtMeldt = k.ut; s.sti = k.sti; s.steg = k.steg; s.seg = k.seg; s.prog = k.prog; s.timerIgjen = k.ti; s.planlegger = k.pl; s.retning = k.ret; s.sett = k.sett; k.erf.forEach((v, i) => { if (s.menn[i]) s.menn[i].erf = v; }); }
       if (LS) LS.bygg = LS.bygg.filter(q => q !== testBygg);
       SKUDD.length = Math.min(SKUDD.length, SK0);
       if (lagret0 === null) localStorage.removeItem(LagringSpill.NØKKEL); else localStorage.setItem(LagringSpill.NØKKEL, lagret0);
