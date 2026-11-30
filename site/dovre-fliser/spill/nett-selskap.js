@@ -104,7 +104,7 @@
 
   // ---------- på siden ----------
   const F = window.Flerspiller || {}, NL = window.NettLager, N = window.NETT;
-  const FR = () => Object.assign({}, REGLER, F.REGLER && F.REGLER.krigsvarsel ? { krigVarsel: F.REGLER.krigsvarsel } : {});
+  const FR = () => { const A = F.REGLER || {}; return Object.assign({}, REGLER, A.krigsvarselMin ? { krigVarsel: A.krigsvarselMin } : {}, A.leirAvstand ? { leirAvstand: A.leirAvstand } : {}); };
   const NØKKEL = 'riksbrudd-nett';
   const les = () => { try { return JSON.parse(localStorage.getItem(NØKKEL) || '{}') || {}; } catch (e) { return {}; } };
   const skriv = o => { try { localStorage.setItem(NØKKEL, JSON.stringify(Object.assign(les(), o))); } catch (e) { /* privat vindu */ } };
@@ -243,7 +243,7 @@
     }
     // krigen som var på vei, gjelder nå
     for (const p of andre()) { const key = parNøkkel(S.id, p.id), q = S.dipl.par && S.dipl.par[key];
-      if (q && q.krigFra != null && klokkeTid() >= q.krigFra && !S.meldtKrig.has(key + q.krigFra)) { S.meldtKrig.add(key + q.krigFra); sikkerLogg(`Krigen med ${selskapPå(p.id)} gjelder nå. Lagene deres er fiender.`); oppdaterSpøkelse(p.id); } }
+      if (q && q.krigFra != null && klokkeTid() >= q.krigFra && !S.meldtKrig.has(key + ':begynt')) { S.meldtKrig.add(key + ':begynt'); sikkerLogg(`Krigen med ${selskapPå(p.id)} gjelder nå. Lagene deres er fiender.`); oppdaterSpøkelse(p.id); } }
   }
   // ---------- utsnittet ditt ----------
   function mittUtsnitt() {
@@ -262,8 +262,22 @@
   }
   // ---------- diplomatiet ----------
   const VIL = { allianse: 'allianse', fred: 'fred', krig: 'krig' };
+  // hendelse fra tjeneren ({ av, med, vil, hva } – hva fra Flerspiller.nyDiplomati / 'krig begynt'): én tydelig linje i loggen
+  function diplomatiHendelse(e) {
+    if (!e || (e.av !== S.id && e.med !== S.id)) return; const annen = e.av === S.id ? e.med : e.av, hvem = selskapPå(annen), jeg = e.av === S.id;
+    const q = S.dipl.par[parNøkkel(S.id, annen)] || {}, om = q.krigFra != null ? Math.max(0, Math.round(q.krigFra - klokkeTid())) : FR().krigVarsel;
+    const T = { 'krig erklært': jeg ? null : `${hvem} har erklært krig mot deg! Krigen gjelder om ${om} spillminutter – gjør leiren klar.`,
+      'allianse foreslått': jeg ? null : `${hvem} foreslår allianse. Svar under «Spill sammen».`, 'allianse': `Allianse med ${hvem}: dere ser hverandres lag.`,
+      'fred foreslått': jeg ? null : `${hvem} foreslår fred. Svar under «Spill sammen».`, 'fred': `Fred med ${hvem}.`,
+      'krigen tatt tilbake': jeg ? `Du tok tilbake krigserklæringen mot ${hvem}.` : `${hvem} tok tilbake krigserklæringen.`,
+      'alliansen brutt': jeg ? `Du brøt alliansen med ${hvem}.` : `${hvem} har brutt alliansen med deg.`,
+      'forslaget avslått': jeg ? null : `${hvem} sa nei til forslaget ditt.` };
+    if (e.hva === 'krig begynt') { const k = parNøkkel(S.id, annen) + ':begynt'; if (!S.meldtKrig.has(k)) { S.meldtKrig.add(k); sikkerLogg(`Krigen med ${hvem} gjelder nå. Lagene deres er fiender.`); } return; }
+    if (T[e.hva]) sikkerLogg(T[e.hva]);
+  }
   function settDiplomati(d, stille) {
     const før = S.dipl || { par: {} }; S.dipl = { par: (d && d.par) || {} };
+    if (d && d.hendelse && !stille) { diplomatiHendelse(d.hendelse); for (const p of andre()) oppdaterSpøkelse(p.id); return; }
     for (const p of andre()) {
       const key = parNøkkel(S.id, p.id), a = (før.par || {})[key] || {}, b = S.dipl.par[key] || {}, hvem = selskapPå(p.id);
       if (!stille) {
@@ -281,7 +295,10 @@
     }
   }
   function diplomati(med, vil) { if (!VIL[vil]) return; send({ t: 'diplomati', med, vil }); S.bekreftKrig = null; if (vil === 'krig') S.erklærte = med;
-    sikkerLogg(vil === 'krig' ? `Du erklærer krig mot ${selskapPå(med)}. Den gjelder om ${FR().krigVarsel} spillminutter.` : vil === 'allianse' ? `Du foreslår allianse med ${selskapPå(med)}.` : `Du foreslår fred med ${selskapPå(med)}.`); vis(); }
+    const q = (S.dipl.par || {})[parNøkkel(S.id, med)] || {}, f = forholdTil(med), svar = q.forslag && q.forslag.av !== S.id && q.forslag.vil === vil;
+    if (!svar && !(vil === 'fred' && (f === 'allianse' || q.erklærtAv === S.id) || (vil === 'fred' && q.forslag && q.forslag.av !== S.id)))
+      sikkerLogg(vil === 'krig' ? `Du erklærer krig mot ${selskapPå(med)}. Den gjelder om ${FR().krigVarsel} spillminutter.` : vil === 'allianse' ? `Du foreslår allianse med ${selskapPå(med)}.` : `Du foreslår fred med ${selskapPå(med)}.`);
+    vis(); }
   S.diplomati = diplomati;
   // ---------- handel ----------
   function har() {
@@ -383,14 +400,15 @@
   function spillerRad(p) {
     const f = forholdTil(p.id), key = parNøkkel(S.id, p.id), q = (S.dipl.par || {})[key] || {}, fs = q.forslag, om = krigOm(S.dipl, S.id, p.id, klokkeTid());
     let h = `<li class="sp"><div class="navn"><i style="background:${esc(p.farge || '#9fd0ff')}"></i><b>${esc(p.navn)}</b> <span>${esc(kort(p.selskap || ''))}</span> ${forholdMerke(p.id)} <span class="${p.på === false ? 'borte' : 'inne'}">${p.på === false ? 'borte' : 'pålogget'}</span></div>`;
-    if (fs && fs.av !== S.id) h += `<div class="forslag">${esc(p.navn)} foreslår ${fs.vil === 'allianse' ? 'allianse' : 'fred'}. <button data-e="dipl" data-id="${esc(p.id)}" data-v="${esc(fs.vil)}">Ja</button><button data-e="dipl" data-id="${esc(p.id)}" data-v="${esc(f)}">Nei</button></div>`;
+    if (fs && fs.av !== S.id && S.lagtBort !== key + JSON.stringify(fs)) h += `<div class="forslag">${esc(p.navn)} foreslår ${fs.vil === 'allianse' ? 'allianse' : 'fred'}. <button data-e="dipl" data-id="${esc(p.id)}" data-v="${esc(fs.vil)}">Ja</button>${fs.vil === 'fred' && (f === 'krig' || om != null) ? `<button data-e="legg" data-id="${esc(p.id)}">Nei</button>` : `<button data-e="dipl" data-id="${esc(p.id)}" data-v="fred">Nei</button>`}</div>`;
     else if (fs && fs.av === S.id) h += `<div class="forslag">Venter på svar om ${fs.vil === 'allianse' ? 'allianse' : 'fred'} …</div>`;
     if (S.bekreftKrig === p.id) h += `<div class="forslag advar">Erklære krig mot ${esc(p.selskap || p.navn)}? Krigen gjelder om ${FR().krigVarsel} spillminutter, og da kan lagene deres skyte på hverandre. <button data-e="dipl" data-id="${esc(p.id)}" data-v="krig">Ja, erklær krig</button><button data-e="avbryt">Avbryt</button></div>`;
     const kn = [];
     if (f === 'fred' && om == null && !fs) kn.push(`<button data-e="dipl" data-id="${esc(p.id)}" data-v="allianse">Foreslå allianse</button>`);
     if (f === 'allianse') kn.push(`<button data-e="dipl" data-id="${esc(p.id)}" data-v="fred">Avslutt alliansen</button>`);
     if (f !== 'krig' && om == null && S.bekreftKrig !== p.id) kn.push(`<button data-e="krig" data-id="${esc(p.id)}">Erklær krig</button>`);
-    if ((f === 'krig' || om != null) && !fs) kn.push(`<button data-e="dipl" data-id="${esc(p.id)}" data-v="fred">Foreslå fred</button>`);
+    if (om != null && q.erklærtAv === S.id) kn.push(`<button data-e="dipl" data-id="${esc(p.id)}" data-v="fred">Ta tilbake krigserklæringen</button>`);
+    else if ((f === 'krig' || om != null) && !(fs && fs.av === S.id)) kn.push(`<button data-e="dipl" data-id="${esc(p.id)}" data-v="fred">${fs && fs.vil === 'fred' ? 'Godta fred' : 'Foreslå fred'}</button>`);
     if (p.på !== false) kn.push(`<button data-e="handel" data-id="${esc(p.id)}">Handel</button>`);
     return h + (kn.length ? `<div class="rad">${kn.join('')}</div>` : '') + (S.handelMed === p.id ? handelSkjema(p) : '') + '</li>';
   }
@@ -406,7 +424,7 @@
     return `<section><h3>Handel</h3><ul class="hl">${åpne.map(h => { const inn = h.til === S.id, d = handelDeler(h, S.id);
       return `<li>${inn ? `<b>${esc(selskapPå(h.fra))}</b> gir ${esc(delTekst(d.inn))} og ber om ${esc(delTekst(d.ut))}.${h.tekst ? ` «${esc(h.tekst)}»` : ''}
         ${/ja|godtatt/.test(h.status || '') ? ' <i>Gjøres nå …</i>' : `<div class="rad"><button data-e="hsvar" data-id="${esc(h.id)}" data-v="1">Ja</button><button data-e="hsvar" data-id="${esc(h.id)}" data-v="0">Nei</button></div>`}`
-        : `Til <b>${esc(selskapPå(h.til))}</b>: du gir ${esc(delTekst(d.ut))}, ber om ${esc(delTekst(d.inn))}. <i>${/ja|godtatt/.test(h.status || '') ? 'Gjøres nå …' : 'Venter på svar.'}</i>`}</li>`; }).join('')}</ul></section>`;
+        : `Til <b>${esc(selskapPå(h.til))}</b>: du gir ${esc(delTekst(d.ut))}, ber om ${esc(delTekst(d.inn))}. <i>${/ja|godtatt/.test(h.status || '') ? 'Gjøres nå …' : 'Venter på svar.'}</i>${/ja|godtatt/.test(h.status || '') ? '' : ` <button data-e="trekk" data-id="${esc(h.id)}">Trekk tilbake</button>`}`}</li>`; }).join('')}</ul></section>`;
   }
   S.html = () => {
     const k = S.klokke, e = lesE(), lenke = S.kode && e.adresse && /^wss:/i.test(e.adresse) && F.lagLenke ? F.lagLenke(location.origin + location.pathname, e.adresse, S.kode) + '&eget=1' : null;
@@ -448,6 +466,8 @@
     else if (n === 'lukkhandel') { S.handelMed = null; }
     else if (n === 'sendhandel') { const boks = b.closest('.handel'); const f = sendTilbud(id, felt(boks, 'gir'), felt(boks, 'ber'), (boks.querySelector('[data-h="tekst"]') || {}).value); if (f) { status(f); sikkerLogg(f); } else S.handelMed = null; }
     else if (n === 'hsvar') svarHandel(isNaN(+id) ? id : +id, v === '1');
+    else if (n === 'trekk') { send({ t: 'handel-svar', id: isNaN(+id) ? id : +id, ja: false }); sikkerLogg('Du trakk tilbudet tilbake.'); }
+    else if (n === 'legg') { const q = (S.dipl.par || {})[parNøkkel(S.id, id)] || {}; S.lagtBort = parNøkkel(S.id, id) + JSON.stringify(q.forslag || null); sikkerLogg(`Du sa nei til fred med ${selskapPå(id)} – krigen fortsetter.`); }
     else if (n === 'kopier') { const l = p.querySelector('.lenke'); if (l && navigator.clipboard) navigator.clipboard.writeText(l.textContent).then(() => status('Lenken er kopiert.'), () => status('Kunne ikke kopiere – merk teksten og kopier selv.')); }
     vis();
   });
