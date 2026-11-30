@@ -1710,3 +1710,16 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   fjernby/fjernkart/sti3d spres over flere bilder. Grensesnittet – spill/takt.js (lastes først): Takt.hver(ms, fn, {les, skriv, når, skjult, iPause})
   og Takt.intervall(fn, ms) i stedet for setInterval (ett rutenett, les før skriv, 8 ms budsjett), Takt.tekst/klasse/… skriver bare ved endring;
   bruk dem i nye filer. Vakter: ut12-hakk2d, ut12-hakk3d, ut12-takt. Notater: docs/natt/ut12-*.md.
+  FLERSPILLER F1 – EGET SELSKAP I EN FELLES VERDEN (30. nov, brukeren: «skikkelig multiplayer»; valgt: tjeneren på vertens PC, allianse/handel/krig,
+  fart ved avstemning; plan: docs/plan-flerspiller.md kap. 9). Hver spiller regner SIN EGEN leir i sin nettleser (er «blå» hos seg selv);
+  tjeneren (tjener/riksbrudd-tjener.js, protokoll v2 ved siden av den gamle «Hjelp til i leiren») har spillerne (token), den felles klokka
+  med fartsavstemning, diplomatiet (fred/krig etter 30 spillminutters varsel/allianse), handelsboka, meldingene og siste utsnitt per spiller,
+  lagret i verdener/KODE.json. Reglene: spill/flerspiller.js (REGLER, nyDiplomati, tellStemmer, sjekkHandel, sjekkUtsnitt, leirLovlig 2 km).
+  spill/spillere.js (window.Spillere: sett/fjern/fiende/utsnitt/påSkade/brukSkade): de andre er spøkelseslag side 'sp:<id>' (s.spøkelse) som
+  glir, ikke lagres/styres/telles, og som Ravnsund/Mosevakt ignorerer; levende() er false for spøkelser (levendeAlle tar dem med). Den som skyter
+  regner treffet og sender skade; eieren tar den (tjeneren slipper den bare ved krig og når målet er pålogget – borte = vernet).
+  spill/nett-selskap.js (panelet «Spill sammen»: eget selskap eller hjelp i en annens leir, spillerliste, diplomati, handel via kommandoen
+  nettHandel, stemmeboksen #nettstemme, fangFart i fartsknappene) og spill/nett-lager.js (i en verden ledes «riksbrudd-…» til «riksbrudd@KODE/…»;
+  egen leir regnes fram til den felles klokka). Tester: test_tjener_v2.js, test_flerspiller.js, test_spillere.js, test_nett_lager.js,
+  test_nett_selskap.js; vakter ut13-fs-*. Ende til ende med ekte kamp mellom to nettlesere: scratchpad fs-samlet/e2e.js (TJENER=a).
+  IKKE GJORT (F2): felles Ravnsund/Mosevakt, angrep på leirer når eieren er borte, kontrakter mellom spillere, andres kjøretøy som mål, flagg.
