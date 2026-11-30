@@ -124,7 +124,11 @@
   const andre = () => S.spillere.filter(p => p.id !== S.id);
   const tidNå = () => (typeof tid !== 'undefined' ? tid : 0);
   const klokkeTid = () => (S.klokke ? klokkeNå(S.klokke, performance.now()) : tidNå());
-  const forholdTil = id => (F.forhold && S.dipl ? (() => { try { const f = F.forhold(S.dipl, S.id, id, klokkeTid()); return typeof f === 'string' ? f : f && f.forhold ? f.forhold : forhold(S.dipl, S.id, id, klokkeTid()); } catch (e) { return forhold(S.dipl, S.id, id, klokkeTid()); } })() : forhold(S.dipl, S.id, id, klokkeTid()));
+  // forholdet nå: mens krigen er varslet (krigFra er ikke nådd) er det ikke krig ennå – ellers Flerspiller.forhold når den finnes
+  function forholdTil(id) {
+    const t = klokkeTid(), eget = forhold(S.dipl, S.id, id, t); if (krigOm(S.dipl, S.id, id, t) != null || !F.forhold) return eget;
+    try { const f = F.forhold(S.dipl, S.id, id, t); const v = typeof f === 'string' ? f : f && f.forhold; return ['fred', 'krig', 'allianse'].includes(v) ? v : eget; } catch (e) { return eget; }
+  }
   const spillKlar = () => { try { const T = window.OppstartSpill && OppstartSpill.tilstand(); return !!(T && T.ferdig && T.leir); } catch (e) { return false; } };
   function selskapNå() {
     try { const T = window.OppstartSpill && OppstartSpill.tilstand(); if (T && T.ferdig && T.fraksjon) {
@@ -416,11 +420,13 @@
     return h;
   };
   S.startHtml = navn => {
-    const e = lesE(), kjent = Object.keys(e.kjent || {}).slice(-3);
+    const e = lesE(), kjent = Object.keys(e.kjent || {}).slice(-3), ln = S.innKode && F.lesLenke ? F.lesLenke(S.innKode) : null;
+    // en invitasjonslenke fylles inn som tjener og kode (lettere å lese enn hele lenken)
+    const adr = ln ? ln.adresse : e.adresse || 'ws://localhost:8787', kode0 = ln ? ln.kode : S.innKode || '';
     return `<section><h3>Eget selskap i en felles verden</h3><p>Du får ditt eget selskap og din egen leir i samme Norge som vennene dine. Dere kan inngå allianse, handle eller gå til krig. Farten stemmes over. Spillet ditt i verden lagres for seg – ditt eget spill røres ikke.</p>
       <label for="enavn">Navnet ditt</label><input id="enavn" value="${esc(navn || e.navn || '')}" maxlength="24">
-      <label for="eadr">Tjeneren (tunneladressen, https://….trycloudflare.com – eller ws://localhost:8787)</label><input id="eadr" value="${esc(e.adresse || 'ws://localhost:8787')}">
-      <label for="ekode">Verdenskode eller invitasjonslenke (tom = ny verden)</label><input id="ekode" value="${esc(S.innKode || '')}" placeholder="ABC123">
+      <label for="eadr">Tjeneren (tunneladressen, https://….trycloudflare.com – eller ws://localhost:8787)</label><input id="eadr" value="${esc(adr)}">
+      <label for="ekode">Verdenskode eller invitasjonslenke (tom = ny verden)</label><input id="ekode" value="${esc(kode0)}" placeholder="ABC123">
       <div class="rad"><button data-e="inn">Gå inn i verden</button></div>
       ${kjent.length ? `<p>Tidligere verdener: ${kjent.map(k => `<button data-e="tilbake" data-v="${esc(k)}">${esc(k)}</button>`).join(' ')}</p>` : ''}</section>
       <p class="status" aria-live="polite">${esc(statusTekst)}</p>`;
@@ -470,7 +476,8 @@
 #nett li.sp span.borte{ color:#8a8a8a; } #nett li.sp span.inne{ color:#9fd0a0; } #nett .forslag{ margin:5px 0; color:var(--ink); } #nett .forslag button{ margin-left:6px; } #nett .liten{ font-size:12px; }
 #nett .handel{ margin-top:6px; padding:6px; border:1px solid var(--rule); } #nett .varer{ display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; margin:3px 0 6px; } #nett .varer label{ margin:0; }
 #nett .hl li{ border-top:1px solid var(--rule); padding:6px 0; } #nett .valg{ margin-bottom:8px; }
-html.iverden #sp0, html.iverden #sp4, html.iverden #nesteh{ opacity:.35; }`;
+html.iverden #sp0, html.iverden #sp4, html.iverden #nesteh{ opacity:.35; }
+html.iverden :is(#kommando,#kommer,#mkom,#mkommer) button[data-k="lagre"]{ display:none; }`;
   document.head.appendChild(css);
   const SB = document.createElement('div'); SB.id = 'nettstemme'; SB.setAttribute('role', 'status'); document.body.appendChild(SB);
   function visStemme() {
@@ -487,10 +494,11 @@ html.iverden #sp0, html.iverden #sp4, html.iverden #nesteh{ opacity:.35; }`;
     if (!S.på || (window.Spillere && Spillere.sett)) return; const m = kam.m; g.save(); g.font = '600 13px "Cormorant Garamond", serif'; g.textAlign = 'center';
     for (const [id, u] of S.utsnitt) { const I = info(id), farge = I.på ? I.farge : '#8a8a8a';
       if (u.leir) { const x = (u.leir.x - vx0) / m, y = (vy1 - u.leir.y) / m; g.fillStyle = 'rgba(11,13,16,.85)'; g.strokeStyle = farge; g.lineWidth = 2;
-        g.beginPath(); g.moveTo(x, y - 11); g.lineTo(x + 10, y + 7); g.lineTo(x - 10, y + 7); g.closePath(); g.fill(); g.stroke(); g.fillStyle = farge; g.fillText(I.selskap || I.navn, x, y + 22);
+        g.beginPath(); g.moveTo(x, y - 11); g.lineTo(x + 10, y + 7); g.lineTo(x - 10, y + 7); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#e8e2d4';
+        const t = (I.selskap || I.navn) + (I.på ? '' : ' (borte)'), ty = window.Etikett ? Etikett.tekst(g, t, x, y + 22, 1, Etikett.REGLER.prio.leir) : y + 22; g.fillText(t, x, ty);
         if (m < 3) for (const b of u.leir.bygg || []) { const bx = (b.x - vx0) / m, by = (vy1 - b.y) / m; g.fillRect(bx - 4 / Math.max(.3, m), by - 4 / Math.max(.3, m), 8 / Math.max(.3, m), 8 / Math.max(.3, m)); } }
       for (const s of u.lag || []) { const x = (s.x - vx0) / m, y = (vy1 - s.y) / m; g.fillStyle = farge; g.strokeStyle = '#0b0d10'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill(); g.stroke();
-        if (m < 12) { g.fillStyle = '#e8e2d4'; g.fillText(s.navn + ' (' + (I.selskap || I.navn) + ')', x, y - 10); } } }
+        if (m < 12) { g.fillStyle = '#e8e2d4'; const ty = window.Etikett ? Etikett.tekst(g, s.navn, x, y - 10, -1, Etikett.REGLER.prio.egne) : y - 10; if (ty != null) g.fillText(s.navn, x, ty); } } }
     g.restore();
   });
 
