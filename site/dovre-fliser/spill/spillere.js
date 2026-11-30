@@ -261,6 +261,8 @@
       // skytteren (spøkelseslaget) for skuddstreken
       const a = p ? [...p.lag.values()].find(q => String(q.nid) === String(m.fraLag != null ? m.fraLag : m.fra)) || null : null;
       if (a && typeof SKUDD !== 'undefined') SKUDD.push({ a, b: s, til: nå() + 1400 });
+      // skytteren «skyter på» laget til neste kamprunde: stridsreglene «bare svar» og meldingene om ildkamp ser det (kamprunden nullstiller det)
+      if (a) { a.skyterPå = a.skyterPå || new Set(); a.skyterPå.add(s); }
       const sk = Math.floor(nå() / 1000), sist = meldt.get(s); if (sist === undefined || sk - sist >= REGLER.meldSek) { meldt.set(s, sk); if (typeof logg === 'function') logg(`${s.navn} ble beskutt av ${hvem}.`); }
       if (typeof simulering === 'function' && simulering().treff) simulering().treff(s, treff, a);
       tegnPåNytt(); try { if (typeof valgt !== 'undefined' && valgt === s && typeof visPanel === 'function') visPanel(); } catch (e) { /* utenfor spillet */ }
