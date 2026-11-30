@@ -105,7 +105,8 @@
   }
   function rapport(s, t) {
     const I = lagInfo(s), ute = s.menn.filter(q => q.hp < 1).length;
-    const fiender = ENHETER.filter(e => e.side !== 'blå' && levende(e) && ser(s, e.x, e.y)).map(e => ({ id: ENHETER.indexOf(e), navn: e.navn, x: e.x, y: e.y, e }));
+    // (flerspiller) en annen spillers lag meldes bare i krig (Spillere.fiende); levende() er false for spøkelser
+    const fiender = ENHETER.filter(e => e.side !== 'blå' && (e.spøkelse ? !!window.Spillere && Spillere.fiende('blå', e) && levendeAlle(e) : levende(e)) && ser(s, e.x, e.y)).map(e => ({ id: ENHETER.indexOf(e), navn: e.navn, x: e.x, y: e.y, e }));
     // våpenhvile (spill/krig-visning.js, AI.hvile): lag fra en side dere har hvile med, meldes ikke som «Fiende sett» (de står likevel på kartet)
     const hvile = f => !!(window.AI && AI.hvile && AI.hvile('blå', f.e.side));
     const nå = { marsj: !!s.sti, ute, underIld: SKUDD.some(k => k.b === s), fiender: fiender.filter(f => !hvile(f)), sted: K.retning(spill().leir, s) + ' for leiren' };
