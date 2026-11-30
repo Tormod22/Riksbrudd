@@ -44,6 +44,16 @@ Unntatt: `riksbrudd-nett`, innstillingene (`LagringSide.INNSTILLINGER`: grafikk,
    gjentatt `handel-utfør` etter ny tilkobling ikke trekkes to ganger.
 6. Lagringsplassene (lagringsmenyen) gjelder ikke verdener: knappen «Lagre» i kommandolinja er skjult i en verden.
 
+## Tilpasset tjeneren til hjelper A (docs/natt/ut13-fs-tjener.md)
+- `diplomati.hendelse { av, med, vil, hva }` gir loggen (krig erklært / allianse foreslått / allianse / fred foreslått / fred / krigen tatt
+  tilbake / alliansen brutt / forslaget avslått / krig begynt); uten hendelse sammenlignes før og etter. Under varselet er forholdet
+  `fred` med `krigFra` – panelet viser «krig om N min», og den som erklærte, får «Ta tilbake krigserklæringen».
+- Nei på allianse = `diplomati {vil:'fred'}` (tjeneren: «forslaget avslått»). Nei på fred under krig finnes ikke hos tjeneren: forslaget
+  legges bort i panelet («krigen fortsetter»).
+- Tjeneren tar bare imot `hei` først på en forbindelse: når selskapet får navn og farge (etter startskjermen), kobles det til på nytt med
+  samme nøkkel. Mine tilbud kan trekkes tilbake (`handel-svar {ja:false}` fra avsenderen). Handelsstatus `tilbud/godtatt/avslått/trukket/ferdig`.
+- `skade` videre til `Spillere.brukSkade` som den er (`fra` = spiller-id, `fraLag` = lagets nid). `feil {om:'leir'}` står i loggen.
+
 ## Tall (Claudes forslag, `NettRegler.REGLER`)
 utsnitt 500 ms / 5000 ms uendret · klokke: bak 20 % per 0,1 s, regn fram over 3 spillminutter (600×, 3600× over 360 min), foran ×0,85 ·
 reserver: krigsvarsel 30 min, leiravstand 2000 m (A sine `Flerspiller.REGLER` brukes når de finnes) · skript-trykk teller 0,5 s etter et ekte trykk.
@@ -66,7 +76,6 @@ reserver: krigsvarsel 30 min, leiravstand 2000 m (A sine `Flerspiller.REGLER` br
 
 ## Ikke gjort / forbehold
 - Lagringsplassene i lagringsmenyen og `LagringStor` er ikke per verden (Lagre-knappen er skjult i en verden).
-- Avslag på allianse/fred sendes som `diplomati {vil: <nåværende forhold>}` (protokollen har ikke «nei») – tjeneren må lese det som nei.
 - Klokka går aldri bakover: er tjenerens klokke langt bak (ny verden-fil med samme kode), går spillet i ×0,85 til den tar igjen.
 - `lagringsside.js` sin lås (`lås(true)`) gjelder ikke nøklene i en verden (de begynner med `riksbrudd@`).
 - Spillerne har samme farge når flaggene har samme hovedfarge (standardflagget er blått).

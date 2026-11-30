@@ -158,6 +158,8 @@
     };
     ws.onerror = () => { /* onclose kommer etterpå */ };
   }
+  function nyForbindelse() { S.sendtSelskap = JSON.stringify(selskapNå()); const ws = S.ws; S.ws = null; S.tilkoblet = false;
+    if (ws) { ws.onclose = null; ws.onmessage = null; try { ws.close(); } catch (e) { /* ok */ } } koble(); }
   function koblFra() { S.ønsket = false; clearTimeout(S.igjen); const ws = S.ws; S.ws = null; S.tilkoblet = false; if (ws) try { ws.close(); } catch (e) { /* ok */ } }
 
   function motta(m) {
@@ -173,7 +175,7 @@
         if (v.diplomati) settDiplomati(v.diplomati, true);
         if (v.handel) settHandel(v.handel.liste || v.handel, true);
         if (v.utsnitt && typeof v.utsnitt === 'object') for (const [id, u] of Object.entries(v.utsnitt)) if (id !== S.id) taUtsnitt(id, u);
-        sikkerLogg(`Du er i verden ${S.kode}. ${andre().length ? 'Med deg: ' + andre().map(p => p.navn).join(', ') + '.' : 'Ingen andre er her ennå.'}`);
+        if (!S.meldtInne && (S.meldtInne = true)) sikkerLogg(`Du er i verden ${S.kode}. ${andre().length ? 'Med deg: ' + andre().map(p => p.navn).join(', ') + '.' : 'Ingen andre er her ennå.'}`);
         S.sistSendt = 0; break;
       }
       case 'spillere': settSpillere(m.spillere || m.liste || (Array.isArray(m.data) ? m.data : []), false); break;
@@ -258,7 +260,8 @@
     if (t === S.sistTekst && nå - S.sistSendt < REGLER.utsnittStille) return;
     S.sistTekst = t; S.sistSendt = nå; send(Object.assign({ t: 'utsnitt' }, u)); S.sendte = (S.sendte || 0) + 1;
     // har selskapet fått navn og farge (startskjermen er ferdig), får tjeneren det med et nytt «hei»
-    const sel = JSON.stringify(selskapNå()); if (sel !== S.sendtSelskap) hei();
+    // (tjeneren tar bare imot «hei» først på en forbindelse: vi kobler til på nytt med samme nøkkel)
+    const sel = JSON.stringify(selskapNå()); if (sel !== S.sendtSelskap) nyForbindelse();
   }
   // ---------- diplomatiet ----------
   const VIL = { allianse: 'allianse', fred: 'fred', krig: 'krig' };
