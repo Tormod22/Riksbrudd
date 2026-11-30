@@ -63,4 +63,57 @@ sjekk(F.brukLeirNå(pl, 'g1', 4, 0, 1e9) && !F.brukLeirNå(pl, 'g1', 5, 1000, 20
 sjekk(F.leirTekst({ type: 'bygg' }, { bygg: 'Brakke', ny: true }) === 'bygger en brakke' && F.leirTekst({ type: 'folk', oppgave: 'vakt' }, { person: 'Kari Nilsen', oppgave: '«vakt»' }) === 'setter Kari Nilsen på «vakt»'
   && F.leirTekst({ type: 'riv' }, { bygg: 'Brakke' }) === 'river brakke' && F.leirTekst({ type: 'ukjent' }) === null, 'leirTekst');
 sjekk(F.BARE_HOS_VERTEN.includes('troppOpprett') && !F.BARE_HOS_VERTEN.includes('bygg'), 'tropper kjøres bare hos verten');
+// ===== F1 (30. nov): eget selskap i en felles verden – REGLER, diplomati, avstemning, handel, utsnitt, leir =====
+const RG = F.REGLER;
+sjekk(RG.krigsvarselMin === 30 && RG.leirAvstand === 2000 && RG.farter.join() === '1,10,60' && RG.stemmeFristS === 60 && RG.maksSpillere === 5, 'REGLER');
+sjekk(F.parNøkkel('b', 'a') === 'a|b' && F.parNøkkel('a', 'b') === 'a|b', 'parNøkkel sorterer');
+let D = { par: {} };
+sjekk(F.forhold(D, 'a', 'b', 0) === 'fred', 'fred når de møtes');
+// krig: én side bestemmer, gjelder etter 30 spillminutter
+let D2 = F.nyDiplomati(D, 'a', 'b', 'krig', 100);
+sjekk(!D2.feil && D2.par['a|b'].krigFra === 130 && D.par['a|b'] === undefined, 'krig erklært med varsel (gammel tilstand urørt)');
+sjekk(F.forhold(D2, 'a', 'b', 129.9) === 'fred' && F.forhold(D2, 'b', 'a', 130) === 'krig' && F.krigVarsel(D2, 'a', 'b', 110) === 130, 'krigen gjelder først etter varselet');
+sjekk(F.nyDiplomati(D2, 'b', 'a', 'krig', 110).feil && F.nyDiplomati(D2, 'b', 'a', 'allianse', 110).feil, 'ikke krig to ganger, ikke allianse under krig');
+sjekk(F.forhold(F.nyDiplomati(D2, 'a', 'b', 'fred', 110), 'a', 'b', 200) === 'fred', 'den som erklærte krig, kan ta den tilbake før den begynner');
+const D3 = JSON.parse(JSON.stringify(D2)); sjekk(F.startKriger(D3, 131).join() === 'a|b' && D3.par['a|b'].forhold === 'krig' && D3.par['a|b'].krigFra === undefined && F.forhold(D3, 'a', 'b') === 'krig', 'startKriger');
+// fred etter krig krever begge
+let D4 = F.nyDiplomati(D3, 'a', 'b', 'fred', 140);
+sjekk(F.forhold(D4, 'a', 'b', 140) === 'krig' && D4.par['a|b'].forslag.av === 'a', 'fred etter krig: først et forslag');
+sjekk(F.nyDiplomati(D4, 'a', 'b', 'fred', 141).feil, 'samme forslag to ganger gir feil');
+D4 = F.nyDiplomati(D4, 'b', 'a', 'fred', 142);
+sjekk(F.forhold(D4, 'a', 'b', 142) === 'fred' && !D4.par['a|b'].forslag, 'fred når begge vil');
+// allianse krever begge, og kan brytes av én
+let D5 = F.nyDiplomati(D, 'a', 'c', 'allianse', 5);
+sjekk(F.forhold(D5, 'a', 'c', 5) === 'fred' && D5.par['a|c'].forslag.vil === 'allianse', 'allianse: først forslag');
+D5 = F.nyDiplomati(D5, 'c', 'a', 'allianse', 6);
+sjekk(F.forhold(D5, 'c', 'a', 6) === 'allianse', 'allianse når begge vil');
+sjekk(F.forhold(F.nyDiplomati(D5, 'c', 'a', 'fred', 7), 'a', 'c', 7) === 'fred', 'én side kan bryte alliansen');
+const D6 = F.nyDiplomati(D5, 'a', 'c', 'krig', 8);
+sjekk(F.forhold(D6, 'a', 'c', 8) === 'fred' && F.forhold(D6, 'a', 'c', 38) === 'krig', 'krigserklæring bryter alliansen straks, krig etter varselet');
+sjekk(F.nyDiplomati(D, 'a', 'a', 'krig', 0).feil && F.nyDiplomati(D, 'a', 'b', 'venner', 0).feil && F.nyDiplomati(D, 'a', 'b', 'fred', 0).feil, 'ugyldige diplomati-ønsker');
+// avstemning om fart
+const fs1 = { tempo: 10, av: 'a', ja: ['a'], frist: 1000 };
+sjekk(F.tellStemmer(fs1, ['a', 'b'], 500) === 'venter' && F.tellStemmer({ ...fs1, ja: ['a', 'b'] }, ['a', 'b'], 500) === 'ja', 'alle påloggede må si ja');
+sjekk(F.tellStemmer(fs1, ['a'], 500) === 'ja' && F.tellStemmer(fs1, ['a', 'b'], 1001) === 'nei' && F.tellStemmer({ ...fs1, nei: ['b'] }, ['a', 'b'], 0) === 'nei' && F.tellStemmer(null, ['a']) === 'nei', 'frist og nei');
+sjekk(F.gyldigTempo(60) && !F.gyldigTempo(600) && !F.gyldigTempo('x'), 'bare 1, 10 og 60');
+// handel
+const h1 = F.sjekkHandel({ til: 'b', gir: { penger: 1000.4, varer: { diesel: 200 } }, ber: { varer: { '<b>stål</b>': 2 } }, tekst: 'Til brua' });
+sjekk(h1.ok && h1.tilbud.gir.penger === 1000 && h1.tilbud.gir.varer.diesel === 200 && h1.tilbud.ber.penger === 0 && h1.tilbud.ber.varer['bstål/b'] === 2, 'sjekkHandel renser');
+sjekk(!F.sjekkHandel({ til: 'b', gir: {}, ber: {} }).ok && !F.sjekkHandel({ gir: { penger: 1 } }).ok && !F.sjekkHandel({ til: 'b', gir: { penger: -5 } }).ok
+  && !F.sjekkHandel({ til: 'b', gir: { varer: { stål: 0 } } }).ok && !F.sjekkHandel({ til: 'b', gir: { penger: 1e12 } }).ok, 'sjekkHandel avviser tomt, negativt og for stort');
+const mange = {}; for (let i = 0; i < 21; i++) mange['v' + i] = 1;
+sjekk(!F.sjekkHandel({ til: 'b', gir: { varer: mange } }).ok, 'høyst 20 varer');
+// utsnitt
+const us = { lag: [{ nid: 'l1', navn: '1. lag', x: 100.4, y: 200.6, mål: [300, 400], menn: 6, hp: 5.123, type: 'rifle', ekstra: 'tas bort' }], kjøretøy: [{ nid: 'k1', type: 'lastebil', x: 1, y: 2, mål: null }],
+  leir: { x: 196400, y: 6898900, bygg: [{ id: 'b1', type: 'brakke', x: 196410.04, y: 6898905, ret: 1.5, nivå: 2, hp: 0.9 }] } };
+const su = F.sjekkUtsnitt(us);
+sjekk(su.ok && su.u.lag[0].x === 100 && su.u.lag[0].y === 201 && su.u.lag[0].hp === 5.12 && su.u.lag[0].ekstra === undefined && su.u.lag[0].mål[1] === 400 && su.u.kjøretøy[0].mål === null && su.u.leir.bygg[0].x === 196410, 'sjekkUtsnitt renser og runder av');
+sjekk(F.sjekkUtsnitt({ lag: [], kjøretøy: [], leir: null }).ok && F.sjekkUtsnitt({}).ok, 'tomt utsnitt er lov');
+sjekk(!F.sjekkUtsnitt({ lag: [{ nid: 'l', x: 'a', y: 1 }] }).ok && !F.sjekkUtsnitt({ lag: [{ x: 1, y: 1 }] }).ok && !F.sjekkUtsnitt({ lag: [{ nid: 'l', x: 1, y: 1, mål: [1] }] }).ok && !F.sjekkUtsnitt(null).ok, 'sjekkUtsnitt avviser feil felt');
+const storU = { lag: [] }; for (let i = 0; i < 101; i++) storU.lag.push({ nid: 'l' + i, x: 1, y: 1 });
+sjekk(!F.sjekkUtsnitt(storU).ok, 'for mange lag');
+sjekk(/for stort/.test(F.sjekkUtsnitt({ lag: [], fyll: 'x'.repeat(70000) }).feil), 'for stort utsnitt');
+// leiren minst 2 km fra de andre
+sjekk(F.leirLovlig(0, 0, []) && F.leirLovlig(0, 0, [{ x: 2000, y: 0 }]) && !F.leirLovlig(0, 0, [{ x: 1999, y: 0 }]), 'leirLovlig 2 km');
+sjekk(!F.leirLovlig(0, 0, [{ leir: null }, { leir: { x: 1000, y: 1000 } }]) && F.leirLovlig(0, 0, [{ leir: null }]) && !F.leirLovlig(NaN, 0, []), 'leirLovlig med spillerlista');
 if (feil) { console.log(feil + ' feil'); process.exit(1); } console.log('ok');
