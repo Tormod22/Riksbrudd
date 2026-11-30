@@ -489,14 +489,18 @@ body.nettgjest :is(#kommando,#kommer,#mkom,#mkommer) button[data-k="lagre"]{ dis
   // invitasjonslenke i adressen: panelet åpnes med lenken fylt inn (spilleren skriver navnet og trykker «Bli med»)
   function fraAdressen() {
     const v = F.lesVertLenke(location.hash || '');
+    // (ut13-fs) vertslenken med «&eget=1» åpner valget «Eget selskap» med tjeneren fylt inn; uten den som før («Hjelp til i en annens leir»)
+    const eget = /[#&]eget=1/.test(location.hash || '') && window.NettSelskap;
+    if (v && eget) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ok */ }
+      N.valg = 'eget'; NettSelskap.settAdresse(v.adresse); åpen(true); status('Tjeneren på PC-en din er funnet. Skriv navnet ditt og trykk «Gå inn i verden».'); return; }
     if (v) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ok */ }
-      skriv({ adresse: v.adresse }); N.vertLenke = true; åpen(true);
+      N.valg = 'leir'; skriv({ adresse: v.adresse }); N.vertLenke = true; åpen(true);
       status('Tjeneren på PC-en din er funnet. Trykk «' + (les().kode ? 'Åpne verden ' + les().kode + ' igjen' : 'Åpne en ny verden') + '».'); return; }
     const l = F.lesLenke(location.hash || ''); if (!l) return;
     // (ut13-fs) en invitasjon til en verden med eget selskap (…&eget=1): valget «Eget selskap» med lenken fylt inn
     if (/[#&]eget=1/.test(location.hash || '') && window.NettSelskap) { N.valg = 'eget'; NettSelskap.innKode = location.href;
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ok */ } åpen(true); status('Skriv navnet ditt og trykk «Gå inn i verden».'); return; }
-    N.lenkeInn = location.href; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ok */ }
+    N.valg = 'leir'; N.lenkeInn = location.href; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ok */ }
     lukkStart(); åpen(true); status('Skriv navnet ditt og trykk «Bli med».');
   }
   // var denne nettleseren vert da siden ble lukket, åpnes verden igjen av seg selv (ikke i testene)

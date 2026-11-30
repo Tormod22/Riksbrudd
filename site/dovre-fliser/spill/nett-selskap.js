@@ -349,6 +349,7 @@
       skrivE({ aktiv: k }); status(`Verden ${k} – laster spillet ditt der …`); vis(); if (!S.test) setTimeout(() => location.reload(), 300); });
   }
   S.gåInn = gåInn;
+  S.settAdresse = a => { const r = F.rensAdresse ? F.rensAdresse(a) : a; if (r) skrivE({ adresse: r }); };
   function forlat() { koblFra(); skrivE({ aktiv: null }); sikkerLogg('Du går ut av verden. Laster ditt eget spill …'); if (!S.test) setTimeout(() => location.reload(), 300); }
   S.forlat = forlat;
 
