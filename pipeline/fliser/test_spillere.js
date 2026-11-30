@@ -48,6 +48,12 @@ ok(S.pakkUtsnitt(mange, [], null, null).lag.length === S.REGLER.maksLag, 'høyst
 ok(JSON.stringify(S.pakkUtsnitt(mange.slice(0, 12), [], { x: 1, y: 1 }, null)).length < 2500, 'kompakt: 12 lag under 2,5 KB');
 let n = 0; S.pakkUtsnitt([{ navn: 'a', x: 0, y: 0, menn: [] }], [], null, null, () => 'ny' + (++n)); ok(n === 1, 'nid() kalles for å gi laget en nid');
 
+// tjenerens sjekk (spill/flerspiller.js, fra A) godtar eget utsnitt – når den finnes i denne kopien
+{ let FS = null; try { FS = require(path.join(__dirname, '../../site/dovre-fliser/spill/flerspiller.js')); } catch (e) { FS = null; }
+  if (FS && FS.sjekkUtsnitt) { ok(FS.sjekkUtsnitt(u).ok && FS.sjekkUtsnitt(S.pakkUtsnitt(mange, [], { x: 1, y: 1 }, null)).ok, 'Flerspiller.sjekkUtsnitt godtar utsnittet'); }
+  else console.log('(Flerspiller.sjekkUtsnitt finnes ikke i denne kopien – hoppet over)'); }
+ok(S.pakkUtsnitt([{ navn: 'uten', x: 1, y: 1, menn: [] }, { navn: 'NaN', x: NaN, y: 1, nid: 'l9', menn: [] }], [{ type: 'lastebil', x: 1, y: 1 }], null, null).lag.length === 0, 'ting uten nid eller sted hoppes over');
+
 // --- gliding ---
 const g = S.nyttMål(0, 0, 100, 0, 1000);
 ok(S.glid(g, 1000)[0] === 0 && Math.abs(S.glid(g, 1000 + S.REGLER.glidMs / 2)[0] - 50) < 1e-9 && S.glid(g, 1000 + S.REGLER.glidMs)[2] === true, 'glir fra 0 til 100 på glidMs');
