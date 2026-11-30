@@ -72,6 +72,9 @@ reserver: krigsvarsel 30 min, leiravstand 2000 m (A sine `Flerspiller.REGLER` br
   skript-trykk ignoreres, 600× av, like klokker, allianse, handel (1 mill. kr mot 5 rasjoner – begge kasser og maten stemmer), krig med
   nedtelling og «gjelder nå», skade fram (reserve), melding, B borte → A alene i 60× → B tilbake med samme id og regnes fram, like
   klokker, ut av verden = eget spill. Invitasjonslenken med `eget=1` på telefon. Alt grønt, ingen sidefeil.
+  **Etter at claude/nattfiks (tjeneren til A) er flettet inn, kjørt med `TJENER=a` mot `tjener/riksbrudd-tjener.js`: alle 40 sjekker
+  grønne** (krigen gjelder etter 30 spillminutter – testen stemmer seg opp til 60× for å vente). Kjør:
+  `TJENER=a BILDE=1 node <scratchpad>/natt/ut13-fs-nett/e2e.js` (port 8985 for siden, 8986 for tjeneren).
 - Vakt `pipeline/fliser/vakter/ut13-fs-nett.js` på PC og mobil (0,4–0,8 s); med vilje ødelagt lagringsplass ble funnet.
 
 ## Ikke gjort / forbehold
