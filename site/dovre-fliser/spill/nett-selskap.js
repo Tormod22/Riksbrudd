@@ -460,7 +460,7 @@
   // ---------- avstemningen øverst på skjermen ----------
   const css = document.createElement('style');
   css.textContent = `#nettstemme{ position:fixed; z-index:45; left:50%; transform:translateX(-50%); top:calc(var(--topp, 56px) + 8px); width:min(380px, calc(100vw - 32px)); box-sizing:border-box;
-  background:var(--panel); border:1px solid var(--hover); color:var(--ink); padding:8px 12px; font-size:14px; display:none; border-radius:4px; box-shadow:0 4px 18px rgba(0,0,0,.5); }
+  background:#16120c; border:1px solid var(--hover); color:var(--ink); padding:8px 12px; font-size:14px; display:none; border-radius:4px; box-shadow:0 4px 18px rgba(0,0,0,.5); }
 #nettstemme.på{ display:block; } #nettstemme .rad{ display:flex; gap:8px; margin-top:6px; } #nettstemme button{ flex:1; background:var(--panel); border:1px solid var(--rule); color:var(--ink); padding:7px 10px; font:inherit; font-weight:600; cursor:pointer; min-height:36px; }
 #nettstemme button.ja{ border-color:var(--hover); color:var(--hover); } #nettstemme .tid{ float:right; color:var(--ink-dim); font-family:'JetBrains Mono', monospace; }
 #nett .spl, #nett .hl{ list-style:none; padding:0; margin:0; } #nett li.sp{ border-top:1px solid var(--rule); padding:7px 0; } #nett li.sp .navn{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
