@@ -200,7 +200,8 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
     // fiender skader byggene: 8 % per spilltime per fiendtlig lag innen 120 m. Også byggeplassene (bygg under bygging eller i kø) kan
     // skades (brukeren 12. nov); blir en byggeplass ødelagt, kommer materialene som ikke var brukt, tilbake på lageret (Leir.skad).
     HERJER.clear();
-    for (const e of ENHETER) { if (e.side === 'blå' || !levende(e)) continue;
+    // (flerspiller) en annen spillers lag (e.spøkelse) skader ikke leiren her – bare eieren regner dem
+    for (const e of ENHETER) { if (e.side === 'blå' || e.spøkelse || !levende(e)) continue;
       const deler = { n: 0, mat: {} };
       for (const b of L.bygg.slice()) { if (Math.hypot(e.x - b.x, e.y - b.y) > 120) continue;
         HERJER.add(e);

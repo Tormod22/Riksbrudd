@@ -26,6 +26,9 @@
  *   flyttet()        noe har flyttet seg (skitten = true)                    (valgfri)
  *   etterKamp()      etter hver kamprunde (panelet, skitten)                 (valgfri)
  *   spiller          spillerens side (standard 'blå')
+ *   fiende(a, b)     -> true når a og b er fiender (valgfri; ellers ulike sider) – Spillere.fiende i siden (flerspiller, spill/spillere.js)
+ *   påSkade(a, b, treff)  et lag som bare er et spøkelse (b.spøkelse, en annen spiller) ble truffet: eieren tar skaden (valgfri)
+ * Spøkelser (b.spøkelse) skyter ikke og tar ingen skade her: bare eieren regner dem.
  */
 (function (rot) {
   'use strict';
@@ -49,8 +52,8 @@
       const rng = m.rng, kroker = m.kroker, alle = m.lag();
       for (const a of alle) {
         a.skyterPå = a.skyterPå || new Set(); const nå = new Set();
-        if (!T.slattUt(a.menn)) for (const b of alle) {
-          if (a.side === b.side || !m.levende(b)) continue;
+        if (!T.slattUt(a.menn) && !a.spøkelse) for (const b of alle) {
+          if ((m.fiende ? !m.fiende(a, b) : a.side === b.side) || !m.levende(b)) continue;
           // våpenhvile (spill/krig-visning.js, AI.hvile): ingen ild, og ingen krok kalles – Forsyning.skyt brukte ellers ammunisjon uten skudd
           if (m.hvile && m.hvile(a.side, b.side)) continue;
           // HERJER (spill/leir-visning.js): fiender som står inne i leiren og ødelegger bygg. De høres og ses av alle innen 300 m, selv om
@@ -71,16 +74,24 @@
           skudd(a, b); nå.add(b);
           if (!a.skyterPå.has(b)) { if (a.side === SP) logg(a.navn + ' skyter mot ' + (m.synlig(b) ? b.navn : 'fienden') + ' (' + Math.round(d) + ' m).'); else if (m.synlig(a)) logg(a.navn + ' åpner ild mot ' + b.navn + '.'); }
           if (!treff) continue;
-          for (const [mann, hva] of T.fordelTreff(b.menn, treff, rng)) if (b.side === SP) { if (m.treffMelding) m.treffMelding(mann, b, hva); else logg(mann.navn + ' (' + b.navn + ') er ' + hva + '.'); }
-          if (b.side !== SP && m.synlig(b)) logg(b.navn + ': ' + treff + ' treff.');
-          if (b.menn[b.leder].hp < 1) { const ny = b.menn.findIndex(mann => mann.hp >= 1); if (ny >= 0) { b.leder = ny; if (b.side === SP) logg(b.menn[ny].navn + ' tar over som lagfører i ' + b.navn + '.'); } }
-          if (T.slattUt(b.menn) && !b.slattUtMeldt) { b.slattUtMeldt = true;
-            logg(b.navn + ' er slått ut av kamp (' + T.uteAvKamp(b.menn) + ' av 12 falt eller såret).');
-            if (b.side !== SP) { const ang = Math.atan2(b.y - a.y, b.x - a.x); m.ordre(b, b.x + Math.cos(ang) * 3000, b.y + Math.sin(ang) * 3000, true); } }
+          // en annen spillers lag (flerspiller): treffet sendes til eieren, som tar skaden på sitt eget lag
+          if (b.spøkelse) { if (m.påSkade) m.påSkade(a, b, treff); continue; }
+          treffPå(b, treff, a);
         }
         a.skyterPå = nå;   // meldes på nytt bare når kampen tar seg opp igjen
       }
       etterKamp();
+    }
+
+    // treff på lag b (fra a, eller null): mennene får treffene, ny lagfører, slått ut. Brukes også av Spillere.brukSkade (en annen spiller skjøt).
+    function treffPå(b, treff, a) {
+      const rng = m.rng;
+      for (const [mann, hva] of T.fordelTreff(b.menn, treff, rng)) if (b.side === SP) { if (m.treffMelding) m.treffMelding(mann, b, hva); else logg(mann.navn + ' (' + b.navn + ') er ' + hva + '.'); }
+      if (b.side !== SP && m.synlig(b)) logg(b.navn + ': ' + treff + ' treff.');
+      if (b.menn[b.leder].hp < 1) { const ny = b.menn.findIndex(mann => mann.hp >= 1); if (ny >= 0) { b.leder = ny; if (b.side === SP) logg(b.menn[ny].navn + ' tar over som lagfører i ' + b.navn + '.'); } }
+      if (T.slattUt(b.menn) && !b.slattUtMeldt) { b.slattUtMeldt = true;
+        logg(b.navn + ' er slått ut av kamp (' + T.uteAvKamp(b.menn) + ' av 12 falt eller såret).');
+        if (b.side !== SP && a) { const ang = Math.atan2(b.y - a.y, b.x - a.x); m.ordre(b, b.x + Math.cos(ang) * 3000, b.y + Math.sin(ang) * 3000, true); } }
     }
 
     // Fiendens patrulje: stopper og tar kampen når den ser et av spillerens lag innen 900 m, patruljerer igjen etter 30 rolige minutter.
@@ -120,7 +131,7 @@
       marsj(dt);
     }
 
-    return { steg, kamprunde, patrulje, marsj, tilstand: S };
+    return { steg, kamprunde, patrulje, marsj, treff: treffPå, tilstand: S };
   }
 
   const api = { lag, patruljeMål };

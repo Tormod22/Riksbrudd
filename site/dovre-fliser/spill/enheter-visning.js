@@ -73,7 +73,9 @@
     // stridsvognene skyter i kamprundene (som lagene, hvert KAMPRUNDE_MIN spillminutt)
     if (Math.floor((tid + dt) / Terreng.KAMPRUNDE_MIN) !== Math.floor(tid / Terreng.KAMPRUNDE_MIN)) { for (const k of av('stridsvogn')) kanon(k); motKjøretøy(); }
   });
-  function treffPå(b, treff, hva) {
+  function treffPå(b, treff, hva, fra) {
+    // flerspiller: en annen spillers lag (spill/spillere.js) tar ingen skade her – treffet sendes til eieren
+    if (b.spøkelse) { if (window.Spillere) Spillere.treffSpøkelse(fra || { side: 'blå' }, b, treff); return; }
     for (const [m, h] of Terreng.fordelTreff(b.menn, treff, rng)) if (b.side === 'blå') { if (window.treffLogg) treffLogg(m, b, h, hva); else logg(`${m.navn} (${b.navn}) er ${h}${hva ? ' ' + hva : ''}.`); }
     if (b.menn[b.leder].hp < 1) { const ny = b.menn.findIndex(m => m.hp >= 1); if (ny >= 0) b.leder = ny; }
     if (Terreng.slattUt(b.menn) && !b.slattUtMeldt) { b.slattUtMeldt = true; logg(b.navn + ' er slått ut av kamp (' + Terreng.uteAvKamp(b.menn) + ' av 12 falt eller såret).');
@@ -96,7 +98,7 @@
         if (treff && iSt) for (const i of E.rivStillinger(ST, best.x, best.y, 25, 1 - Math.pow(1 - RS.stillingSjanse, treff), rng)) { ST.splice(i, 1); logg(`${k.navn} har skutt i stykker stillingen til ${best.navn}.`); } } }
     if (k.skyterPå !== best) logg(`${k.navn} skyter mot ${best.navn} (${Math.round(bd)} m).`); k.skyterPå = best;
     SKUDD.push({ a: k, b: best, til: performance.now() + 1400 });
-    if (treff) { if (synlig(best)) logg(`${best.navn}: ${treff} treff fra ${k.navn}.`); treffPå(best, treff); }
+    if (treff) { if (synlig(best)) logg(`${best.navn}: ${treff} treff fra ${k.navn}.`); treffPå(best, treff, undefined, k); }
   }
   // Et fiendelag du vet om innen rekkevidden, men som vogna ikke ser: si fra én gang per lag (RS.minnes spillminutter), så spilleren
   // skjønner hvorfor den ikke skyter og kan kjøre nærmere eller sende et lag dit.
@@ -110,7 +112,7 @@
   // Lag som ikke skjøt mot et annet lag sist runde, skyter mot kjøretøy fra en annen side som de ser innen 600 m.
   function motKjøretøy() {
     for (const a of ENHETER) {
-      if (!levende(a) || Terreng.slattUt(a.menn) || (a.skyterPå && a.skyterPå.size)) continue;
+      if (a.spøkelse || !levende(a) || Terreng.slattUt(a.menn) || (a.skyterPå && a.skyterPå.size)) continue;
       // (18. nov, del 3) et kjøretøy som skyter på laget, røper seg: laget svarer selv om det ikke ser det (stridsvogna skyter på alt du vet
       // om – også det vaktene og kameraene melder –, så et lag i skogen ble skutt i stykker uten å kunne svare)
       let best = null, bd = 600; for (const k of KJORETOY) { if (k.side === a.side) continue; const d = Math.hypot(k.x - a.x, k.y - a.y); if (d < bd && (ser(a, k.x, k.y) || k.skyterPå === a)) { bd = d; best = k; } }
@@ -138,7 +140,9 @@
     const egne = treffet.filter(([b, t]) => b.side === 'blå' && t), fi = treffet.filter(([b, t]) => b.side !== 'blå' && t);
     logg(`Salven fra ${s.fra} slo ned ${Math.round(Math.hypot(s.x - s.mål[0], s.y - s.mål[1]))} m fra målet` + (fi.length ? ` – ${fi.map(([b, t]) => `${b.navn}: ${t} treff`).join(', ')}.` : treffet.length ? ' – ingen treff.' : ' – ingen enheter i nærheten.'));
     if (egne.length) logg('Egne tap i salven: ' + egne.map(([b, t]) => `${b.navn} ${t}`).join(', ') + '!');
-    for (const [b, t] of treffet) if (t) treffPå(b, t, 'av artilleri');
+    for (const [b, t] of treffet) if (t) treffPå(b, t, 'av artilleri', s.kj || null);
+    // flerspiller: bygg i leiren til en spiller du er i krig med, får treff hos eieren (spill/spillere.js)
+    if (window.Spillere && (!s.kj || s.kj.side === 'blå')) Spillere.nedslag(s.x, s.y, 6, s.kj || null);
     // ROLLER (18. nov): salven river stillinger nær nedslaget
     { const ST = window.STILLINGER || []; for (const i of E.rivStillinger(ST, s.x, s.y, R.roller.rakettartilleri.stillingRadius, 1, rng)) { ST.splice(i, 1); logg('Salven rev en stilling.'); } }
     for (const [k, t] of E.nedslagKj(s, KJORETOY.slice(), rng)) if (t) { logg(`${k.navn} ble truffet av salven.`); skadKj(k, t, true, 'artilleri'); }
@@ -185,7 +189,7 @@
   function ild(k, X, Y) {
     const obs = observert(X, Y), r = E.avfyr(k, [X, Y], obs, rng);
     if (r.feil) { logg(`${k.navn}: ${r.feil}`); return null; }
-    SALVER.push(r.salve); logg(`${k.navn} skyter en salve mot målet ${kmTekst(Math.hypot(X - k.x, Y - k.y))} unna (${obs ? 'observert' : 'ingen ser målet – stor spredning'}). Nedslag om ${R.artilleri.flytid} s.`);
+    r.salve.kj = k; SALVER.push(r.salve); logg(`${k.navn} skyter en salve mot målet ${kmTekst(Math.hypot(X - k.x, Y - k.y))} unna (${obs ? 'observert' : 'ingen ser målet – stor spredning'}). Nedslag om ${R.artilleri.flytid} s.`);
     skitten = true; return r.salve;
   }
   window.S6 = { sendDrone, ild, observert, treffPå, skadKj, kanon, motKjøretøy, vognSer, naboSer, kanonF, vognSikt, meldtMål };   // for sjekk.js

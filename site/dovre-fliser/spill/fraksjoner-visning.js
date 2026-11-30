@@ -127,7 +127,10 @@
   // har råd til (spill/rival-visning.js – uten den, eller i testene, er taket som før)
   AI.styrere = []; AI.rådTak = null;
   const iPakt = (a, b, x, y) => !!(window.Firma && AI.pakter.length && Firma.iPakt(AI.pakter, a, b, x, y, tid));
-  const hvile = (a, b) => (a === 'blå' && (AI.fred[b] || 0) > tid) || (b === 'blå' && (AI.fred[a] || 0) > tid) || iPakt(a, b);
+  // flerspiller: de andre spillernes lag (side 'sp:x', spill/spillere.js) – Ravnsund og Mosevakt bryr seg ikke om dem, og mot deg gjelder
+  // forholdet (ingen ild uten krig). Alle som spør AI.hvile (kamprunden, AI-ens fiendelister, kjøretøyene), slipper da spøkelsene.
+  const spSide = x => typeof x === 'string' && x.slice(0, 3) === 'sp:';
+  const hvile = (a, b) => (spSide(a) || spSide(b) ? !(window.Spillere && Spillere.fiende(a, b)) : false) || (a === 'blå' && (AI.fred[b] || 0) > tid) || (b === 'blå' && (AI.fred[a] || 0) > tid) || iPakt(a, b);
   AI.hvile = hvile;
   AI.hvileVed = (a, b, x, y) => hvile(a, b) || iPakt(a, b, x, y);
   // et lag s og en fiende e: fred når én av dem står i området

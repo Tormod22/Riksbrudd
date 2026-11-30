@@ -128,7 +128,7 @@ function skjulMelding(type) {
 <script src="/dovre-fliser/lib/pmtiles-4.3.0.js"></script>
 <script src="/dovre-fliser/kartflis.js?v=cf2e3c62b9"></script>
 <script src="/dovre-fliser/terreng.js?v=0c83ac7342"></script>
-<script src="/dovre-fliser/spill/simulering.js?v=441e87d66b"></script>
+<script src="/dovre-fliser/spill/simulering.js?v=dc4a0c87ec"></script>
 <script src="/dovre-fliser/spill/riksgrense.js?v=7a24da0c27"></script>
 <script src="/dovre-fliser/spill/snodekke.js?v=46324f484e"></script>
 <script src="/dovre-fliser/spill/kart2d.js?v=e512e8b4e6"></script>
@@ -1015,6 +1015,8 @@ function simulering() {
     lag: () => ENHETER, Terreng, kroker: KROKER, rng: KRNG, TIME, hentTid: () => tid, settTid: t => { tid = t; },
     logg, ordre, ser, synlig, levende, patruljelag: () => PATRULJELAG, patruljeMål, patruljeAntall: PATRULJE.length,
     hvile: (a, b) => !!(window.AI && AI.hvile && AI.hvile(a, b)), herjer: () => window.HERJER || null,
+    // flerspiller (spill/spillere.js): fiende etter forholdet til de andre spillerne, og treff på dem sendes til eieren
+    fiende: (a, b) => (window.Spillere ? Spillere.fiende(a, b) : a.side !== b.side), påSkade: (a, b, treff) => { if (window.Spillere) Spillere.treffSpøkelse(a, b, treff); },
     treffMelding: (m, b, hva) => { if (window.treffLogg) treffLogg(m, b, hva); else logg(m.navn + ' (' + b.navn + ') er ' + hva + '.'); },
     skudd: (a, b) => SKUDD.push({ a, b, til: performance.now() + 1400 }),
     framme: s => { if (valgt === s) visPanel(); }, flyttet: () => { skitten = true; },
@@ -1035,7 +1037,8 @@ const FORMPLASS = (s, n) => (window.Formasjon ? Formasjon.plass(s.formasjon, n, 
 function ser(s, X, Y) { const v = s.sikt; if (!v) return false; const i = Math.floor((X - v.x0) / v.r), j = Math.floor((v.y0 - Y) / v.r);
   return i >= 0 && j >= 0 && i < v.mw && j < v.mh && v.m[j * v.mw + i] === 1; }
 // KROKER.innsyn (K3): om det et eget lag ser, når fram til deg nå (radiokontakt og hvor du er)
-function synlig(e) { return e.side === 'blå' || ENHETER.some(s => s.side === 'blå' && levende(s) && ser(s, e.x, e.y) && KROKER.innsyn.every(f => f(s))) || KROKER.ser.some(f => f(e)); }
+// flerspiller: allierte spillere (e.spøkelse, spill/spillere.js) ses gjennom tåka
+function synlig(e) { return e.side === 'blå' || (e.spøkelse === true && !!window.Spillere && Spillere.sesAlltid(e)) || ENHETER.some(s => s.side === 'blå' && levende(s) && ser(s, e.x, e.y) && KROKER.innsyn.every(f => f(s))) || KROKER.ser.some(f => f(e)); }
 function kamprunde() { simulering().kamprunde(); }   // reglene i spill/simulering.js
 
 // MARSJ_MAKS: lengste marsj i én ordre (luftlinje). (15. nov, brukeren på iPhone: 3D ble stående på 50 % – kortet viste 5521 vegfliser
@@ -1043,6 +1046,8 @@ function kamprunde() { simulering().kamprunde(); }   // reglene i spill/simuleri
 // ba om kart for hele strekket, og alt annet ventet bak i køen.)
 const MARSJ_MAKS = 30000;
 async function ordre(s, X, Y, stille) {
+  // flerspiller: en annen spillers lag (spill/spillere.js) styres bare av eieren
+  if (s && s.spøkelse) return;
   // flerspiller: en gjest sender ordren til verten i stedet (spill/flerspiller-visning.js)
   if (window.NETT && NETT.fangOrdre && NETT.fangOrdre(s, X, Y, stille)) return;
   // et mindre spillkart (/rogaland, spill/omraade.js): ingen marsj ut av området
@@ -1142,7 +1147,8 @@ function tegnSiktLys(tg, sider, vx0, vy1, m) {
   tg.globalAlpha = 1;
 }
 // Fargene per side (fraksjonene i spill/fraksjoner.js; reserve: blå/rød).
-const sidefarge = (side, k) => ((window.Fraksjoner && Fraksjoner.FRAKSJONER[side]) || (side === 'blå' ? { farge: '#3b5878', lys: '#5b7ea8', sti: 'rgba(130,170,220,.9)' } : { farge: '#8f3c2f', lys: '#b5503d', sti: 'rgba(225,125,95,.9)' }))[k];
+// flerspiller: de andre spillerne (side 'sp:x') har sin egen farge (spill/spillere.js)
+const sidefarge = (side, k) => (typeof side === 'string' && side.slice(0, 3) === 'sp:' && window.Spillere ? Spillere.farge(side, k) : ((window.Fraksjoner && Fraksjoner.FRAKSJONER[side]) || (side === 'blå' ? { farge: '#3b5878', lys: '#5b7ea8', sti: 'rgba(130,170,220,.9)' } : { farge: '#8f3c2f', lys: '#b5503d', sti: 'rgba(225,125,95,.9)' }))[k]);
 function tegnLag(g, proj, mPer) {
   const nå = performance.now();
   for (let i = SKUDD.length - 1; i >= 0; i--) { const k = SKUDD[i]; if (k.til < nå) { SKUDD.splice(i, 1); continue; }
@@ -1300,7 +1306,7 @@ function visPanel() {
     b.textContent = q.navn; const sp = document.createElement('span'); sp.textContent = (i === s.leder ? 'lagfører' + (q.rolle === 'lagfører' ? '' : ' · ' + q.rolle) : q.rolle) + (q.hp <= 0 ? ' · falt' : q.hp < 1 ? ' · såret' : s.karakter ? '' : ' · lojalitet ' + Math.round(q.loy * 100) + ' %');
     if (q.hp <= 0) b.style.opacity = '.45';
     b.appendChild(sp); if (s.side === 'blå') b.onclick = () => KOMMANDO({ type: 'lagfører', lag: KOMMANDO.nid(s), mann: i }); M.appendChild(b); });
-  document.getElementById('hint').textContent = s.side !== 'blå' ? (s.ai && window.Fraksjoner ? Fraksjoner.FRAKSJONER[s.side].navn + ' – motstander, styrt av AI-en.' : 'Fiendtlig patrulje.') : Terreng.slattUt(s.menn) ? 'Laget er slått ut og skyter ikke lenger. Trekk det tilbake.' :
+  document.getElementById('hint').textContent = s.spøkelse && window.Spillere ? Spillere.panelTekst(s) + ' Bare eieren styrer laget.' : s.side !== 'blå' ? (s.ai && window.Fraksjoner ? Fraksjoner.FRAKSJONER[s.side].navn + ' – motstander, styrt av AI-en.' : 'Fiendtlig patrulje.') : Terreng.slattUt(s.menn) ? 'Laget er slått ut og skyter ikke lenger. Trekk det tilbake.' :
     modus === 'marsj' ? 'Trykk hvor som helst på kartet. Ruten følger veger og terreng.' : 'Trykk på en soldat for å velge ny lagfører. Gult felt er hva laget ser.';
   P.classList.add('på');
 }
@@ -3700,7 +3706,7 @@ function trengerTegning3d(nå) {
   const tLøkke = R3 && R3.måler ? performance.now() : 0;
   if (nå) { let r = Math.min(.25, (nå - sist) / 1000) * tempo / 60; sist = nå; while (r > 1e-12 && tempo > 0) { const d = Math.min(.1, r); sim(d); r -= d; } }   // sanntid ved 1×, små steg hver ramme (jevn bevegelse)
   // høyst tre nye siktberegninger per ramme (resten tas i neste ramme), så mange lag som flytter seg samtidig ikke gir hakk
-  let nySikt = 0; for (const s of ENHETER) if (nySikt < 3 && !s.siktJobb && (!s.siktVed || s.siktSkitten || Math.hypot(s.x - s.siktVed[0], s.y - s.siktVed[1]) > 150)) { oppdaterSikt(s); nySikt++; }
+  let nySikt = 0; for (const s of ENHETER) if (nySikt < 3 && !s.spøkelse && !s.siktJobb && (!s.siktVed || s.siktSkitten || Math.hypot(s.x - s.siktVed[0], s.y - s.siktVed[1]) > 150)) { oppdaterSikt(s); nySikt++; }
   // (R17, funn 22) neste bilde bestilles alltid, også når tegningen kaster en feil – før stoppet hele løkka, og kartet ble svart
   try { if (på3d) { if (trengerTegning3d(nå)) tegn3d(); } else tegn(); }
   finally { if (tLøkke && R3) R3.løkkeTid = performance.now() - tLøkke; requestAnimationFrame(loop); }
@@ -3719,12 +3725,12 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/forsyning-visning.js?v=b3bfb7006e"></script>
 <script src="/dovre-fliser/spill/odeleggelse.js?v=f9e275fc03"></script>
 <script src="/dovre-fliser/spill/enheter.js?v=72c34de410"></script>
-<script src="/dovre-fliser/spill/enheter-visning.js?v=eaec5857a2"></script>
+<script src="/dovre-fliser/spill/enheter-visning.js?v=7f338b21e3"></script>
 <script src="/dovre-fliser/spill/odeleggelse-visning.js?v=2fe505429d"></script>
 <script src="/dovre-fliser/spill/garnison.js?v=a014c17656"></script>
 <script src="/dovre-fliser/spill/garnison-visning.js?v=dab3011f80"></script>
 <script src="/dovre-fliser/spill/fraksjoner.js?v=0b89233904"></script>
-<script src="/dovre-fliser/spill/fraksjoner-visning.js?v=14d413d587"></script>
+<script src="/dovre-fliser/spill/fraksjoner-visning.js?v=5ea089ed6c"></script>
 <script src="/dovre-fliser/spill/rival.js?v=ff19603cb7"></script>
 <script src="/dovre-fliser/spill/rival-visning.js?v=3fa486d544"></script>
 <script src="/dovre-fliser/spill/spion.js?v=f3a4f40276"></script>
@@ -3785,7 +3791,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/helling.js?v=14983ad6c3"></script>
 <script src="/dovre-fliser/spill/helling-visning.js?v=55533490bc"></script>
 <script src="/dovre-fliser/spill/kontrollrom.js?v=e3181ca8ce"></script>
-<script src="/dovre-fliser/spill/leir-visning.js?v=68769b8cf3"></script>
+<script src="/dovre-fliser/spill/leir-visning.js?v=bec696e2fc"></script>
 <script src="/dovre-fliser/spill/varelager.js?v=9debd674ad"></script>
 <script src="/dovre-fliser/spill/varelager-visning.js?v=9f7cf1e313"></script>
 <script src="/dovre-fliser/spill/ting.js?v=0850527911"></script>
@@ -3823,7 +3829,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/leir2d.js?v=4bafcd6a54"></script>
 <script src="/dovre-fliser/spill/kontrollrom-visning.js?v=4f239377f4"></script>
 <script src="/dovre-fliser/spill/kamera-visning.js?v=e82bbd3b67"></script>
-<script src="/dovre-fliser/spill/lagring.js?v=22bdb0c438"></script>
+<script src="/dovre-fliser/spill/lagring.js?v=f2dc89f7f1"></script>
 <script src="/dovre-fliser/spill/lagringsmeny.js?v=e010ca2200"></script>
 <script src="/dovre-fliser/spill/fps.js?v=b6aed9d1fc"></script>
 <script src="/dovre-fliser/spill/ytelse.js?v=2cfdccf169"></script>
@@ -3948,7 +3954,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/kameravakt-visning.js?v=d2ab71ec89"></script>
 <script src="/dovre-fliser/spill/eventyr.js?v=b9ddcc2dc2"></script>
 <script src="/dovre-fliser/spill/eventyr-visning.js?v=220c130a82"></script>
-<script src="/dovre-fliser/spill/kommando.js?v=104bcaf14d"></script>
+<script src="/dovre-fliser/spill/kommando.js?v=7d4d847042"></script>
 <script src="/dovre-fliser/spill/kommandoer.js?v=acc03520d0"></script>
 <script src="/dovre-fliser/spill/kommando-visning.js?v=868d91c35f"></script>
 <script src="/dovre-fliser/spill/flerspiller.js?v=b46e5747f7"></script>
@@ -3985,7 +3991,8 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/effekter3d.js?v=b7b5af2447"></script>
 <script src="/dovre-fliser/spill/fjernby3d.js?v=d87222a569"></script>
 <script src="/dovre-fliser/spill/knapper.js?v=4bcf8660bd"></script>
-<script src="/dovre-fliser/spill/merker.js?v=4fa8dcce21"></script>
+<script src="/dovre-fliser/spill/merker.js?v=82604a3ed8"></script>
+<script src="/dovre-fliser/spill/spillere.js?v=c77e59f05e"></script>
 <script src="/dovre-fliser/spill/kartlapper.js?v=80a560d892"></script>
 <script src="/dovre-fliser/spill/kartlys.js?v=3bdf1af297"></script>
 <script src="/dovre-fliser/spill/tegninger.js?v=ac492cfb0d"></script>
