@@ -92,6 +92,7 @@ const PÅ_OMRÅDE = /^\/rogaland\/?$/.test(location.pathname) ? 'rogaland' : nul
 <script src="/dovre-fliser/spill/takt.js?v=02159a5a8d"></script>
 <script src="/dovre-fliser/spill/lagringsside.js?v=27e2febe2a"></script>
 <script src="/dovre-fliser/spill/omgjoringer.js?v=e5dcf01b8e"></script>
+<script src="/dovre-fliser/spill/nett-lager.js?v=0"></script>
 <script src="/dovre-fliser/spill/trygtegn.js?v=ee76ed9008"></script>
 <script>
 // Meldingsboksen midt på skjermen: tekst, lukkeknapp og eventuelt en knapp som gjør noe (12. nov: boksen ble stående for alltid).
@@ -3665,7 +3666,9 @@ document.getElementById('meny').onclick = function () { const på = lk.classList
 // fartsknappen, og i pause var ingen valgt): pauseknappen en gang til går videre i farten du hadde, knappen viser ▶ i pause,
 // og farten du hadde står igjen som knapp (klassen «sist») så den også kan trykkes.
 let fartFør = 'sp1';
-[['sp0', 0], ['sp1', 1], ['sp2', 10], ['sp3', 60], ['sp4', 600]].forEach(([id, v]) => { document.getElementById(id).onclick = () => {
+[['sp0', 0], ['sp1', 1], ['sp2', 10], ['sp3', 60], ['sp4', 600]].forEach(([id, v]) => { document.getElementById(id).onclick = e => {
+  // flerspiller med eget selskap (spill/nett-selskap.js): farten er felles, et trykk blir et forslag de andre stemmer over
+  if (window.NettSelskap && NettSelskap.fangFart(id, v, e)) return;
   if (id === 'sp0' && tempo === 0) { document.getElementById(fartFør).click(); return; }
   if (id !== 'sp0') fartFør = id; tempo = v;
   for (const b of document.querySelectorAll('[id^=sp]')) { b.classList.toggle('på', b.id === id); b.classList.toggle('sist', tempo === 0 && b.id === fartFør); }
@@ -3953,6 +3956,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/kommando-visning.js?v=868d91c35f"></script>
 <script src="/dovre-fliser/spill/flerspiller.js?v=b46e5747f7"></script>
 <script src="/dovre-fliser/spill/flerspiller-visning.js?v=c7e7d6a100"></script>
+<script src="/dovre-fliser/spill/nett-selskap.js?v=0"></script>
 <script src="/dovre-fliser/spill/selskap.js?v=ac908f3aef"></script>
 <script src="/dovre-fliser/spill/selskap-visning.js?v=f19f9210e3"></script>
 <script src="/dovre-fliser/spill/vare.js?v=06144dc53c"></script>
