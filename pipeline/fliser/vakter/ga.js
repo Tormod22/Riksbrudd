@@ -45,7 +45,9 @@ module.exports = {
       if (window.Byggeplass) { const B = Byggeplass, a = B.stadium(.01), b = B.stadium(.5); krev(a.stikker && !b.stikker && b.reisverk === 1 && b.tak > 0 && b.stillas, 'Byggeplass.stadium: trinnene stemmer ikke');
         krev(B.leirting(3, .4, null).filter(t => t.type === 'telt').length === 3, 'Byggeplass.leirting: ikke tre telt i en ny leir'); } else d.feil.push('Byggeplass (spill/byggeplass3d.js) mangler');
       // 5. i 3D: valget, reisen, døra, Esc og kortene
-      for (let q = 0; q < 50 && typeof på3d !== 'undefined' && på3d && R3 && R3.bygger; q++) await vent(200);
+      // (3. des) ventetiden var 10 s: med programvare-grafikk var kartet sjelden ferdig, og 3D-delen ble da hoppet over i de fleste
+      // kontrollene siden 28. nov (teksten «gå: uten 3D» med ok). Nå ventes det opptil 90 s, så 3D-delen faktisk prøves.
+      for (let q = 0; q < 450 && typeof på3d !== 'undefined' && på3d && R3 && R3.bygger; q++) await vent(200);
       const i3d = typeof på3d !== 'undefined' && på3d && R3 && R3.ut && !R3.bygger; d.i3d = !!i3d;
       if (!i3d || !kar) return d;
       // (kritikerløkka r2: vakta feilet av og til på telefon – {"går":true,"inne":false}, så «Esc lukket ikke valget» og reisen «venter») Med
@@ -115,11 +117,21 @@ module.exports = {
           for (let q = 0; q < 120 && Gange.dørHjelp(); q++) Gange.kamera(R, .06);
           // (telefon, 25. nov: et nytt utsnitt kunne bli bygget mens du gikk – da forsvinner prøvehuset med det gamle utsnittet og valget
           // «gaavalg» står åpent. Da prøves siste del én gang til: ved døra og inn.)
-          let omIgjen = false;
-          if (!R.fot && R.ut !== U) { omIgjen = true; const gv = document.getElementById('gaavalg'); if (gv) gv.classList.remove('på'); Gange.stopp(); Gange.vedDøra(h2);
-            await venteGå();
-            for (let q = 0; q < 120 && Gange.dørHjelp(); q++) Gange.kamera(R, .06); }
-          const k3 = Gange.kropp(); d.gåInn = { går: !!R.fot, inne: !!(k3 && Interior3d.inne(k3.x, k3.y) === P2) }; if (!d.gåInn.går) d.gåInn.hvorfor = { kanInn, venter: Gange.venter(), kort: Gange.kortVenter && Gange.kortVenter(), åpent: Gange.noeÅpent && Gange.noeÅpent(), tempo, bygger: !!R.bygger, nyttUt: R.ut !== U, modal: [...document.querySelectorAll('.modal.på,.kort.på,[role=dialog].på')].map(e => e.id || e.className).slice(0, 4) }; krev(d.gåInn.går && d.gåInn.inne, '«Gå inn i huset» førte deg ikke inn: ' + JSON.stringify(d.gåInn));
+          // (3. des) det gjaldt også når du GIKK i det nye utsnittet ({"går":true,"inne":false} – mobil, også når kontrollen gikk alene): prøvehuset
+          // lå i det gamle utsnittets hindringer og var borte, og kartet som ble ferdig midt i de neste prøvene, veltet «Esc» og reisen.
+          // Nå: er du ikke inne, ventes det til kartet er ferdig bygget; er utsnittet nytt, settes prøvehuset opp på nytt i det (28 m sør
+          // for der du står), og siste del – ved døra og inn – prøves én gang til.
+          let omIgjen = false, Pmål = P2; const inneI = Q => { const q = Gange.kropp(); return !!(q && Interior3d.inne(q.x, q.y) === Q); };
+          if (!inneI(P2)) { for (let q = 0; q < 900 && (R.bygger || Gange.venter()); q++) await vent(100);
+            if (R.ut !== U || !R.fot) { omIgjen = true; const gv = document.getElementById('gaavalg'); if (gv) gv.classList.remove('på'); Gange.stopp(); let h3 = h2;
+              if (R.ut !== U) { const Un = R.ut, x2 = Math.round(R.bane.x) - 5, y2 = Math.round(R.bane.y) - 28, P3 = [[x2, y2], [x2 + 10, y2], [x2 + 10, y2 + 8], [x2, y2 + 8]]; P3.bygg = { i: 4247, t: 0, h: 6, kl: 'hus' };
+                P3.dør = { x: x2 + 5, y: y2 + 8, ux: 1, uy: 0, w: 1, hh: 2.1, z0: (hoyde3d(Un.cx + x2 + 5, Un.cy + y2 + 4, Un) - Un.h0) * R.EX }; hus = { o: { P: P3 }, nøkler: [] }; Pmål = P3;
+                for (let a = Math.floor(x2 / 20); a <= Math.floor((x2 + 10) / 20); a++) for (let q = Math.floor(y2 / 20); q <= Math.floor((y2 + 8) / 20); q++) { const n = a + ',' + q; if (!R.hindre.has(n)) R.hindre.set(n, []); R.hindre.get(n).push(hus.o); hus.nøkler.push(n); }
+                h3 = { i: 4247, P: P3.map(([x, y]) => [Un.cx + x, Un.cy + y]), mx: Un.cx + x2 + 5, my: Un.cy + y2 + 4 }; }
+              Gange.vedDøra(h3);
+              await venteGå();
+              for (let q = 0; q < 120 && Gange.dørHjelp(); q++) Gange.kamera(R, .06); } }
+          const k3 = Gange.kropp(); d.gåInn = { går: !!R.fot, inne: inneI(Pmål), nyttUtsnitt: R.ut !== U }; if (!d.gåInn.går || !d.gåInn.inne) d.gåInn.hvorfor = { kanInn, omIgjen, innVenter: !!(Gange.innVenter && Gange.innVenter()), reiser: !!(Gange.reiser && Gange.reiser()), dørHjelp: !!Gange.dørHjelp(), pos: k3 ? [Math.round(k3.x), Math.round(k3.y)] : null, hus: Pmål[0], venter: Gange.venter(), kort: Gange.kortVenter && Gange.kortVenter(), åpent: Gange.noeÅpent && Gange.noeÅpent(), tempo, bygger: !!R.bygger, nyttUt: R.ut !== U, modal: [...document.querySelectorAll('.modal.på,.kort.på,[role=dialog].på')].map(e => e.id || e.className).slice(0, 4) }; krev(d.gåInn.går && d.gåInn.inne, '«Gå inn i huset» førte deg ikke inn: ' + JSON.stringify(d.gåInn));
           d.gåInn.del = kanInn && !omIgjen ? 'hele' : 'ved døra'; }
           for (const n of hus.nøkler) { const A = R.hindre.get(n), q = A ? A.indexOf(hus.o) : -1; if (q >= 0) A.splice(q, 1); } hus = null; Interior3d.oppdater(true); }
         // RUNDE 8: byggeplassen i 3D har grunnmur på bakken og reiser seg (ikke en flat plate), og den nye leiren har ting rundt flaggstanga
