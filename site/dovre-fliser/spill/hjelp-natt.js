@@ -1762,6 +1762,46 @@ window.HJELP_TILLEGG = [
 "Lag og strid"
 ],
 [
+"Kjøretøy i krig mellom spillere",
+"Er du i krig med en annen spiller, skyter lagene dine også på kjøretøyene deres når de ser dem (innen 600 m). I kartet står «×3» ved en kolonne med tre kjøretøy, og en stolpe viser helsa på det fremste. Skaden regnes hos den som skyter og tas hos eieren. Kjøretøyene til en spiller som er borte, kan ikke skades.",
+"Lag og strid"
+],
+[
+"Krigsvarselet øverst",
+"Når noen har erklært krig, står det øverst hvor lenge det er til krigen gjelder («Krig med Kari AS om 12 min»), og «I krig med Kari AS» mens den varer. Trykk på linja for å åpne diplomatiet.",
+"Lag og strid"
+],
+[
+"Når en annen spiller skyter på deg",
+"Du får én samlet melding om hva som blir beskutt («Du blir beskutt av Kari AS: 1. lag (3 treff) og Brakke (82 % helse).») og et rødt merke i kartet der det skjer. Slår ilden din ut et av lagene deres, står det i loggen.",
+"Lag og strid"
+],
+[
+"Flagg og leirer til andre spillere",
+"De andres leirer viser selskapets flagg: ved leirmerket i kartet og på en flaggstang i 3D. Skadde bygg har farget kant og helsestolpe, ødelagte står igjen som ruiner en stund. Trykk på leiren, et bygg, et kjøretøy eller et lag for å se selskapet, forholdet mellom dere og om spilleren er pålogget – knappen «Diplomati» åpner «Spill sammen».",
+"Lag og strid"
+],
+[
+"Felles tettsteder",
+"I en felles verden er tettstedene felles. Tar du et tettsted, ser alle at det er ditt: det får selskapets farge i kartet, og panelet sier «tilhører» og navnet på selskapet. Et tettsted en annen spiller eier, kan du bare ta når dere er i krig og eieren er pålogget – og ikke mens eieren har lag der. Ellers står laget ditt uten å ta det, og loggen sier hvorfor. Tar en annen spiller tettstedet ditt, mister du det også hos deg.",
+"Lag og strid"
+],
+[
+"Stillingen",
+"Under «Spill sammen» står en liten tabell med alle selskapene i verden: verdi (kassa og byggene), folk, lag, tettsteder og rykte. Tallene oppdateres hvert halve minutt. Spillere som er borte, står med de siste tallene sine.",
+"Kom i gang"
+],
+[
+"Hva har skjedd",
+"«Spill sammen» har lista «Hva har skjedd» med verdens tid: krig, allianse, fred, handel, tettsteder som skifter eier og nye spillere. Når du kommer tilbake til verden, står det du gikk glipp av øverst som «Siden sist». Trykk «Lest» når du har sett det.",
+"Kom i gang"
+],
+[
+"Private meldinger og merker",
+"Over meldingsfeltet i «Spill sammen» velger du «Til alle» eller «Bare» og navnet på én spiller. En privat melding ser bare den ene, og hos mottakeren står det PRIVAT foran. Har du en alliert som er pålogget, kan du også trykke «Velg sted i kartet» og så trykke på et sted: de allierte ser merket i kartet i 10 spillminutter.",
+"Kom i gang"
+],
+[
 "Byene på laget",
 "Tettstedene kan vinnes med avtaler i stedet for med våpen. Åpne Selskap → Byer og trykk «Åpne» ved en by: der står byrådets leder og holdning, og tre målere – TILLIT (har dere holdt det dere lovet?), FRYKT (hvor hardhendte dere er) og BEHOV (hva byen mangler: trygghet, strøm, mat, ved). Trinnene er kunde (dere har levert en kontrakt for byen) → beskyttelse (tillit 40) → handel (tillit 55, etter fem døgn med beskyttelse) → medlem (tillit 70, frykt under 50, etter sju døgn med handel). Tilliten stiger når dere leverer kontrakter for byen, når dere vokter den med et lag (opp til 50), og hvert døgn dere holder avtalen.",
 "Lag og strid"

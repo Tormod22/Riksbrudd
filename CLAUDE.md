@@ -1723,3 +1723,17 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   egen leir regnes fram til den felles klokka). Tester: test_tjener_v2.js, test_flerspiller.js, test_spillere.js, test_nett_lager.js,
   test_nett_selskap.js; vakter ut13-fs-*. Ende til ende med ekte kamp mellom to nettlesere: scratchpad fs-samlet/e2e.js (TJENER=a).
   IKKE GJORT (F2): felles Ravnsund/Mosevakt, angrep på leirer når eieren er borte, kontrakter mellom spillere, andres kjøretøy som mål, flagg.
+  FLERSPILLER F2a – MER Å GJØRE SAMMEN (3. des, brukeren: «jobb med å forbedre enda mer»; plan-flerspiller.md kap. 9.5; alt Claudes forslag).
+  Tjeneren (protokoll v2, `velkommen.f2 = 1`; uten f2 skjuler nettleseren alt det nye) holder nå også: FELLES TETTSTEDER (`tettsteder: { id: spiller }`,
+  reglene Flerspiller.kanTaTettsted/taTettsted: ledig = ditt; en annens bare i krig og når eieren er pålogget; hos de andre eier 'sp:<id>' i TETTSTEDER,
+  garnison.js steg() har en valgfri sperre, NettSelskap.tettSperre), STILLINGEN (verdi, folk, lag, tettsteder, rykte – tabell i «Spill sammen»),
+  VERDENSLOGGEN (100 siste hendelser, «Siden sist» ved pålogging), PRIVATE MELDINGER og MERKE TIL ALLIERTE (10 spillminutter, bare 2D).
+  spill/spillere.js: de andres KJØRETØY er mål i krig (Spillere.kjMål/treffKj via motKjøretøy i enheter-visning.js, skade `mål: { kj: nid }`, eieren
+  tar den med skadKjoretoy; antall/hp i utsnittet), FLAGG ved de andres leir (2D og flaggstang i 3D), KRIGSLINJA øverst (#krigslinje, leser
+  NettSelskap.varsler()), én samlet melding og merke i kartet når du blir beskutt, trykk på de andres ting gir panel med «Diplomati», skadde bygg/ruiner
+  i andres leir (2D), de andres kjøretøy som vanlige modeller i 3D. Mens eget spill regnes fram (NettSelskap.fram) er ingen spillere fiender.
+  Like farger skilles hos deg (NettRegler.skillFarger: din farge og Ravnsund/Mosevakt er opptatt, reservefarger etter id).
+  VERTEN: tjener/start-tjener.bat henter selv Node.js 24.23.0 (nodejs.org, SHA-256 sjekkes) og cloudflared (siste fra GitHub) til tjenermappa
+  første gang, etter å ha spurt – IKKE PRØVD PÅ WINDOWS. Tester: test_tjener_v2.js (91), test_flerspiller.js, test_spillere.js, test_nett_selskap.js;
+  vakter ut14-fs-verden, ut14-fs-strid; ende til ende: scratchpad natt/fs2-verden/fs2.js og natt/fs2-strid/e2e.js.
+  IKKE GJORT: felles Ravnsund/Mosevakt, angrep på leirer når eieren er borte, kontrakter mellom spillere, stridsvogn/droner mot andres kjøretøy.

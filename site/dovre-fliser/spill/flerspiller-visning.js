@@ -396,7 +396,7 @@
   // ---------- panelet «Spill sammen» ----------
   const css = document.createElement('style');
   css.textContent = `#nett{ position:fixed; z-index:40; box-sizing:border-box; right:12px; top:calc(var(--topp, 56px) + 8px); width:min(380px, calc(100vw - 24px)); max-height:calc(100vh - 120px); overflow:auto;
-  background:var(--panel); border:1px solid var(--rule); color:var(--ink); padding:10px 12px 12px; display:none; font-size:14px; line-height:1.35; }
+  background:#16120c; border:1px solid var(--rule); color:var(--ink); padding:10px 12px 12px; display:none; font-size:14px; line-height:1.35; }
 #nett.på{ display:block; } #nett h3{ margin:0 0 6px; font-size:12.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-dim); font-weight:600; }
 #nett .topp{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; } #nett .topp b{ font-size:18px; }
 #nett section{ margin:0 0 12px; } #nett p{ margin:0 0 6px; color:var(--ink-dim); } #nett label{ display:block; font-size:12px; color:var(--ink-dim); margin:4px 0 2px; }

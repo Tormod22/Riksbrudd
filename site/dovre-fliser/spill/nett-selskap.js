@@ -151,8 +151,24 @@
     const v = tall(kr), a = Math.abs(v), f = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
     return a >= 1e9 ? f(v / 1e9) + ' mrd.' : a >= 1e6 ? f(v / 1e6) + ' mill.' : Math.round(v).toLocaleString('nb-NO');
   }
+  // Like farger: har to selskaper (nesten) samme farge, eller ligger fargen for nær din egen eller Ravnsund/Mosevakt, får den andre en
+  // reservefarge hos deg. Rekkefølgen er etter id, så valget står fast. Claudes forslag: avstand 70 (av 441) og disse reservefargene.
+  const RESERVEFARGER = ['#c9a24a', '#8a6fb8', '#3f9aa6', '#c77fa8', '#d07a3a', '#9aa84a', '#d9d2c0'], FARGEAVSTAND = 70;
+  function rgb(f) { let m = /^#([0-9a-f]{6})/i.exec(String(f || '')); if (m) { const v = parseInt(m[1], 16); return [v >> 16, (v >> 8) & 255, v & 255]; }
+    m = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(String(f || '')); return m ? [parseInt(m[1] + m[1], 16), parseInt(m[2] + m[2], 16), parseInt(m[3] + m[3], 16)] : null; }
+  function fargeAvstand(a, b) { const x = rgb(a), y = rgb(b); return x && y ? Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) : Infinity; }
+  function skillFarger(spillere, egenId, egenFarge, opptatt) {
+    const brukt = (opptatt || []).filter(rgb); if (rgb(egenFarge)) brukt.push(egenFarge);
+    const nær = f => brukt.some(b => fargeAvstand(f, b) < FARGEAVSTAND), ut = {};
+    for (const p of [...(spillere || [])].filter(p => p && p.id != null && p.id !== egenId).sort((a, b) => (String(a.id) < String(b.id) ? -1 : 1))) {
+      let f = rgb(p.farge) ? p.farge : null;
+      if (!f || nær(f)) f = RESERVEFARGER.find(r => !nær(r)) || f || RESERVEFARGER[0];
+      ut[p.id] = f; brukt.push(f);
+    }
+    return ut;
+  }
   const api = { REGLER, parNøkkel, klokkeNå, juster, forhold, krigOm, rensDel, tomDel, handelDeler, kanGi, delTekst, kroner, fristSek, nærmesteLeir, lagUtsnitt,
-    erSp, varsler, tettPlan, stillingTall, kortKr };
+    erSp, varsler, tettPlan, stillingTall, kortKr, skillFarger, fargeAvstand };
   rot.NettRegler = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -272,6 +288,9 @@
   function taUtsnitt(id, u) { if (!u || typeof u !== 'object') return; const r = { lag: u.lag || [], kjøretøy: u.kjøretøy || u.kjoretoy || [], leir: u.leir || null }; S.utsnitt.set(id, r); oppdaterSpøkelse(id); skitten = true; }
   function settSpillere(liste, stille) {
     const før = new Map(S.spillere.map(p => [p.id, p])); S.spillere = liste.filter(p => p && p.id).map(p => Object.assign({}, p, { navn: rensNavn(p.navn) }));
+    // like farger skilles hos deg (din egen farge og Ravnsund/Mosevakt er opptatt)
+    try { const F = window.Fraksjoner && Fraksjoner.FRAKSJONER, opptatt = F ? [F.rød && F.rød.lys, F.grønn && F.grønn.lys] : [];
+      const kart = skillFarger(S.spillere, S.id, selskapNå().farge, opptatt); for (const p of S.spillere) if (kart[p.id]) p.farge = kart[p.id]; } catch (e) { /* som sendt */ }
     for (const p of S.spillere) { if (p.id === S.id) continue; const f = før.get(p.id);
       if (!stille && !f) sikkerLogg(`${p.navn}${p.selskap ? ' (' + p.selskap + ')' : ''} er med i verden.`);
       else if (!stille && f && f.på !== false && p.på === false) sikkerLogg(`${p.navn} logget av. Leiren og lagene hennes/hans er vernet mens de er borte.`);

@@ -75,4 +75,12 @@ sjekk(R.lagUtsnitt([], [], null, []).leir === null, 'uten leir');
   sjekk(R.stillingTall(null).verdi === 0 && R.stillingTall({}).lag === 0, 'stillingTall uten noe');
   sjekk(R.kortKr(41500000) === '41,5 mill.' && R.kortKr(1.2e9) === '1,2 mrd.' && R.kortKr(-3e6) === '-3 mill.' && /^350.000$/.test(R.kortKr(350000)), 'kortKr: ' + R.kortKr(41500000) + ' / ' + R.kortKr(350000));
 }
+// like farger skilles
+{ const k = R.skillFarger([{ id: 'a', farge: '#1d3557' }, { id: 'b', farge: '#1d3557' }, { id: 'c', farge: '#20385a' }, { id: 'd', farge: '#e0e000' }], 'a', '#1d3557', ['#b5503d', '#6f9a5f']);
+  sjekk(!k.a && k.b !== '#1d3557' && k.c !== '#20385a' && k.b !== k.c && k.d === '#e0e000', 'skillFarger: like farger får hver sin reserve ' + JSON.stringify(k));
+  sjekk(R.fargeAvstand(k.b, '#1d3557') >= 70 && R.fargeAvstand(k.b, k.c) >= 70 && R.fargeAvstand(k.c, '#b5503d') >= 70, 'skillFarger: langt nok fra hverandre og fra Ravnsund');
+  const k2 = R.skillFarger([{ id: 'x', farge: '#b5503d' }, { id: 'y' }], 'meg', '#335577', ['#b5503d']);
+  sjekk(k2.x !== '#b5503d' && !!k2.y && k2.x !== k2.y, 'skillFarger: Ravnsunds farge og manglende farge ' + JSON.stringify(k2));
+  const k3 = R.skillFarger([{ id: 'b', farge: '#1d3557' }, { id: 'a', farge: '#aa2222' }], 'meg', '#ffffff', []);
+  sjekk(k3.a === '#aa2222' && k3.b === '#1d3557', 'skillFarger: ulike farger står urørt'); }
 console.log(feil ? feil + ' feil' : 'test_nett_selskap: alt i orden'); process.exit(feil ? 1 : 0);
