@@ -56,7 +56,8 @@ function etterlattAvVakt(f, n) { const feil = [], merk = [], lik = (a, b) => JSO
   if (n.d3 !== f.d3) merk.push(`3D er ${n.d3 ? 'på' : 'av'} (var ${f.d3 ? 'på' : 'av'})`);
   for (const [k, navn] of [['kjøretøy', 'kjøretøy'], ['folk', 'folk i leiren'], ['bygg', 'bygg i leiren']]) if (n[k] !== f[k]) merk.push(`${navn}: ${f[k]} -> ${n[k]}`);
   if (n.kroker !== f.kroker) merk.push(`krokene: ${f.kroker} -> ${n.kroker}`);
-  if (n.fartsknapp !== f.fartsknapp && n.tempo === f.tempo) merk.push(`fartsknappen som lyser: ${f.fartsknapp} -> ${n.fartsknapp} (farten er ${n.tempo}×)`);
+  // (knappen som lyser – fartsknapp – kan være en annen enn farten etter en vakt som satte tempo rett; den leses, men meldes ikke:
+  // vaktene skal lese farten fra tempo, og SJEKK_TILSTAND=1 viser hvem som endret den)
   return { feil, merk }; }
 // rydder det som lar seg rydde (ett kall til, bare når noe er etterlatt): karakteren, kortene, farten, AI-en og prøveflaggene
 const ryddEtterVakt = (pg, f) => pg.evaluate(([f, KORT]) => { const gjort = [], $ = id => document.getElementById(id), prøv = fn => { try { fn(); } catch (e) { gjort.push('feil: ' + String(e && e.message).slice(0, 80)); } };

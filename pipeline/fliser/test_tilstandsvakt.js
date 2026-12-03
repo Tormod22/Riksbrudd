@@ -23,8 +23,8 @@ sjekk({ lagnavn: før().lagnavn.slice(0, 2).concat(['Kari (deg)']) }, /borte Pat
 sjekk({ blåMenn: 11 }, /2 av våre menn falt/, 'falne');
 sjekk({ går: true }, /«Gå» er på/, 'Gå står på');
 sjekk({ modus: [true, 'kontrollrom'] }, /kontrollrommet/, 'kontrollrommet');
-// bare til opplysning (ingen FEIL): 3D av/på, antall kjøretøy/folk/bygg, kroker, knappen som lyser
-{ const e = etterlattAvVakt(før(), { ...før(), d3: false, kjøretøy: 3, folk: 11, bygg: 13, kroker: 'sim:41,tegn:30', fartsknapp: 'sp0' }); krev(!e.feil.length && e.merk.length === 6 && /3D er av/.test(e.merk[0]), 'merknadene: ' + JSON.stringify(e)); }
+// bare til opplysning (ingen FEIL): 3D av/på, antall kjøretøy/folk/bygg og kroker; knappen som lyser meldes ikke
+{ const e = etterlattAvVakt(før(), { ...før(), d3: false, kjøretøy: 3, folk: 11, bygg: 13, kroker: 'sim:41,tegn:30', fartsknapp: 'sp0' }); krev(!e.feil.length && e.merk.length === 5 && /3D er av/.test(e.merk[0]), 'merknadene: ' + JSON.stringify(e)); }
 // flere på en gang, og en tilstand som ikke lot seg lese
 krev(etterlattAvVakt(før(), { ...før(), tempo: 60, kort: ['samfunnkort'], ai: true }).feil.length === 3, 'tre brudd på en gang');
 krev(etterlattAvVakt(før(), { feil: 'siden svarte ikke' }).feil.length === 1 && !etterlattAvVakt({ feil: 'x' }, før()).feil.length, 'ulest tilstand');
