@@ -30,6 +30,11 @@ krev(etterlattAvVakt(før(), { ...før(), tempo: 60, kort: ['samfunnkort'], ai: 
 krev(etterlattAvVakt(før(), { feil: 'siden svarte ikke' }).feil.length === 1 && !etterlattAvVakt({ feil: 'x' }, før()).feil.length, 'ulest tilstand');
 // et kort som sto oppe før vakta, er ikke vaktas feil
 krev(!etterlattAvVakt({ ...før(), kort: ['hendelse'] }, { ...før(), kort: ['hendelse'] }).feil.length, 'kort fra før regnes som nytt');
+// markedet: flyttet = merk og «marked» (kontrollen setter det tilbake), salgsandelen alene = brudd
+{ const m = JSON.stringify({ flis: 1 }), e = etterlattAvVakt({ ...før(), marked: m, salg: .5 }, { ...før(), marked: JSON.stringify({ flis: .95 }), salg: .5 });
+  krev(!e.feil.length && e.marked === true && /markedet flyttet prisene/.test(e.merk.join()), 'markedet flyttet: ' + JSON.stringify(e));
+  const u = etterlattAvVakt({ ...før(), marked: m, salg: .5 }, { ...før(), marked: m, salg: .5 }); krev(!u.feil.length && !u.merk.length && u.marked === false, 'markedet uendret: ' + JSON.stringify(u));
+  const s2 = etterlattAvVakt({ ...før(), marked: m, salg: .5 }, { ...før(), marked: m, salg: .33 }); krev(s2.feil.length === 1 && /salgsandelen er 0.33/.test(s2.feil[0]), 'salgsandelen: ' + JSON.stringify(s2)); }
 krev(KORT_MED_VALG.includes('hendelse') && KORT_MED_VALG.includes('morgenkort'), 'kortlista');
-console.log(feil ? `${feil} FEIL i test_tilstandsvakt` : 'ok  test_tilstandsvakt: 20 sjekker');
+console.log(feil ? `${feil} FEIL i test_tilstandsvakt` : 'ok  test_tilstandsvakt: 23 sjekker');
 process.exit(feil ? 1 : 0);

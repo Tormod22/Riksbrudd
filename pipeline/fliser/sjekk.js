@@ -3,7 +3,7 @@
 const { spawn } = require('child_process'), path = require('path');
 const { chromium } = require('playwright');
 // TILSTANDSVAKT (3. des, ut14): hva hver vakt etterlater seg i spillet – se pipeline/fliser/tilstandsvakt.js
-const { tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt } = require('./tilstandsvakt');
+const { tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked } = require('./tilstandsvakt');
 const srv = spawn('python3', [path.join(__dirname, 'server.py'), path.join(__dirname, '../../site')], { stdio: 'ignore' });
 const VISNINGER = [ // navn, sentrum (EPSG:25833), meter per punkt, forventet høyde (min, maks)
   ['Dombås 2 m', 193200, 6896300, 1.2, 600, 700],
@@ -713,6 +713,7 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
         if (process.env.SJEKK_TILSTAND) { const ulik = Object.keys(nå).filter(k => JSON.stringify(nå[k]) !== JSON.stringify(forrige[k]));
           console.log(`     ${navn} tilstand etter ${f}: ` + (ulik.length ? ulik.map(k => `${k}: ${JSON.stringify(forrige[k])} -> ${JSON.stringify(nå[k])}`).join(' | ').slice(0, 1500) : 'uendret')); }
         if (e.merk.length) console.log(`merk ${navn} ${r.navn} (${f}) etterlot: ${e.merk.join('; ')}`);
+        if (e.marked) { await ryddMarked(pg, forrige); nå = await tilstandEtterVakt(pg); if (nå.marked !== forrige.marked || nå.salg !== forrige.salg || JSON.stringify(nå.priser) !== JSON.stringify(forrige.priser)) { feil++; console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: markedet lot seg ikke sette tilbake (salg ${forrige.salg} -> ${nå.salg})`); } }
         if (e.feil.length) { feil++; const ryddet = await ryddEtterVakt(pg, forrige); nå = await tilstandEtterVakt(pg);
           console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: ${e.feil.join('; ')}${ryddet.length ? ' – ryddet av kontrollen: ' + ryddet.join(', ') : ''}`); }
         forrige = nå; } };
