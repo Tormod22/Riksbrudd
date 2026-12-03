@@ -415,7 +415,9 @@
       const L = rot.LeirSpill && LeirSpill.tilstand(); if (!L || !rot.Leir) return false;
       const b = (L.bygg || []).find(q => String(q.id) === String(m.mål.bygg)); if (!b) return false;
       const B = Leir.BYGG[b.type] || {}, r = Leir.skade(L, b.id, treff * REGLER.byggPerTreff); merk(b.x, b.y);
-      if (r === 'ødelagt') loggfør(`${B.navn || 'Et bygg'} er ødelagt av ${hvem}!`); else samle(avId, hvem, B.navn || 'Et bygg', treff, r || 0);
+      // (ødelagt meldes straks – da skal ikke den samlede meldingen etterpå si «Brakke (14 % helse)» om det samme bygget)
+      if (r === 'ødelagt') { const S = SAMLE.get(String(avId == null ? '?' : avId)); if (S) S.ting.delete(B.navn || 'Et bygg'); loggfør(`${B.navn || 'Et bygg'} er ødelagt av ${hvem}!`); }
+      else samle(avId, hvem, B.navn || 'Et bygg', treff, r || 0);
       if (r === 'ødelagt' && LeirSpill.oppdater3d) LeirSpill.oppdater3d();
       if (LeirSpill.lagre) LeirSpill.lagre(); tegnPåNytt(); return true;
     }

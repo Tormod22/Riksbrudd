@@ -23,6 +23,7 @@ module.exports = {
     const sendt = [], av = Spillere.påSkade(m => sendt.push(m));
     const NS = window.NettSelskap, varsler0 = NS ? NS.varsler : undefined, haddeVarsler = !!(NS && Object.prototype.hasOwnProperty.call(NS, 'varsler'));
     const nettÅpen = !!(document.getElementById('nett') && document.getElementById('nett').classList.contains('på'));
+    const LS = window.LeirSpill && LeirSpill.tilstand(), testBygg = { id: 987655, type: 'brakke', x: L0.x + 30, y: L0.y + 30, ret: 0, nivå: 1, hp: 1, igjen: 0 };
     const loggTekst = () => [...document.querySelectorAll('#logg div')].map(d => d.textContent);
     const fl = { mønster: 'loddrett', farger: ['#7a1f1c', '#f2ead6', '#1f1f22'], symbol: 'stjerne', symbolfarge: '#c9a227', bokstaver: 'NF', bokstavfarge: '#1f1f22' };
     const infoK = (på = true, forhold = 'krig') => ({ navn: 'Ola', selskap: 'Nordfjell AS', farge: '#c0503a', på, forhold, flagg: fl });
@@ -56,12 +57,20 @@ module.exports = {
       sjekk(k.antall === 3 && Math.abs(k.skade - .4) < 1e-9, 'spøkelseskjøretøyet tar ingen skade lokalt (eieren regner den)');
       spøk.x = sx;
       { const n0 = sendt.length; sjekk(Spillere.treffKj(a, k, 45) && sendt.slice(n0).length === 3 && sendt.slice(n0).every(m => m.treff <= 20 && m.mål.kj === K + '-k'), '45 treff på et kjøretøy blir tre meldinger på høyst 20'); }
+      // artilleri: en salve ved kjøretøyet gir treff på det (ganget opp), ikke på den alliertes
+      { const n0 = sendt.length; Spillere.nedslag(kx, ky, 6, a); const d = sendt.slice(n0);
+        sjekk(d.some(m => m.til === K && m.mål.kj === K + '-k') && d.filter(m => m.mål && m.mål.kj).reduce((n, m) => n + m.treff, 0) === 6 * R.artKjFaktor && !d.some(m => m.til === V), 'artillerinedslag ved kjøretøyet sender ' + 6 * R.artKjFaktor + ' treff på det'); }
       // 4) eieren ser et kjøretøy mindre: «et kjøretøy er ødelagt» – og borte: «er ødelagt»
       Spillere.sett(K, infoK(), snitt(2.1)); await vent(30);
       sjekk(loggTekst().some(t => /Nordfjell AS.*et kjøretøy er ødelagt, 2 igjen/.test(t)), 'loggen sier at et kjøretøy i kolonnen er ødelagt (etter egen ild)');
       sjekk(Spillere.spiller(K).kjøretøy[0].antall === 2, 'antallet følger utsnittet');
       // 5) brukSkade mot eget kjøretøy: bare fra en i krig; samlet melding og merker
       const eget = KJORETOY.find(q => (q.side || 'blå') === 'blå'), b = egne[egne.length - 1];
+      // et eget bygg skades og blir så ødelagt: «er ødelagt» straks, og bygget skal ikke stå i den samlede meldingen etterpå
+      if (LS) { LS.bygg.push(testBygg); Spillere.brukSkade({ fra: K, mål: { bygg: testBygg.id }, treff: 5, fraLag: K + '-1' });
+        sjekk(testBygg.hp < 1 && testBygg.hp > .8, 'brukSkade skader eget bygg (' + testBygg.hp + ')');
+        for (let i = 0; i < 4 && LS.bygg.includes(testBygg) && testBygg.hp > 0; i++) Spillere.brukSkade({ fra: K, mål: { bygg: testBygg.id }, treff: 20, fraLag: K + '-1' });
+        sjekk(loggTekst().some(t => /^Brakke er ødelagt av Nordfjell AS!/.test(t)), 'et ødelagt bygg meldes straks'); }
       if (eget) { const nid = Kommando.nid(eget, KJORETOY), før = { antall: eget.antall, skade: eget.skade || 0 };
         sjekk(!Spillere.brukSkade({ fra: V, mål: { kj: nid }, treff: 4, fraLag: 'x' }) && eget.antall === før.antall && (eget.skade || 0) === før.skade, 'skade på eget kjøretøy fra en alliert gjør ingenting');
         sjekk(Spillere.brukSkade({ fra: K, mål: { kj: nid }, treff: 4, fraLag: K + '-1' }) && ((eget.skade || 0) > før.skade || eget.antall < før.antall || !KJORETOY.includes(eget)), 'brukSkade({ mål: { kj } }) skader eget kjøretøy');
@@ -76,6 +85,7 @@ module.exports = {
       const meld = loggTekst().filter(t => /Du blir beskutt av Nordfjell AS/.test(t)); data.melding = meld[0] || null;
       // (står en lik melding der fra før, slår loggen dem sammen med «(×2)» – derfor «høyst én ny linje»)
       sjekk(meld.length >= 1 && meld.length <= før + 1 && (!eget || / og /.test(meld[0])), 'ÉN samlet melding «Du blir beskutt av Nordfjell AS: … og …» (fikk ' + (meld.length - før) + ' nye)');
+      if (LS) sjekk(meld.length && !/Brakke \(/.test(meld[0]), 'bygget som ble ødelagt, står ikke i den samlede meldingen (' + meld[0] + ')');
       // 6) flagget
       { const c = Spillere.flaggBilde(K); let ulike = 0; if (c) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, sett = new Set(); for (let i = 0; i < d.length; i += 4 * 37) sett.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); ulike = sett.size; }
         data.flaggfarger = ulike; sjekk(c && ulike >= 3, 'flagget til krigsspilleren er et bilde med flere farger');
@@ -122,6 +132,7 @@ module.exports = {
       if (NS) { if (haddeVarsler) NS.varsler = varsler0; else delete NS.varsler; }
       for (const [s, q] of kopi) { if (!ENHETER.includes(s)) continue; s.x = q.x; s.y = q.y; q.hp.forEach((v, i) => { if (s.menn[i]) s.menn[i].hp = v; }); s.leder = q.leder; s.ammo = q.ammo; s.skyterPå = q.sko; s.slattUtMeldt = q.ut; s.sti = q.sti; }
       KJORETOY.length = 0; for (const q of KJ0) KJORETOY.push(q); for (const [q, v] of kjKopi) { q.antall = v.antall; q.skade = v.skade; q.x = v.x; q.y = v.y; }
+      if (LS) { LS.bygg = LS.bygg.filter(q => q !== testBygg); try { if (LeirSpill.oppdater3d) LeirSpill.oppdater3d(); if (LeirSpill.lagre) LeirSpill.lagre(); } catch (e) { /* ok */ } }
       SKUDD.length = Math.min(SKUDD.length, SK0);
       kam.x = kam0.x; kam.y = kam0.y; kam.m = kam0.m; tempo = tempo0; tid = tid0; valgt = valgt0; skitten = true;
     }
