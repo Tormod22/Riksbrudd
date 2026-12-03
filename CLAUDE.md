@@ -1737,3 +1737,9 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   første gang, etter å ha spurt – IKKE PRØVD PÅ WINDOWS. Tester: test_tjener_v2.js (91), test_flerspiller.js, test_spillere.js, test_nett_selskap.js;
   vakter ut14-fs-verden, ut14-fs-strid; ende til ende: scratchpad natt/fs2-verden/fs2.js og natt/fs2-strid/e2e.js.
   IKKE GJORT: felles Ravnsund/Mosevakt, angrep på leirer når eieren er borte, kontrakter mellom spillere, stridsvogn/droner mot andres kjøretøy.
+  TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
+  uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
+  r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
+  etter HVER vakt i sjekk.js: det vakta etterlot (karakter død/borte, kort oppe, farten, AI, prøveflagg, røverbølge, lag, falne, «Gå», kontrollrom)
+  blir `FEIL <profil> <vakt> (<fil>) etterlot: …` på den vakta og ryddes; 3D av/på og antall skrives som `merk`. SJEKK_TILSTAND=1 viser alt som
+  endret seg, SJEKK_FRO=<tall> setter frøet. En vakt skal lese farten fra `tempo`, ikke fra knappen som lyser, og sette tilbake menn og helse.
