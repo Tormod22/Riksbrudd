@@ -23,7 +23,7 @@ module.exports = {
       logg: typeof loggLinjer !== 'undefined' ? loggLinjer.slice() : null, satt: ForsvarSpill.erSatt(), oppdrag: O && O.liste ? O.liste.slice() : null, hÅpen: H ? H.åpen : null };
     // (3. des, ut14) røverne skyter på ordentlig mens farten er 60×: mennene i alle lagene (også karakteren din) og helsa deres huskes
     // og settes tilbake. Før falt eller såredes folk her, og «spill i 2D» og «etasjer» fant senere ingen levende karakter.
-    før.menn = ENHETER.map(e => [e, e.menn, e.menn.map(m => m.hp)]);
+    før.menn = ENHETER.map(e => [e, e.menn, e.menn.map(m => m.hp), e.sykTil]);
     // (3. des, ut14) SpilletSpill.test slipper også hendelsene i leiren løs. Etter ni minutter i kontrollen er neste hendelse forfalt, og
     // kortet kom da i løpet av ett sekund med fart: farten ble senket til 10× («noe venter på svaret ditt»), og kortet ble stående
     // og sperret for morgenmøtet. Her er det røverne som prøves: hendelsene venter til vakta er ferdig.
@@ -119,7 +119,8 @@ module.exports = {
       if (GarnisonSpill.bykampSteg) GarnisonSpill.bykampSteg();
       FLAGG.forEach((n, i) => { if (window[n]) window[n].test = flagg[i]; });
       // mennene og helsa som før (se over), og kortet «I leiren» følger H.åpen igjen (står det oppe uten en åpen hendelse, tas det ned)
-      for (const [e, menn, hp] of før.menn) { e.menn = menn; menn.forEach((m, i) => { m.hp = hp[i]; }); }
+      // (faller karakteren mens prøveflagget er på, legger spillet den «nede» i noen timer – sykTil – det tas også tilbake)
+      for (const [e, menn, hp, syk] of før.menn) { e.menn = menn; menn.forEach((m, i) => { m.hp = hp[i]; }); if (syk === undefined) delete e.sykTil; else e.sykTil = syk; }
       if (H && før.hNeste) { H.nesteSpill = før.hNeste[0]; H.nesteEkte = før.hNeste[1]; }
       { const k = $('hendelse'); if (k && k.classList.contains('på') && !(H && H.åpen)) { k.classList.remove('på'); if (window.Kortkø && Kortkø.ferdig) Kortkø.ferdig('hendelse'); } }
       if (før.satt) ForsvarSpill.sett(false);
