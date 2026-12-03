@@ -732,7 +732,7 @@ html.iverden :is(#kommando,#kommer,#mkom,#mkommer) button[data-k="lagre"]{ displ
   if (typeof KROKER !== 'undefined') {
     KROKER.tegn.push((g, vx0, vy1) => {
       if (!S.på || !S.merker.length) return; const t = klokkeTid(), m = kam.m; S.merker = S.merker.filter(q => q.til > t); g.save(); g.font = '600 13px "Cormorant Garamond", serif'; g.textAlign = 'center';
-      for (const q of S.merker) { const x = (q.x - vx0) / m, y = (vy1 - q.y) / m, p = S.spillere.find(z => z.id === q.fra) || {}, farge = q.fra === S.id ? '#e8c36a' : p.farge || '#9fd0a0';
+      for (const q of S.merker) { const x = (q.x - vx0) / m, y = (vy1 - q.y) / m, p = S.spillere.find(z => z.id === q.fra) || {}, farge = q.fra === S.id ? '#e8c36a' : '#a8e6a8';
         g.strokeStyle = '#0b0d10'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.stroke(); g.strokeStyle = farge; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.stroke();
         g.beginPath(); g.moveTo(x - 17, y); g.lineTo(x - 6, y); g.moveTo(x + 6, y); g.lineTo(x + 17, y); g.moveTo(x, y - 17); g.lineTo(x, y - 6); g.moveTo(x, y + 6); g.lineTo(x, y + 17); g.stroke();
         const tekst = (q.fra === S.id ? 'Ditt merke' : (p.selskap || p.navn || 'Alliert')) + (q.tekst ? ': ' + q.tekst : '') + ` (${Math.max(1, Math.ceil(q.til - t))} min)`;

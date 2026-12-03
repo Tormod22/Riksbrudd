@@ -198,7 +198,9 @@ body.kort #bykamp{ top:calc(var(--topp,58px) + 42px); font-size:13px; padding:4p
     const prod = G.rate(o.e.folk, R.produksjon, strøm), fs = G.rate(o.e.folk, R.forsterkning, strøm), gar = G.lagI(o, ENHETER.filter(s => s.side === t.eier && t.eier));
     document.getElementById('hint').textContent = `${strøm ? 'Har strøm' : 'Uten strøm (ingen hele kraftverk innen ' + R.strøm.radius / 1000 + ' km): ' + Math.round(R.strøm.uten * 100) + ' %'}. `
       + `Som ditt gir det ${nf.format(Math.round(prod * 10) / 10)} t olje i timen til basen og forsterker garnisonen med ${nf.format(Math.round(fs * 10) / 10)} mann i timen. `
-      + (t.eier ? (gar.length ? 'Garnison: ' + gar.map(s => s.navn).join(', ') + '.' : 'Ingen garnison.') : '') + (t.eier === 'blå' ? '' : ' ' + kravTekst(o.e.folk || 0) + '.');
+      + (t.eier ? (gar.length ? 'Garnison: ' + gar.map(s => s.navn).join(', ') + '.' : 'Ingen garnison.') : '')
+      // (flerspiller F2a) en annen spillers tettsted: si om du får ta det nå (bare i krig, og når eieren er pålogget)
+      + (t.eier === 'blå' ? '' : spNavn(t.eier) && sperre(o, 'blå', t.eier) ? ' ' + sperre(o, 'blå', t.eier) : ' ' + kravTekst(o.e.folk || 0) + '.');
   });
 
   // ---------- tegning: omrisset i eierens farge, og inntak som en ring som fylles ----------
