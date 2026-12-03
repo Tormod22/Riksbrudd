@@ -116,6 +116,8 @@
       // (18. nov, del 3) et kjøretøy som skyter på laget, røper seg: laget svarer selv om det ikke ser det (stridsvogna skyter på alt du vet
       // om – også det vaktene og kameraene melder –, så et lag i skogen ble skutt i stykker uten å kunne svare)
       let best = null, bd = 600; for (const k of KJORETOY) { if (k.side === a.side) continue; const d = Math.hypot(k.x - a.x, k.y - a.y); if (d < bd && (ser(a, k.x, k.y) || k.skyterPå === a)) { bd = d; best = k; } }
+      // flerspiller (F2a): kjøretøyene til en spiller du er i krig med (spill/spillere.js) er også mål – det nærmeste vinner
+      if (a.side === 'blå' && window.Spillere && Spillere.kjMål) { const q = Spillere.kjMål(a, bd); if (q) { best = q.kj; bd = q.avstand; } }
       if (!best) continue;
       const ildf = KROKER.ild.reduce((v, h) => v * h(a, best), 1); if (ildf <= 0) continue;
       let treff = Terreng.ildrunde(a.menn, bd, { målPåMarsj: !!best.sti }, rng); if (ildf < 1) treff = [...Array(treff)].filter(() => rng() < ildf).length;
@@ -123,7 +125,8 @@
       // (runde 14) to andre sider mot hverandre: «Mosevakt og Ravnsund sloss ved X» (spill/forsvar-kamp.js), aldri «fienden»
       const andre = a.side !== 'blå' && best.side !== 'blå' && window.KampSpill && KampSpill.andre, fraNavn = synlig(a) ? a.navn : andre ? KampSpill.sideNavn(a.side, a) : 'fienden';
       if (!best.angrepet || tid - best.angrepet > 30) logg(andre ? KampSpill.andre(a, best, best.x, best.y) : `${best.navn} er under ild fra ${fraNavn} (${Math.round(bd)} m)!`); best.angrepet = tid;
-      if (treff) skadKj(best, treff, false, fraNavn);
+      // (flerspiller) en annen spillers kjøretøy tar skaden hos eieren
+      if (treff) { if (best.spøkelse) Spillere.treffKj(a, best, treff); else skadKj(best, treff, false, fraNavn); }
     }
   }
   function skadKj(k, treff, artilleri, fra) {
