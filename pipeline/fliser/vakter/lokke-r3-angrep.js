@@ -21,8 +21,16 @@ module.exports = {
     const før = { tid, tempo, kam: { ...kam }, penger: S.penger, moral: F ? F.moral : null, T: { ...T }, enh: ENHETER.slice(), blå: ENHETER.filter(e => e.side === 'blå').map(e => [e, e.x, e.y, e.sti, e.forsvar, e.strid, e.skyterPå]),
       tet: new Map(TETTSTEDER), lager: Object.keys(localStorage).filter(n => /^riksbrudd-(trussel|angrep|marked|oppdrag|hendelser)/.test(n)).map(n => [n, localStorage.getItem(n)]),
       logg: typeof loggLinjer !== 'undefined' ? loggLinjer.slice() : null, satt: ForsvarSpill.erSatt(), oppdrag: O && O.liste ? O.liste.slice() : null, hÅpen: H ? H.åpen : null };
-    const fart = id => { const b = $(id); if (b) b.click(); }; let nyBy = null, lagetInfra = false, serAv = null;
+    // (3. des, ut14) røverne skyter på ordentlig mens farten er 60×: mennene i alle lagene (også karakteren din) og helsa deres huskes
+    // og settes tilbake. Før falt eller såredes folk her, og «spill i 2D» og «etasjer» fant senere ingen levende karakter.
+    før.menn = ENHETER.map(e => [e, e.menn, e.menn.map(m => m.hp), e.sykTil]);
+    // (3. des, ut14) SpilletSpill.test slipper også hendelsene i leiren løs. Etter ni minutter i kontrollen er neste hendelse forfalt, og
+    // kortet kom da i løpet av ett sekund med fart: farten ble senket til 10× («noe venter på svaret ditt»), og kortet ble stående
+    // og sperret for morgenmøtet. Her er det røverne som prøves: hendelsene venter til vakta er ferdig.
+    før.hNeste = H ? [H.nesteSpill, H.nesteEkte] : null;
+    const fart = id => { const b = $(id); if (b) b.click(); }; let nyBy = null, lagetInfra = false, serAv = null, blind = null;
     try {
+      if (H) H.nesteSpill = H.nesteEkte = Infinity;
       for (const n of FLAGG) if (window[n]) window[n].test = true;
       if (ForsvarSpill.erSatt()) ForsvarSpill.opphev(false);
       if (ForsvarSpill.lukkRapport) ForsvarSpill.lukkRapport();
@@ -35,6 +43,10 @@ module.exports = {
       // 1300 ms etter avmarsjen, går observasjonen med vilje foran ruta i banneret, mens varselet i loggen ble skrevet ved avmarsjen
       // (full kontroll 28. nov: «varselet (vest) og banneret (nord) er ulike»). De settes tilbake etter fartsprøven (og i finally).
       serAv = KROKER.ser.splice(0);
+      // (3. des, ut14) heller ikke lagene våre skal se røverne i denne delen: kommer bølgen fra øst, går den forbi lagene ved Dombås og
+      // blir sett i løpet av de 0,8 sekundene med 60× («farten ble senket (1) før røverne var sett», mobil 30. nov). KROKER.innsyn
+      // lar ingen av lagene se noe til fartsprøven er over (røverne inne i leiren er «sett» uansett – avstanden til leiren).
+      blind = () => false; KROKER.innsyn.push(blind);
       T.aktiv = 0; T.nesteSpill = T.nesteEkte = Infinity;
       await SpilletSpill.angrep(); await vent(1300);
       const raid = ENHETER.filter(e => e.raid === T.aktiv && T.aktiv > 0), lv = loggLinjer.slice(0, 15).map(l => (typeof l === 'string' ? l : l.t || l.tekst || JSON.stringify(l))).find(l => /Varsel: .* røverlag/.test(l)) || '';
@@ -52,6 +64,7 @@ module.exports = {
       window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'alarm', tekst: 'prøve: leiren angripes' } })); await vent(700);
       d.fartFør = tempo; d.kortÅpne = [...document.querySelectorAll('.på')].map(e => e.id).filter(Boolean).join(','); { const q = FlytSpill.sistStopp(); d.stoppFør = q ? q.liste.map(h => h.type + ':' + h.tekst).join(', ') : null; } krev(tempo === 60, `farten ble senket (${tempo}) før røverne var sett`);
       KROKER.ser.push(...serAv); serAv = null;
+      { const i = KROKER.innsyn.indexOf(blind); if (i >= 0) KROKER.innsyn.splice(i, 1); blind = null; }
       // røverne inne i leiren: sett – farten ned én gang …
       const r1 = raid[0]; r1.x = L.x + 30; r1.y = L.y + 20; r1.sti = null; for (const e of raid.slice(1)) { e.x = L.x + 2400; e.y = L.y; e.sti = null; }
       for (let i = 0; i < 40 && tempo !== 1; i++) await vent(100); d.fartSett = tempo; krev(tempo === 1, `farten ble ikke senket da røverne ble sett (${tempo})`);
@@ -97,6 +110,7 @@ module.exports = {
     } catch (e) { feil.push('unntak: ' + e.message); }
     finally {
       if (serAv) { KROKER.ser.push(...serAv); serAv = null; }
+      if (blind) { const i = KROKER.innsyn.indexOf(blind); if (i >= 0) KROKER.innsyn.splice(i, 1); blind = null; }
       if (O0 && Ofør) { O0.liste.splice(0, O0.liste.length, ...Ofør.liste); for (const k of ['nr', 'nesteSpill', 'nesteEkte']) { if (Ofør[k] === undefined) delete O0[k]; else O0[k] = Ofør[k]; } } if (H0) H0.åpen = Hfør;
       if (ForsvarSpill.erSatt()) ForsvarSpill.opphev(false);
       ENHETER.length = 0; ENHETER.push(...før.enh);
@@ -110,6 +124,11 @@ module.exports = {
       if (ForsvarSpill.lukkRapport) ForsvarSpill.lukkRapport(); $('flytkort').classList.remove('på'); { const g = $('fartgrunn'); if (g) g.classList.remove('på'); }
       if (GarnisonSpill.bykampSteg) GarnisonSpill.bykampSteg();
       FLAGG.forEach((n, i) => { if (window[n]) window[n].test = flagg[i]; });
+      // mennene og helsa som før (se over), og kortet «I leiren» følger H.åpen igjen (står det oppe uten en åpen hendelse, tas det ned)
+      // (faller karakteren mens prøveflagget er på, legger spillet den «nede» i noen timer – sykTil – det tas også tilbake)
+      for (const [e, menn, hp, syk] of før.menn) { e.menn = menn; menn.forEach((m, i) => { m.hp = hp[i]; }); if (syk === undefined) delete e.sykTil; else e.sykTil = syk; }
+      if (H && før.hNeste) { H.nesteSpill = før.hNeste[0]; H.nesteEkte = før.hNeste[1]; }
+      { const k = $('hendelse'); if (k && k.classList.contains('på') && !(H && H.åpen)) { k.classList.remove('på'); if (window.Kortkø && Kortkø.ferdig) Kortkø.ferdig('hendelse'); } }
       if (før.satt) ForsvarSpill.sett(false);
       await vent(1100); ForsvarSpill.vis();
       { const id = { 0: 'sp0', 1: 'sp1', 10: 'sp2', 60: 'sp3', 600: 'sp4' }[før.tempo]; const b = id && $(id); if (b && tempo !== før.tempo) b.click(); else if (!b) tempo = før.tempo; }

@@ -13,7 +13,11 @@ module.exports = {
     const før = { O: SpilletSpill.O() ? { nr: SpilletSpill.O().nr, nesteSpill: SpilletSpill.O().nesteSpill, nesteEkte: SpilletSpill.O().nesteEkte } : null, oppdrag: (SpilletSpill.O() && SpilletSpill.O().liste || []).slice(), hÅpen: SpilletSpill.H() ? SpilletSpill.H().åpen : null, tid, tempo, kam: { ...kam }, T: { bølge: T.bølge, aktiv: T.aktiv, nesteSpill: T.nesteSpill, nesteEkte: T.nesteEkte, borteFra: T.borteFra }, k: k ? { x: k.x, y: k.y, sti: k.sti } : null,
       lager: Object.keys(localStorage).filter(n => /^riksbrudd-(trussel|angrep)/.test(n)).map(n => [n, localStorage.getItem(n)]), logg: typeof loggLinjer !== 'undefined' ? loggLinjer.slice() : null, satt: ForsvarSpill.erSatt(), blå: ENHETER.filter(e => e.side === 'blå').map(e => [e, e.x, e.y, e.sti, e.forsvar, e.strid]) };
     const nye = [];
+    // (3. des, ut14) SpilletSpill.test slipper også hendelsene i leiren løs (kortet «I leiren» senker farten og sperrer for andre kort):
+    // de venter til vakta er ferdig, og mennene og helsa i alle lagene settes tilbake (røverne skyter på ordentlig)
+    const Hh = SpilletSpill.H(), hNeste = Hh ? [Hh.nesteSpill, Hh.nesteEkte] : null, menn = ENHETER.map(e => [e, e.menn, e.menn.map(m => m.hp), e.sykTil]);
     try {
+      if (Hh) Hh.nesteSpill = Hh.nesteEkte = Infinity;
       for (const n of FLAGG) if (window[n]) window[n].test = true;
       if (ForsvarSpill.erSatt()) ForsvarSpill.opphev(false);
       // ---------- reglene ----------
@@ -63,6 +67,9 @@ module.exports = {
       for (const n of Object.keys(localStorage)) if (/^riksbrudd-(trussel|angrep)/.test(n)) localStorage.removeItem(n); for (const [n, v] of før.lager) localStorage.setItem(n, v);
       if (før.logg) { loggLinjer.length = 0; loggLinjer.push(...før.logg); }
       $('flytkort').classList.remove('på'); FLAGG.forEach((n, i) => { if (window[n]) window[n].test = flagg[i]; });
+      for (const [e, m0, hp, syk] of menn) { e.menn = m0; m0.forEach((m, i) => { m.hp = hp[i]; }); if (syk === undefined) delete e.sykTil; else e.sykTil = syk; }
+      if (Hh && hNeste) { Hh.nesteSpill = hNeste[0]; Hh.nesteEkte = hNeste[1]; }
+      { const kort = $('hendelse'); if (kort && kort.classList.contains('på') && !(Hh && Hh.åpen)) { kort.classList.remove('på'); if (window.Kortkø && Kortkø.ferdig) Kortkø.ferdig('hendelse'); } }
       if (før.satt) ForsvarSpill.sett(false);
       await vent(1100); ForsvarSpill.vis();
       if (tempo !== før.tempo) { const id = { 0: 'sp0', 1: 'sp1', 10: 'sp2', 60: 'sp3', 600: 'sp4' }[før.tempo]; const b = id && document.getElementById(id); if (b) b.click(); else tempo = før.tempo; }

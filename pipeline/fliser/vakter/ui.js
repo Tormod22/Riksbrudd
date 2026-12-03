@@ -122,7 +122,7 @@ module.exports = { navn: 'ui', kjør: async (pg, profil) => {
       const smal = document.body.classList.contains('smal'), utenOrd = fl6.filter(q => !['sPenger', 'sVaer', 'sDag', 'sAar'].includes(q.dataset.s) && !q.dataset.ord && !(q.querySelector('b[data-enhet]')) && !(smal && q.dataset.ikon)).map(q => q.dataset.s);
       krev(utenOrd.length === 0, 'fliser uten ord eller enhet: ' + utenOrd.join());
       if (!spill) { const S = document.querySelector('.stats'); r6.rad = [S.scrollWidth, S.clientWidth]; krev(S.scrollWidth <= S.clientWidth + 2, 'telefonraden øverst er kuttet (' + S.scrollWidth + ' > ' + S.clientWidth + ')'); }
-      if (window.Skjermlag) { const st0 = Skjermlag.test, tempo0 = typeof tempo !== 'undefined' ? tempo : 1, fart0 = [...document.querySelectorAll('[id^=sp].på')].map(b => b.id)[0];
+      if (window.Skjermlag) { const st0 = Skjermlag.test, tempo0 = typeof tempo !== 'undefined' ? tempo : 1, fart0 = { 0: 'sp0', 1: 'sp1', 10: 'sp2', 60: 'sp3', 600: 'sp4' }[tempo0];
         Skjermlag.test = true; SpillHud.oppdater(); await vent(200);
         // (2) rekkefølgen: det som åpnes sist, ligger øverst (Deg, så hjelpen)
         if (!går6 && window.KarakterSpill && KarakterSpill.åpne && KarakterSpill.klar() && window.Hjelp && !$('karakterark').classList.contains('på') && !$('hjelp').classList.contains('på')) {
@@ -139,7 +139,7 @@ module.exports = { navn: 'ui', kjør: async (pg, profil) => {
         if (!spill && !går6 && !i36 && window.FolkSpill && SpillHud.telefon && !Paneler.åpne().length) { FolkSpill.åpne(true); await vent(500); SpillHud.oppdater(); await vent(400);
           const mk = $('mkom'), fm = $('folkmeny'), mr = mk.getBoundingClientRect(), fr = fm.getBoundingClientRect(); r6.bunn = { mkom: mk.classList.contains('på') && getComputedStyle(mk).display !== 'none', folkBunn: Math.round(fr.bottom), mkomTopp: Math.round(mr.top) };
           krev(r6.bunn.mkom, 'bunnmenyen forsvinner når Folk er åpent'); if (r6.bunn.mkom) krev(fr.bottom <= mr.top + 1, 'Folk-panelet ligger oppå bunnmenyen'); FolkSpill.åpne(false); await vent(300); }
-        Skjermlag.test = st0; Skjermlag.lag(); Skjermlag.løft(); if (fart0 && $(fart0) && !$(fart0).classList.contains('på')) $(fart0).click(); else if (typeof tempo !== 'undefined' && tempo !== tempo0 && tempo0 === 0) $('sp0').click(); if (typeof tempo !== 'undefined' && tempo !== tempo0) tempo = tempo0; SpillHud.oppdater(); }
+        Skjermlag.test = st0; Skjermlag.lag(); Skjermlag.løft(); if (fart0 && $(fart0) && tempo !== tempo0) $(fart0).click(); if (typeof tempo !== 'undefined' && tempo !== tempo0) tempo = tempo0; if (typeof tempo !== 'undefined' && tempo !== tempo0) tempo = tempo0; SpillHud.oppdater(); }
       // (5) opplæringen: ✓ gjort står en stund, og ruta kan legges sammen
       krev(typeof OpplaeringSpill.gjort === 'function' && OpplaeringSpill.VIS_GJORT >= 2000, 'opplæringen viser ikke «✓ Gjort» før neste steg');
       // (6) Leir-menyen starter øverst, og fanene står fast når du ruller

@@ -17,6 +17,8 @@ module.exports = {
       lager: Object.keys(localStorage).filter(n => /^riksbrudd-(selskap|trussel)/.test(n)).map(n => [n, localStorage.getItem(n)]),
       T: SP.T ? JSON.parse(JSON.stringify(SP.T())) : null, moral: window.FolkSpill && FolkSpill.tilstand() ? FolkSpill.tilstand().moral : null,
       test: [SS.test, SP.test], logg: typeof loggLinjer !== 'undefined' ? loggLinjer.slice() : null, slutt: window.ForsvarSpill ? ForsvarSpill.slutt : null };
+    // (3. des, ut14) SpilletSpill.test slipper også hendelsene i leiren løs: kortet «I leiren» sto igjen og sperret for andre kort
+    const Hh = SP && SP.H ? SP.H() : null, hNeste = Hh ? [Hh.nesteSpill, Hh.nesteEkte] : null;
     try {
       // ---------- 1) den første kontrakten ----------
       { const S0 = SK.ny(OS.tilstand().leir), k = SK.førsteKontrakt(S0, 'blå', tid, SS.steder ? SS.steder() : [], { x: OS.tilstand().leir.x + 600, y: OS.tilstand().leir.y + 700 });
@@ -53,6 +55,8 @@ module.exports = {
       // ---------- 4) påfyll ----------
       { const T = SK.ny(S.leir); krev(SK.påfyll(T, 1, 'blå') && !SK.påfyll(T, 1, 'blå'), 'påfyll mer enn én gang per døgn'); T.sider.blå.sum.levert = 2; krev(!SK.påfyll(T, 2, 'blå'), 'påfyll etter to leverte'); }
       // ---------- 3) en røverbølge slås tilbake ----------
+      // (3. des, ut14) hendelsene i leiren venter mens SpilletSpill.test er på (se finally)
+      if (Hh) Hh.nesteSpill = Hh.nesteEkte = Infinity;
       const Tr = Sp.Trussel; SP.test = true; let u = null;
       if (window.ForsvarSpill && ForsvarSpill.slutt) ForsvarSpill.slutt = x => { u = x; };
       const nr = SP.T().bølge + 1, ok = await SP.angrep();
@@ -71,6 +75,8 @@ module.exports = {
       if (før.moral !== null) FolkSpill.tilstand().moral = før.moral;
       if (window.ForsvarSpill && før.slutt) { ForsvarSpill.slutt = før.slutt; if (ForsvarSpill.lukkRapport) try { ForsvarSpill.lukkRapport(); } catch (e) { /* */ } }
       SS.test = før.test[0]; SP.test = før.test[1];
+      if (Hh && hNeste) { Hh.nesteSpill = hNeste[0]; Hh.nesteEkte = hNeste[1]; }
+      { const kort = document.getElementById('hendelse'); if (kort && kort.classList.contains('på') && !(Hh && Hh.åpen)) { kort.classList.remove('på'); if (window.Kortkø && Kortkø.ferdig) Kortkø.ferdig('hendelse'); } }
       settPenger(før.penger);
       for (const n of Object.keys(localStorage)) if (/^riksbrudd-(selskap|trussel)/.test(n) && !før.lager.some(q => q[0] === n)) localStorage.removeItem(n);
       for (const [n, v] of før.lager) localStorage.setItem(n, v);

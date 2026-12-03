@@ -2,6 +2,8 @@
 // Bruk (fra repo-roten): node pipeline/fliser/sjekk.js     (starter testserveren selv)
 const { spawn } = require('child_process'), path = require('path');
 const { chromium } = require('playwright');
+// TILSTANDSVAKT (3. des, ut14): hva hver vakt etterlater seg i spillet – se pipeline/fliser/tilstandsvakt.js
+const { tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt } = require('./tilstandsvakt');
 const srv = spawn('python3', [path.join(__dirname, 'server.py'), path.join(__dirname, '../../site')], { stdio: 'ignore' });
 const VISNINGER = [ // navn, sentrum (EPSG:25833), meter per punkt, forventet høyde (min, maks)
   ['Dombås 2 m', 193200, 6896300, 1.2, 600, 700],
@@ -105,6 +107,9 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
         try { return await f(...a); } finally { const d = Date.now() - t0; if (d > 1000) KALL_TID.push([d, navn, hvor + ' ' + m]); } }; }
     pg.on('pageerror', e => err.push(e.message)); pg.on('console', m => m.type() === 'error' && !(m.text().includes('net::ERR_FAILED') && !m.location().url.startsWith('http://localhost')) && !(m.location().url || '').includes('/api/kart/') && err.push(m.text()));   // /api finnes ikke lokalt (reserven testes under)   // forespørsler testen selv blokkerer, teller ikke
     await pg.goto(`http://localhost:${process.env.PORT || 8765}/dovre-fliser/`); await pg.waitForTimeout(3000);
+    // (ut14) frøet til den felles tilfeldigheten skrives ut, og SJEKK_FRO=<tall> setter det (for å gjenta en kjøring)
+    { const frø = await pg.evaluate(f => { if (!window.Tilfeldig) return null; if (f) Tilfeldig.nyVerden(+f); return Tilfeldig.lagre(); }, process.env.SJEKK_FRO || '').catch(() => null);
+      console.log(`     ${navn} frø ${frø}${process.env.SJEKK_FRO ? ' (satt med SJEKK_FRO)' : ''}`); }
     await pg.evaluate(() => { if (window.AI) AI.på = false; if (window.VaerSpill) { Vaer.låsVær(VaerSpill.S, 'klart'); VaerSpill.oppdater(); } if (window.KVAL) KVAL.bytt('høy'); });   // klart vær i testene (sikten ellers tilfeldig)   // motstanderne (S8) står stille under de andre testene; S8 testes for seg
     for (const [v, x, y, m, lo, hi] of VISNINGER) {
       await pg.evaluate(([x, y, m]) => { kam.x = x; kam.y = y; kam.m = m; skitten = true; peker = null; }, [x, y, m]);
@@ -699,8 +704,18 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       console.log(ui ? `${uiok ? 'ok  ' : 'FEIL'} ${navn} grensesnitt: hjelpen venter på startskjermen, leirvalget går foran kjøretøy, ☰ innenfor skjermen, Leir-menyen står i ro mens en knapp holdes (${ui.holdt}) og oppdateres etterpå (${ui.oppdatert}), byggbanneret ikke midt på, zoomknappene fri i kontrollrommet, ${ui.navn[0]} navn uten overlapp` : `     ${navn} grensesnitt: hoppet over (ingen leir uten infrastrukturdata)`); }
     // vaktene i egne filer (se «VAKTER I EGNE FILER» lenger ned) – en funksjon, så SJEKK_DEL=rask kan kjøre dem uten 3D
     const kjørVakter = async () => { const vdir = require('path').join(__dirname, 'vakter'), vfs = require('fs'); const filer = vfs.existsSync(vdir) ? vfs.readdirSync(vdir).filter(f => f.endsWith('.js')).sort() : [];
+      // TILSTANDSVAKT (3. des, ut14): tilstanden leses før første vakt og etter hver vakt (ett kall). Det vakta etterlot seg, blir en egen
+      // FEIL på den vakta og ryddes, så vaktene etterpå ikke rammes – reglene står i tilstandsvakt.js (test_tilstandsvakt.js)
+      let forrige = await tilstandEtterVakt(pg);
       for (const f of filer) { let r; try { const V = require(require('path').join(vdir, f)); r = await V.kjør(pg, navn); r.navn = V.navn || f; } catch (e) { r = { ok: false, navn: f, tekst: 'kastet: ' + String(e && e.message).slice(0, 300) }; }
-        if (!r.ok) { feil++; if (r.data) console.log(JSON.stringify(r.data).slice(0, 1200)); } console.log(`${r.ok ? 'ok  ' : 'FEIL'} ${navn} ${r.navn}: ${r.tekst || ''}`); } };
+        if (!r.ok) { feil++; if (r.data) console.log(JSON.stringify(r.data).slice(0, 1200)); } console.log(`${r.ok ? 'ok  ' : 'FEIL'} ${navn} ${r.navn}: ${r.tekst || ''}`);
+        let nå = await tilstandEtterVakt(pg); const e = etterlattAvVakt(forrige, nå);
+        if (process.env.SJEKK_TILSTAND) { const ulik = Object.keys(nå).filter(k => JSON.stringify(nå[k]) !== JSON.stringify(forrige[k]));
+          console.log(`     ${navn} tilstand etter ${f}: ` + (ulik.length ? ulik.map(k => `${k}: ${JSON.stringify(forrige[k])} -> ${JSON.stringify(nå[k])}`).join(' | ').slice(0, 1500) : 'uendret')); }
+        if (e.merk.length) console.log(`merk ${navn} ${r.navn} (${f}) etterlot: ${e.merk.join('; ')}`);
+        if (e.feil.length) { feil++; const ryddet = await ryddEtterVakt(pg, forrige); nå = await tilstandEtterVakt(pg);
+          console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: ${e.feil.join('; ')}${ryddet.length ? ' – ryddet av kontrollen: ' + ryddet.join(', ') : ''}`); }
+        forrige = nå; } };
     if (RASK) { await kjørVakter(); console.log(`–    ${navn} SJEKK_DEL=rask: 3D-delen er hoppet over`); } else {
     // 3D: bygges av flisene, viser riktig høyde, og en ordre kan gis
     await pg.click('#v3d'); await pg.waitForFunction(() => R3 && R3.ut && !R3.bygger, null, { timeout: 60000 });
