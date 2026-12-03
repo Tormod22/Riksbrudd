@@ -149,3 +149,17 @@ regeltester gjelder. `node --check` på alle endrede filer.
 - Hele kontrollen med tilstandslogg: `SJEKK_TILSTAND=1 bash <scratchpad>/bissjekk.sh <mappe> <navn> <port>`, så
   `grep "tilstand etter" <scratchpad>/snap-<navn>.txt | grep -v uendret`.
 - Gammel mot ny vakt og rot med vilje: `PORT=8972 node <scratchpad>/ut14/rot.js rot|gammel|ny`.
+
+## Tillegg etter flettingen (3. des, hovedøkta)
+
+Fire fulle kontroller på det flettede treet (PC og mobil samtidig, og tre enkeltvakter ved siden av – maskinen har fire kjerner og
+var overbelastet, alt gikk 50–60 % tregere) ga fire nye, enkeltstående feil. Ingen av dem var feil i det nye (flerspiller F2a):
+
+| Feil | Årsak | Retting |
+|---|---|---|
+| PC `kamp`: «⏭ stoppet ikke ved røverne er sett» | 1. lag ble meldt «i kamp med en fiende dere ikke ser»: `skyterPå` pekte på et prøvelag som var tatt bort fra kartet, og kampmeldingen stoppet ⏭ før røverne ble sett. **Liten ekte feil i spillet.** | `spill/forsvar-kamp.js`: et lag som ikke står i `ENHETER`, teller ikke som mål. Vakta `kamp` prøver det (feilen lagt inn med vilje: funnet) og venter høyst 3 s på stoppet. |
+| mobil `ut11-mobiltekst`: «utenfor skjermen: mkom» | `#mkom` glir 10 px opp på 0,2 s når den kommer fram, og ble målt midt i bevegelsen (målt: bunn 848 av 844 px i første bilde, 838 når animasjonen er ferdig). Ikke en feil i spillet. | Vakta setter korte animasjoner ferdige før den måler. |
+| mobil `bakkekamp`: «skadeindikatoren fikk ingen bue» | Buen legges når neste bilde tegnes; vakta ventet 250 ms. | Vakta venter høyst 4 s til. |
+| mobil `ga`: «Gå inn i huset førte deg ikke inn» | Sett mange ganger før på mobil under last (kartet rundt huset og interiøret blir ikke ferdig innen ventetidene). | Ikke rettet – kjør mobil alene hvis den slår til. |
+
+Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst PC og mobil etter hverandre når resultatet skal telle.
