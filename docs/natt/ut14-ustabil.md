@@ -102,7 +102,7 @@ brudd, fem ble ryddet, og det etterlatte laget sto igjen som brudd (som det skal
 |---|---|---|
 | `snap-u14a.txt` (frø 3452126490) | gamle vakter + tilstandslogg | 220 ok, **2 FEIL**: «spill i 2D» og «etasjer» (karakteren død etter `lokke-r3-angrep`), 1290 s |
 | `snap-u14b.txt` (frø 3238037680) | rettet (alt unntatt «ligger nede»-merket og merknaden om knappen) | **222 ok, 0 FEIL**, «Alt i orden», 1422 s |
-| `snap-u14c.txt` | endelig kode | UTFYLLES |
+| `snap-u14c.txt` (frø 1119822691) | endelig kode | **222 ok, 0 FEIL**, «Alt i orden», 1305 s |
 | `snap-u14d.txt` | endelig kode | UTFYLLES |
 
 Regeltest: `node pipeline/fliser/test_tilstandsvakt.js` (20 sjekker ok). Ingen regelfiler i `site/` er endret, så ingen andre
@@ -126,6 +126,10 @@ regeltester gjelder. `node --check` på alle endrede filer.
 - `SpilletSpill.test` er en grov bryter: den slår på røvere, oppdrag, marked, hendelser i leiren og «karakteren bæres hjem» på en
   gang. Vakter som slår den på mens tida går, bør holde unna det de ikke prøver (som `lokke-r3-angrep` nå gjør med hendelsene).
   Tilstandsvakta fanger det som blir stående igjen, men ikke at en vakt forstyrrer seg selv.
+- Vakter som etterlater **lagringsnøkler** (`riksbrudd-…` i localStorage) er ikke brudd i tilstandsvakta. I `snap-u14a` vokste tallet
+  fra 43 til 68 gjennom vaktene (angrep +2, forlatt +1, kamp +2, kontrakter +2, krig +3, lokke-r3-angrep +1, okonomi +1, regnskap +5,
+  skjerm-r3 +1, ut3-lyd +2, ut5-ledere +2, ut5-oppforsel +2, ut6-mangefolk +1). Ingen feil er sporet til det, men vakter som laster
+  spillet på nytt (lagring), leser dem. `SJEKK_TILSTAND=1` viser tallet per vakt.
 - Sjekkene som måler tid («takt», «hakk») er ikke undersøkt (de feilet i to gamle kjøringer under last; ikke i mine).
 - To grønne kjøringer beviser ikke at alt ustabilt er borte. Det som er vist, er mekanismen (gammel vakt feiler og etterlater
   kortet når hendelsen er forfalt; ny gjør det ikke) og at feilen nå ville blitt skrevet på riktig vakt.
