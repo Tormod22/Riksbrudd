@@ -400,6 +400,9 @@
       const mål = rensMål(k.mål); if (mål.feil) return { ok: false, feil: 'Et kjøretøy har ' + mål.feil + '.' };
       const q = { nid: k.nid, type: kort(k.type || 'lastebil', 30), x: m0(k.x), y: m0(k.y), mål: mål.mål };
       if (k.r != null && Number.isFinite(+k.r)) q.r = Math.round(+k.r * 100) / 100;
+      // antall kjøretøy i kolonnen og skaden på det fremste (de andre ser når det er skadet eller borte)
+      if (Number.isFinite(+k.antall) && +k.antall >= 0 && +k.antall <= 99) q.antall = Math.round(+k.antall);
+      if (Number.isFinite(+k.hp) && +k.hp >= 0 && +k.hp <= 1e4) q.hp = Math.round(+k.hp * 100) / 100;
       ut.kjøretøy.push(q);
     }
     if (u.leir != null) {

@@ -323,7 +323,8 @@
   const alle = () => [...SP.values()].map(p => ({ id: p.id, navn: p.info.navn, farge: p.info.farge, på: p.info.på, forhold: p.info.forhold }));
 
   // Spillere.fiende(a, b): lag eller sider
-  const fiendeSiden = (a, b) => fiende(a, b, forholdAv, påAv);
+  // mens eget spill regnes fram til den felles klokka (600×), er ingen spillere fiender: ellers skyter lagene dine i 600× på naboen
+  const fiendeSiden = (a, b) => (regnerFram() && (spiller(a) || spiller(b)) ? false : fiende(a, b, forholdAv, påAv));
 
   function farge(side, k) { const p = spiller(side); return farger(p ? p.info.farge : null, p ? p.info.på : false)[k]; }
 
