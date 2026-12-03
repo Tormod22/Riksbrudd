@@ -3,30 +3,37 @@
 Med dette lille programmet blir PC-en din «vert» for en felles Riksbrudd-verden. Du og opptil fire venner
 spiller i nettleseren på riksbrudd.vercel.app som vanlig – PC-en din holder styr på verden og lagrer den.
 
-## 1. Installer Node.js (én gang)
+## 1. Pakk ut
 
-1. Gå til <https://nodejs.org/> og last ned **LTS**-utgaven for Windows.
-2. Kjør installasjonen og trykk «Next» på alt. Du trenger ikke krysse av for noe ekstra.
+Pakk ut zip-fila til en mappe du finner igjen (høyreklikk → «Pakk ut alle»). Ikke kjør programmet rett fra zip-fila.
 
-## 2. Hent cloudflared (valgfritt, men anbefalt)
+## 2. Start tjeneren
 
-Uten dette kan bare folk på samme nett (samme hus/wifi) bli med. Med det får du en lenke som virker overalt,
-også på iPhone.
+Dobbeltklikk på **`start-tjener.bat`**.
 
-1. Søk etter «cloudflared download» og gå til Cloudflares egen side.
-2. Last ned Windows-fila (`cloudflared-windows-amd64.exe`).
-3. Gi den nytt navn til `cloudflared.exe` og legg den i **samme mappe** som `start-tjener.bat`.
+- Windows kan si «Windows beskyttet PC-en din». Trykk **Mer info** og så **Kjør likevel**.
+- **Første gang** spør det svarte vinduet om det skal hente to ting. Svar **J** på begge:
+  - **Node.js** (ca. 90 MB, fra nodejs.org) – det tjeneren kjører på.
+  - **cloudflared** (ca. 60 MB, fra Cloudflare) – gir en lenke som virker overalt, også på iPhone. Gratis, ingen konto.
+    Uten det kan bare folk på samme nett (samme hus/wifi) bli med.
+- Begge legges bare i denne mappa. Ingenting installeres på PC-en. Sletter du mappa, er alt borte.
+- Windows kan spørre om brannmuren – trykk «Tillat».
 
-Det koster ingenting og krever ingen konto.
-
-## 3. Start tjeneren
-
-Dobbeltklikk på **`start-tjener.bat`**. Et svart vindu åpnes og skriver blant annet:
+Vinduet skriver så blant annet:
 
     Riksbrudd-tjeneren kjører på port 8787
     Tunnelen er klar: https://noe-tilfeldig.trycloudflare.com
 
-La vinduet stå åpent så lenge dere spiller. Windows kan spørre om brannmuren – trykk «Tillat».
+La vinduet stå åpent så lenge dere spiller.
+
+## 3. Hvis hentingen ikke virker
+
+Da kan du hente tingene selv:
+
+1. **Node.js:** gå til <https://nodejs.org/>, last ned **LTS**-utgaven for Windows og installer den (trykk «Next» på alt).
+2. **cloudflared:** søk etter «cloudflared download», gå til Cloudflares egen side og last ned Windows-fila
+   (`cloudflared-windows-amd64.exe`). Gi den navnet `cloudflared.exe` og legg den i samme mappe som `start-tjener.bat`.
+3. Dobbeltklikk på `start-tjener.bat` igjen.
 
 ## 4. Lag verden og inviter
 
