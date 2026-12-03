@@ -13,7 +13,9 @@ module.exports = {
     const konsoll = m => { if (m.type() === 'error' && /OffscreenCanvas|unsigned long|drawImage/.test(m.text())) feil.push('konsoll: ' + m.text().slice(0, 160)); }; pg.on('console', konsoll);
     const d = await pg.evaluate(async () => {
       const d = { feil: [] }, krev = (b, t) => { if (!b) d.feil.push(t); }, vent = ms => new Promise(r => setTimeout(r, ms));
-      const fartFør = (document.querySelector('.knapper [id^=sp].på') || {}).id || 'sp1';
+      // (3. des, ut14) farten leses fra spillet, ikke fra hvilken knapp som lyser: en vakt før hadde satt farten uten å trykke, pauseknappen
+      // lyste fortsatt, og denne vakta «satte tilbake» til pause – alle vaktene etterpå kjørte med stillestående spill
+      const tempoFør = tempo, fartFør = { 0: 'sp0', 1: 'sp1', 10: 'sp2', 60: 'sp3', 600: 'sp4' }[tempoFør] || 'sp1';
       // 10: fartslappen
       try {
         if (window.FlytSpill && FlytSpill.stopp) {
@@ -25,7 +27,7 @@ module.exports = {
           FlytSpill.skjulFartGrunn(); krev(!FlytSpill.fartGrunn(), 'fartslappen gikk ikke bort');
         } else d.feil.push('FlytSpill.stopp mangler');
         if (window.Kontrollrom) { const t = Kontrollrom.utenKontakt('hånd', 0, 600); d.radio = t; krev(/terrenget står i veien/.test(t) && /ås|fjell/.test(t), 'radiotekst uten forklaring: ' + t); }
-      } finally { const b = document.getElementById(fartFør); if (b) b.click(); }
+      } finally { const b = document.getElementById(fartFør); if (b) b.click(); if (tempo !== tempoFør) tempo = tempoFør; }
       // 16: Gå huskes mens 3D bygges (bare reglene: uten 3D finnes ingen bygging å vente på)
       krev(window.Gange && typeof Gange.gåVenter === 'function' && Gange.gåVenter() === false, 'Gange.gåVenter mangler eller står på');
       // 20: loggen viker for et hogstfelt under den (bare PC – på telefon er loggen én linje)
