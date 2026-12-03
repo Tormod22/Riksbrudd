@@ -229,6 +229,17 @@
     maksVarer: 20, maksPenger: 1e10, maksMengde: 1e9, maksHandelTekst: 200, maksHandler: 60,
     // Tjeneren sender klokka hvert 5. sekund
     klokkeHvertS: 5,
+    // ----- F2a (3. des, kap. 9.5) – Claudes forslag -----
+    // Felles tettsteder: høyst så mange med eier i én verden, navnet høyst 40 tegn
+    maksTettsteder: 3000, maksTettNavn: 40,
+    // Stillingen: nettleseren sender tallene hvert 30. sekund (og ved endring); tjeneren tar imot høyst hvert 3. sekund per spiller
+    stillingHvertS: 30, stillingMinS: 3,
+    // Verdensloggen: de siste 100 hendelsene
+    maksLogg: 100,
+    // Meldinger (til alle og private): høyst 300 tegn
+    maksMelding: 300,
+    // Merke i kartet til de allierte: vises i 10 spillminutter, høyst 3 fra hver spiller om gangen, teksten høyst 40 tegn
+    merkeMin: 10, maksMerker: 3, maksMerkeTekst: 40,
   };
   const FORHOLD = ['fred', 'krig', 'allianse'];
 
@@ -425,6 +436,122 @@
     return leirAvstand(+x, +y, andre) >= REGLER.leirAvstand;
   }
 
+  // ================= F2a: felles tettsteder, stillingen og verdensloggen (3. des, kap. 9.5) =================
+  // Tettstedene: { tettsted-id: spiller-id }. Alle reglene er Claudes forslag.
+  const tettId = id => (typeof id === 'string' && id.length > 0 && id.length <= 40 ? id : Number.isFinite(id) ? String(id) : null);
+  const rensTettNavn = n => String(n == null ? '' : n).replace(/[<>&"]/g, '').trim().slice(0, REGLER.maksTettNavn) || 'tettstedet';
+  // Kan spilleren «av» ta et tettsted som «eier» har? o = { eier, av, diplomati, tid, pålogget (liste med id-er eller funksjon id -> bool),
+  // eierNavn, navn (tettstedet), forsvarere (lag eieren har stående i tettstedet – bare nettleseren vet det) }.
+  // Svar: { ok: true } eller { ok: false, grunn: 'fred'|'allianse'|'varsel'|'borte'|'forsvart', tekst }.
+  //  - ingen eier (eller du selv): ja
+  //  - en annen spiller: bare i krig (ikke mens krigen bare er varslet), bare når eieren er pålogget (borte = vernet),
+  //    og ikke mens eieren har lag stående i tettstedet (slå dem ut først)
+  function kanTaTettsted(o) {
+    const eier = o && o.eier != null ? String(o.eier) : null, av = o ? String(o.av) : '';
+    if (!eier || eier === av) return { ok: true };
+    const hvem = o.eierNavn || 'en annen spiller', sted = o.navn || 'tettstedet';
+    const f = forhold(o.diplomati, av, eier, o.tid);
+    if (f !== 'krig') {
+      if (f === 'allianse') return { ok: false, grunn: 'allianse', tekst: `${sted} tilhører ${hvem}, som du er alliert med. Du kan ikke ta det.` };
+      if (krigVarsel(o.diplomati, av, eier, o.tid) != null) return { ok: false, grunn: 'varsel', tekst: `${sted} tilhører ${hvem}. Krigen er varslet, men gjelder ikke ennå – vent til den begynner.` };
+      return { ok: false, grunn: 'fred', tekst: `${sted} tilhører ${hvem}. Dere har fred – du kan bare ta det i krig.` };
+    }
+    const på = typeof o.pålogget === 'function' ? !!o.pålogget(eier) : Array.isArray(o.pålogget) ? o.pålogget.map(String).includes(eier) : true;
+    if (!på) return { ok: false, grunn: 'borte', tekst: `${sted} tilhører ${hvem}, som ikke er pålogget nå. Tettstedene er vernet mens eieren er borte.` };
+    if (+o.forsvarere > 0) return { ok: false, grunn: 'forsvart', tekst: `${hvem} har lag i ${sted}. Slå dem ut eller driv dem ut før du kan ta tettstedet.` };
+    return { ok: true };
+  }
+  // En melding om et tettsted fra spilleren «av»: m = { id, navn, tar } (tar = false: jeg har mistet det hos meg, f.eks. til Ravnsund).
+  // o = { diplomati, tid, pålogget, navnPå: id -> selskapets navn }. Den gamle tabellen røres ikke.
+  // Svar: { ok: true, endret, tett (ny tabell), fra (forrige eier eller null), id, navn } eller { ok: false, feil, grunn, eier, id, navn }.
+  function taTettsted(tett, m, av, o) {
+    const id = tettId(m && m.id), navn = rensTettNavn(m && m.navn), T = tett && typeof tett === 'object' ? tett : {};
+    if (id == null || !av) return { ok: false, feil: 'Ugyldig tettsted.', grunn: 'ugyldig', eier: null, id, navn };
+    const eier = T[id] != null ? String(T[id]) : null;
+    if (m.tar === false) {
+      if (eier !== String(av)) return { ok: true, endret: false, tett: T, fra: eier, id, navn };
+      const ny = Object.assign({}, T); delete ny[id];
+      return { ok: true, endret: true, tett: ny, fra: eier, id, navn, sluppet: true };
+    }
+    if (eier === String(av)) return { ok: true, endret: false, tett: T, fra: eier, id, navn };
+    if (!eier && Object.keys(T).length >= REGLER.maksTettsteder) return { ok: false, feil: 'Verden har for mange tettsteder med eier.', grunn: 'full', eier, id, navn };
+    const r = kanTaTettsted({ eier, av, diplomati: o && o.diplomati, tid: o && o.tid, pålogget: o && o.pålogget, navn, eierNavn: eier && o && o.navnPå ? o.navnPå(eier) : null });
+    if (!r.ok) return { ok: false, feil: r.tekst, grunn: r.grunn, eier, id, navn };
+    const ny = Object.assign({}, T); ny[id] = String(av);
+    return { ok: true, endret: true, tett: ny, fra: eier, id, navn };
+  }
+  // Tabellen renset (fra fil eller fra tjeneren): bare gyldige id-er og eiere som finnes (finnes: id -> bool, valgfri)
+  function rensTettsteder(t, finnes) {
+    const ut = {}; if (!t || typeof t !== 'object' || Array.isArray(t)) return ut;
+    for (const [id, eier] of Object.entries(t)) { if (tettId(id) == null || typeof eier !== 'string' || !eier || eier.length > 40) continue; if (finnes && !finnes(eier)) continue; ut[id] = eier; }
+    return ut;
+  }
+  const tellTettsteder = (t, spiller) => Object.values(t || {}).filter(e => e === spiller).length;
+
+  // Stillingen: noen få tall per spiller. Ukjente felt tas ikke med; ugyldige tall blir 0.
+  const STILLING_FELT = { verdi: 1e13, penger: 1e13, folk: 1e5, lag: 1e4, mann: 1e5, tettsteder: 1e4, rykte: 100, bygg: 1e4 };
+  function rensStilling(s) {
+    const ut = {}; if (!s || typeof s !== 'object') return ut;
+    for (const [k, maks] of Object.entries(STILLING_FELT)) { if (s[k] == null) continue; const v = +s[k]; ut[k] = Number.isFinite(v) ? Math.max(k === 'penger' || k === 'verdi' ? -maks : 0, Math.min(maks, Math.round(v))) : 0; }
+    return ut;
+  }
+  // Tabellen: én rad per spiller, størst verdi øverst. spillere = [{ id, navn, selskap, farge, på }], stilling = { id: tall },
+  // tett = tettstedtabellen (teller tettstedene når den finnes). Spillere uten tall kommer sist.
+  function stillingTabell(spillere, stilling, tett) {
+    const rader = (spillere || []).map(p => { const s = (stilling && stilling[p.id]) || null, r = rensStilling(s || {});
+      if (tett) r.tettsteder = tellTettsteder(tett, p.id);
+      return Object.assign({ id: p.id, navn: p.navn, selskap: p.selskap || '', farge: p.farge || '', på: p.på !== false, har: !!s }, r); });
+    rader.sort((a, b) => (b.har - a.har) || ((b.verdi != null ? b.verdi : b.penger || 0) - (a.verdi != null ? a.verdi : a.penger || 0)) || String(a.navn).localeCompare(String(b.navn)));
+    return rader;
+  }
+
+  // Verdensloggen: hendelser { nr, tid (spillminutter), kl (ms), hva, av, med?, fra?, navn?, avN, medN, fraN }. hva er en av LOGG_HVA.
+  const LOGG_HVA = ['inn', 'krig erklært', 'krig begynt', 'krigen tatt tilbake', 'allianse', 'alliansen brutt', 'fred', 'handel', 'tettsted', 'tettsted tapt'];
+  // Legger hendelsen til (på stedet) med neste nummer og kutter til de siste REGLER.maksLogg. Gir hendelsen, eller null når den er ukjent.
+  function loggFør(logg, h, nesteNr) {
+    if (!Array.isArray(logg) || !h || !LOGG_HVA.includes(h.hva)) return null;
+    const sist = logg.length ? +logg[logg.length - 1].nr || 0 : 0, nr = Math.max(sist + 1, +nesteNr || 1);
+    const e = Object.assign({}, h, { nr }); logg.push(e);
+    while (logg.length > REGLER.maksLogg) logg.shift();
+    return e;
+  }
+  // Hendelsene etter nummer «sett» (det spilleren har sett), uten dem spilleren selv sto bak alene
+  const sidenSist = (logg, sett) => (Array.isArray(logg) ? logg.filter(h => h && +h.nr > (+sett || 0)) : []);
+  // Verdens tid som tekst: spillet begynner dag 1 kl. 06:00 (tid = spillminutter siden da)
+  function tidTekst(tid) {
+    const t = Math.max(0, Math.floor(+tid || 0)) + 6 * 60, d = Math.floor(t / 1440) + 1, m = t % 1440;
+    return `dag ${d} kl. ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  }
+  // Én linje til spilleren. navn(id) gir selskapets navn nå (ellers navnet fra da det skjedde); meg = din id («du»).
+  function loggTekst(h, navn, meg) {
+    if (!h) return '';
+    const n = (id, lagret) => (id != null && meg != null && String(id) === String(meg) ? 'du' : (navn && id != null && navn(id)) || lagret || 'en spiller');
+    const stor = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const a = n(h.av, h.avN), b = n(h.med, h.medN), f = h.fra != null ? n(h.fra, h.fraN) : null, sted = h.navn || 'et tettsted';
+    switch (h.hva) {
+      case 'inn': return a === 'du' ? 'Du kom inn i verden.' : `${a} kom inn i verden.`;
+      case 'krig erklært': return `${stor(a)} erklærte krig mot ${b === 'du' ? 'deg' : b}.`;
+      case 'krig begynt': return `Krigen mellom ${a === 'du' ? 'deg' : a} og ${b === 'du' ? 'deg' : b} begynte.`;
+      case 'krigen tatt tilbake': return `${stor(a)} tok tilbake krigserklæringen mot ${b === 'du' ? 'deg' : b}.`;
+      case 'allianse': return `${stor(a)} og ${b} inngikk allianse.`;
+      case 'alliansen brutt': return `${stor(a)} brøt alliansen med ${b === 'du' ? 'deg' : b}.`;
+      case 'fred': return `${stor(a)} og ${b} sluttet fred.`;
+      case 'handel': return `${stor(a)} og ${b} gjorde en handel.`;
+      case 'tettsted': return f ? `${stor(a)} tok ${sted} fra ${f === 'du' ? 'deg' : f}.` : `${stor(a)} tok ${sted}.`;
+      case 'tettsted tapt': return `${stor(a)} mistet ${sted}.`;
+      default: return '';
+    }
+  }
+  // En melding (til alle eller privat) renset: uten < og >, høyst REGLER.maksMelding tegn. Tom = null.
+  function rensMelding(t) { if (typeof t !== 'string') return null; const s = t.replace(/[<>]/g, '').slice(0, REGLER.maksMelding); return s.trim() ? s : null; }
+  // Et merke i kartet til de allierte: { x, y, tekst } -> renset, eller null
+  function rensMerke(m) {
+    if (!m || !okSted(m.x, m.y)) return null;
+    return { x: m0(m.x), y: m0(m.y), tekst: String(m.tekst == null ? '' : m.tekst).replace(/[<>&"]/g, '').trim().slice(0, REGLER.maksMerkeTekst) };
+  }
+  // De allierte til en spiller blant id-ene (forholdet 'allianse' nå)
+  const allierte = (diplomati, meg, ider, tid) => (ider || []).filter(id => String(id) !== String(meg) && forhold(diplomati, meg, id, tid) === 'allianse');
+
   // Hjørnene til et bygg i kartets meter (fot = [x0, x1, y0, y1] rundt modellens origo, fronten mot +x, dreid med r)
   function hjørner(b, fot) {
     const c = Math.cos(b.r || 0), s = Math.sin(b.r || 0);
@@ -433,6 +560,8 @@
   const F = { VERSJON, hjørner, lesLenke, lesVertLenke, lagLenke, rensAdresse, rensKode, statusAdresse, kanKoble, rensNavn, pakkLag, pakkKj, bilde, brukBilde,
     sjekkKommando, nesteEier, framTid, tynnSti,
     TILLAT, TILLAT_STANDARD, rensTillat, leirLov, BARE_HOS_VERTEN, REGLER_LEIR, pakkLeir, brukLeirNå, leirTekst,
-    REGLER, FORHOLD, parNøkkel, forhold, krigVarsel, nyDiplomati, startKriger, tellStemmer, gyldigTempo, sjekkHandel, sjekkUtsnitt, leirAvstand, leirLovlig };
+    REGLER, FORHOLD, parNøkkel, forhold, krigVarsel, nyDiplomati, startKriger, tellStemmer, gyldigTempo, sjekkHandel, sjekkUtsnitt, leirAvstand, leirLovlig,
+    tettId, rensTettNavn, kanTaTettsted, taTettsted, rensTettsteder, tellTettsteder, STILLING_FELT, rensStilling, stillingTabell,
+    LOGG_HVA, loggFør, sidenSist, tidTekst, loggTekst, rensMelding, rensMerke, allierte };
   if (typeof module !== 'undefined' && module.exports) module.exports = F; else rot.Flerspiller = F;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
