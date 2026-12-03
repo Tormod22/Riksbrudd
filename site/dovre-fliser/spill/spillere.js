@@ -9,11 +9,26 @@
  *   Spillere.fjern(id), Spillere.alle() -> [{ id, navn, farge, på, forhold }]
  *   Spillere.fiende(a, b)             to lag eller sider
  *   Spillere.utsnitt()                eget utsnitt (kap. 9.3)
- *   Spillere.påSkade(fn)              fn({ til, mål: { lag: nid } | { bygg: id }, treff, fra }) når egen ild treffer en annen spiller
- *   Spillere.brukSkade(m)             en innkommende skade-melding: eget lag eller bygg tar skaden
+ *   Spillere.påSkade(fn)              fn({ til, mål: { lag: nid } | { bygg: id } | { kj: nid }, treff, fra }) når egen ild treffer en annen spiller
+ *   Spillere.brukSkade(m)             en innkommende skade-melding: eget lag, kjøretøy eller bygg tar skaden
  *   Spillere.farge(side, k)           brukes av sidefarge() i index.html for 'sp:x'
  * Spøkelsene flyttes ikke av marsjen (ingen s.sti), får ingen ordre (ordre() og KROKER.kanOrdre), lagres ikke (lagring.js), skyter ikke
  * hos deg og tar ingen skade hos deg (simulering.js sender treffet til påSkade).
+ *
+ * F2a «strid» (3. des – kapittel 9.5):
+ *   – de andres kjøretøy er mål i krig: Spillere.kjMål(a, maks) -> { kj, avstand } (brukes av motKjøretøy i enheter-visning.js) og
+ *     Spillere.treffKj(a, kj, treff) som sender påSkade({ til, mål: { kj: nid }, treff, fra }); hos eieren skader brukSkade kjøretøyet
+ *     med window.skadKjoretoy. Kjøretøyene ligger i spillerens egen liste (p.kj) – aldri i KJORETOY. Utsnittet har antall og hp for
+ *     kjøretøyene; fordi tjenerens sjekkUtsnitt bare slipper nid, type, x, y, mål og r, ligger tallene også i r (kjKode).
+ *   – flagg: info.flagg tegnes med Oppstart.tegnFlagg ved leirmerket i 2D og på en flaggstang i 3D (Spillere.flaggBilde(id)).
+ *   – krigslinja øverst (#krigslinje): «Krig med X om 12 min» / «I krig med X» (NettSelskap.varsler() når den finnes, ellers egen
+ *     reserve fra NettSelskap.dipl) – skrives bare når teksten endres. Trykk åpner diplomatiet.
+ *   – blir du beskutt: merke i kartet (Spillere.beskutt()) og ÉN samlet melding per motstander; «X fra Y er slått ut» når din ild
+ *     slo ut et lag, «…: et kjøretøy er ødelagt» når kolonnen mister et kjøretøy.
+ *   – trykk på de andres kjøretøy, leir eller bygg (2D og 3D): panelet med selskap, forhold, pålogget/borte og «Diplomati»
+ *     (Spillere.trykk(X, Y, r), Spillere.visTing(id, hva)); spøkelseslag får samme knapp i lagpanelet (Spillere.lagKnapper).
+ *   – bygg i andres leir: skadde bygg får helsestolpe og farget kant, ødelagte står som ruin en stund (p.leir.ruiner).
+ *   – i 3D tegnes de andres kjøretøy med de vanlige modellene (Spillere.kj3d() leses av kjøretøy3d i index.html).
  */
 (function (rot) {
   'use strict';
@@ -42,7 +57,7 @@
     kjRekkevidde: 600,
     // et artillerinedslag innen salveM fra et kjøretøy teller som så mange håndvåpentreff per salvetreff (eieren regner med håndvåpenregelen)
     artKjFaktor: 5,
-    // «… skyter på deg: …» samles i én melding: første melding etter så mange ms, og så høyst én per meldSek per motstander
+    // «Du blir beskutt av …: …» samles i én melding: første melding etter så mange ms, og så høyst én per meldSek per motstander
     samleMs: 1500,
     // merket i kartet der du blir beskutt, står så mange sekunder
     merkeSek: 6,
@@ -171,7 +186,7 @@
   // Én samlet melding når en spiller skyter på deg: ting = [{ navn, treff, hp? }] (hp 0–1 for bygg)
   function beskuttTekst(hvem, ting) {
     const d = (ting || []).map(t => `${t.navn}${t.hp != null ? ` (${Math.round(t.hp * 100)} % helse)` : t.treff > 1 ? ` (${t.treff} treff)` : ''}`);
-    return d.length ? `${hvem} skyter på deg: ${ramse(d)}.` : `${hvem} skyter på deg.`;
+    return d.length ? `Du blir beskutt av ${hvem}: ${ramse(d)}.` : `Du blir beskutt av ${hvem}.`;
   }
   const forholdOrd = f => (f === 'krig' ? 'I krig med deg' : f === 'allianse' ? 'Alliert med deg' : 'Fred');
   // Panelet når du trykker på en annen spillers ting: { tittel, linjer }
@@ -196,7 +211,7 @@
   // =====================================================================================================================
   const SP = new Map();   // id -> { id, side, info, lag: Map nid -> lag, kj: Map nid -> { nid, type, x, y, g, ... }, leir, byggNøkkel }
   const lyttere = [];
-  let glider = null, nøkkel3d = '', meldt = new Map();
+  let glider = null, nøkkel3d = '';
   // F2a: merkene der du blir beskutt [{ x, y, til }], og det som samles til én melding per motstander
   const BESKUTT = [], SAMLE = new Map();
   const loggfør = t => { try { if (typeof logg === 'function') logg(t); } catch (e) { /* utenfor spillet */ } };
@@ -299,6 +314,7 @@
   function fjern(id) {
     const p = SP.get(String(id)); if (!p) return false;
     for (const s of p.lag.values()) taUt(s);
+    { const S = SAMLE.get(String(id)); if (S) { if (S.ur) clearTimeout(S.ur); SAMLE.delete(String(id)); } }
     SP.delete(String(id)); tegnPåNytt(); krigslinjeSnart(); return true;
   }
   const alle = () => [...SP.values()].map(p => ({ id: p.id, navn: p.info.navn, farge: p.info.farge, på: p.info.på, forhold: p.info.forhold }));
@@ -406,7 +422,7 @@
     return false;
   }
 
-  // Én samlet melding per motstander: «Kari AS skyter på deg: 1. lag (3 treff), Lastebil, Brakke (82 % helse).» – første gang etter
+  // Én samlet melding per motstander: «Du blir beskutt av Kari AS: 1. lag (3 treff), Lastebil og Brakke (82 % helse).» – første gang etter
   // REGLER.samleMs, så høyst én per REGLER.meldSek (det som kommer imens, samles opp til neste melding)
   function samle(avId, hvem, navn, treff, hp) {
     const nøkkel = String(avId == null ? '?' : avId); let S = SAMLE.get(nøkkel); if (!S) { S = { hvem, ting: new Map(), sist: -1e9, ur: null }; SAMLE.set(nøkkel, S); }
@@ -611,7 +627,7 @@ body.foto #krigslinje, body.ikontrollrom #krigslinje, body.ikamera #krigslinje{ 
 body.kompass3d #krigslinje{ top:calc(var(--topp, 58px) + 52px); }
 body.kort #krigslinje{ font-size:13px; padding:2px 9px 2px 7px; max-width:calc(100vw - 16px); top:calc(var(--topp, 44px) + 6px); }
 body.kort.kompass3d #krigslinje{ top:calc(var(--topp, 44px) + 60px); }
-body.kort.krigsl #logg{ top:calc(var(--topp, 44px) + 36px); } body.kort.kompass3d.krigsl #logg{ top:calc(var(--topp, 44px) + 90px); }`;
+body.kort.krigsl #logg{ top:calc(var(--topp, 44px) + 48px); } body.kort.kompass3d.krigsl #logg{ top:calc(var(--topp, 44px) + 102px); }`;
       document.head.appendChild(css); KL = document.createElement('button'); KL.id = 'krigslinje'; KL.type = 'button'; KL.setAttribute('role', 'status'); KL.title = 'Trykk for diplomatiet'; KL.onclick = åpneDiplomati; document.body.appendChild(KL); }
     KL.textContent = k ? k.tekst : ''; KL.className = k ? 'på ' + k.klasse : '';
     // på telefon ligger loggen øverst til venstre: den flyttes en linje ned mens krigslinja vises
@@ -648,14 +664,14 @@ body.kort.krigsl #logg{ top:calc(var(--topp, 44px) + 36px); } body.kort.kompass3
     KROKER.lagTekst.push(s => (s && s.spøkelse ? panelTekst((SP.get(String(s.spiller)) || {}).info) : null));
     KROKER.tegn.push((g, vx0, vy1) => { try { tegn2d(g, vx0, vy1); } catch (e) { console.error('spillere 2d', e); } });
     KROKER.sim.push(dt => { if (SP.size) herj(dt); });
-    // trykk på leiren til en annen spiller (merket eller et bygg): hvem det er og forholdet, i loggen
+    // trykk på en annen spillers kjøretøy, leirmerke eller bygg: panelet med selskap, forhold, pålogget/borte og «Diplomati»
     KROKER.trykk.push((X, Y) => { if (!SP.size || typeof kam === 'undefined') return false;
       // et lag som står der (også en annen spillers), velges som vanlig av kartet – da tar vi ikke trykket
       try { for (const s of enheter()) if (Math.hypot(s.x - X, s.y - Y) / kam.m < 22 && (!VIS.taake || synlig(s))) return false; } catch (e) { /* utenfor spillet */ }
       return trykkTing(X, Y, Math.max(12, 14 * kam.m)); });
     // i 3D: trykk på bakken ved leiren, et bygg eller et kjøretøy
     if (KROKER.trykk3d) KROKER.trykk3d.push((X, Y) => (SP.size ? trykkTing(X, Y, 14) : false));
-    // «Diplomati» i panelet til en annen spillers lag (visPanel i index.html kaller Spillere.lagKnapper for spøkelser)
+    // krigslinja øverst følger klokka (varselet teller ned): ett kall i sekundet, og DOM skrives bare når teksten endres
     if (rot.Takt && Takt.intervall) Takt.intervall(() => { if (SP.size || klTekst) oppdaterKrigslinje(); }, 1000); else setInterval(() => { if (SP.size || klTekst) oppdaterKrigslinje(); }, 1000);
     KROKER.sett3d.push((u, R) => { try { bygg3d(R); } catch (e) { console.error('spillere 3d', e); } });
     KROKER.ramme3d.push(R => { if (!R || !R.ut) return; if (nøkkel3dNå(R.ut) !== nøkkel3d || (M3 && M3.u !== R.ut)) { try { bygg3d(R); } catch (e) { console.error('spillere 3d', e); } } else if (M3 && M3.kj) plasserKj(R); });
