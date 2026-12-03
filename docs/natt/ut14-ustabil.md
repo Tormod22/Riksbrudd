@@ -163,3 +163,19 @@ var overbelastet, alt gikk 50–60 % tregere) ga fire nye, enkeltstående feil. 
 | mobil `ga`: «Gå inn i huset førte deg ikke inn» | Sett mange ganger før på mobil under last (kartet rundt huset og interiøret blir ikke ferdig innen ventetidene). | Ikke rettet – kjør mobil alene hvis den slår til. |
 
 Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst PC og mobil etter hverandre når resultatet skal telle.
+
+### Mer fra samme kveld (kontrollene én om gangen)
+
+- **`ga` på mobil feilet også alene** (2 av 4 kjøringer). Tre årsaker, alle i vakta:
+  1. 3D-delen ventet bare 10 s på kartet. Med programvare-grafikk var det sjelden ferdig, så 3D-delen ble hoppet over («gå: uten 3D» med
+     ok) i de fleste kontrollene siden 28. nov – på PC også. Nå ventes det opptil 90 s (vakta tar da 2–4 min).
+  2. Kom et nytt 3D-utsnitt mens prøven gikk, var prøvehuset borte (det lå i det gamle utsnittets hindringer). Nå settes huset opp på
+     nytt i det nye utsnittet og siste del prøves én gang til.
+  3. Reisen til prøvehuset var ikke over da neste del («Esc», «Reis hit») begynte: `lukkValg()` gjør ingenting under en reise, og den nye
+     reisen arvet 600× som «farten før». Nå ventes reisen og kartet ut først.
+- **Markedet flyttet prisene** (PC: `ut4-balanse2: flis 5700 / ved 10800` og «stille i testene»): `SpilletSpill.test` slipper markedet løs,
+  og etter at spillet går i 1× under vaktene (ikke pause som før `r17-ui` ble rettet), er de ti minuttene mellom to markedsdager gått når
+  en vakt slår flagget på. Vakta `okonomi` gjør det hver gang. Tilstandsvakta leser nå markedet og prisene i leiren og setter dem tilbake
+  etter hver vakt (`ryddMarked`, skrives som `merk … markedet flyttet prisene`).
+- **Ikke rettet:** `krig-r2` lar 3D stå av (se over). På en treg telefon kan «Reis hit» på 2 min ta 14 spillminutter, fordi reisen
+  sjekkes én gang per bilde mens spillet går i 600× – det er spillet, ikke kontrollen, og bør ses på.
