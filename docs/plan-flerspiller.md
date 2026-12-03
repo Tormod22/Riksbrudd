@@ -232,3 +232,15 @@ Fra tjeneren:
 - **F1 (ut13, tre hjelpere samtidig):** A tjeneren og reglene (Node), B nettlaget og panelene i nettleseren, C spøkelser og kamp mellom spillere
   i spillet. Så setter jeg det sammen og prøver med tre nettlesere mot tjeneren.
 - **F2:** felles Ravnsund/Mosevakt (verten regner dem), angrep på leirer når eieren er borte (forsvar-hjemme.js), kontrakter mellom spillere.
+
+### 9.5 F2a – mer å gjøre sammen (3. des, brukeren: «jobb med å forbedre enda mer»; alt er Claudes forslag)
+Modellen fra 9.1 står: hver nettleser regner sin egen leir, tjeneren holder det som er felles.
+- **Felles tettsteder:** tjeneren holder hvem av spillerne som eier hvert tettsted (`tettsteder: { id: spillerId }`). Et tettsted en annen
+  spiller eier, kan bare inntas i krig og når eieren er pålogget (borte = vernet). De andre ser det i eierens farge.
+- **Stillingen:** hver spiller sender noen få tall (selskapsverdi, folk, lag, tettsteder, rykte); panelet viser en tabell.
+- **Verdensloggen:** tjeneren husker de siste 100 hendelsene (kom inn, krig erklært/startet, allianse, fred, handel, tettsted tatt) med
+  verdens tid. Ved pålogging: «Siden sist». Private meldinger til én spiller.
+- **Kjøretøy som mål:** de andres kjøretøy kan skytes på i krig (`skade` med `mål: { kj: nid }`), og skaden tas hos eieren.
+- **Flagg og varsel:** de andres leirer viser eierens flagg i 2D og 3D; krigsvarselet teller ned øverst; tydelig melding når du blir beskutt.
+- **Lettere for verten:** `start-tjener.bat` henter Node.js og cloudflared selv hvis de mangler (ingen installasjon).
+- **Fortsatt ikke:** felles Ravnsund/Mosevakt, angrep på leirer når eieren er borte, kontrakter mellom spillere.
