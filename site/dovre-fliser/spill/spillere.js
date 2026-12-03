@@ -608,9 +608,14 @@
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
 #krigslinje.på{ display:block; } #krigslinje.krig{ border-left-color:#e0604a; }
 body.foto #krigslinje, body.ikontrollrom #krigslinje, body.ikamera #krigslinje{ display:none; }
-body.kort #krigslinje{ font-size:13px; padding:2px 9px 2px 7px; max-width:calc(100vw - 16px); }`;
+body.kompass3d #krigslinje{ top:calc(var(--topp, 58px) + 52px); }
+body.kort #krigslinje{ font-size:13px; padding:2px 9px 2px 7px; max-width:calc(100vw - 16px); top:calc(var(--topp, 44px) + 6px); }
+body.kort.kompass3d #krigslinje{ top:calc(var(--topp, 44px) + 60px); }
+body.kort.krigsl #logg{ top:calc(var(--topp, 44px) + 36px); } body.kort.kompass3d.krigsl #logg{ top:calc(var(--topp, 44px) + 90px); }`;
       document.head.appendChild(css); KL = document.createElement('button'); KL.id = 'krigslinje'; KL.type = 'button'; KL.setAttribute('role', 'status'); KL.title = 'Trykk for diplomatiet'; KL.onclick = åpneDiplomati; document.body.appendChild(KL); }
     KL.textContent = k ? k.tekst : ''; KL.className = k ? 'på ' + k.klasse : '';
+    // på telefon ligger loggen øverst til venstre: den flyttes en linje ned mens krigslinja vises
+    document.body.classList.toggle('krigsl', !!k);
   }
   function krigslinjeSnart() { if (klUr || !rot.document) return; klUr = setTimeout(() => { klUr = null; try { oppdaterKrigslinje(); } catch (e) { console.warn('krigslinje', e); } }, 40); }
 
