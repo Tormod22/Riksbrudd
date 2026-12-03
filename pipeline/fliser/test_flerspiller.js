@@ -116,4 +116,61 @@ sjekk(/for stort/.test(F.sjekkUtsnitt({ lag: [], fyll: 'x'.repeat(70000) }).feil
 // leiren minst 2 km fra de andre
 sjekk(F.leirLovlig(0, 0, []) && F.leirLovlig(0, 0, [{ x: 2000, y: 0 }]) && !F.leirLovlig(0, 0, [{ x: 1999, y: 0 }]), 'leirLovlig 2 km');
 sjekk(!F.leirLovlig(0, 0, [{ leir: null }, { leir: { x: 1000, y: 1000 } }]) && F.leirLovlig(0, 0, [{ leir: null }]) && !F.leirLovlig(NaN, 0, []), 'leirLovlig med spillerlista');
+// ---------- F2a (kap. 9.5): felles tettsteder, stillingen, verdensloggen, meldinger og merker ----------
+{
+  const fred = { par: {} }, krig = { par: { 'a|b': { forhold: 'krig', siden: 0 } } }, varslet = { par: { 'a|b': { forhold: 'fred', krigFra: 30, erklærtAv: 'a' } } }, alli = { par: { 'a|b': { forhold: 'allianse' } } };
+  sjekk(F.kanTaTettsted({ eier: null, av: 'a' }).ok && F.kanTaTettsted({ eier: 'a', av: 'a' }).ok, 'tettsted uten eier (eller ditt eget) kan tas');
+  let r = F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: fred, tid: 0, eierNavn: 'Ola AS', navn: 'Dombås', pålogget: ['a', 'b'] });
+  sjekk(!r.ok && r.grunn === 'fred' && /Ola AS/.test(r.tekst) && /Dombås/.test(r.tekst), 'fred: kan ikke ta en annens tettsted');
+  sjekk(F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: alli, tid: 0 }).grunn === 'allianse', 'allianse: kan ikke ta');
+  sjekk(F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: varslet, tid: 10 }).grunn === 'varsel', 'krigen er bare varslet: kan ikke ta ennå');
+  sjekk(F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: varslet, tid: 31, pålogget: ['b'] }).ok, 'krigen gjelder etter varselet: kan ta');
+  sjekk(F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: krig, tid: 5, pålogget: ['a', 'b'] }).ok, 'krig og eieren pålogget: kan ta');
+  sjekk(F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: krig, tid: 5, pålogget: ['a'] }).grunn === 'borte', 'krig, men eieren borte: vernet');
+  sjekk(F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: krig, tid: 5, pålogget: id => id === 'b' }).ok, 'pålogget kan være en funksjon');
+  sjekk(F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: krig, tid: 5, pålogget: ['b'], forsvarere: 2 }).grunn === 'forsvart', 'eieren har lag i tettstedet: slå dem ut først');
+  // tabellen
+  const T0 = {};
+  let t = F.taTettsted(T0, { id: 7, navn: 'Dombås', tar: true }, 'a', { diplomati: fred, tid: 0, pålogget: ['a'] });
+  sjekk(t.ok && t.endret && t.tett['7'] === 'a' && t.fra === null && Object.keys(T0).length === 0, 'taTettsted: ny tabell, den gamle røres ikke');
+  const T1 = t.tett;
+  sjekk(F.taTettsted(T1, { id: '7', tar: true }, 'a', {}).endret === false, 'ditt eget en gang til: ingen endring');
+  t = F.taTettsted(T1, { id: 7, navn: 'Dombås', tar: true }, 'b', { diplomati: fred, tid: 0, pålogget: ['a', 'b'], navnPå: id => (id === 'a' ? 'Kari AS' : null) });
+  sjekk(!t.ok && t.grunn === 'fred' && t.eier === 'a' && /Kari AS/.test(t.feil), 'taTettsted i fred: avvist med eierens navn');
+  t = F.taTettsted(T1, { id: 7, navn: 'Dombås', tar: true }, 'b', { diplomati: krig, tid: 0, pålogget: ['a', 'b'] });
+  sjekk(t.ok && t.endret && t.tett['7'] === 'b' && t.fra === 'a', 'taTettsted i krig: skifter eier, fra = forrige eier');
+  sjekk(F.taTettsted(T1, { id: 7, tar: false }, 'b', {}).endret === false, 'å slippe noe du ikke eier: ingen endring');
+  t = F.taTettsted(T1, { id: 7, tar: false }, 'a', {});
+  sjekk(t.ok && t.endret && t.sluppet && !('7' in t.tett) && T1['7'] === 'a', 'eieren melder det tapt: fritt');
+  sjekk(!F.taTettsted(T1, { id: null, tar: true }, 'a', {}).ok && !F.taTettsted(T1, { id: 'x'.repeat(41), tar: true }, 'a', {}).ok, 'ugyldig id avvises');
+  sjekk(F.rensTettNavn('<b>Dombås</b>  ') === 'bDombås/b' && F.rensTettNavn('') === 'tettstedet', 'tettstedets navn renses');
+  const rt = F.rensTettsteder({ 7: 'a', 8: 'borte', 9: 5, ['x'.repeat(50)]: 'a' }, id => id === 'a');
+  sjekk(rt['7'] === 'a' && Object.keys(rt).length === 1 && Object.keys(F.rensTettsteder(null)).length === 0 && Object.keys(F.rensTettsteder([1])).length === 0, 'rensTettsteder: bare gyldige og kjente eiere');
+  sjekk(F.tellTettsteder({ 1: 'a', 2: 'b', 3: 'a' }, 'a') === 2 && F.tellTettsteder(null, 'a') === 0, 'tellTettsteder');
+  // stillingen
+  const st = F.rensStilling({ penger: 1234.6, folk: '12', lag: -4, rykte: 500, tull: 3, verdi: NaN });
+  sjekk(st.penger === 1235 && st.folk === 12 && st.lag === 0 && st.rykte === 100 && !('tull' in st) && st.verdi === 0 && Object.keys(F.rensStilling(null)).length === 0, 'rensStilling: ' + JSON.stringify(st));
+  const tab = F.stillingTabell([{ id: 'a', navn: 'Kari', selskap: 'Kari AS', på: true }, { id: 'b', navn: 'Ola', på: false }, { id: 'c', navn: 'Per' }],
+    { a: { penger: 5, verdi: 10 }, b: { penger: 50, verdi: 20 } }, { 1: 'a', 2: 'a', 3: 'b' });
+  sjekk(tab.length === 3 && tab[0].id === 'b' && tab[1].id === 'a' && tab[2].id === 'c' && !tab[2].har && tab[1].tettsteder === 2 && tab[0].på === false && tab[2].tettsteder === 0, 'stillingTabell: størst verdi først, uten tall sist, tettstedene telles');
+  sjekk(F.stillingTabell([{ id: 'a', navn: 'K' }], { a: { tettsteder: 4 } })[0].tettsteder === 4 && F.stillingTabell(null, null).length === 0, 'stillingTabell uten tettstedtabell (eldre tjener)');
+  // verdensloggen
+  const L = [];
+  sjekk(F.loggFør(L, { hva: 'tull' }, 1) === null && L.length === 0, 'ukjent hendelse føres ikke');
+  for (let i = 0; i < 130; i++) F.loggFør(L, { hva: 'inn', av: 'a', tid: i }, 1);
+  sjekk(L.length === F.REGLER.maksLogg && L[L.length - 1].nr === 130 && L[0].nr === 31, 'loggen holder de siste 100, numrene stiger');
+  sjekk(F.loggFør(L, { hva: 'fred', av: 'a', med: 'b' }, 500).nr === 500, 'nesteNr brukes når den er høyere');
+  sjekk(F.sidenSist(L, 128).length === 3 && F.sidenSist(L, null).length === 100 && F.sidenSist(null, 0).length === 0, 'sidenSist');
+  sjekk(F.tidTekst(0) === 'dag 1 kl. 06:00' && F.tidTekst(18 * 60 + 5) === 'dag 2 kl. 00:05' && F.tidTekst(-5) === 'dag 1 kl. 06:00', 'tidTekst');
+  const navn = id => ({ a: 'Kari AS', b: 'Ola AS' })[id];
+  sjekk(F.loggTekst({ hva: 'tettsted', av: 'a', fra: 'b', navn: 'Dombås' }, navn) === 'Kari AS tok Dombås fra Ola AS.', 'loggTekst tettsted');
+  sjekk(F.loggTekst({ hva: 'tettsted', av: 'a', fra: 'b', navn: 'Dombås' }, navn, 'b') === 'Kari AS tok Dombås fra deg.' && F.loggTekst({ hva: 'tettsted', av: 'a', navn: 'Otta' }, navn, 'a') === 'Du tok Otta.', 'loggTekst med «du»');
+  sjekk(F.loggTekst({ hva: 'krig erklært', av: 'x', med: 'b', avN: 'Gammelt AS' }, navn) === 'Gammelt AS erklærte krig mot Ola AS.', 'loggTekst bruker navnet fra da det skjedde når spilleren er ukjent');
+  sjekk(F.LOGG_HVA.every(h => F.loggTekst({ hva: h, av: 'a', med: 'b', navn: 'X' }, navn).length > 5) && F.loggTekst({ hva: 'tull' }) === '' && F.loggTekst(null) === '', 'alle hendelsene har tekst');
+  // meldinger og merker
+  sjekk(F.rensMelding(' hei <b> ') === ' hei b ' && F.rensMelding('   ') === null && F.rensMelding(5) === null && F.rensMelding('x'.repeat(500)).length === F.REGLER.maksMelding, 'rensMelding');
+  const mk = F.rensMerke({ x: 10.6, y: '20', tekst: '<Her>' + 'x'.repeat(80) });
+  sjekk(mk.x === 11 && mk.y === 20 && mk.tekst.length === F.REGLER.maksMerkeTekst && !/[<>]/.test(mk.tekst) && F.rensMerke({ x: 'a', y: 1 }) === null && F.rensMerke(null) === null, 'rensMerke');
+  sjekk(F.allierte(alli, 'a', ['a', 'b', 'c'], 0).join() === 'b' && F.allierte(fred, 'a', ['b'], 0).length === 0, 'allierte');
+}
 if (feil) { console.log(feil + ' feil'); process.exit(1); } console.log('ok');

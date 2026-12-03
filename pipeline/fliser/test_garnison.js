@@ -62,4 +62,16 @@ assert(!G.inni(by, NaN, NaN) && !G.inni(by, NaN, 500) && !G.inni(by, null, undef
   G.steg(S, [stor], tre, 6 * 3600); assert.equal(G.tilstand(S, 2).eier, 'rød', 'tre lag tar den til slutt');
   // selvtest (årsak H): med den gamle regelen (30 min for alle) ville ett lag tatt den – kontrollen må se forskjellen
   assert(G.tidMed(12, 3000) === R.innta && G.tidMed(12, 235000) !== R.innta); }
+// (flerspiller F2a) sperre: et tettsted en annen spiller eier, tas ikke mens sperren gjelder – og som før når den er borte
+{ const S = G.ny(), a = lag('A', 500, 500, 'blå'); S.set(1, { eier: 'sp:x', inntar: null });
+  let stengt = 'Testby tilhører Ola AS.';
+  const sperre = (b, side, eier) => (eier === 'sp:x' ? stengt : null);
+  let h = G.steg(S, [by], [a], 600, sperre);
+  assert(h.length === 1 && h[0].hva === 'sperret' && h[0].side === 'blå' && h[0].grunn === stengt, 'sperret: én hendelse med grunnen');
+  h = G.steg(S, [by], [a], 3600, sperre); assert.equal(h.length, 0, 'sperret meldes bare én gang');
+  assert.equal(G.tilstand(S, 1).eier, 'sp:x'); assert.equal(G.tilstand(S, 1).inntar, null, 'inntaket står stille mens sperren gjelder');
+  stengt = null; h = G.steg(S, [by], [a], 600, sperre); assert.equal(h[0].hva, 'inntar', 'sperren borte (krig): inntaket begynner');
+  G.steg(S, [by], [a], 1300, sperre); assert.equal(G.tilstand(S, 1).eier, 'blå', 'og tettstedet tas som vanlig');
+  // uten sperre-funksjonen er alt som før (enspiller)
+  const S2 = G.ny(); S2.set(1, { eier: 'rød', inntar: null }); G.steg(S2, [by], [a], 1900); assert.equal(G.tilstand(S2, 1).eier, 'blå', 'uten sperre: som før'); }
 console.log('ok – inntak (30 min alene), strid, fienden tar over, slått ut lag holder ikke, forsterkning (sårede først), produksjon og strøm');

@@ -75,12 +75,19 @@
   // Lagene i tettstedet som kan holde det (levende og ikke slått ut).
   const lagI = (by, lag) => lag.filter(s => kanHolde(s) && inni(by, s.x, s.y));
   // sek spillsekunder: inntak. Gir hendelser [{ hva: 'inntatt'|'inntar'|'strid'|'forFå', by, side }] (forFå: { har, trengs } mann).
-  function steg(S, byer, lag, sek) {
+  // (flerspiller F2a) sperre(by, side, eier) -> tekst når siden ikke får ta tettstedet nå (en annen spillers tettsted i fred, eller mens
+  // eieren er borte): da står inntaket stille, og hendelsen { hva: 'sperret', by, side, grunn } kommer én gang. Uten sperre: som før.
+  function steg(S, byer, lag, sek, sperre) {
     const ut = [];
     for (const by of byer) {
       const her = lagI(by, lag); if (!her.length && !S.has(by.e.id)) continue;
       const t = { ...tilstand(S, by.e.id) }, sider = [...new Set(her.map(s => s.side))];
-      if (sider.length === 1 && sider[0] !== t.eier) {
+      const stengt = sperre && sider.length === 1 && sider[0] !== t.eier ? sperre(by, sider[0], t.eier) : null;
+      if (stengt) {
+        if (t.sperret !== sider[0]) ut.push({ hva: 'sperret', by, side: sider[0], grunn: stengt });
+        t.sperret = sider[0]; t.inntar = null; t.forFå = false;
+      } else if (sider.length === 1 && sider[0] !== t.eier) {
+        if (t.sperret) delete t.sperret;
         if (!t.inntar || t.inntar.side !== sider[0]) { t.inntar = { side: sider[0], sek: 0 }; ut.push({ hva: 'inntar', by, side: sider[0] }); }
         // (19. nov) inntaket går etter størrelsen og styrken: sek telles om til «30-minutters-sekunder», så sek / innta er andelen som før
         const folk = by.e.folk || 0, har = mann(her), f = fart(har, folk);
@@ -90,7 +97,7 @@
         if (t.inntar.sek >= REGLER.innta) { const før = t.eier; t.eier = sider[0]; t.inntar = null; t.forFå = false; ut.push({ hva: 'inntatt', by, side: t.eier, fra: før }); }
       } else {
         if (sider.length > 1 && t.inntar) ut.push({ hva: 'strid', by });
-        t.inntar = null; t.forFå = false;
+        t.inntar = null; t.forFå = false; if (t.sperret) delete t.sperret;
       }
       S.set(by.e.id, t);
     }

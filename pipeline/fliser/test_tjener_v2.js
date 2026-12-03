@@ -302,6 +302,84 @@ async function main() {
   A.send({ t: 'ping' });
   påstå(await A.vent('pong', 'pong'), 'ping/pong');
 
+  // ---- F2a (kap. 9.5): felles tettsteder, stillingen, verdensloggen, private meldinger og merker ----
+  // Her er Kari (A) i krig med Ola (B3) og alliert med Per (Cn); Liv (D) har fred med alle.
+  const L = await inn(url, 'Liv', { kode, token: D.token });
+  påstå(A.vel.f2 === 1 && A.vel.verden.tettsteder && typeof A.vel.verden.tettsteder === 'object' && Array.isArray(A.vel.verden.logg) && A.vel.verden.sidenSist === null && A.vel.verden.stilling,
+    'velkommen har f2, tettsteder, stilling, logg og sidenSist (null første gang)');
+  påstå(B3.vel.verden.logg.some((h) => h.hva === 'inn' && h.av === A.id && h.avN === 'Kari AS') && B3.vel.verden.logg.some((h) => h.hva === 'krig erklært' && h.av === A.id && h.med === B.id)
+    && B3.vel.verden.logg.some((h) => h.hva === 'krig begynt') && B3.vel.verden.logg.some((h) => h.hva === 'allianse') && B3.vel.verden.logg.some((h) => h.hva === 'handel'),
+    'verdensloggen har kom inn, krig erklært, krig begynt, allianse og handel: ' + JSON.stringify(B3.vel.verden.logg.map((h) => h.hva)));
+  påstå(B3.vel.verden.logg.every((h, i, L) => Number.isFinite(h.tid) && h.nr > (i ? L[i - 1].nr : 0)) && Number.isFinite(B3.vel.verden.sidenSist), 'hendelsene har verdens tid og stigende nummer; Ola (tilbake) får sidenSist som tall');
+  for (const k of [A, B3, Cn, L]) k.tøm();
+  // ingen eier: Kari får tettstedet
+  A.send({ t: 'tettsted', id: 1101, navn: 'Dombås', tar: true });
+  const t1 = await L.vent((m) => m.t === 'tettsteder' && m.eiere['1101'] === A.id, 'tettsteder til alle');
+  påstå(t1.hendelse.hva === 'tatt' && t1.hendelse.av === A.id && t1.hendelse.navn === 'Dombås' && t1.hendelse.fra === null, 'tettsted uten eier: den som melder det, får det');
+  const l1 = await L.vent((m) => m.t === 'logg' && m.ny[0].hva === 'tettsted', 'logg om tettstedet');
+  påstå(l1.ny[0].av === A.id && l1.ny[0].navn === 'Dombås' && l1.ny[0].avN === 'Kari AS' && !l1.ny[0].fra, 'verdensloggen: Kari AS tok Dombås');
+  // fred: Liv får det ikke
+  L.send({ t: 'tettsted', id: '1101', navn: 'Dombås', tar: true });
+  const av1 = await L.vent('tettsted-avvist', 'avvist i fred');
+  påstå(av1.grunn === 'fred' && av1.eier === A.id && av1.id === '1101' && /Kari AS/.test(av1.tekst) && /krig/.test(av1.tekst), 'en annens tettsted i fred: avvist med forklaring (' + av1.tekst + ')');
+  // allianse: Per får det ikke
+  Cn.send({ t: 'tettsted', id: 1101, navn: 'Dombås', tar: true });
+  påstå((await Cn.vent('tettsted-avvist', 'avvist i allianse')).grunn === 'allianse', 'en alliert sitt tettsted: avvist');
+  // krig og eieren pålogget: Ola tar det
+  B3.send({ t: 'tettsted', id: 1101, navn: 'Dombås', tar: true });
+  const t2 = await A.vent((m) => m.t === 'tettsteder' && m.eiere['1101'] === B.id, 'Ola tar Dombås');
+  påstå(t2.hendelse.fra === A.id && t2.hendelse.av === B.id, 'i krig og eieren pålogget: tettstedet skifter eier');
+  påstå((await Cn.vent((m) => m.t === 'logg' && m.ny[0].hva === 'tettsted' && m.ny[0].fra === A.id, 'logg tatt fra')).ny[0].fraN === 'Kari AS', 'verdensloggen: tatt fra Kari AS');
+  // å slippe noe du ikke eier, gjør ingenting; den som eier det, kan melde det tapt fritt
+  await vent(100); L.tøm();
+  A.send({ t: 'tettsted', id: 1101, navn: 'Dombås', tar: false });
+  await L.ingen((m) => m.t === 'tettsteder', 'endring når en som ikke eier, slipper', 300);
+  B3.send({ t: 'tettsted', id: 1101, navn: 'Dombås', tar: false });
+  const t3 = await L.vent((m) => m.t === 'tettsteder' && !('1101' in m.eiere), 'Ola mistet Dombås');
+  påstå(t3.hendelse.hva === 'tapt' && t3.hendelse.av === B.id, 'mistet lokalt: meldes fritt');
+  påstå((await L.vent((m) => m.t === 'logg' && m.ny[0].hva === 'tettsted tapt', 'logg tapt')).ny[0].av === B.id, 'verdensloggen: Ola AS mistet Dombås');
+  // ugyldig id
+  A.send({ t: 'tettsted', id: { a: 1 }, navn: 'X', tar: true });
+  påstå((await A.vent('tettsted-avvist', 'ugyldig tettsted')).grunn === 'ugyldig', 'ugyldig tettsted avvises');
+  // stillingen: bare kjente tall, verdens tid følger med, høyst hvert 3. sekund
+  A.send({ t: 'stilling', tall: { penger: 41500000.4, verdi: 6e7, folk: 12, lag: 3, mann: 30, tettsteder: 1, rykte: 55, bygg: 9, tull: 7, navn: '<b>' } });
+  const s1 = await L.vent((m) => m.t === 'stilling' && m.fra === A.id, 'stilling til alle');
+  påstå(s1.tall.penger === 41500000 && s1.tall.folk === 12 && s1.tall.rykte === 55 && !('tull' in s1.tall) && !('navn' in s1.tall) && Number.isFinite(s1.tall.tid), 'stillingen: rensede tall med verdens tid');
+  L.tøm();
+  A.send({ t: 'stilling', tall: { penger: 1 } });
+  await L.ingen((m) => m.t === 'stilling', 'stilling for tett', 300);
+  // privat melding: bare mottakeren (og kvittering til avsenderen)
+  for (const k of [A, B3, Cn, L]) k.tøm();
+  A.send({ t: 'privat', til: L.id, tekst: 'Bare til deg, Liv <b>' });
+  const pm = await L.vent('melding', 'privat melding');
+  påstå(pm.privat === true && pm.til === L.id && pm.fra === A.id && pm.selskap === 'Kari AS' && pm.tekst === 'Bare til deg, Liv b', 'privat melding kommer fram, merket privat');
+  påstå((await A.vent('melding', 'kvittering')).privat === true, 'avsenderen får kvittering');
+  await Cn.ingen('melding', 'privat melding til tredjemann', 300);
+  await B3.ingen('melding', 'privat melding til fienden', 50);
+  A.send({ t: 'privat', til: 'finnesikke', tekst: 'x' });
+  påstå((await A.vent((m) => m.t === 'feil' && m.om === 'melding', 'feil for ukjent mottaker')).tekst, 'privat melding til ukjent: feil');
+  // merke i kartet: bare til de allierte (Per), ikke til Liv
+  A.send({ t: 'merke', x: 196400.4, y: 6898900, tekst: 'Møt meg her' });
+  const mk = await Cn.vent('merke', 'merke til alliert');
+  påstå(mk.merke.fra === A.id && mk.merke.x === 196400 && mk.merke.tekst === 'Møt meg her' && Math.abs(mk.merke.til - mk.merke.fraTid - 10) < 0.2, 'merket når den allierte og varer 10 spillminutter');
+  påstå((await A.vent('merke', 'eget merke')).merke.fra === A.id, 'avsenderen får merket sitt');
+  await L.ingen('merke', 'merke til en som ikke er alliert', 300);
+  L.send({ t: 'merke', x: 1, y: 2, tekst: 'x' });
+  påstå(/allierte/.test((await L.vent((m) => m.t === 'feil' && m.om === 'merke', 'merke uten allierte')).tekst), 'uten allierte: merket sendes ikke');
+  // borte = vernet: Ola tar Otta og logger av; Kari (i krig) får det ikke. Så tar Kari Vinstra mens Ola er borte (til «siden sist»).
+  B3.send({ t: 'tettsted', id: 1102, navn: 'Otta', tar: true });
+  await A.vent((m) => m.t === 'tettsteder' && m.eiere['1102'] === B.id, 'Ola tar Otta');
+  const settOla = (await A.vent((m) => m.t === 'logg' && m.ny[0].navn === 'Otta', 'logg Otta')).ny[0].nr;
+  await B3.lukk();
+  await A.vent((m) => m.t === 'spillere' && m.spillere.some((p) => p.id === B.id && !p.på), 'Ola borte');
+  A.send({ t: 'tettsted', id: 1102, navn: 'Otta', tar: true });
+  const av2 = await A.vent('tettsted-avvist', 'avvist når eieren er borte');
+  påstå(av2.grunn === 'borte' && /ikke er pålogget/.test(av2.tekst), 'i krig, men eieren borte: vernet (' + av2.tekst + ')');
+  A.send({ t: 'privat', til: B.id, tekst: 'Er du der?' });
+  påstå(/ikke pålogget/.test((await A.vent((m) => m.t === 'feil' && m.om === 'melding', 'privat til en som er borte')).tekst), 'privat melding til en som er borte: feil');
+  A.send({ t: 'tettsted', id: 1103, navn: 'Vinstra', tar: true });
+  await L.vent((m) => m.t === 'tettsteder' && m.eiere['1103'] === A.id, 'Kari tar Vinstra');
+
   // ---- lagring og innlesing etter omstart ----
   const før = (await A.vent('klokke', 'klokke før omstart', 6000)).tid;
   await stoppTjener(tjener);
@@ -317,8 +395,14 @@ async function main() {
   påstå(w.spillere.length === 5 && w.spillere.filter((p) => p.på).length === 1 && w.spillere.find((p) => p.id === B.id).leir.x === 201400, 'etter omstart: spillerlista med leirene');
   påstå(w.diplomati.par[nøkkel].forhold === 'krig' && w.diplomati.par[n2].forhold === 'allianse' && w.klokke.tid >= før && w.klokke.tempo === 1, 'etter omstart: diplomati og klokke');
   påstå(w.handel.some((x) => x.id === h.id && x.status === 'ferdig') && w.utsnitt[B.id] && w.utsnitt[B.id].på === false && w.utsnitt[B.id].leir.x === 201400, 'etter omstart: handel og utsnitt');
+  påstå(w.tettsteder['1102'] === B.id && w.tettsteder['1103'] === A.id && !('1101' in w.tettsteder), 'etter omstart: tettstedene');
+  påstå(w.stilling[A.id] && w.stilling[A.id].penger === 41500000 && w.stilling[A.id].folk === 12, 'etter omstart: stillingen (også for dem som er borte)');
+  påstå(w.logg.length >= 10 && w.logg.some((h) => h.hva === 'tettsted' && h.navn === 'Vinstra') && w.logg.length <= 100, 'etter omstart: verdensloggen');
+  påstå(lagret.tettsteder['1102'] === B.id && Array.isArray(lagret.logg) && lagret.stilling[A.id], 'fila har tettsteder, stilling og logg');
   const B4 = await inn(url, 'Ola', { kode, token: Btoken });
   påstå(B4.id === B.id, 'Ola får samme id etter omstart');
+  const ss = B4.vel.verden.logg.filter((h) => h.nr > B4.vel.verden.sidenSist);
+  påstå(B4.vel.verden.sidenSist === settOla && ss.length === 1 && ss[0].hva === 'tettsted' && ss[0].navn === 'Vinstra' && ss[0].av === A.id, 'siden sist: Ola får det som skjedde mens han var borte (' + JSON.stringify(ss.map((h) => h.hva + ' ' + (h.navn || ''))) + ')');
   A2.send({ t: 'skade', til: B.id, mål: { lag: 'l1' }, treff: 1 });
   påstå((await B4.vent('skade', 'skade etter omstart')).fra === A.id, 'krigen gjelder etter omstart');
   // den gamle måten fungerer ved siden av

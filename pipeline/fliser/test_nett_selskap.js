@@ -40,4 +40,39 @@ const u = R.lagUtsnitt([{ nid: 'l1', navn: 'Lag 1', side: 'blå', x: 1.4, y: 2.6
 sjekk(u.lag.length === 1 && u.lag[0].menn === 2 && u.lag[0].hp === 0.75 && u.lag[0].mål[0] === 10 && u.lag[0].x === 1, 'egne lag, avrundet ' + JSON.stringify(u.lag));
 sjekk(u.kjøretøy.length === 1 && u.leir.x === 100 && u.leir.bygg[0].ret === 0.12 && u.leir.bygg[0].nivå === 1, 'kjøretøy og leir');
 sjekk(R.lagUtsnitt([], [], null, []).leir === null, 'uten leir');
+// ---------- F2a: varsler, tettstedene mot tjenerens tabell, stillingen ----------
+{
+  const DV = { par: { [R.parNøkkel('a', 'b')]: { forhold: 'fred', krigFra: 130, erklærtAv: 'b' }, [R.parNøkkel('a', 'c')]: { forhold: 'fred', krigFra: 110 }, [R.parNøkkel('a', 'd')]: { forhold: 'krig' } } };
+  const SP = [{ id: 'a', navn: 'Meg' }, { id: 'b', navn: 'Ola', selskap: 'Ola AS', farge: '#112233' }, { id: 'c', navn: 'Per' }, { id: 'd', navn: 'Liv' }];
+  const v = R.varsler(DV, 'a', SP, 100);
+  sjekk(v.length === 2 && v[0].id === 'c' && v[0].minIgjen === 10 && v[0].navn === 'Per' && v[1].id === 'b' && v[1].navn === 'Ola AS' && v[1].farge === '#112233' && v[1].minIgjen === 30, 'varsler: den nærmeste først ' + JSON.stringify(v));
+  sjekk(R.varsler(DV, 'a', SP, 131).length === 0 && R.varsler(null, 'a', SP, 0).length === 0 && R.varsler(DV, 'a', null, 0).length === 0, 'varsler: ingen når krigen har begynt eller ingenting er varslet');
+  sjekk(R.erSp('sp:x') && !R.erSp('blå') && !R.erSp(null), 'erSp');
+  // tettPlan
+  let p = R.tettPlan({ 1: 'blå', 2: null, 3: 'rød' }, {}, 'a');
+  sjekk(p.send.length === 1 && p.send[0].id === '1' && p.send[0].tar === true && !p.sett.length, 'ditt hos deg, ingen eier på tjeneren: meldes');
+  p = R.tettPlan({ 1: 'blå', 2: null }, { 1: 'a', 2: 'b' }, 'a');
+  sjekk(!p.send.length && p.sett.length === 1 && p.sett[0].id === '2' && p.sett[0].eier === 'sp:b', 'en annens tettsted vises som sp:<id> hos deg');
+  p = R.tettPlan({ 1: 'rød' }, { 1: 'a' }, 'a');
+  sjekk(p.send.length === 1 && p.send[0].tar === false && !p.sett.length, 'Ravnsund tok det hos deg: meldes tapt');
+  p = R.tettPlan({ 1: null }, { 1: 'a' }, 'a');
+  sjekk(p.send.length === 1 && p.send[0].tar === false, 'ikke ditt hos deg lenger: meldes tapt');
+  p = R.tettPlan({ 1: 'blå' }, { 1: 'b' }, 'a', { 1: 'a' });
+  sjekk(p.sett.length === 1 && p.sett[0].eier === 'sp:b' && p.sett[0].tapt === true && !p.send.length, 'tjeneren ga det til en annen (før = du): du har mistet det');
+  p = R.tettPlan({ 1: 'blå' }, { 1: 'b' }, 'a', { 1: 'b' });
+  sjekk(p.send.length === 1 && p.send[0].tar === true && !p.sett.length, 'du tok det nettopp hos deg fra en annen: meldes (tjeneren avgjør)');
+  p = R.tettPlan({ 1: 'blå' }, { 1: 'b' }, 'a', null);
+  sjekk(p.send.length === 1 && p.send[0].tar === true, 'uten «før»: meldes');
+  p = R.tettPlan({ 1: 'sp:b', 2: 'sp:c', 3: 'sp:b' }, { 2: 'd', 3: 'a' }, 'a');
+  sjekk(p.sett.length === 3 && p.sett.find(q => q.id === '1').eier === null && p.sett.find(q => q.id === '2').eier === 'sp:d' && p.sett.find(q => q.id === '3').eier === 'blå' && !p.send.length, 'gamle sp-eiere rettes etter tjeneren');
+  p = R.tettPlan({ 1: 'rød' }, { 1: 'b', 99: 'b' }, 'a');
+  sjekk(p.sett.length === 1 && p.sett[0].id === '1' && p.sett[0].eier === 'sp:b', 'en annen spillers tettsted går foran Ravnsund hos deg; tettsteder som ikke finnes i kartet her, røres ikke');
+  sjekk(R.tettPlan({}, null, 'a').send.length === 0 && R.tettPlan(null, { 1: 'b' }, 'a').sett.length === 0, 'tomme tabeller');
+  // stillingen
+  const st = R.stillingTall({ penger: 1000000.4, bygg: [{ pris: 5e6, igjen: 0 }, { pris: 9e6, igjen: 2 }, { pris: 1e6 }], personer: 12,
+    lag: [{ menn: [{ hp: 1 }, { hp: 0 }] }, { menn: [{ hp: 0 }] }, { menn: [{ hp: .5 }, { hp: 1 }] }], tettsteder: 2, rykte: 55.4 });
+  sjekk(st.penger === 1000000 && st.verdi === 7000000 && st.bygg === 2 && st.folk === 12 && st.lag === 2 && st.mann === 3 && st.tettsteder === 2 && st.rykte === 55, 'stillingTall: ' + JSON.stringify(st));
+  sjekk(R.stillingTall(null).verdi === 0 && R.stillingTall({}).lag === 0, 'stillingTall uten noe');
+  sjekk(R.kortKr(41500000) === '41,5 mill.' && R.kortKr(1.2e9) === '1,2 mrd.' && R.kortKr(-3e6) === '-3 mill.' && /^350.000$/.test(R.kortKr(350000)), 'kortKr: ' + R.kortKr(41500000) + ' / ' + R.kortKr(350000));
+}
 console.log(feil ? feil + ' feil' : 'test_nett_selskap: alt i orden'); process.exit(feil ? 1 : 0);
