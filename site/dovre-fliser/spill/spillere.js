@@ -271,9 +271,10 @@
         let s = p.lag.get(nid);
         if (!s) { s = nyttSpøkelse(p, l); p.lag.set(nid, s); E.push(s); }
         else { s.glid = nyttMål(s.x, s.y, +l.x, +l.y, t); oppdaterMenn(s, l); s.spMål = Array.isArray(l.mål) ? l.mål : null; s.spType = l.type || null; s.spNavn = l.navn;
-          // slått ut av din ild: «1. lag fra Kari AS er slått ut» (én gang; bare når din ild traff laget nylig)
+          // slått ut av din ild: «1. lag fra Kari AS er slått ut» (én gang; bare når din ild traff laget nylig – og ikke mens leiren din
+          // regnes fram etter at du har vært borte: da går kampen i 600×, og loggen skal vise «Verden har gått videre mens du var borte»)
           s.spFull = Math.max(s.spFull || 0, Math.round(+l.menn || 0)); const ute = slåttUt(s.spFull, l.menn, l.hp);
-          if (ute && !s.spUte && s.truffetVed && t - s.truffetVed < REGLER.egenIldSek * 1000) loggfør(`${String(l.navn || 'Et lag').slice(0, 40)} fra ${hvemAv(p.info)} er slått ut.`);
+          if (ute && !s.spUte && s.truffetVed && t - s.truffetVed < REGLER.egenIldSek * 1000 && !regnerFram()) loggfør(`${String(l.navn || 'Et lag').slice(0, 40)} fra ${hvemAv(p.info)} er slått ut.`);
           s.spUte = ute; }
         if (navnEndret || s.spNavn !== l.navn) { s.navn = lagNavn(l.navn, p.info); s.spNavn = l.navn; }
       }
@@ -287,10 +288,10 @@
         else o.glid = nyttMål(o.x, o.y, +k.x, +k.y, t);
         o.type = String(k.type || o.type); o.navn = kjNavn(o.type, p.info); o.sti = Array.isArray(k.mål) ? k.mål : null;
         // antallet og skaden (eieren bestemmer): et kjøretøy som din ild nettopp traff og som nå er færre, meldes
-        const T = kjTilstand(k); if (T.antall < o.antall && o.truffetVed && t - o.truffetVed < REGLER.egenIldSek * 1000) loggfør(`${o.navn}: et kjøretøy er ødelagt, ${T.antall} igjen.`);
+        const T = kjTilstand(k); if (T.antall < o.antall && o.truffetVed && t - o.truffetVed < REGLER.egenIldSek * 1000 && !regnerFram()) loggfør(`${o.navn}: et kjøretøy er ødelagt, ${T.antall} igjen.`);
         o.antall = T.antall; o.skade = T.skade;
       }
-      for (const [nid, o] of [...p.kj]) if (!kjSett.has(nid)) { if (o.truffetVed && t - o.truffetVed < REGLER.egenIldSek * 1000) loggfør(`${o.navn} er ødelagt.`); p.kj.delete(nid); }
+      for (const [nid, o] of [...p.kj]) if (!kjSett.has(nid)) { if (o.truffetVed && t - o.truffetVed < REGLER.egenIldSek * 1000 && !regnerFram()) loggfør(`${o.navn} er ødelagt.`); p.kj.delete(nid); }
       // leiren
       if (u.leir && Number.isFinite(+u.leir.x)) {
         const bygg = (Array.isArray(u.leir.bygg) ? u.leir.bygg : []).slice(0, REGLER.maksBygg).filter(b => b && Number.isFinite(+b.x) && Number.isFinite(+b.y));
@@ -311,6 +312,8 @@
     if (!før || JSON.stringify(før.flagg) !== JSON.stringify(p.info.flagg)) { p.flaggC = null; p.flaggNr = (p.flaggNr || 0) + 1; }
     startGliding(); tegnPåNytt(); krigslinjeSnart();
   }
+  // true mens eget spill regnes fram til den felles klokka (spill/nett-selskap.js) – da meldes ikke «slått ut»/«ødelagt» om de andre
+  const regnerFram = () => !!(rot.NettSelskap && NettSelskap.fram);
   function fjern(id) {
     const p = SP.get(String(id)); if (!p) return false;
     for (const s of p.lag.values()) taUt(s);
