@@ -215,7 +215,10 @@ html body.gaar.kort #alarm > span:first-child small{ display:none; } html body.g
   // (runde 8) ferdig(r) erstatter «start der du kom»; tittel står over framdriften. Virker også i 2D (fra «Gå inn i huset»).
   function reis(kar, X, Y, min, ferdig, tittel) {
     const G = window.Gaavalg, u = r3() && R3.ut && typeof på3d !== 'undefined' && på3d ? R3.ut : null, t = { x: X - (u ? u.cx : 0), y: Y - (u ? u.cy : 0) }; if (u) ledig(u, t);
-    const fart = fartNå(), før = typeof fartFør !== 'undefined' ? fartFør : 'sp1';
+    // (3. des) en reise som alt er i gang (du trykket «Gå» og «Reis hit» på nytt, eller «Gå inn i huset» i kartet, underveis):
+    // farten du hadde FØR den gjelder, ikke 600× – ellers ble spillet stående i 600× da du kom fram
+    const gml = reise, arv = gml && !gml.tilbake ? gml : null;
+    const fart = arv ? arv.fart : fartNå(), før = arv ? arv.før : typeof fartFør !== 'undefined' ? fartFør : 'sp1';
     reise = { kar, fra: [kar.x, kar.y], til: [t.x + (u ? u.cx : 0), t.y + (u ? u.cy : 0)], t0: tid, min, fart, før, start: performance.now(), ferdig, bilder: 0, i3d: !!u };
     kar.sti = null; venterKart = null;
     // i kartet: vis både deg og målet
@@ -223,7 +226,8 @@ html body.gaar.kort #alarm > span:first-child small{ display:none; } html body.g
     const h = document.createElement('h3'), p = document.createElement('p'), gang = document.createElement('div'), i = document.createElement('i');
     h.textContent = tittel || 'Du går dit …'; p.textContent = `0 av ${min} min`; gang.className = 'gang spol'; gang.append(i); valgEl.replaceChildren(h, gang, p); valgEl.classList.add('på'); reise.p = p; reise.i = i;
     klikk('sp4'); reise.tempo = typeof tempo !== 'undefined' ? tempo : G.REGLER.spol;
-    reiseSteg();
+    // (bildeløkka fra reisen som alt gikk, går videre med den nye – to løkker ville regnet alt to ganger per bilde)
+    if (!gml) reiseSteg();
   }
   function reiseSteg() {
     if (!reise) return; const r = reise, G = window.Gaavalg, kar = r.kar;

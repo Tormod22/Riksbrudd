@@ -177,5 +177,11 @@ Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst 
   og etter at spillet går i 1× under vaktene (ikke pause som før `r17-ui` ble rettet), er de ti minuttene mellom to markedsdager gått når
   en vakt slår flagget på. Vakta `okonomi` gjør det hver gang. Tilstandsvakta leser nå markedet og prisene i leiren og setter dem tilbake
   etter hver vakt (`ryddMarked`, skrives som `merk … markedet flyttet prisene`).
-- **Ikke rettet:** `krig-r2` lar 3D stå av (se over). På en treg telefon kan «Reis hit» på 2 min ta 14 spillminutter, fordi reisen
-  sjekkes én gang per bilde mens spillet går i 600× – det er spillet, ikke kontrollen, og bør ses på.
+- **Ikke rettet:** `krig-r2` lar 3D stå av (se over). (Rettet etterpå, se under: de 14 spillminuttene for en reise på 2 min kom ikke av trege bilder,
+  men av at den nye reisen arvet 600× fra reisen som alt gikk.)
+- **Ekte feil i spillet, rettet:** startet du en ny reise mens en annen gikk («Gå» og «Reis hit» på nytt underveis, eller «Gå inn i
+  huset» i kartet), ble 600× husket som «farten du hadde», og spillet sto i 600× da du kom fram. `reis()` i `gange.js` arver nå farten
+  fra reisen som går, og starter ikke en ekstra bildeløkke. Vakta `ga` prøver det (to reiser rett etter hverandre; feilen satt inn igjen
+  med vilje: `{før: sp1, under: sp4, etter: sp4}`). Spilløkka gir høyst 2,5 spillminutter per bilde i 600×, så en treg telefon kan
+  gå så mye over – ikke mer.
+- **To hele mobilkontroller på rad** etter at gå-vakta ventet ut reisen: 224 ok, 0 FEIL begge ganger (før feilet den omtrent annenhver).

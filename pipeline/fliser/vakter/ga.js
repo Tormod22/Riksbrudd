@@ -44,6 +44,21 @@ module.exports = {
       // RUNDE 8: byggeplassen i trinn (reglene) og den nye leirens ting
       if (window.Byggeplass) { const B = Byggeplass, a = B.stadium(.01), b = B.stadium(.5); krev(a.stikker && !b.stikker && b.reisverk === 1 && b.tak > 0 && b.stillas, 'Byggeplass.stadium: trinnene stemmer ikke');
         krev(B.leirting(3, .4, null).filter(t => t.type === 'telt').length === 3, 'Byggeplass.leirting: ikke tre telt i en ny leir'); } else d.feil.push('Byggeplass (spill/byggeplass3d.js) mangler');
+      // (3. des) en ny reise mens en annen er i gang («Gå» og «Reis hit» på nytt underveis, eller «Gå inn i huset» i kartet): farten
+      // etterpå er den du hadde før den første. Før arvet den nye reisen 600× som «farten før», og spillet ble stående i 600×.
+      if (kar && typeof tempo !== 'undefined' && tempo > 0 && !Gange.reiser() && !Gange.venter() && !(typeof R3 !== 'undefined' && R3 && R3.fot)) {
+        const fartNå = () => (document.querySelector('#sp0.på, #sp1.på, #sp2.på, #sp3.på, #sp4.på') || {}).id;
+        const f0 = fartNå(), k0 = typeof kam !== 'undefined' ? { x: kam.x, y: kam.y, m: kam.m } : null;
+        try {
+          // (de to reisene startes rett etter hverandre uten å vente: på en treg maskin var den første framme etter ett bilde)
+          Gange.reis(kar, kar.x + 40, kar.y, 3, () => {}, 'Prøvereise'); const under = fartNå();
+          Gange.reis(kar, kar.x + 20, kar.y, 1, () => {}, 'Prøvereise');
+          { const t1 = performance.now(); while (Gange.reiser() && performance.now() - t1 < 45000) await vent(100); }
+          d.toReiser = { før: f0, under, etter: fartNå(), ferdig: !Gange.reiser() };
+          krev(under === 'sp4' && d.toReiser.ferdig && d.toReiser.etter === f0, 'en ny reise mens en annen gikk, lot farten stå: ' + JSON.stringify(d.toReiser));
+        } finally { kar.x = karFør.x; kar.y = karFør.y; kar.sti = null; kar.siktSkitten = true; if (f0 && fartNå() !== f0) document.getElementById(f0).click();
+          if (k0 && !(typeof på3d !== 'undefined' && på3d)) { kam.x = k0.x; kam.y = k0.y; kam.m = k0.m; skitten = true; } }
+      }
       // 5. i 3D: valget, reisen, døra, Esc og kortene
       // (3. des) ventetiden var 10 s: med programvare-grafikk var kartet sjelden ferdig, og 3D-delen ble da hoppet over i de fleste
       // kontrollene siden 28. nov (teksten «gå: uten 3D» med ok). Nå ventes det opptil 90 s, så 3D-delen faktisk prøves.
@@ -174,6 +189,6 @@ module.exports = {
       return d;
     });
     const ok = !data.feil.length;
-    return { ok, tekst: ok ? `gå: ${data.i3d ? `valget «${(data.valg || []).join(' | ')}», reisen ${data.reise ? data.reise.min + ' min' + (data.reise.venter ? ' (så kartet rundt deg)' : '') : '?'}, «${data.dørknapp}» → inne, Esc lukker sekken, kortet venter, snudd ${data.snudd}° med fingeren, banneret ${data.banner} px, pila «${data.pil}», «Gå inn i huset» ${JSON.stringify(data.gåInn)}, byggeplassen ${data.byggeplass}, leiren ${JSON.stringify(data.leirting || '-')}` : 'uten 3D: regler'}, panelknappen «${data.innKnapp}», været «${(data.vær || []).join('» → «')}», varselet ${JSON.stringify(data.varsel)}` : data.feil.join('; '), data };
+    return { ok, tekst: ok ? `gå: ${data.i3d ? `valget «${(data.valg || []).join(' | ')}», reisen ${data.reise ? data.reise.min + ' min' + (data.reise.venter ? ' (så kartet rundt deg)' : '') : '?'}, «${data.dørknapp}» → inne, Esc lukker sekken, kortet venter, snudd ${data.snudd}° med fingeren, banneret ${data.banner} px, pila «${data.pil}», «Gå inn i huset» ${JSON.stringify(data.gåInn)}, byggeplassen ${data.byggeplass}, leiren ${JSON.stringify(data.leirting || '-')}` : 'uten 3D: regler'}, panelknappen «${data.innKnapp}», været «${(data.vær || []).join('» → «')}», varselet ${JSON.stringify(data.varsel)}, to reiser etter hverandre ${data.toReiser ? data.toReiser.før + ' → ' + data.toReiser.under + ' → ' + data.toReiser.etter : 'ikke prøvd'}` : data.feil.join('; '), data };
   },
 };
