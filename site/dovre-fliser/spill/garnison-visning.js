@@ -10,9 +10,13 @@
   window.TETTSTEDER = S;
   const kraft = () => (INFRA && INFRA.kraft || []).map(k => ({ x: k.deler[0][0], y: k.deler[0][1], hel: !window.INFRA_TILSTAND || Odeleggelse.tilstand(INFRA_TILSTAND, 'kraft', k.e.id) === 'hel' }));
   const strømFor = by => G.harStrøm(by, kraft());
-  const eierTekst = e => e === 'blå' ? 'ditt' : e ? (window.Fraksjoner && Fraksjoner.FRAKSJONER[e] ? Fraksjoner.FRAKSJONER[e].eieform : 'fiendens') : 'nøytralt';
+  // (flerspiller F2a) en annen spillers tettsted har eieren 'sp:<id>': navnet på selskapet kommer fra nettlaget (spill/nett-selskap.js)
+  const spNavn = e => (typeof e === 'string' && e.slice(0, 3) === 'sp:' ? (window.NettSelskap && NettSelskap.sideNavn ? NettSelskap.sideNavn(e) : 'en annen spiller') : null);
+  const eierTekst = e => e === 'blå' ? 'ditt' : spNavn(e) ? 'tilhører ' + spNavn(e) : e ? (window.Fraksjoner && Fraksjoner.FRAKSJONER[e] ? Fraksjoner.FRAKSJONER[e].eieform : 'fiendens') : 'nøytralt';
+  // i en felles verden: nettlaget sier om siden får ta tettstedet nå (null = ja). Utenfor en verden finnes ingen sperre.
+  const sperre = (by, side, eier) => (window.NettSelskap && NettSelskap.på && NettSelskap.tettSperre ? NettSelskap.tettSperre(by, side, eier) : null);
   const nyMann = rolle => ({ navn: FORNAVN[Math.floor(tilfV() * FORNAVN.length)] + ' ' + ETTERNAVN[Math.floor(tilfV() * ETTERNAVN.length)], rolle, hp: 1, loy: .6 + tilfV() * .3 });
-  const hvem = side => window.Fraksjoner && Fraksjoner.FRAKSJONER[side] ? Fraksjoner.FRAKSJONER[side].navn : 'Fienden';
+  const hvem = side => spNavn(side) || (window.Fraksjoner && Fraksjoner.FRAKSJONER[side] ? Fraksjoner.FRAKSJONER[side].navn : 'Fienden');
   const byFor = s => byer().find(by => G.inni(by, s.x, s.y));
   // (runde 14, kritiker J: «Vaktlaget ble garnison i Røysland ×3 på vei forbi») et lag på marsj gjennom et tettsted (målet ligger utenfor)
   // er ikke garnison der og nevnes ikke når stedet tas
@@ -52,7 +56,7 @@
     // (R2-løkka 26. nov, kritikken: «Kamp om Elverum: ingen tar tettstedet mens begge sider er der» i over et døgn) et lag som bare går
     // gjennom tettstedet (målet ligger utenfor – f.eks. røvere på vei mot leiren), sperrer ikke for en side som står der: det regnes ikke
     // med når en annen side har lag som står i stedet
-    const hendelser = G.steg(S, byer(), holdere(), sek);
+    const hendelser = G.steg(S, byer(), holdere(), sek, sperre);
     // (runde 14) bygdevernet holder dine lag ute: inntaket står på null, og «Våre lag tar …» skrives ikke (det sto samtidig med «vil ikke slippe dere inn»)
     if (gAuto()) for (const by of byer()) { const t = S.get(by.e.id); if (t && t.inntar && t.inntar.side === 'blå' && !t.eier && vernHer(by)) t.inntar.sek = 0; }
     for (const h of hendelser) {
@@ -67,6 +71,8 @@
       // (runde 7) et tettsted du holdt, er tapt: si det tydelig (motstanderne angriper nå garnisonene dine)
       if (h.hva === 'inntatt') logg(blå ? `${navn} er vårt.` + ((g => g.length ? ` ${g.join(', ')} er garnison.` : ' Laget som tok det, er på vei videre – stedet har ingen garnison.')(G.lagI(h.by, ENHETER.filter(s => s.side === 'blå')).filter(s => !passerer(s, h.by)).map(s => s.navn))) : h.fra === 'blå' ? `Vi har mistet ${navn} – ${hvem(h.side)} har tatt det.` : `${hvem(h.side)} har tatt ${navn}${h.fra && h.fra !== h.side ? ' fra ' + hvem(h.fra) : ''}.`);
       if (h.hva === 'strid') stridMeld(h.by);
+      // (flerspiller F2a) tettstedet tilhører en annen spiller, og du får ikke ta det nå: si hvorfor
+      if (h.hva === 'sperret' && blå && typeof h.grunn === 'string' && h.grunn.length > 4) logg(h.grunn);
       skitten = true;
     }
     forFåSteg();

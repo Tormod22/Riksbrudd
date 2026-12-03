@@ -97,7 +97,62 @@
     const le = leir ? { x: r(leir.x), y: r(leir.y), bygg: (bygg || []).slice(0, 200).map(b => ({ id: b.id, type: b.type, x: r(b.x), y: r(b.y), ret: Math.round((+b.ret || 0) * 100) / 100, nivå: b.nivå || 1, hp: b.hp != null ? Math.round(b.hp * 100) / 100 : 1 })) } : null;
     return { lag: L, kjøretøy: K, leir: le };
   }
-  const api = { REGLER, parNøkkel, klokkeNå, juster, forhold, krigOm, rensDel, tomDel, handelDeler, kanGi, delTekst, kroner, fristSek, nærmesteLeir, lagUtsnitt };
+  // ---------- F2a (3. des, docs/plan-flerspiller.md kap. 9.5) – Claudes forslag ----------
+  Object.assign(REGLER, {
+    tettHvertMs: 1000,     // så ofte sammenlignes tettstedene her med tjenerens tabell
+    tettIgjenMs: 5000,     // samme melding om samme tettsted sendes ikke oftere enn dette
+    tettVentMs: 4000,      // så lenge etter at spillet er lest inn, ventes det før tettstedene meldes (lagringen leses først)
+    stillingMs: 30000,     // stillingen sendes hvert 30. sekund …
+    stillingMinMs: 5000,   // … og tidligst 5 sekunder etter forrige når tallene er endret
+    loggKort: 8,           // så mange hendelser vises i «Hva har skjedd» før «Vis alle»
+    sidenSistLogg: 4,      // så mange «siden sist»-linjer skrives i loggen (resten står i panelet)
+  });
+  const erSp = side => typeof side === 'string' && side.slice(0, 3) === 'sp:';
+  // Krigene som er varslet, men ikke begynt: [{ id, navn, farge, minIgjen }] (spillminutter igjen), den nærmeste først
+  function varsler(dipl, megId, spillere, tidNå) {
+    const ut = [];
+    for (const p of spillere || []) { if (!p || p.id === megId) continue; const m = krigOm(dipl, megId, p.id, tidNå);
+      if (m != null) ut.push({ id: p.id, navn: p.selskap || p.navn || 'en annen spiller', farge: p.farge || '#9fd0ff', minIgjen: Math.round(m * 10) / 10 }); }
+    return ut.sort((a, b) => a.minIgjen - b.minIgjen);
+  }
+  // Tettstedene her mot tjenerens tabell. lokal = { id: 'blå'|'rød'|'grønn'|'sp:<id>'|null } (eieren hos deg), tjener = { id: spiller-id },
+  // før = tjenerens forrige tabell (bare når en ny tabell nettopp kom). Svar: { sett: [{ id, eier, fra, tapt }] (endres hos deg),
+  // send: [{ id, tar }] (meldes til tjeneren) }.
+  //  - en annen spiller eier det: vises som 'sp:<id>' hos deg. Står det som ditt hos deg, og tjeneren nettopp ga det bort (før = du):
+  //    du har mistet det. Ellers har du nettopp tatt det hos deg: meld det (tjeneren avgjør).
+  //  - tjeneren sier det er ditt: er det ikke ditt hos deg lenger (Ravnsund tok det), meldes det tapt.
+  //  - ingen eier på tjeneren: ditt hos deg -> meld det; en gammel 'sp:' hos deg -> ingen eier.
+  function tettPlan(lokal, tjener, megId, før) {
+    const sett = [], send = [], T = tjener || {}, ider = new Set([...Object.keys(lokal || {}), ...Object.keys(T)]);
+    for (const id of ider) {
+      const harLokalt = Object.prototype.hasOwnProperty.call(lokal || {}, id), l = harLokalt ? lokal[id] || null : null, t = T[id] != null ? String(T[id]) : null;
+      // tettsteder som ikke finnes i kartet her, røres ikke
+      if (!harLokalt) continue;
+      if (t && t !== megId) {
+        if (l === 'blå') { if (før && før[id] === megId) sett.push({ id, eier: 'sp:' + t, fra: l, tapt: true }); else send.push({ id, tar: true }); }
+        else if (l !== 'sp:' + t) sett.push({ id, eier: 'sp:' + t, fra: l });
+      } else if (t === megId) {
+        if (erSp(l)) sett.push({ id, eier: 'blå', fra: l }); else if (l !== 'blå') send.push({ id, tar: false });
+      } else if (l === 'blå') send.push({ id, tar: true });
+      else if (erSp(l)) sett.push({ id, eier: null, fra: l });
+    }
+    return { sett, send };
+  }
+  // Tallene til stillingen fra spillet: o = { penger, bygg: [{ pris, igjen }], personer, lag: [{ menn: [{ hp }] }], tettsteder, rykte }.
+  // Selskapsverdien (Claudes forslag) = kassa + prisen på de ferdige byggene.
+  function stillingTall(o) {
+    const q = o || {}, bygg = (q.bygg || []).filter(b => b && !(b.igjen > 0)), lag = (q.lag || []).filter(l => l && l.menn && l.menn.some(m => m.hp > 0));
+    const penger = Math.round(tall(q.penger)), verdi = penger + Math.round(bygg.reduce((a, b) => a + tall(b.pris), 0));
+    return { verdi, penger, folk: Math.round(tall(q.personer)), lag: lag.length, mann: lag.reduce((a, l) => a + l.menn.filter(m => m.hp > 0).length, 0),
+      tettsteder: Math.round(tall(q.tettsteder)), rykte: Math.round(tall(q.rykte)), bygg: bygg.length };
+  }
+  // «41,5 mill.» / «1,2 mrd.» / «350 000» (kort, til tabellen)
+  function kortKr(kr) {
+    const v = tall(kr), a = Math.abs(v), f = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
+    return a >= 1e9 ? f(v / 1e9) + ' mrd.' : a >= 1e6 ? f(v / 1e6) + ' mill.' : Math.round(v).toLocaleString('nb-NO');
+  }
+  const api = { REGLER, parNøkkel, klokkeNå, juster, forhold, krigOm, rensDel, tomDel, handelDeler, kanGi, delTekst, kroner, fristSek, nærmesteLeir, lagUtsnitt,
+    erSp, varsler, tettPlan, stillingTall, kortKr };
   rot.NettRegler = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -116,7 +171,10 @@
 
   const S = { på: !!(NL && NL.kode), kode: NL ? NL.kode : null, ws: null, tilkoblet: false, ønsket: false, forsøk: 0, id: null, vert: null, spillere: [],
     klokke: null, dipl: { par: {} }, handel: [], utsnitt: new Map(), sistTekst: '', sistSendt: 0, fram: false, nytt: false, startet: false,
-    sendtSelskap: '', bekreftKrig: null, handelMed: null, status: '', utført: new Set(), sistTrykk: -1e9, meldtKrig: new Set(), test: false };
+    sendtSelskap: '', bekreftKrig: null, handelMed: null, status: '', utført: new Set(), sistTrykk: -1e9, meldtKrig: new Set(), test: false,
+    // F2a: f2 = tjeneren kan felles tettsteder, stilling, logg, private meldinger og merker (en eldre tjener: false, og delene vises ikke)
+    f2: false, tett: {}, tettSendt: new Map(), tettNei: new Set(), tettKlarKl: 0, stilling: {}, stillingTekst: '', stillingKl: 0, verdenslogg: [], sidenSist: [],
+    visLogg: false, meldTil: '', utkast: '', merker: [], merkeVelg: false };
   window.NettSelskap = S;
   const meg = () => S.id;
   const navnPå = id => { const p = S.spillere.find(q => q.id === id); return p ? p.navn : 'en annen spiller'; };
@@ -175,6 +233,14 @@
         if (v.diplomati) settDiplomati(v.diplomati, true);
         if (v.handel) settHandel(v.handel.liste || v.handel, true);
         if (v.utsnitt && typeof v.utsnitt === 'object') for (const [id, u] of Object.entries(v.utsnitt)) if (id !== S.id) taUtsnitt(id, u);
+        // F2a: en eldre tjener sender ingen av disse – da er de tomme, og panelet viser dem ikke
+        S.f2 = !!(m.f2 || (v.tettsteder && typeof v.tettsteder === 'object'));
+        S.stilling = v.stilling && typeof v.stilling === 'object' ? Object.assign({}, v.stilling) : {};
+        S.verdenslogg = Array.isArray(v.logg) ? v.logg.slice() : [];
+        S.merker = Array.isArray(v.merker) ? v.merker.slice() : [];
+        if (S.f2) settTettsteder(v.tettsteder, null, true);
+        if (S.f2 && v.sidenSist != null && !S.meldtSiden) { S.meldtSiden = true; visSidenSist(v.sidenSist); }
+        S.stillingKl = 0;
         if (!S.meldtInne && (S.meldtInne = true)) sikkerLogg(`Du er i verden ${S.kode}. ${andre().length ? 'Med deg: ' + andre().map(p => p.navn).join(', ') + '.' : 'Ingen andre er her ennå.'}`);
         S.sistSendt = 0; break;
       }
@@ -185,7 +251,15 @@
       case 'handel': settHandel(m.liste || [], false); break;
       case 'handel-utfør': utførHandel(m); break;
       case 'skade': if (window.Spillere && Spillere.brukSkade) { try { Spillere.brukSkade(m); } catch (e) { console.warn('skade', e); } } else sikkerLogg(`${selskapPå(m.fra)} skyter på deg.`); break;
-      case 'melding': sikkerLogg(`${m.navn || navnPå(m.fra)}: «${m.tekst}»`); break;
+      case 'melding':
+        if (m.privat) sikkerLogg(m.fra === S.id ? `Privat til ${selskapPå(m.til)}: «${m.tekst}»` : `PRIVAT fra ${m.navn || navnPå(m.fra)}${m.selskap ? ' (' + m.selskap + ')' : ''} – bare du ser den: «${m.tekst}»`);
+        else sikkerLogg(`${m.navn || navnPå(m.fra)}: «${m.tekst}»`);
+        break;
+      case 'tettsteder': S.f2 = true; settTettsteder(m.eiere, m.hendelse, false); break;
+      case 'tettsted-avvist': tettAvvist(m); break;
+      case 'stilling': if (m.fra && m.tall && typeof m.tall === 'object') S.stilling[m.fra] = m.tall; break;
+      case 'logg': taLogg(m.ny); break;
+      case 'merke': taMerke(m.merke); break;
       case 'feil': status(m.tekst || 'Feil fra tjeneren.'); sikkerLogg(m.tekst || 'Feil fra tjeneren.'); if (!S.tilkoblet) { S.ønsket = false; if (S.vedVelkommen) { S.vedVelkommen = null; } } break;
       default: break;
     }
@@ -205,6 +279,94 @@
       oppdaterSpøkelse(p.id); }
     for (const [id] of før) if (!S.spillere.some(p => p.id === id)) { S.utsnitt.delete(id); if (window.Spillere && Spillere.fjern) try { Spillere.fjern(id); } catch (e) { /* ok */ } }
   }
+  // ---------- F2a: felles tettsteder (kap. 9.5) ----------
+  // Tjeneren har tabellen { tettsted-id: spiller-id }. Hos deg er dine egne «blå» og de andres 'sp:<id>' i TETTSTEDER (spill/garnison-visning.js).
+  const TS = () => (window.TETTSTEDER && typeof TETTSTEDER.get === 'function' ? TETTSTEDER : null);
+  const byene = () => { try { return (typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted) || []; } catch (e) { return []; } };
+  const byMed = id => byene().find(b => b && b.e && String(b.e.id) === String(id)) || null;
+  const lokaleEiere = () => { const T = TS(), ut = {}; if (!T) return ut; for (const b of byene()) { const t = T.get(b.e.id); ut[String(b.e.id)] = t && t.eier ? t.eier : null; } return ut; };
+  // spillet er lest inn (lagringen også): først da sammenlignes tettstedene
+  const tettKlar = () => S.på && S.f2 && spillKlar() && !!TS() && S.tettKlarKl > 0 && performance.now() - S.tettKlarKl > REGLER.tettVentMs;
+  function settLokalEier(id, eier) { const T = TS(), by = byMed(id); if (!T || !by) return null; const t = T.get(by.e.id) || {}; T.set(by.e.id, { eier: eier || null, inntar: null }); try { skitten = true; } catch (e) { /* før kartet */ } return { by, før: t.eier || null }; }
+  function synkTettsteder(før) {
+    if (!tettKlar()) return; const plan = tettPlan(lokaleEiere(), S.tett, S.id, før || null), nå = performance.now();
+    for (const q of plan.sett) { const r = settLokalEier(q.id, q.eier); if (!r) continue;
+      if (q.tapt) sikkerLogg(`Du har mistet ${r.by.e.navn} – ${selskapPå(q.eier.slice(3))} har tatt det.`); }
+    if (!S.tilkoblet) return;
+    for (const q of plan.send) { if (q.tar && S.tettNei.has(q.id)) continue; const f = S.tettSendt.get(q.id);
+      if (f && f.tar === q.tar && nå - f.kl < REGLER.tettIgjenMs) continue; const by = byMed(q.id);
+      S.tettSendt.set(q.id, { tar: q.tar, kl: nå }); send({ t: 'tettsted', id: q.id, navn: by ? by.e.navn : '', tar: q.tar }); }
+  }
+  function settTettsteder(eiere, hendelse, stille) {
+    const før = S.tett || {}; S.tett = eiere && typeof eiere === 'object' && !Array.isArray(eiere) ? Object.assign({}, eiere) : {};
+    // et tettsted tjeneren har gitt deg, kan meldes på nytt senere (f.eks. tapt og tatt igjen)
+    for (const id of Object.keys(S.tett)) if (S.tett[id] === S.id) S.tettNei.delete(id);
+    synkTettsteder(stille ? null : før);
+  }
+  // tjeneren sa nei: tettstedet er en annens (fred, allianse eller eieren er borte) – det settes tilbake hos deg, med forklaring
+  function tettAvvist(m) {
+    if (!m || m.id == null) return; const id = String(m.id);
+    if (m.eier && m.eier !== S.id) { S.tett[id] = m.eier; settLokalEier(id, 'sp:' + m.eier); }
+    else { S.tettNei.add(id); if (m.grunn !== 'ugyldig') settLokalEier(id, null); }
+    sikkerLogg(m.tekst || `Du fikk ikke ${m.navn || 'tettstedet'}.`);
+  }
+  // spill/garnison-visning.js spør før et inntak går: null = ja, ellers teksten spilleren får (andre sider enn deg: aldri, uten tekst)
+  S.tettSperre = (by, side, eier) => {
+    if (!S.på || !erSp(eier)) return null; if (side !== 'blå') return 'nei';
+    const id = eier.slice(3), p = S.spillere.find(q => q.id === id);
+    // en spiller som ikke finnes i verden lenger (gammel lagring): ingen sperre
+    if (!p || !F.kanTaTettsted) return null;
+    let forsvarere = 0; try { if (typeof ENHETER !== 'undefined' && window.Garnison) forsvarere = ENHETER.filter(q => q.spøkelse && String(q.spiller) === id && q.menn && q.menn.some(x => x.hp > 0) && Garnison.inni(by, q.x, q.y)).length; } catch (e) { forsvarere = 0; }
+    const r = F.kanTaTettsted({ eier: id, av: S.id, diplomati: S.dipl, tid: klokkeTid(), pålogget: x => { const q = S.spillere.find(y => y.id === x); return !!q && q.på !== false; }, eierNavn: p.selskap || p.navn, navn: by && by.e ? by.e.navn : '', forsvarere });
+    return r.ok ? null : r.tekst;
+  };
+  // navnet på en side 'sp:<id>' (tettstedpanelet og loggen i spill/garnison-visning.js)
+  S.sideNavn = side => (erSp(side) ? selskapPå(side.slice(3)) : null);
+  S.varsler = () => (S.på ? varsler(S.dipl, S.id, S.spillere, klokkeTid()) : []);
+
+  // ---------- F2a: stillingen ----------
+  function mineTall() {
+    const T = window.OppstartSpill && OppstartSpill.tilstand(), L = window.LeirSpill && LeirSpill.tilstand ? LeirSpill.tilstand() : null, Fo = window.FolkSpill && FolkSpill.tilstand ? FolkSpill.tilstand() : null;
+    let rykte = 0; try { const SS = window.SelskapSpill && SelskapSpill.tilstand && SelskapSpill.tilstand(); rykte = SS && SS.sider && SS.sider.blå && SS.sider.blå.rykte ? SS.sider.blå.rykte.pålitelig : 0; } catch (e) { rykte = 0; }
+    const pris = b => (b.pris != null ? b.pris : window.Leir && Leir.BYGG && Leir.BYGG[b.type] ? Leir.BYGG[b.type].pris : 0);
+    return stillingTall({ penger: T ? T.penger : 0, bygg: L ? (L.bygg || []).map(b => ({ pris: pris(b), igjen: b.igjen })) : [], personer: Fo && Fo.personer ? Fo.personer.length : 0,
+      lag: typeof ENHETER !== 'undefined' ? ENHETER.filter(q => q.side === 'blå' && !q.spøkelse && !q.karakter) : [], tettsteder: Object.values(lokaleEiere()).filter(e => e === 'blå').length, rykte });
+  }
+  S.mineTall = mineTall;
+  function sendStilling() {
+    if (!S.på || !S.f2 || !S.tilkoblet || !spillKlar()) return; const nå = performance.now(); if (nå - S.stillingKl < REGLER.stillingMinMs) return;
+    let t; try { t = mineTall(); } catch (e) { return; } const tekst = JSON.stringify(t);
+    if (tekst === S.stillingTekst && nå - S.stillingKl < REGLER.stillingMs) return;
+    S.stillingTekst = tekst; S.stillingKl = nå; S.stilling[S.id] = Object.assign({}, t, { tid: Math.round(klokkeTid()) }); send({ t: 'stilling', tall: t });
+  }
+  // ---------- F2a: verdensloggen ----------
+  const loggLinje = h => (F.loggTekst ? F.loggTekst(h, id => (S.spillere.some(p => p.id === id) ? selskapPå(id) : null), S.id) : '');
+  const tidT = t => (F.tidTekst ? F.tidTekst(t) : '');
+  // nye hendelser fra tjeneren: de som ikke gjelder deg selv, får én linje i loggen (dine egne meldes av diplomatiet, handelen og tettstedene)
+  function taLogg(ny) {
+    for (const h of Array.isArray(ny) ? ny : []) { if (!h || S.verdenslogg.some(q => q.nr === h.nr)) continue; S.verdenslogg.push(h);
+      const max = (F.REGLER && F.REGLER.maksLogg) || 100; while (S.verdenslogg.length > max) S.verdenslogg.shift();
+      // «kom inn» står alt i loggen fra spillerlista
+      const min = h.av === S.id || h.med === S.id || h.fra === S.id, t = loggLinje(h); if (!min && t && h.hva !== 'inn') sikkerLogg('I verden: ' + t); }
+  }
+  // ved pålogging: det som har skjedd siden sist (kort i loggen, hele lista øverst i panelet til du trykker «Lest»)
+  function visSidenSist(sett) {
+    const nye = (F.sidenSist ? F.sidenSist(S.verdenslogg, sett) : []).filter(h => loggLinje(h)); S.sidenSist = nye; if (!nye.length) return;
+    sikkerLogg(`Siden sist i verden ${S.kode}: ${nye.length === 1 ? 'én hendelse' : nye.length + ' hendelser'}${nye.length > REGLER.sidenSistLogg ? ' – se alle under «Spill sammen»' : ''}.`);
+    for (const h of nye.slice(-REGLER.sidenSistLogg)) sikkerLogg(`Siden sist (${tidT(h.tid)}): ${loggLinje(h)}`);
+  }
+  // ---------- F2a: merker i kartet til de allierte ----------
+  function taMerke(mk) {
+    if (!mk || !Number.isFinite(+mk.x) || !Number.isFinite(+mk.y)) return; S.merker = S.merker.filter(q => !(q.fra === mk.fra && q.x === mk.x && q.y === mk.y)); S.merker.push(mk);
+    if (mk.fra !== S.id) sikkerLogg(`${selskapPå(mk.fra)} har merket et sted i kartet for deg${mk.tekst ? ': «' + mk.tekst + '»' : ''}. Merket står i ${(F.REGLER && F.REGLER.merkeMin) || 10} spillminutter.`);
+    else sikkerLogg('Merket er sendt til de allierte.');
+    try { skitten = true; } catch (e) { /* før kartet */ }
+  }
+  const harAlliert = () => andre().some(p => p.på !== false && forholdTil(p.id) === 'allianse');
+  S.sendMerke = (x, y, tekst) => send({ t: 'merke', x: Math.round(x), y: Math.round(y), tekst: String(tekst || '').slice(0, 40) });
+  S.sendMelding = (tekst, til) => { const t = String(tekst || '').trim().slice(0, 300); if (!t) return false;
+    return til ? send({ t: 'privat', til, tekst: t }) : send({ t: 'melding', tekst: t }); };
+
   // ---------- klokka og avstemningen ----------
   function settKlokke(k, stille) {
     const før = S.klokke; S.klokke = { tid: tall(k.tid), tempo: tall(k.tempo, 1), forslag: k.forslag || null, mottatt: performance.now(), dato: Date.now() };
@@ -433,13 +595,38 @@
     const k = S.klokke, e = lesE(), lenke = S.kode && e.adresse && /^wss:/i.test(e.adresse) && F.lagLenke ? F.lagLenke(location.origin + location.pathname, e.adresse, S.kode) + '&eget=1' : null;
     let h = `<section><h3>Verden ${esc(S.kode || '')} · eget selskap</h3><div class="kode">${esc(S.kode || '')}</div>
       <p>${S.tilkoblet ? `Tilkoblet. Felles klokke: <b>${k ? k.tempo : 1}×</b>${S.fram ? ' – regner fram leiren din …' : ''}.` : 'Ikke tilkoblet ennå.'} Leiren din regnes i din nettleser; de andre ser lagene og leiren din.</p></section>`;
+    if (S.f2 && S.sidenSist.length) h += `<section class="siden"><h3>Siden sist (${S.sidenSist.length})</h3><ul class="vl">${S.sidenSist.slice(-20).reverse().map(loggRad).join('')}</ul><div class="rad"><button data-e="lest">Lest</button></div></section>`;
     h += `<section><h3>Spillerne</h3>${andre().length ? `<ul class="spl">${andre().map(spillerRad).join('')}</ul>` : '<p>Ingen andre er i verden ennå. Del koden eller lenken.</p>'}</section>`;
     h += handelListe();
+    if (S.f2) h += stillingHtml() + loggHtml();
     h += `<section><h3>Inviter</h3>${lenke ? `<div class="lenke">${esc(lenke)}</div><div class="rad"><button data-e="kopier">Kopier lenken</button></div>` : `<p>Gi vennene koden <b>${esc(S.kode || '')}</b> og adressen til tjeneren.</p>`}</section>`;
-    h += `<section><h3>Melding til alle</h3><div class="rad"><input id="emld" maxlength="300" placeholder="Skriv og trykk Enter"></div></section>
-      <div class="rad"><button data-e="forlat">Gå ut av verden</button></div><p class="liten">Ute av verden spiller du ditt eget spill som før. Spillet ditt i verden ${esc(S.kode || '')} er lagret for seg.</p>`;
+    h += meldingHtml() + merkeHtml();
+    h += `<div class="rad"><button data-e="forlat">Gå ut av verden</button></div><p class="liten">Ute av verden spiller du ditt eget spill som før. Spillet ditt i verden ${esc(S.kode || '')} er lagret for seg.</p>`;
     return h;
   };
+  // ----- F2a: stillingen, «Hva har skjedd», meldinger (til alle eller privat) og merker -----
+  function stillingHtml() {
+    if (!F.stillingTabell) return ''; const rader = F.stillingTabell(S.spillere, S.stilling, S.tett);
+    if (!rader.length) return '';
+    const celle = (r, k, f) => (r.har ? esc(f ? f(r[k]) : String(r[k] != null ? r[k] : '–')) : '–');
+    return `<section><h3>Stillingen</h3><table class="still"><thead><tr><th>Selskap</th><th title="Selskapsverdi: kassa og byggene">Verdi</th><th>Folk</th><th>Lag</th><th title="Tettsteder">Tettst.</th><th>Rykte</th></tr></thead><tbody>${
+      rader.map(r => `<tr class="${r.id === S.id ? 'meg' : ''}${r.på ? '' : ' borte'}"><td><i style="background:${esc(r.farge || '#9fd0ff')}"></i>${esc(kort(r.selskap || r.navn))}${r.id === S.id ? ' (deg)' : r.på ? '' : ' (borte)'}</td><td>${celle(r, r.verdi != null ? 'verdi' : 'penger', kortKr)}</td><td>${celle(r, 'folk')}</td><td>${celle(r, 'lag')}</td><td>${esc(String(r.tettsteder || 0))}</td><td>${celle(r, 'rykte')}</td></tr>`).join('')
+    }</tbody></table><p class="liten">Verdi = kassa og byggene, i kroner. Tallene oppdateres hvert halve minutt. Spillere som er borte, står med de siste tallene sine.</p></section>`;
+  }
+  const loggRad = h => `<li><span class="tid">${esc(tidT(h.tid))}</span> ${esc(loggLinje(h))}</li>`;
+  function loggHtml() {
+    const L = S.verdenslogg.filter(h => loggLinje(h)), n = L.length, vis = (S.visLogg ? L : L.slice(-REGLER.loggKort)).slice().reverse();
+    return `<section><h3>Hva har skjedd</h3>${n ? `<ul class="vl">${vis.map(loggRad).join('')}</ul>` : '<p>Ingenting ennå.</p>'}${n > REGLER.loggKort ? `<div class="rad"><button data-e="visalt">${S.visLogg ? 'Vis bare de siste' : 'Vis alle ' + n}</button></div>` : ''}</section>`;
+  }
+  function meldingHtml() {
+    const A = andre().filter(p => p.på !== false), til = S.f2 && A.some(p => p.id === S.meldTil) ? S.meldTil : ''; S.meldTil = til;
+    const valg = S.f2 && A.length ? `<div class="rad til" role="group" aria-label="Hvem meldingen er til"><button data-e="til" data-id="" class="${til ? '' : 'på'}" aria-pressed="${!til}">Til alle</button>${A.map(p => `<button data-e="til" data-id="${esc(p.id)}" class="${til === p.id ? 'på' : ''}" aria-pressed="${til === p.id}">Bare ${esc(p.navn)}</button>`).join('')}</div>` : '';
+    return `<section><h3>Melding</h3>${valg}<div class="rad"><input id="emld" maxlength="300" value="${esc(S.utkast)}" placeholder="${til ? 'Privat til ' + esc(navnPå(til)) : 'Til alle i verden'}" aria-label="Melding"><button data-e="sendmld">Send</button></div>${til ? `<p class="liten">Bare ${esc(navnPå(til))} ser denne meldingen.</p>` : ''}</section>`;
+  }
+  function merkeHtml() {
+    if (!S.f2 || !harAlliert()) return '';
+    return `<section><h3>Merk et sted for de allierte</h3><p class="liten">${S.merkeVelg ? 'Trykk på stedet i kartet nå.' : 'De allierte ser merket i kartet i ' + ((F.REGLER && F.REGLER.merkeMin) || 10) + ' spillminutter.'}</p><div class="rad">${S.merkeVelg ? '<button data-e="merkeav">Avbryt</button>' : '<button data-e="merke">Velg sted i kartet</button>'}</div></section>`;
+  }
   S.startHtml = navn => {
     const e = lesE(), kjent = Object.keys(e.kjent || {}).slice(-3), ln = S.innKode && F.lesLenke ? F.lesLenke(S.innKode) : null;
     // en invitasjonslenke fylles inn som tjener og kode (lettere å lese enn hele lenken)
@@ -471,13 +658,22 @@
     else if (n === 'hsvar') svarHandel(isNaN(+id) ? id : +id, v === '1');
     else if (n === 'trekk') { send({ t: 'handel-svar', id: isNaN(+id) ? id : +id, ja: false }); sikkerLogg('Du trakk tilbudet tilbake.'); }
     else if (n === 'legg') { const q = (S.dipl.par || {})[parNøkkel(S.id, id)] || {}; S.lagtBort = parNøkkel(S.id, id) + JSON.stringify(q.forslag || null); sikkerLogg(`Du sa nei til fred med ${selskapPå(id)} – krigen fortsetter.`); }
+    else if (n === 'lest') { S.sidenSist = []; }
+    else if (n === 'visalt') { S.visLogg = !S.visLogg; }
+    else if (n === 'til') { S.meldTil = id || ''; }
+    else if (n === 'sendmld') { sendUtkast(); }
+    else if (n === 'merke') { S.merkeVelg = true; if (N && N.åpen) N.åpen(false); sikkerLogg('Trykk på stedet i kartet du vil vise de allierte.'); return; }
+    else if (n === 'merkeav') { S.merkeVelg = false; }
     else if (n === 'kopier') { const l = p.querySelector('.lenke'); if (l && navigator.clipboard) navigator.clipboard.writeText(l.textContent).then(() => status('Lenken er kopiert.'), () => status('Kunne ikke kopiere – merk teksten og kopier selv.')); }
     vis();
   });
   // panelet stanser tastetrykkene selv (flerspiller-visning.js), så lytteren ligger på panelet
-  if (P()) P().addEventListener('keydown', e => {
-    if (e.target && e.target.id === 'emld' && e.key === 'Enter') { const t = e.target.value.trim().slice(0, 300); if (t && send({ t: 'melding', tekst: t })) e.target.value = ''; }
-  });
+  // utkastet huskes (panelet tegnes på nytt), og sendes med Enter eller «Send» – til alle, eller privat til den som er valgt
+  function sendUtkast() { const el = P() && P().querySelector('#emld'), t = String((el && el.value) || S.utkast || '').trim(); if (!t) return;
+    if (S.meldTil && !S.f2) S.meldTil = '';
+    if (S.sendMelding(t, S.meldTil || null)) { S.utkast = ''; if (el) el.value = ''; } else sikkerLogg('Ingen forbindelse med tjeneren – meldingen ble ikke sendt.'); }
+  if (P()) { P().addEventListener('keydown', e => { if (e.target && e.target.id === 'emld' && e.key === 'Enter') { S.utkast = e.target.value; sendUtkast(); } });
+    P().addEventListener('input', e => { if (e.target && e.target.id === 'emld') S.utkast = e.target.value; }); }
   // et ekte trykk eller tastetrykk (kompakt.js og taster.js trykker på fartsknappene for spilleren)
   window.addEventListener('pointerdown', e => { if (e.isTrusted) S.sistTrykk = performance.now(); }, true);
   window.addEventListener('keydown', e => { if (e.isTrusted) S.sistTrykk = performance.now(); }, true);
@@ -499,6 +695,13 @@
 #nett li.sp span.borte{ color:#8a8a8a; } #nett li.sp span.inne{ color:#9fd0a0; } #nett .forslag{ margin:5px 0; color:var(--ink); } #nett .forslag button{ margin-left:6px; } #nett .liten{ font-size:12px; }
 #nett .handel{ margin-top:6px; padding:6px; border:1px solid var(--rule); } #nett .varer{ display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; margin:3px 0 6px; } #nett .varer label{ margin:0; }
 #nett .hl li{ border-top:1px solid var(--rule); padding:6px 0; } #nett .valg{ margin-bottom:8px; }
+#nett table.still{ width:100%; border-collapse:collapse; font-size:13px; } #nett table.still th{ text-align:right; font-weight:600; color:var(--ink-dim); font-size:12px; padding:2px 3px; border-bottom:1px solid var(--rule); }
+#nett table.still th:first-child, #nett table.still td:first-child{ text-align:left; } #nett table.still td{ text-align:right; padding:4px 3px; border-bottom:1px solid var(--rule); font-variant-numeric:tabular-nums; white-space:nowrap; }
+#nett table.still td:first-child{ white-space:normal; overflow-wrap:anywhere; } #nett table.still i{ width:10px; height:10px; border-radius:2px; display:inline-block; margin-right:5px; border:1px solid rgba(0,0,0,.6); }
+#nett table.still tr.meg td{ color:var(--hover); } #nett table.still tr.borte td{ color:#9a958a; }
+#nett .vl{ list-style:none; padding:0; margin:0; } #nett .vl li{ border-top:1px solid var(--rule); padding:4px 0; font-size:13.5px; } #nett .vl .tid{ color:var(--ink-dim); font-size:12px; margin-right:4px; white-space:nowrap; }
+#nett section.siden{ border:1px solid var(--hover); padding:6px 8px; margin-bottom:8px; } #nett .til button.på{ border-color:var(--hover); color:var(--hover); background:#1d1810; } #nett .til{ flex-wrap:wrap; margin-bottom:5px; }
+#nett #emld{ flex:1; min-width:0; }
 html.iverden #sp0, html.iverden #sp4, html.iverden #nesteh{ opacity:.35; }
 html.iverden :is(#kommando,#kommer,#mkom,#mkommer) button[data-k="lagre"]{ display:none; }`;
   document.head.appendChild(css);
@@ -525,8 +728,28 @@ html.iverden :is(#kommando,#kommer,#mkom,#mkommer) button[data-k="lagre"]{ displ
     g.restore();
   });
 
+  // ---------- F2a: merkene fra de allierte i kartet, og trykket som setter ditt eget ----------
+  if (typeof KROKER !== 'undefined') {
+    KROKER.tegn.push((g, vx0, vy1) => {
+      if (!S.på || !S.merker.length) return; const t = klokkeTid(), m = kam.m; S.merker = S.merker.filter(q => q.til > t); g.save(); g.font = '600 13px "Cormorant Garamond", serif'; g.textAlign = 'center';
+      for (const q of S.merker) { const x = (q.x - vx0) / m, y = (vy1 - q.y) / m, p = S.spillere.find(z => z.id === q.fra) || {}, farge = q.fra === S.id ? '#e8c36a' : p.farge || '#9fd0a0';
+        g.strokeStyle = '#0b0d10'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.stroke(); g.strokeStyle = farge; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(x - 17, y); g.lineTo(x - 6, y); g.moveTo(x + 6, y); g.lineTo(x + 17, y); g.moveTo(x, y - 17); g.lineTo(x, y - 6); g.moveTo(x, y + 6); g.lineTo(x, y + 17); g.stroke();
+        const tekst = (q.fra === S.id ? 'Ditt merke' : (p.selskap || p.navn || 'Alliert')) + (q.tekst ? ': ' + q.tekst : '') + ` (${Math.max(1, Math.ceil(q.til - t))} min)`;
+        g.lineWidth = 3; g.strokeStyle = 'rgba(11,13,16,.9)'; g.strokeText(tekst, x, y - 22); g.fillStyle = '#f0e6cf'; g.fillText(tekst, x, y - 22); }
+      g.restore();
+    });
+    const settMerke = (X, Y) => { if (!S.på || !S.merkeVelg) return false; S.merkeVelg = false; if (!S.sendMerke(X, Y, '')) sikkerLogg('Ingen forbindelse med tjeneren – merket ble ikke sendt.'); return true; };
+    KROKER.trykk.unshift(settMerke); if (KROKER.trykk3d) KROKER.trykk3d.unshift(settMerke);
+  }
+
   // ---------- løkka ----------
-  const tikk = () => { følgKlokka(); sendUtsnitt(); if (S.klokke && S.klokke.forslag) visStemme(); };
+  let sistTett = 0;
+  const tikk = () => { følgKlokka(); sendUtsnitt(); if (S.klokke && S.klokke.forslag) visStemme();
+    if (S.på && S.f2) { const nå = performance.now();
+      // tettstedene sammenlignes først når spillet er lest inn («riksbrudd-spill» under); reserven er 20 s etter at leiren finnes
+      if (!S.tettKlarKl && spillKlar()) { S.spillKlarKl = S.spillKlarKl || nå; if (nå - S.spillKlarKl > 20000) S.tettKlarKl = nå; }
+      if (nå - sistTett > REGLER.tettHvertMs) { sistTett = nå; try { synkTettsteder(null); sendStilling(); } catch (e) { console.warn('nett-selskap F2a', e); } } } };
   if (window.Takt && Takt.intervall) Takt.intervall(tikk, 100, { når: () => S.på }); else setInterval(tikk, 100);
   setInterval(() => { if (S.tilkoblet) send({ t: 'ping' }); }, 15000);
   setInterval(() => { if (S.på && P() && P().classList.contains('på') && !(window.pekerNede && pekerNede(P()))) vis(); }, 2000);
@@ -540,7 +763,7 @@ html.iverden :is(#kommando,#kommer,#mkom,#mkommer) button[data-k="lagre"]{ displ
     koble();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 50)); else setTimeout(start, 50);
-  window.addEventListener('riksbrudd-spill', () => { kobleSkade(); S.sistSendt = 0; });
+  window.addEventListener('riksbrudd-spill', () => { kobleSkade(); S.sistSendt = 0; S.tettKlarKl = performance.now(); });
   S.koble = koble; S.koblFra = koblFra; S.send = send; S.motta = motta; S.vis = vis; S.visStemme = visStemme; S.mittUtsnitt = mittUtsnitt; S.følgKlokka = følgKlokka;
   S.styrer = () => S.på;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
