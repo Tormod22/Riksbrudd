@@ -67,7 +67,7 @@ Nei, ikke noe av det:
   Nå leses farten fra `tempo`. Samme skjøre lesing er rettet i `vakter/skjerm-r3.js`, `vakter/ut1-tid.js` og `vakter/ui.js`.
 - `pipeline/fliser/tilstandsvakt.js` (ny) + `pipeline/fliser/sjekk.js` (vaktløkka): **tilstandsvakta** – se under.
 - `pipeline/fliser/test_tilstandsvakt.js` (ny): 20 sjekker av reglene.
-- `sjekk.js` skriver frøet til den felles tilfeldigheten (`PC frø …`), og `SJEKK_FRØ=<tall>` setter det. Det gjør ikke to kjøringer
+- `sjekk.js` skriver frøet til den felles tilfeldigheten (`PC frø …`), og `SJEKK_FRO=<tall>` setter det. Det gjør ikke to kjøringer
   like (mye bruker `Math.random` og klokka), men hendelser, vær og marked følger frøet.
 
 Ingen filer i `site/` er endret.

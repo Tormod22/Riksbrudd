@@ -107,9 +107,9 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
         try { return await f(...a); } finally { const d = Date.now() - t0; if (d > 1000) KALL_TID.push([d, navn, hvor + ' ' + m]); } }; }
     pg.on('pageerror', e => err.push(e.message)); pg.on('console', m => m.type() === 'error' && !(m.text().includes('net::ERR_FAILED') && !m.location().url.startsWith('http://localhost')) && !(m.location().url || '').includes('/api/kart/') && err.push(m.text()));   // /api finnes ikke lokalt (reserven testes under)   // forespørsler testen selv blokkerer, teller ikke
     await pg.goto(`http://localhost:${process.env.PORT || 8765}/dovre-fliser/`); await pg.waitForTimeout(3000);
-    // (ut14) frøet til den felles tilfeldigheten skrives ut, og SJEKK_FRØ=<tall> setter det (for å gjenta en kjøring)
-    { const frø = await pg.evaluate(f => { if (!window.Tilfeldig) return null; if (f) Tilfeldig.nyVerden(+f); return Tilfeldig.lagre(); }, process.env.SJEKK_FRØ || '').catch(() => null);
-      console.log(`     ${navn} frø ${frø}${process.env.SJEKK_FRØ ? ' (satt med SJEKK_FRØ)' : ''}`); }
+    // (ut14) frøet til den felles tilfeldigheten skrives ut, og SJEKK_FRO=<tall> setter det (for å gjenta en kjøring)
+    { const frø = await pg.evaluate(f => { if (!window.Tilfeldig) return null; if (f) Tilfeldig.nyVerden(+f); return Tilfeldig.lagre(); }, process.env.SJEKK_FRO || '').catch(() => null);
+      console.log(`     ${navn} frø ${frø}${process.env.SJEKK_FRO ? ' (satt med SJEKK_FRO)' : ''}`); }
     await pg.evaluate(() => { if (window.AI) AI.på = false; if (window.VaerSpill) { Vaer.låsVær(VaerSpill.S, 'klart'); VaerSpill.oppdater(); } if (window.KVAL) KVAL.bytt('høy'); });   // klart vær i testene (sikten ellers tilfeldig)   // motstanderne (S8) står stille under de andre testene; S8 testes for seg
     for (const [v, x, y, m, lo, hi] of VISNINGER) {
       await pg.evaluate(([x, y, m]) => { kam.x = x; kam.y = y; kam.m = m; skitten = true; peker = null; }, [x, y, m]);
