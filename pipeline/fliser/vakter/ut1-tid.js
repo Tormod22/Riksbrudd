@@ -10,7 +10,7 @@ module.exports = {
     if (!window.Tida || !window.TidaSpill || !window.FlytSpill || !FlytSpill.spolMål || !window.Statistikk || !window.StatistikkSpill || !window.LeirSpill || !window.KOMMANDO) return { ok: false, tekst: 'Tida, TidaSpill, FlytSpill.spolMål, Statistikk, StatistikkSpill, LeirSpill eller KOMMANDO mangler' };
     const S = OppstartSpill.tilstand(), L = LeirSpill.tilstand(), F = window.FolkSpill && FolkSpill.tilstand();
     if (!S || !S.leir || !L) return { ok: false, tekst: 'ingen leir' };
-    const før = { penger: S.penger, lager: JSON.stringify(L.lager || {}), bygg: (L.bygg || []).map(b => b.id), tid, tempo, fart: (document.querySelector('.knapper [id^=sp].på') || {}).id || 'sp1',
+    const før = { penger: S.penger, lager: JSON.stringify(L.lager || {}), bygg: (L.bygg || []).map(b => b.id), tid, tempo, fart: { 0: 'sp0', 1: 'sp1', 10: 'sp2', 60: 'sp3', 600: 'sp4' }[tempo] || 'sp1',
       valg: localStorage.getItem('riksbrudd-tida'), stat: JSON.stringify(StatistikkSpill.tilstand()), bok: window.PengerSpill && PengerSpill.tilstand() ? JSON.stringify(PengerSpill.tilstand().B || null) : null, oppg: F ? F.personer.map(p => p.oppgave) : null, test: [FlytSpill.test, TidaSpill.test] };
     const klikk = id => { const b = document.getElementById(id); if (b) b.click(); };
     try {
@@ -88,7 +88,8 @@ module.exports = {
       // tilbake: byggene, lager, penger, folk, tid, fart, valg og statistikken
       L.bygg = (L.bygg || []).filter(b => før.bygg.includes(b.id)); try { L.lager = JSON.parse(før.lager); } catch (e) { /* som det var */ }
       S.penger = før.penger; if (før.bok && PengerSpill.tilstand()) { const P = PengerSpill.tilstand(); P.B = JSON.parse(før.bok); P.sist = før.penger; if (PengerSpill.lagre) PengerSpill.lagre(); } if (F && før.oppg) F.personer.forEach((q, i) => { if (før.oppg[i]) q.oppgave = før.oppg[i]; });
-      tid = før.tid; klikk(før.fart); if (før.tempo === 0) klikk('sp0');
+      // (3. des, ut14) farten settes etter tempo (ikke etter knappen som lyste), og helt til slutt rett på tallet
+      tid = før.tid; klikk(før.fart); if (før.tempo === 0) klikk('sp0'); if (tempo !== før.tempo) tempo = før.tempo;
       TidaSpill.settPause('fast', false); TidaSpill.settTidslinje(false); TidaSpill.lukk(); StatistikkSpill.lukk();
       if (før.valg === null) localStorage.removeItem('riksbrudd-tida'); else localStorage.setItem('riksbrudd-tida', før.valg);
       const ST = StatistikkSpill.tilstand(), gml = JSON.parse(før.stat); if (ST && gml) { ST.dager = gml.dager; ST.åpen = gml.åpen; StatistikkSpill.lagre(); }

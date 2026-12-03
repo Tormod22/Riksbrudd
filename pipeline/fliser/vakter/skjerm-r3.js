@@ -10,7 +10,8 @@ module.exports = { navn: 'skjerm r3: byggelista står stille, loggen samler, les
   const d = await pg.evaluate(async () => {
     const ut = { feil: [] }, krev = (ok, tekst) => { if (!ok) ut.feil.push(tekst); }, vent = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id);
     const S0 = OppstartSpill.tilstand(), kr0 = S0 ? S0.penger : null, L0 = LeirSpill.tilstand(), bygg0 = new Set(L0 ? L0.bygg.map(b => b.id) : []);
-    const fart0 = (document.querySelector('[id^=sp].på') || {}).id || 'sp1', pt0 = window.Paneler ? Paneler.test : undefined, menyÅpen = $('leirmeny') && $('leirmeny').classList.contains('på');
+    // (3. des, ut14) farten leses fra spillet (tempo), ikke fra knappen som lyser – den kan lyse feil etter en vakt som satte farten uten å trykke
+    const tempo0 = tempo, fart0 = { 0: 'sp0', 1: 'sp1', 10: 'sp2', 60: 'sp3', 600: 'sp4' }[tempo0] || 'sp1', pt0 = window.Paneler ? Paneler.test : undefined, menyÅpen = $('leirmeny') && $('leirmeny').classList.contains('på');
     try {
       // (1) et bygg i arbeid
       OppstartSpill.gi(30e6); const L = LeirSpill.tilstand();
@@ -50,7 +51,7 @@ module.exports = { navn: 'skjerm r3: byggelista står stille, loggen samler, les
       if (window.Paneler) Paneler.test = pt0; if (LeirSpill.plassering()) LeirSpill.avbryt();
       { const L1 = LeirSpill.tilstand(); if (L1 && window.KOMMANDO) for (const b of L1.bygg.slice()) if (!bygg0.has(b.id)) KOMMANDO({ type: 'riv', bygg: b.id }); }
       const S1 = OppstartSpill.tilstand(); if (S1 && kr0 !== null && S1.penger !== kr0) { if (S1.penger < kr0) OppstartSpill.gi(kr0 - S1.penger); else OppstartSpill.betal(S1.penger - kr0); }
-      if ($('leirmeny').classList.contains('på') !== !!menyÅpen) $('leirknapp').click(); if ($(fart0)) $(fart0).click();
+      if ($('leirmeny').classList.contains('på') !== !!menyÅpen) $('leirknapp').click(); if ($(fart0)) $(fart0).click(); if (tempo !== tempo0) tempo = tempo0;
     }
     return ut; });
   return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : `kortet står stille (y ${(d.y || []).join(',')}), hodet byttet ${d.hodetByttet}, funnet i 2D, lesepause ${d.tempoUnder}× → ${d.tempoEtter}×`, data: d };
