@@ -20,6 +20,10 @@ module.exports = {
       krev(!/\d+ min/.test(Forsvar.når(0, 500)), 'tidsrommet har minutter');
       // ---------- én kamp, melding med sted, Vis, årsak ----------
       KampSpill.sjekk(); KampSpill.nullstill(); KampSpill.test = true; FlytSpill.test = true;
+      // (3. des) et lag som «skyter» på et lag som er tatt bort fra kartet, er ikke i kamp
+      { const borte = nyttLag('Vaktprøve borte', L.x + 9000, L.y, 'rød'), q = nyttLag('Vaktprøve gjenferd', L.x + 9000, L.y + 300, 'blå'); ENHETER.push(q); nye.push(q); q.skyterPå = new Set([borte]);
+        KampSpill.sjekk(); krev(!KampSpill.kamper().some(k => k.lag === 'Vaktprøve gjenferd'), 'et lag som skyter på et lag som er borte fra kartet, ble meldt i kamp');
+        q.skyterPå = new Set(); const j = ENHETER.indexOf(q); if (j >= 0) ENHETER.splice(j, 1); KampSpill.nullstill(); }
       const s = nyttLag('Vaktprøve tropp', L.x + 2400, L.y + 1800, 'blå'), e = nyttLag('Vaktprøve fiende', L.x + 2700, L.y + 1800, 'rød'); ENHETER.push(s, e); nye.push(s, e);
       let hendelser = []; const lytt = ev => hendelser.push(ev.detail); window.addEventListener('riksbrudd-hendelse', lytt);
       tempo = 600; FlytSpill.spol(); await vent(250); e.skyterPå = new Set([s]); await vent(450);

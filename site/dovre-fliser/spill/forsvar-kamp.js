@@ -143,7 +143,9 @@
     for (const s of egne()) {
       const nå = s.menn.map(m => (Number.isFinite(m.hp) ? m.hp : 1)), før = hp.get(s); hp.set(s, nå);
       let tap = 0, døde = []; if (før && før.length === nå.length) for (let i = 0; i < nå.length; i++) { if (nå[i] < før[i] - 1e-6) { tap++; if (nå[i] <= 0 && før[i] > 0) døde.push(s.menn[i]); } }
-      const skyter = !!(s.skyterPå && [...s.skyterPå].some(e => e && e.side !== 'blå')), beskutt = ENHETER.some(e => e.side !== 'blå' && e.skyterPå && e.skyterPå.has(s));
+      // (3. des) et lag som er tatt bort fra kartet, teller ikke: skyterPå kan peke på det til neste ildkamp er regnet, og laget ble da
+      // meldt «i kamp med en fiende dere ikke ser» (stoppet ⏭ – full kontroll 3. des: 1. lag etter at et prøvelag var fjernet)
+      const skyter = !!(s.skyterPå && [...s.skyterPå].some(e => e && e.side !== 'blå' && ENHETER.includes(e))), beskutt = ENHETER.some(e => e.side !== 'blå' && e.skyterPå && e.skyterPå.has(s));
       // et tap uten skudd teller bare når det har en kjent fiende (bygdevern eller en fiende nær) – ikke flom, ras eller ulykker
       const tapKamp = tap > 0 && (kamper.has(s) || !fiendeFor(s, stedFor(s.x, s.y)).ingen);
       const aktiv = (skyter || beskutt || tapKamp) && levendeLag(s, før);
