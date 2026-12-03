@@ -31,7 +31,10 @@ module.exports = {
         // statuslinja er en beholder med ledig plass (været står i den på stående telefon): radene i den teller, ikke beholderen
         { const i = L.findIndex(b => b.id === 'top'); if (i >= 0) { L.splice(i, 1); for (const e of document.querySelectorAll('.top .stats, .top .knapper')) { if (!e.getClientRects().length) continue; const q = e.getBoundingClientRect(); L.push({ id: 'top ' + e.className.split(' ')[0], r: { l: q.left, t: q.top, r: q.right, b: q.bottom } }); } } }
         return L; };
-      const sjekk = (ekstra) => { const L = bokser().concat(ekstra || []);
+      // (3. des) korte inngangsanimasjoner settes ferdige før det måles: #mkom glir 10 px opp på 0,2 s når den kommer fram, og ble målt
+      // midt i («utenfor skjermen: mkom», full kontroll på mobil 3. des)
+      const ferdigAnim = () => { try { for (const a of document.getAnimations()) { const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; if (t && Number.isFinite(t.endTime) && t.endTime <= 1000 && a.playState === 'running') a.finish(); } } catch (e) { /* eldre nettlesere */ } };
+      const sjekk = (ekstra) => { ferdigAnim(); const L = bokser().concat(ekstra || []);
         // par som ligger oppå hverandre (1 px slingringsmonn), og bokser utenfor skjermen
         const par = M.overlapp(L.map(b => ({ id: b.id, r: { l: b.r.l + 1, t: b.r.t + 1, r: b.r.r - 1, b: b.r.b - 1 } })));
         const utenfor = L.filter(b => b.r.l < -1 || b.r.t < -1 || b.r.r > W + 1 || b.r.b > H + 1).map(b => b.id);

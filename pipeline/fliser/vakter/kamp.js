@@ -43,6 +43,8 @@ module.exports = {
       if (T) { ForsvarSpill.test = true; const rv = nyttLag('Vaktprøve røver', L.x - 3200, L.y - 900, 'rød'); rv.raid = 97; rv.fra = { x: rv.x, y: rv.y }; rv.startTid = tid; ENHETER.push(rv); nye.push(rv); T.aktiv = 97; ForsvarSpill.vis();
         const st = ForsvarSpill.status(); d.uSett = st && st.tekst; krev(st && !st.sett && /^ikke sett – kommer trolig /.test(st.tekst) && !/\d+ min/.test(st.tekst), 'banneret har minutter uten at noen ser røverne: ' + (st && st.tekst));
         tempo = 600; FlytSpill.spol(); await vent(200); KROKER.ser.push(serF); rv.x = L.x - 1000; rv.y = L.y - 300; await vent(600);
+        // (3. des) under full last kan et bilde ta over 600 ms: vent høyst 3 s til på stoppet
+        for (let i = 0; i < 30 && !(((FlytSpill.sistStopp() || {}).liste || []).some(h => /røverne er sett/.test(h.tekst)) && tempo === 1); i++) await vent(100);
         const sk = FlytSpill.sistStopp(); d.sett = sk && sk.liste.map(h => h.tekst); krev(!!sk && sk.liste.some(h => /røverne er sett/.test(h.tekst)) && tempo === 1, '⏭ stoppet ikke ved «røverne er sett»');
         const m0 = ForsvarSpill.status().min; rv.x -= 120; tid += 1; await vent(50); const m1 = ForsvarSpill.status().min; krev(m1 <= m0 + 1e-6, `anslaget gikk opp (${m0} -> ${m1}) uten at de snudde`);
         // lagringen: anslaget og forsvaret

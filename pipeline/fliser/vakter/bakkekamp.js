@@ -33,7 +33,10 @@ module.exports = {
         for (let ax = Math.floor(o.bb[0] / 20); ax <= Math.floor(o.bb[2] / 20); ax++) for (let ay = Math.floor(o.bb[1] / 20); ay <= Math.floor(o.bb[3] / 20); ay++) { const k = ax + ',' + ay; if (!R.hindre.has(k)) R.hindre.set(k, []); R.hindre.get(k).push(o); lagt.push([k, o]); }
         const fjernVegg = () => { for (const [k, q] of lagt) { const L = R.hindre.get(k), i = L ? L.indexOf(q) : -1; if (i >= 0) L.splice(i, 1); } lagt.length = 0; BK.lesHindre(); };
         BK.lesHindre(); const med = BK.dekning(d, e, 1);
-        K.hp = 100; SpilletSpill.kampSteg(); const tapMed = 100 - K.hp; await vent(250); ut.buer = BK.buer().length;
+        K.hp = 100; SpilletSpill.kampSteg(); const tapMed = 100 - K.hp; await vent(250);
+        // (3. des) buen legges når neste bilde tegnes: under full last (programvare-grafikk, flere kontroller samtidig) tar et bilde over 250 ms
+        for (let i = 0; i < 40 && !BK.buer().length; i++) await vent(100);
+        ut.buer = BK.buer().length;
         // selvtest: veggen dekker ikke (feilen lagt inn med vilje) – vakten skal se det
         const T = B.REGLER.dekning.typer.hus, t0 = { ...T }; T.stå = T.huk = T.ligg = 1; BK.lesHindre(); ut.selvtest = BK.dekning(d, e, 1); Object.assign(T, t0);
         fjernVegg(); const uten = BK.dekning(d, e, 1); K.hp = 100; SpilletSpill.kampSteg(); const tapUten = 100 - K.hp; K.hp = 100;
