@@ -631,7 +631,7 @@
 body.foto #krigslinje, body.ikontrollrom #krigslinje, body.ikamera #krigslinje{ display:none; }
 body.kompass3d #krigslinje{ top:calc(var(--topp, 58px) + 52px); }
 body.kort #krigslinje{ font-size:13px; padding:2px 9px 2px 7px; max-width:calc(100vw - 16px); top:calc(var(--topp, 44px) + 6px); }
-body.kort.kompass3d #krigslinje{ top:calc(var(--topp, 44px) + 60px); }
+body.kort.kompass3d #krigslinje{ top:calc(var(--topp, 44px) + 60px); left:8px; transform:none; max-width:calc(100vw - 128px); }
 body.kort.krigsl #logg{ top:calc(var(--topp, 44px) + 48px); } body.kort.kompass3d.krigsl #logg{ top:calc(var(--topp, 44px) + 102px); }`;
       document.head.appendChild(css); KL = document.createElement('button'); KL.id = 'krigslinje'; KL.type = 'button'; KL.setAttribute('role', 'status'); KL.title = 'Trykk for diplomatiet'; KL.onclick = åpneDiplomati; document.body.appendChild(KL); }
     KL.textContent = k ? k.tekst : ''; KL.className = k ? 'på ' + k.klasse : '';

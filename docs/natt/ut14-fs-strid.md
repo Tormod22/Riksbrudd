@@ -79,9 +79,17 @@ Plan: `docs/plan-flerspiller.md` kapittel 9.5 (punktene «Kjøretøy som mål» 
   «I krig med Kari AS», Bs kjøretøy er ikke mål i varseltida, As lag skyter på Bs kolonne og B mister kjøretøyhelse hos seg, A ser
   skaden i utsnittet (gjennom `r`), B får én samlet melding og merke, bygg skades begge veier og en ruin vises, trykk på leiren gir
   panelet og «Diplomati» åpner «Spill sammen», borte = vernet.
-- Den gamle ende-til-ende-prøven (`fs-samlet/e2e.js`) pekt mot denne kopien: se rapporten.
+- Den gamle ende-til-ende-prøven (`fs-samlet/e2e.js`, R og porter byttet) mot denne kopien og den ekte tjeneren: 43 av 43, to
+  ganger på rad. Underveis feilet den på «B regner fram «mens du var borte»»: den nye meldingen «… er slått ut» skjøv linja ut av
+  loggen (seks linjer). Rettet: «slått ut»/«ødelagt» om de andres ting meldes ikke mens eget spill regnes fram (`NettSelskap.fram`).
+  Prøven står likevel på kanten – «Verden har gått videre mens du var borte» er sjette og siste linje i loggen når den sjekkes.
+- Skjermbilder sett på: PC 1400×860 og telefon 390×844 i 2D (flagg, «×3», helsestolpe, merker, krigslinja, panelet, ruin), og i 3D
+  på begge (flaggstang med flagg, de andres lastebiler som modeller, krigslinja under kompasset / til venstre for minikartet).
 
 ## Ikke gjort / kjente mangler
+- **Sett i prøvene (fra F1, ikke rettet her):** når en spiller kommer tilbake og leiren regnes fram i 600×, skyter lagene hans i
+  600× på den andres lag som står i nærheten – den andre får mange minutters ild på et sekund. Bør vurderes av den som eier klokka
+  (f.eks. ingen ild mot spøkelser mens `NettSelskap.fram` er sann).
 - Stridsvognas kanon (`kanon()` i enheter-visning.js) og droner skyter ikke på de andres kjøretøy – bare lagene og artilleriet.
 - De andres kjøretøy skyter ikke hos deg (eieren regner sin egen ild, som for lagene).
 - Flagget i 3D blafrer ikke; ruiner og merkene «×3»/helsestolpe finnes bare i 2D (3D har merket der du blir beskutt i overlegget).
