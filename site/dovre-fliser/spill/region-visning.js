@@ -408,7 +408,10 @@ body.smal #region, body.kort #region{ left:0; right:0; top:auto; bottom:0; width
   // et tettsted du ikke holder: forsvaret (bygdevernet og fiender dere vet om), ett tall for hvor mange mann som trengs (Strategi.anbefalt),
   // og knappene «Send …» (åpner Krig med stedet valgt, så advarslene om radio og forsvar står der), «Gjør avtale» og «Vis i Krig»
   KROKER.info.push((o, H) => { const SS = window.StrategiSpill; if (o.lag !== 'tettsted' || !H || !SS || !SS.bilde || !window.Strategi) return;
-    if (G.tilstand(TETTSTEDER, o.e.id).eier === 'blå') return;
+    const eierNå = G.tilstand(TETTSTEDER, o.e.id).eier; if (eierNå === 'blå') return;
+    // (flerspiller F2a, 3. des) en annen spillers tettsted du ikke får ta nå (fred, allianse eller eieren er borte): verken «Send minst …»
+    // eller knappene – forklaringen fra spill/garnison-visning.js står alene i panelet (før sto «Send Speiderlag» foran «Dere har fred»)
+    if (window.NettSelskap && NettSelskap.på && NettSelskap.tettSperre && NettSelskap.tettSperre(o, 'blå', eierNå)) return;
     let T = null; try { T = SS.bilde(); } catch (x) { T = null; } const by = T && T.byer.find(b => b.ref === o); if (!by) return;
     const t = T.trekk.find(q => q.by.id === by.id), v = SS.vern ? SS.vern(by) : null, kf = SS.kjentForsvar ? SS.kjentForsvar(by) : { mann: 0 };
     const anb = t ? t.anbefalt : Strategi.anbefalt(G.minstFor(by.folk), kf.mann), h = document.getElementById('hint');

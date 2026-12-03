@@ -75,6 +75,12 @@ module.exports = {
           S.spillere[1].på = false; sj(/ikke er pålogget/.test(S.tettSperre(by, 'blå', 'sp:k') || ''), 'eieren borte: vernet');
           S.spillere[1].på = true; S.dipl = fred;
           sj(S.tettSperre(by, 'blå', 'rød') === null, 'vanlige fiender sperres ikke');
+          // (3. des) panelet til Karis tettsted i fred: forklaringen står der, uten «Send minst …» og uten «Send»-knapp foran
+          if (typeof visInfo === 'function' && by.lag === 'tettsted') { visInfo(by); await vent(30);
+            const hint = (document.getElementById('hint') || {}).textContent || '', pan = document.getElementById('panel'); data.tettHint = hint.slice(0, 200);
+            sj(/fred/.test(hint) && /Kari AS/.test(hint), 'panelet sier hvorfor du ikke får ta tettstedet: ' + hint.slice(0, 160));
+            sj(!/Send minst/.test(hint) && !pan.querySelector('[data-tettsend]'), 'panelet til en annens tettsted i fred har verken «Send minst» eller «Send»-knapp: ' + hint.slice(0, 160));
+            if (window.lukkPanel) lukkPanel(); }
           // jeg tok det (tjeneren ga meg det) – så tar Kari det: borte hos meg også, med melding
           S.motta({ t: 'tettsteder', eiere: { [id]: 'meg' } }); sj(eier() === 'blå', 'tjeneren ga meg tettstedet: blått hos meg');
           S.motta({ t: 'tettsteder', eiere: { [id]: 'k' } });
