@@ -96,3 +96,42 @@ ryddes ikke (bare meldes).
 Prøvd med rot lagt inn med vilje (`ut14/rot.js rot`): død karakter, kort oppe, pause, AI på, prøveflagg og et etterlatt lag ga seks
 brudd, fem ble ryddet, og det etterlatte laget sto igjen som brudd (som det skal). Karakteren tatt ut av lista: funnet og satt inn.
 
+## Kjøringene (hele PC-kontrollen, `bissjekk.sh`, fire kjerner delt med to andre hjelpere)
+
+| Kjøring | Kode | Resultat |
+|---|---|---|
+| `snap-u14a.txt` (frø 3452126490) | gamle vakter + tilstandslogg | 220 ok, **2 FEIL**: «spill i 2D» og «etasjer» (karakteren død etter `lokke-r3-angrep`), 1290 s |
+| `snap-u14b.txt` (frø 3238037680) | rettet (alt unntatt «ligger nede»-merket og merknaden om knappen) | **222 ok, 0 FEIL**, «Alt i orden», 1422 s |
+| `snap-u14c.txt` | endelig kode | UTFYLLES |
+| `snap-u14d.txt` | endelig kode | UTFYLLES |
+
+Regeltest: `node pipeline/fliser/test_tilstandsvakt.js` (20 sjekker ok). Ingen regelfiler i `site/` er endret, så ingen andre
+regeltester gjelder. `node --check` på alle endrede filer.
+
+## Åpent / usikkert
+
+- **`vakter/krig-r2.js` lar 3D stå av** (den åpner Krig-panelet, og `StrategiSpill.åpne()` slår av 3D; `krig.js` slår 3D på igjen
+  etter seg, `krig-r2.js` gjør det ikke). `krig-r2` er vakt nr. 24 av 118, så siden 26. nov har de 94 vaktene etter den kjørt **uten
+  3D** i den store kontrollen – 3D-delene deres («natur», «lys og skygger», «lys og byger», «lut» … skriver «3D var av») er ikke
+  prøvd der. Tilstandsvakta melder det nå hver gang: `merk PC krig-r2 (krig-r2.js) etterlot: 3D er av (var på)`. Jeg har IKKE rettet
+  det: med 3D på for alle vaktene blir kontrollen mye tregere (målt i `snap-u14a`: de 24 første vaktene med 3D tok ca. 9 min, de 94
+  siste uten 3D ca. 3 min), og 3D-delene til mange vakter har ikke vært kjørt i den store kontrollen på en uke – det kan komme nye
+  feil. Det bør avgjøres av hovedøkten. Rettingen er én linje i `krig-r2.js` sin `finally` (som i `krig.js` linje 442:
+  `if (d3d0 && !på3d) { await slå3d(true); … vent på R3.ut }`), og da bør «3D av/på» flyttes fra `merk` til brudd i
+  `tilstandsvakt.js`.
+- **Farten er nå 1× (ikke pause) for vaktene etter `r17-ui`** – slik de kjører alene. Kjøringene etter rettingen var grønne, men
+  det er en endring i forholdene for ca. 70 vakter: spilltida går nå litt mens de kjører.
+- Knappen som lyser i fartsraden kan vise noe annet enn farten etter vakter som setter `tempo` rett (`morgen.js`, `krig.js`,
+  `ut8-kr-krig.js`). Ingen vakt leser den lenger (rettet i fem), og tilstandsvakta melder det ikke; `SJEKK_TILSTAND=1` viser det.
+- `SpilletSpill.test` er en grov bryter: den slår på røvere, oppdrag, marked, hendelser i leiren og «karakteren bæres hjem» på en
+  gang. Vakter som slår den på mens tida går, bør holde unna det de ikke prøver (som `lokke-r3-angrep` nå gjør med hendelsene).
+  Tilstandsvakta fanger det som blir stående igjen, men ikke at en vakt forstyrrer seg selv.
+- Sjekkene som måler tid («takt», «hakk») er ikke undersøkt (de feilet i to gamle kjøringer under last; ikke i mine).
+- To grønne kjøringer beviser ikke at alt ustabilt er borte. Det som er vist, er mekanismen (gammel vakt feiler og etterlater
+  kortet når hendelsen er forfalt; ny gjør det ikke) og at feilen nå ville blitt skrevet på riktig vakt.
+
+## Slik gjentar du det
+
+- Hele kontrollen med tilstandslogg: `SJEKK_TILSTAND=1 bash <scratchpad>/bissjekk.sh <mappe> <navn> <port>`, så
+  `grep "tilstand etter" <scratchpad>/snap-<navn>.txt | grep -v uendret`.
+- Gammel mot ny vakt og rot med vilje: `PORT=8972 node <scratchpad>/ut14/rot.js rot|gammel|ny`.
