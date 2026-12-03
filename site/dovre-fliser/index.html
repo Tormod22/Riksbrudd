@@ -1305,6 +1305,8 @@ function visPanel() {
     if (s.sti) H.appendChild(knapp('Stopp', false, () => KOMMANDO({ type: 'stopp', lag: KOMMANDO.nid(s) })));
     for (const f of KROKER.lagKnapper) f(s, H);
   }
+  // flerspiller: en annen spillers lag (spill/spillere.js) får knappen «Diplomati»
+  else if (s.spøkelse && window.Spillere && Spillere.lagKnapper) Spillere.lagKnapper(s, H);
   const M = document.getElementById('menn'); M.innerHTML = '';
   s.menn.forEach((q, i) => { const b = document.createElement('button'); b.className = i === s.leder ? 'leder' : '';
     b.textContent = q.navn; const sp = document.createElement('span'); sp.textContent = (i === s.leder ? 'lagfører' + (q.rolle === 'lagfører' ? '' : ' · ' + q.rolle) : q.rolle) + (q.hp <= 0 ? ' · falt' : q.hp < 1 ? ' · såret' : s.karakter ? '' : ' · lojalitet ' + Math.round(q.loy * 100) + ' %');
@@ -2986,6 +2988,12 @@ function kjøretøy3d() {
       const v = p.retning; let st, sd, z; if (window.Kjor && Kjor.stilling) { SK.hx = T.lengde * .35; SK.hy = (T.bredde || 2.5) * .4; const q = Kjor.stilling(p.x, p.y, v - Math.PI / 2, zVed, SK); st = q.stigning; sd = q.side; z = q.z; }
       else { const cv = Math.cos(v), sv = Math.sin(v), h = T.lengde * .35, zf = zVed(p.x + cv * h, p.y + sv * h), zb = zVed(p.x - cv * h, p.y - sv * h); st = -Math.atan2(zf - zb, 2 * h); sd = 0; z = (zf + zb) / 2; }
       d.position.set(p.x - u.cx, p.y - u.cy, z); d.rotation.set(sd, st, v, 'ZYX'); d.updateMatrix(); m.setMatrixAt(nr, d.matrix); m.setColorAt(nr, c); n[k.type] = nr + 1; } }
+  // flerspiller: de andre spillernes kjøretøy (spill/spillere.js, Spillere.kj3d) med de samme modellene, i spillerens farge
+  if (window.Spillere && Spillere.kj3d) for (const k of Spillere.kj3d()) { const type = Kjoretoy.TYPER[k.type] ? k.type : 'lastebil', T = Kjoretoy.TYPER[type], m = nett(type), v = k.retning || 0;
+    const f = parseInt(String(k.farge3d || '#c9a24a').slice(1), 16); c.setRGB(.6 + .5 * (f >> 16) / 255, .6 + .5 * ((f >> 8) & 255) / 255, .6 + .5 * (f & 255) / 255);
+    for (let i = 0; i < Math.min(k.antall || 1, 6); i++) { const nr = n[type] || 0; if (nr >= MAKS) break; const X = k.x - Math.cos(v) * i * (T.lengde + 6), Y = k.y - Math.sin(v) * i * (T.lengde + 6);
+      if (Math.abs(X - u.cx) > u.S || Math.abs(Y - u.cy) > u.S) continue;
+      d.position.set(X - u.cx, Y - u.cy, zVed(X, Y)); d.rotation.set(0, 0, v, 'ZYX'); d.updateMatrix(); m.setMatrixAt(nr, d.matrix); m.setColorAt(nr, c); n[type] = nr + 1; } }
   for (const type in R.kjMesh) { const m = R.kjMesh[type]; m.count = n[type] || 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
 }
 // Terrengnettet slik det tegnes (sett3d): M punkter hver veg, tettest i midten. nettHoyde(u, x, y) gir høyden i selve nettet (lokale
@@ -3731,7 +3739,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/forsyning-visning.js?v=b3bfb7006e"></script>
 <script src="/dovre-fliser/spill/odeleggelse.js?v=f9e275fc03"></script>
 <script src="/dovre-fliser/spill/enheter.js?v=72c34de410"></script>
-<script src="/dovre-fliser/spill/enheter-visning.js?v=68a28e2524"></script>
+<script src="/dovre-fliser/spill/enheter-visning.js?v=1ac8f19542"></script>
 <script src="/dovre-fliser/spill/odeleggelse-visning.js?v=2fe505429d"></script>
 <script src="/dovre-fliser/spill/garnison.js?v=b80525c0ba"></script>
 <script src="/dovre-fliser/spill/garnison-visning.js?v=4343bdfe64"></script>
@@ -3999,7 +4007,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/fjernby3d.js?v=d87222a569"></script>
 <script src="/dovre-fliser/spill/knapper.js?v=4bcf8660bd"></script>
 <script src="/dovre-fliser/spill/merker.js?v=82604a3ed8"></script>
-<script src="/dovre-fliser/spill/spillere.js?v=c0e1b5d415"></script>
+<script src="/dovre-fliser/spill/spillere.js?v=5c979ab7e4"></script>
 <script src="/dovre-fliser/spill/kartlapper.js?v=80a560d892"></script>
 <script src="/dovre-fliser/spill/kartlys.js?v=3bdf1af297"></script>
 <script src="/dovre-fliser/spill/tegninger.js?v=ac492cfb0d"></script>

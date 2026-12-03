@@ -1,5 +1,5 @@
 // Test av reglene i spill/spillere.js (de andre spillerne i flerspiller, F1 «strid»): fiende-tabellen, fargene, pakking av eget
-// utsnitt, menn fra et utsnitt og glidingen. Kjør: node pipeline/fliser/test_spillere.js
+// utsnitt, menn fra et utsnitt og glidingen; F2a: kjøretøyenes antall og helse, slått ut, krigslinja, samlet melding, panel og flagg. Kjør: node pipeline/fliser/test_spillere.js
 const path = require('path');
 const S = require(path.join(__dirname, '../../site/dovre-fliser/spill/spillere.js'));
 let feil = 0;
@@ -66,5 +66,49 @@ ok(S.panelTekst({ navn: 'Kari', selskap: 'Har AS', forhold: 'allianse', på: tru
 ok(S.panelTekst({ navn: 'Ola', forhold: 'krig', på: false }) === 'Ola · krig · borte', 'borte og uten selskap');
 ok(S.lagNavn('1. lag', { navn: 'Ola', på: false }) === '1. lag (Ola) · borte', 'lagnavnet');
 ok(S.erSp('sp:x') && !S.erSp('blå') && !S.erSp(null) && S.idAv('sp:abc') === 'abc', 'erSp/idAv');
+
+// --- F2a: kjøretøyenes antall og helse ---
+ok(S.kjKode(3, .4) === 3.4 && S.kjKode(1, 0) === 1 && S.kjKode(0, 5) === 1.99 && S.kjKode(250, .123) === 99.12, 'kjKode: heltall = antall, desimaler = skade (innenfor grensene)');
+ok(JSON.stringify(S.kjTilstand({ r: 3.4 })) === JSON.stringify({ antall: 3, skade: .4, kjent: true }), 'kjTilstand leser r');
+ok(S.kjTilstand({ antall: 2, hp: .75, r: 9.9 }).antall === 2 && Math.abs(S.kjTilstand({ antall: 2, hp: .75, r: 9.9 }).skade - .25) < 1e-9, 'antall/hp går foran r når de finnes');
+ok(S.kjTilstand({ r: .5 }).kjent === false && S.kjTilstand({}).antall === 1 && S.kjTilstand(null).skade === 0 && S.kjTilstand({ r: 0 }).kjent === false, 'gammel klient (r = retning under 1 eller ingenting): ett helt kjøretøy, ukjent');
+for (const [a, sk] of [[1, 0], [4, .24], [12, .99], [99, .5]]) { const t = S.kjTilstand({ r: S.kjKode(a, sk) }); ok(t.antall === a && Math.abs(t.skade - sk) < 1e-9, `kjKode -> kjTilstand går rundt (${a}, ${sk})`); }
+{ const u2 = S.pakkUtsnitt([], [{ nid: 'k1', type: 'lastebil', x: 5, y: 6, antall: 4, skade: .236 }, { nid: 'k2', type: 'stridsvogn', x: 1, y: 1 }, { nid: 'k3', type: 'lastebil', x: 1, y: 1, spøkelse: true }], null, null);
+  ok(u2.kjøretøy.length === 2 && u2.kjøretøy[0].antall === 4 && u2.kjøretøy[0].hp === .76 && u2.kjøretøy[0].r === 4.24, 'utsnittet har antall, hp og r for kjøretøyene');
+  ok(u2.kjøretøy[1].antall === 1 && u2.kjøretøy[1].hp === 1 && u2.kjøretøy[1].r === 1, 'kjøretøy uten antall/skade: ett helt');
+  ok(!u2.kjøretøy.some(k => k.nid === 'k3'), 'spøkelseskjøretøy er aldri med i eget utsnitt');
+  let FS = null; try { FS = require(path.join(__dirname, '../../site/dovre-fliser/spill/flerspiller.js')); } catch (e) { FS = null; }
+  if (FS && FS.sjekkUtsnitt) { const r = FS.sjekkUtsnitt(u2), k = r.ok && (r.utsnitt || r.verdi || r.u || u2).kjøretøy[0], t = k && S.kjTilstand(k);
+    ok(r.ok && t && t.antall === 4 && Math.abs(t.skade - .24) < 1e-9, 'gjennom Flerspiller.sjekkUtsnitt: antall og skade kommer fram (via r om ikke annet)'); }
+  else console.log('(Flerspiller.sjekkUtsnitt finnes ikke i denne kopien – hoppet over)'); }
+
+// --- F2a: slått ut ---
+ok(S.uteAv(12, 12, 12) === 0 && S.uteAv(12, 8, 8) === 4 && S.uteAv(12, 8, 6) === 8, 'uteAv: full − friske (sårede er ute)');
+ok(!S.slåttUt(12, 12, 12) && !S.slåttUt(12, 7, 7) && S.slåttUt(12, 6, 6) && S.slåttUt(12, 0, 0) && S.slåttUt(3, 0, 0), `slått ut når ${S.REGLER.uteAvKamp} er ute, eller ingen er igjen`);
+
+// --- F2a: krigslinja ---
+ok(S.krigslinje([], []) === null && S.krigslinje(null, null) === null, 'ingen krig: ingen linje');
+{ const k = S.krigslinje([{ navn: 'Kari AS', minIgjen: 11.2 }], []); ok(k.tekst === 'Krig med Kari AS om 12 min' && k.klasse === 'varsel', 'varslet krig: «Krig med Kari AS om 12 min»'); }
+ok(S.krigslinje([{ navn: 'Kari AS', minIgjen: .2 }], []).tekst === 'Krig med Kari AS om 1 min', 'siste minutt: 1 min');
+ok(S.krigslinje([{ navn: 'A', minIgjen: 200 }], []).tekst === 'Krig med A om 3 t', 'lenge til: timer');
+{ const k = S.krigslinje([], ['Kari AS', 'Ola AS']); ok(k.tekst === 'I krig med Kari AS og Ola AS' && k.klasse === 'krig', 'i krig med to'); }
+{ const k = S.krigslinje([{ navn: 'B', minIgjen: 20 }, { navn: 'A', minIgjen: 5 }, { navn: 'C', minIgjen: 0 }], ['D']); ok(k.tekst === 'Krig med A om 5 min · Krig med B om 20 min · I krig med D' && k.klasse === 'varsel', 'flere: det nærmeste først, utløpte varsler er borte'); }
+{ const dipl = { par: { 'a|b': { forhold: 'krig', krigFra: 400 }, 'a|c': { forhold: 'krig', krigFra: 100 }, 'b|c': { forhold: 'krig', krigFra: 900 } } }, sp = [{ id: 'a', navn: 'Meg' }, { id: 'b', navn: 'Kari', selskap: 'Kari AS' }, { id: 'c', navn: 'Ola' }];
+  const v = S.varslerFra(dipl, 'a', sp, 388); ok(v.length === 1 && v[0].id === 'b' && v[0].navn === 'Kari AS' && v[0].minIgjen === 12, 'reserven: varselet mot meg som ikke er ute (andres kriger og gjeldende krig telles ikke)');
+  ok(S.varslerFra(dipl, 'b', sp, 388).length === 2 && S.varslerFra(null, 'a', sp, 1).length === 0 && S.varslerFra(dipl, 'a', sp, NaN).length === 0, 'reserven tåler tomme data'); }
+
+// --- F2a: samlet melding og panel ---
+ok(S.beskuttTekst('Kari AS', [{ navn: '1. lag', treff: 3 }, { navn: 'Lastebil', treff: 1 }, { navn: 'Brakke', treff: 2, hp: .82 }]) === 'Du blir beskutt av Kari AS: 1. lag (3 treff), Lastebil og Brakke (82 % helse).', 'én samlet melding med lag, kjøretøy og bygg');
+ok(S.beskuttTekst('Kari AS', []) === 'Du blir beskutt av Kari AS.', 'uten ting');
+{ const t = S.tingPanel({ navn: 'Kari', selskap: 'Kari AS', forhold: 'krig', på: true }, 'Lastebil, 3 kjøretøy');
+  ok(t.tittel === 'Kari AS' && JSON.stringify(t.linjer) === JSON.stringify(['Lastebil, 3 kjøretøy', 'Spiller: Kari', 'I krig med deg', 'Pålogget']), 'panelet: selskap, hva, spiller, forhold, pålogget');
+  const b = S.tingPanel({ navn: 'Ola', forhold: 'allianse', på: false }); ok(b.tittel === 'Ola' && b.linjer.join('|') === 'Alliert med deg|Borte (kan ikke skades)', 'uten selskap, alliert og borte');
+  ok(S.tingPanel(null).tittel === 'En annen spiller' && S.tingPanel({ forhold: 'tull' }).linjer[0] === 'Fred', 'tomme data: fred'); }
+
+// --- F2a: flagget ---
+{ const fl = { mønster: 'loddrett', farger: ['#7a1f1c', '#f2ead6', '#1f1f22'], symbol: 'stjerne', symbolfarge: '#c9a227', bokstaver: 'NFXX', bokstavfarge: '#1f1f22', tull: 'x'.repeat(5000) }, r = S.rensFlagg(fl);
+  ok(r && r.mønster === 'loddrett' && r.farger.length === 3 && r.symbol === 'stjerne' && r.bokstaver === 'NFX' && !('tull' in r), 'flagget renses (bare kjente felt, høyst tre bokstaver)');
+  ok(S.rensFlagg(null) === null && S.rensFlagg({ farger: ['#fff'] }) === null && S.rensFlagg({ farger: ['rød', '#fff', '#000'] }) === null && S.rensFlagg('x') === null, 'uten gyldige farger: ikke noe flagg');
+  ok(S.rensFlagg({ farger: ['#111111', '#222222', '#333333'], symbolfarge: 'javascript:1' }).symbolfarge === '#f2ead6', 'ugyldig symbolfarge byttes ut'); }
 
 console.log(feil ? `${feil} FEIL` : 'alt ok'); process.exit(feil ? 1 : 0);

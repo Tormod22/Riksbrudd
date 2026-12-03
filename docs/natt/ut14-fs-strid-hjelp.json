@@ -1,0 +1,6 @@
+[
+  ["Kjøretøy i krig mellom spillere", "Er du i krig med en annen spiller, skyter lagene dine også på kjøretøyene deres når de ser dem (innen 600 m). I kartet står «×3» ved en kolonne med tre kjøretøy, og en stolpe viser helsa på det fremste. Skaden regnes hos den som skyter og tas hos eieren. Kjøretøyene til en spiller som er borte, kan ikke skades.", "Lag og strid"],
+  ["Krigsvarselet øverst", "Når noen har erklært krig, står det øverst hvor lenge det er til krigen gjelder («Krig med Kari AS om 12 min»), og «I krig med Kari AS» mens den varer. Trykk på linja for å åpne diplomatiet.", "Lag og strid"],
+  ["Når en annen spiller skyter på deg", "Du får én samlet melding om hva som blir beskutt («Du blir beskutt av Kari AS: 1. lag (3 treff) og Brakke (82 % helse).») og et rødt merke i kartet der det skjer. Slår ilden din ut et av lagene deres, står det i loggen.", "Lag og strid"],
+  ["Flagg og leirer til andre spillere", "De andres leirer viser selskapets flagg: ved leirmerket i kartet og på en flaggstang i 3D. Skadde bygg har farget kant og helsestolpe, ødelagte står igjen som ruiner en stund. Trykk på leiren, et bygg, et kjøretøy eller et lag for å se selskapet, forholdet mellom dere og om spilleren er pålogget – knappen «Diplomati» åpner «Spill sammen».", "Lag og strid"]
+]
