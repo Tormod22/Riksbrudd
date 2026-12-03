@@ -62,6 +62,16 @@ Slik virker det:
 - **Allianse**, og **fred etter en krig**, krever ja fra begge. Den som erklærte krig, kan ta den tilbake før den begynner.
 - **Handel**: send et tilbud med penger og varer begge veier. Sier den andre ja, får begge sin del. Bare mellom
   spillere som er pålogget.
+- **Tettstedene er felles.** Tar du et tettsted, ser alle at det er ditt (selskapets farge i kartet og navnet i
+  panelet). Et tettsted en annen spiller eier, kan du bare ta når dere er **i krig** og eieren er **pålogget** –
+  ellers får du en forklaring i loggen. Mister du et tettsted til en annen spiller, mister du det også i ditt spill.
+- **Stillingen** i «Spill sammen» viser alle selskapene: verdi (kassa og byggene), folk, lag, tettsteder og rykte.
+  Tallene sendes hvert halve minutt. Spillere som er borte, står med de siste tallene sine.
+- **Hva har skjedd**: tjeneren husker de 100 siste hendelsene (krig, allianse, fred, handel, tettsteder, nye spillere)
+  med verdens tid. Når du kommer tilbake, står det du gikk glipp av øverst («Siden sist»).
+- **Meldinger** kan gå til alle eller til **bare én** spiller. En privat melding er tydelig merket hos mottakeren.
+- **Merk et sted**: har du en alliert som er pålogget, kan du merke et sted i kartet for de allierte. Merket står i
+  10 spillminutter.
 - Høyst 5 selskaper i én verden.
 - Tjeneren husker hvem du er (nettleseren din får en nøkkel), så du får tilbake samme selskap når du kobler til igjen –
   også etter at tjeneren er startet på nytt. Bruk samme nettleser.
