@@ -15,11 +15,12 @@ treffe (se «Er det en spillfeil?»). I tillegg lot `vakter/r17-ui.js` spillet s
 | «lokke-r3-angrep: farten ble senket (10) før røverne var sett» | `lokke-r3-angrep` selv | Vakta slår på `SpilletSpill.test`. Det slipper ikke bare røverne løs, men også hendelsene i leiren (kortet «I leiren»). Første hendelse er forfalt etter 9 minutter med gående spill (`H.nesteEkte = 9 * 60` sekunder) – alene er vakta ferdig lenge før, i den store kontrollen har det gått over 9 minutter. Da kommer kortet ved første sekund-takt med fart, og `flyt.js` senker farten til 10× («noe venter på svaret ditt»). |
 | «morgenmøtet: knappene: ; ingen jaktknapp …» | `lokke-r3-angrep` | Vakta satte `H.åpen` tilbake til «ingen hendelse», men lot kortet `#hendelse` stå synlig. Et slikt kort kan ikke lukkes (knappene gjør ingenting uten en åpen hendelse), og kortkøen slipper ikke morgenkortet fram mens et annet kort står oppe. |
 
-Derfor kom feilene i to «pakker» som aldri kom samtidig:
-- **kortet kom** (sekund-takten traff de 0,8 sekundene vakta måler i): farten 10× → `lokke-r3-angrep` feilet, kortet sto igjen →
-  `morgenmøtet` feilet. Kampen gikk saktere, så karakteren overlevde som regel.
-- **kortet kom ikke**: kampen gikk i 60× hele tida → karakteren falt noen ganger → `spill i 2D` og `etasjer` feilet, mens
-  `lokke-r3-angrep` og `morgenmøtet` var grønne.
+Derfor kom feilene i to «pakker» som i de kjøringene vi har, ikke kom samtidig:
+- **kortet kom** i de 0,8 sekundene vakta måler farten (hendelsene sjekkes en gang i sekundet): farten 10× → `lokke-r3-angrep`
+  feilet, kortet sto igjen → `morgenmøtet` feilet. I de kjøringene overlevde karakteren (kampen gikk saktere).
+- **kortet kom ikke** (hvorfor det uteble i akkurat de kjøringene, er ikke undersøkt – sekund-takten, kortkøen eller trekningen):
+  kampen gikk i 60× → karakteren falt → `spill i 2D` og `etasjer` feilet, mens `lokke-r3-angrep` og `morgenmøtet` var grønne.
+Kortet kan også komme like etter fartsmålingen: da er `lokke-r3-angrep` grønn, men kortet står igjen (sett i prøve 2 under).
 
 ## Bevisene
 
@@ -62,7 +63,7 @@ Nei, ikke noe av det:
   en åpen hendelse når vakta er ferdig, tas det ned og meldes ferdig i kortkøen.
   Dessuten ser ikke lagene våre røverne under fartsprøven (`KROKER.innsyn`): på mobil 30. nov (`snap-fs2-mob.txt`) feilet samme sjekk med
   «farten ble senket (1)» og `"stoppFør":"alarm:prøve: leiren angripes"` – trolig fordi bølgen kom fra øst, forbi lagene ved Dombås, og ble
-  sett i løpet av de 0,8 sekundene (min slutning av dataene; ikke gjenskapt). (Denne siste endringen kom etter PC-kjøringene; den er prøvd alene på PC og i hele mobilkontrollen.)
+  sett i løpet av de 0,8 sekundene (min slutning av dataene; ikke gjenskapt). (Denne siste endringen kom etter kjøringene u14b–d; den er med i mobilkjøringen u14m og PC-kjøringen u14e.)
 - `vakter/angrep.js` og `vakter/ut2-balanse.js`: samme mønster (`SpilletSpill.test` på mens tida går, `H.åpen` satt tilbake uten å ta ned
   kortet) – samme retting. `angrep.js` setter også helsa tilbake. (De hadde ikke feilet ennå, men var utsatt for det samme.)
 - `vakter/r17-ui.js`: leste «farten før» fra hvilken fartsknapp som lyste. En vakt før (morgenmøtet setter `tempo` rett) hadde latt
@@ -108,7 +109,7 @@ brudd, fem ble ryddet, og det etterlatte laget sto igjen som brudd (som det skal
 | `snap-u14c.txt` (frø 1119822691) | endelig kode (uten «blinde lag» i lokke-r3, se under) | **222 ok, 0 FEIL**, «Alt i orden», 1305 s |
 | `snap-u14d.txt` (frø satt til 3452126490 med `SJEKK_FRO`, samme som første kjøring; `SJEKK_TILSTAND=1`) | endelig kode (uten «blinde lag») | **222 ok, 0 FEIL**, «Alt i orden», 1047 s |
 | `snap-u14m.txt` (mobilprofilen, frø tilfeldig) | endelig kode med «blinde lag» i lokke-r3 | **222 ok, 0 FEIL**, «Alt i orden», 741 s |
-| `snap-u14e.txt` (PC) | endelig kode med «blinde lag» i lokke-r3 | UTFYLLES-E |
+| `snap-u14e.txt` (PC, frø tilfeldig) | endelig kode med «blinde lag» i lokke-r3 (siste commit) | **222 ok, 0 FEIL**, «Alt i orden», 1097 s |
 
 Med samme frø som den første kjøringen (`snap-u14d`) fulgte den felles tilfeldigheten samme rekke gjennom de første vaktene, og
 kjøringen som før ga to FEIL, var grønn. Den siste lokke-r3-utgaven er også kjørt tre ganger alene på PC med hendelsen forfalt
