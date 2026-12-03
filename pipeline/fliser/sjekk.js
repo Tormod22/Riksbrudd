@@ -704,7 +704,8 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       console.log(ui ? `${uiok ? 'ok  ' : 'FEIL'} ${navn} grensesnitt: hjelpen venter på startskjermen, leirvalget går foran kjøretøy, ☰ innenfor skjermen, Leir-menyen står i ro mens en knapp holdes (${ui.holdt}) og oppdateres etterpå (${ui.oppdatert}), byggbanneret ikke midt på, zoomknappene fri i kontrollrommet, ${ui.navn[0]} navn uten overlapp` : `     ${navn} grensesnitt: hoppet over (ingen leir uten infrastrukturdata)`); }
     // vaktene i egne filer (se «VAKTER I EGNE FILER» lenger ned) – en funksjon, så SJEKK_DEL=rask kan kjøre dem uten 3D
     const kjørVakter = async () => { const vdir = require('path').join(__dirname, 'vakter'), vfs = require('fs'); const filer = vfs.existsSync(vdir) ? vfs.readdirSync(vdir).filter(f => f.endsWith('.js')).sort() : [];
-      // TILSTANDSVAKT (3. des, ut14): tilstanden leses før første vakt og etter hver vakt – se tilstandEtterVakt() øverst i fila
+      // TILSTANDSVAKT (3. des, ut14): tilstanden leses før første vakt og etter hver vakt (ett kall). Det vakta etterlot seg, blir en egen
+      // FEIL på den vakta og ryddes, så vaktene etterpå ikke rammes – reglene står i tilstandsvakt.js (test_tilstandsvakt.js)
       let forrige = await tilstandEtterVakt(pg);
       for (const f of filer) { let r; try { const V = require(require('path').join(vdir, f)); r = await V.kjør(pg, navn); r.navn = V.navn || f; } catch (e) { r = { ok: false, navn: f, tekst: 'kastet: ' + String(e && e.message).slice(0, 300) }; }
         if (!r.ok) { feil++; if (r.data) console.log(JSON.stringify(r.data).slice(0, 1200)); } console.log(`${r.ok ? 'ok  ' : 'FEIL'} ${navn} ${r.navn}: ${r.tekst || ''}`);
