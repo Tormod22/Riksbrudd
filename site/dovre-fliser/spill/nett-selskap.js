@@ -193,7 +193,7 @@
   }
 
   // ---------- spillerne og utsnittene ----------
-  function info(id) { const p = S.spillere.find(q => q.id === id) || {}; return { navn: p.navn || 'Spiller', selskap: p.selskap || '', farge: p.farge || '#9fd0ff', på: p.på !== false, forhold: forholdTil(id) }; }
+  function info(id) { const p = S.spillere.find(q => q.id === id) || {}; return { navn: p.navn || 'Spiller', selskap: p.selskap || '', farge: p.farge || '#9fd0ff', på: p.på !== false, forhold: forholdTil(id), flagg: p.flagg || null }; }
   function oppdaterSpøkelse(id) { const u = S.utsnitt.get(id); if (!u || !window.Spillere || !Spillere.sett) return; try { Spillere.sett(id, info(id), u); } catch (e) { console.warn('Spillere.sett', e); } }
   function taUtsnitt(id, u) { if (!u || typeof u !== 'object') return; const r = { lag: u.lag || [], kjøretøy: u.kjøretøy || u.kjoretoy || [], leir: u.leir || null }; S.utsnitt.set(id, r); oppdaterSpøkelse(id); skitten = true; }
   function settSpillere(liste, stille) {
