@@ -122,7 +122,7 @@ module.exports = {
           // Nå: er du ikke inne, ventes det til kartet er ferdig bygget; er utsnittet nytt, settes prøvehuset opp på nytt i det (28 m sør
           // for der du står), og siste del – ved døra og inn – prøves én gang til.
           let omIgjen = false, Pmål = P2; const inneI = Q => { const q = Gange.kropp(); return !!(q && Interior3d.inne(q.x, q.y) === Q); };
-          if (!inneI(P2)) { for (let q = 0; q < 900 && (R.bygger || Gange.venter()); q++) await vent(100);
+          if (!inneI(P2)) { for (let q = 0; q < 900 && (R.bygger || Gange.venter() || Gange.reiser()); q++) await vent(100);
             if (R.ut !== U || !R.fot) { omIgjen = true; const gv = document.getElementById('gaavalg'); if (gv) gv.classList.remove('på'); Gange.stopp(); let h3 = h2;
               if (R.ut !== U) { const Un = R.ut, x2 = Math.round(R.bane.x) - 5, y2 = Math.round(R.bane.y) - 28, P3 = [[x2, y2], [x2 + 10, y2], [x2 + 10, y2 + 8], [x2, y2 + 8]]; P3.bygg = { i: 4247, t: 0, h: 6, kl: 'hus' };
                 P3.dør = { x: x2 + 5, y: y2 + 8, ux: 1, uy: 0, w: 1, hh: 2.1, z0: (hoyde3d(Un.cx + x2 + 5, Un.cy + y2 + 4, Un) - Un.h0) * R.EX }; hus = { o: { P: P3 }, nøkler: [] }; Pmål = P3;
@@ -141,6 +141,9 @@ module.exports = {
           const S0 = window.OppstartSpill && OppstartSpill.tilstand(), iU0 = S0 && S0.leir && Math.abs(S0.leir.x - R.ut.cx) < R.ut.S - 30 && Math.abs(S0.leir.y - R.ut.cy) < R.ut.S - 30;
           if (iU0) { let telt = 0, bål = 0; R.scene.traverse(o => { if (o.userData && o.userData.leirting === 'telt') telt++; if (o.userData && o.userData.leirting === 'bål') bål++; }); d.leirting = { telt, bål };
             krev(bål === 1 && telt >= 1, 'leiren i 3D mangler telt og bål: ' + JSON.stringify(d.leirting)); } }
+        // (3. des) en reise eller et kart som fortsatt er på vei fra delen over, ventes ut først: reisen til prøvehuset var ikke over
+        // (lukkValg gjør ingenting under en reise), «Esc» lukket da ikke valget, og «Reis hit» arvet 600× som «farten før» (mobil 3. des)
+        for (let q = 0; q < 900 && (Gange.reiser() || Gange.venter() || R.bygger); q++) await vent(100);
         Gange.lukkValg(); Gange.stopp();
         // valget: kameraet ser 90 m fra karakteren (bare når karakteren står i utsnittet)
         const V = R.ut, iUt = Math.abs(kar.x - V.cx) < V.S * .8 && Math.abs(kar.y - V.cy) < V.S * .8;
