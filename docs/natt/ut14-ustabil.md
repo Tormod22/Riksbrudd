@@ -61,8 +61,8 @@ Nei, ikke noe av det:
   (`H.nesteSpill = H.nesteEkte = Infinity`) mens `SpilletSpill.test` er på, og settes tilbake etterpå; står kortet `#hendelse` oppe uten
   en åpen hendelse når vakta er ferdig, tas det ned og meldes ferdig i kortkøen.
   Dessuten ser ikke lagene våre røverne under fartsprøven (`KROKER.innsyn`): på mobil 30. nov (`snap-fs2-mob.txt`) feilet samme sjekk med
-  «farten ble senket (1)» og `"stoppFør":"alarm:prøve: leiren angripes"` – bølgen kom fra øst, forbi lagene ved Dombås, og ble sett i
-  løpet av de 0,8 sekundene. (Denne siste endringen kom etter PC-kjøringene; den er prøvd alene på PC og i hele mobilkontrollen.)
+  «farten ble senket (1)» og `"stoppFør":"alarm:prøve: leiren angripes"` – trolig fordi bølgen kom fra øst, forbi lagene ved Dombås, og ble
+  sett i løpet av de 0,8 sekundene (min slutning av dataene; ikke gjenskapt). (Denne siste endringen kom etter PC-kjøringene; den er prøvd alene på PC og i hele mobilkontrollen.)
 - `vakter/angrep.js` og `vakter/ut2-balanse.js`: samme mønster (`SpilletSpill.test` på mens tida går, `H.åpen` satt tilbake uten å ta ned
   kortet) – samme retting. `angrep.js` setter også helsa tilbake. (De hadde ikke feilet ennå, men var utsatt for det samme.)
 - `vakter/r17-ui.js`: leste «farten før» fra hvilken fartsknapp som lyste. En vakt før (morgenmøtet setter `tempo` rett) hadde latt
@@ -105,9 +105,14 @@ brudd, fem ble ryddet, og det etterlatte laget sto igjen som brudd (som det skal
 |---|---|---|
 | `snap-u14a.txt` (frø 3452126490) | gamle vakter + tilstandslogg | 220 ok, **2 FEIL**: «spill i 2D» og «etasjer» (karakteren død etter `lokke-r3-angrep`), 1290 s |
 | `snap-u14b.txt` (frø 3238037680) | rettet (alt unntatt «ligger nede»-merket og merknaden om knappen) | **222 ok, 0 FEIL**, «Alt i orden», 1422 s |
-| `snap-u14c.txt` (frø 1119822691) | endelig kode | **222 ok, 0 FEIL**, «Alt i orden», 1305 s |
-| `snap-u14d.txt` (frø satt til 3452126490 med `SJEKK_FRO`, samme som første kjøring; `SJEKK_TILSTAND=1`) | endelig kode | **222 ok, 0 FEIL**, «Alt i orden», 1047 s |
-| `snap-u14m.txt` (mobilprofilen) | endelig kode | UTFYLLES-MOBIL |
+| `snap-u14c.txt` (frø 1119822691) | endelig kode (uten «blinde lag» i lokke-r3, se under) | **222 ok, 0 FEIL**, «Alt i orden», 1305 s |
+| `snap-u14d.txt` (frø satt til 3452126490 med `SJEKK_FRO`, samme som første kjøring; `SJEKK_TILSTAND=1`) | endelig kode (uten «blinde lag») | **222 ok, 0 FEIL**, «Alt i orden», 1047 s |
+| `snap-u14m.txt` (mobilprofilen, frø tilfeldig) | endelig kode med «blinde lag» i lokke-r3 | **222 ok, 0 FEIL**, «Alt i orden», 741 s |
+| `snap-u14e.txt` (PC) | endelig kode med «blinde lag» i lokke-r3 | UTFYLLES-E |
+
+Med samme frø som den første kjøringen (`snap-u14d`) fulgte den felles tilfeldigheten samme rekke gjennom de første vaktene, og
+kjøringen som før ga to FEIL, var grønn. Den siste lokke-r3-utgaven er også kjørt tre ganger alene på PC med hendelsen forfalt
+(`ut14/rot.js l3`): ok, ingenting etterlatt.
 
 Regeltest: `node pipeline/fliser/test_tilstandsvakt.js` (20 sjekker ok). Ingen regelfiler i `site/` er endret, så ingen andre
 regeltester gjelder. `node --check` på alle endrede filer.
