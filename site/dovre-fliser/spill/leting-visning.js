@@ -48,15 +48,18 @@ body:not(.kort) #innelapp{ bottom:auto; top:calc(var(--topp,58px) + 58px); }`;
   skapKn.addEventListener('click', e => { e.preventDefault(); if (window.LutSpill && LutSpill.åpneHele) LutSpill.åpneHele(); });
   let skapSjekk = 0, skapN = 0, skapFor = null;
   function skapSteg(P) { const LS = window.LutSpill, vis = klar && P && P.bygg && P.inne && !P.leir && lett.has(P.bygg.i) && !jobb && LS && LS.husOversikt && !(LS.erÅpen && LS.erÅpen()) && !(window.MoblerSpill && MoblerSpill.bærer && MoblerSpill.bærer()) && !funn.classList.contains('på');
-    if (!vis) { skapKn.classList.remove('på'); return; }
+    if (!vis) { kl(skapKn, 'på', false); return; }
     if (skapFor !== P || performance.now() - skapSjekk > 1500) { skapSjekk = performance.now(); skapFor = P; skapN = LS.husOversikt(P).medTing; }
     const t = `Se i skapene (${skapN})`; if (skapKn.textContent !== t) skapKn.textContent = t; skapKn.classList.toggle('på', skapN > 0); }
   function samle() { for (const id of ['letknapp', 'sikreknapp', 'lutknapp', 'mobelknapp', 'dorknapp', 'leseknapp']) { const e = document.getElementById(id); if (e && e.parentNode !== rekke) rekke.appendChild(e); } }
   samle(); document.addEventListener('DOMContentLoaded', samle); window.addEventListener('riksbrudd-spill', () => setTimeout(samle, 0));
   const NAVN = { hus: 'Bolig', hytte: 'Hytte', leil: 'Leilighetsbygg', kontor: 'Kontorbygg', skole: 'Skole', sykehus: 'Sykehus', butikk: 'Butikk', industri: 'Industribygg', lager: 'Lager', låve: 'Låve', uthus: 'Garasje eller uthus', kirke: 'Kirke', hangar: 'Hangar', terminal: 'Terminal', brakke: 'Brakka', kontrollrom: 'Kontrollrommet', storkjøkken: 'Kjøkkenet' };
   let funnTil = 0;
+  // klassen skrives bare når den faktisk endres: dette kalles hvert bilde mens du går, og en klasse som settes på nytt teller som en
+  // DOM-skriving hver gang (vakta ut12-takt, 7. des: 150 skrivinger i sekundet med 3D på)
+  const kl = (e, navn, på) => { if (e.classList.contains(navn) !== på) e.classList.toggle(navn, på); };
   const visFunn = t => { lapp.textContent = t; lapp.classList.add('på', 'funn'); funnTil = performance.now() + 5000; };
-  const visLapp = P => { if (performance.now() < funnTil) return; lapp.classList.remove('funn'); if (!P || !P.bygg) { lapp.classList.remove('på'); return; } const t = P.leir ? ({ sykestue: 'Sykestua', verksted: 'Verkstedet', lagertelt: 'Lagerteltet', container: 'Containeren', drivhus: 'Drivhuset' }[P.leir] || NAVN[P.bygg.kl] || 'Leiren') : (NAVN[P.bygg.kl] || 'Bygg') + (klar ? (lett.has(P.bygg.i) ? (restAv(P) ? ' · noe ligger igjen' : ' · gjennomsøkt') : ' · ikke gjennomsøkt') : '') + (klar && P.inne && !bærbare(P) ? ' · ingen møbler du kan bære' : ''); if (lapp.textContent !== t) lapp.textContent = t; lapp.classList.add('på'); };
+  const visLapp = P => { if (performance.now() < funnTil) return; kl(lapp, 'funn', false); if (!P || !P.bygg) { kl(lapp, 'på', false); return; } const t = P.leir ? ({ sykestue: 'Sykestua', verksted: 'Verkstedet', lagertelt: 'Lagerteltet', container: 'Containeren', drivhus: 'Drivhuset' }[P.leir] || NAVN[P.bygg.kl] || 'Leiren') : (NAVN[P.bygg.kl] || 'Bygg') + (klar ? (lett.has(P.bygg.i) ? (restAv(P) ? ' · noe ligger igjen' : ' · gjennomsøkt') : ' · ikke gjennomsøkt') : '') + (klar && P.inne && !bærbare(P) ? ' · ingen møbler du kan bære' : ''); if (lapp.textContent !== t) lapp.textContent = t; kl(lapp, 'på', true); };
   // møbler i bygget du kan løfte (spill/mobler.js: nøkkel nk og ikke for tungt) – huskes på planen
   const bærbare = P => { const I = P.inne; if (I.bærbare === undefined) I.bærbare = window.Mobler ? (I.møbler || []).filter(m => m.nk && Mobler.kanBære(m, 0).ok).length : 1; return I.bærbare; };
   const tekst = t => { const s = knapp.querySelector('span'); if (s.textContent !== t) s.textContent = t; }, fyll = a => { knapp.querySelector('i').style.width = Math.round(a * 100) + '%'; };
@@ -188,13 +191,13 @@ body:not(.kort) #innelapp{ bottom:auto; top:calc(var(--topp,58px) + 58px); }`;
     if (klar && her && her.bygg && her.inne && !her.leir && hintFor === null && (!navigator.webdriver || window.LeteSpill.test) && !hintVist()) visHint(her);
     const P = klar ? her : null;
     // (B2) i en annen etasje enn 1. leter du i den etasjen (knappen i spill/etasjer3d.js), ikke i hele huset
-    if (P && window.Etasjer3d && Etasjer3d.etasje(P) !== 1) { jobb = null; knapp.classList.remove('på'); return; }
-    if (P && P.bygg && !P.leir && lett.has(P.bygg.i) && plassTil(restAv(P))) { jobb = null; knapp.classList.add('på'); tekst('Hent det som ligger igjen'); fyll(0); return; }
-    if (!P || !P.bygg || P.leir || lett.has(P.bygg.i)) { if (jobb) jobb = null; knapp.classList.remove('på'); return; }
-    knapp.classList.add('på');
+    if (P && window.Etasjer3d && Etasjer3d.etasje(P) !== 1) { jobb = null; kl(knapp, 'på', false); return; }
+    if (P && P.bygg && !P.leir && lett.has(P.bygg.i) && plassTil(restAv(P))) { jobb = null; kl(knapp, 'på', true); tekst('Hent det som ligger igjen'); fyll(0); return; }
+    if (!P || !P.bygg || P.leir || lett.has(P.bygg.i)) { if (jobb) jobb = null; kl(knapp, 'på', false); return; }
+    kl(knapp, 'på', true);
     if (!jobb || jobb.P !== P) { if (jobb) jobb = null; tekst('Let gjennom huset' + (window.EventyrSpill && EventyrSpill.trolig ? EventyrSpill.trolig(P.bygg.kl, arealAv(P), P.bygg.i) : '')); fyll(0); return; }
     const a = (performance.now() - jobb.start) / (jobb.sek * 1000);
-    if (a >= 1) { jobb = null; knapp.classList.remove('på'); ferdig(P); return; }
+    if (a >= 1) { jobb = null; kl(knapp, 'på', false); ferdig(P); return; }
     tekst('Leter … ' + Math.ceil(jobb.sek * (1 - a)) + ' s'); fyll(a);
   }
   knapp.addEventListener('click', e => { e.preventDefault(); const R = r3(); if (!R || !R.fot || jobb) return; const P = Interior3d.inne(R.bane.x, R.bane.y); if (P && P.bygg && !P.leir && lett.has(P.bygg.i)) { if (plassTil(restAv(P))) hent(P); return; } if (!P || !P.bygg || P.leir) return;
@@ -208,7 +211,7 @@ body:not(.kort) #innelapp{ bottom:auto; top:calc(var(--topp,58px) + 58px); }`;
     for (const p of lett.values()) { if (!p) continue; const [x, y] = tilSkjerm(p[0], p[1], vx0, vy1); if (x < -10 || y < -10 || x > VW + 10 || y > VH + 10) continue;
       g.fillStyle = 'rgba(22,18,12,.78)'; g.beginPath(); g.arc(x, y, 7, 0, 6.283); g.fill(); const f = p[2] ? '#e0b24a' : '#9fc46a'; g.strokeStyle = f; g.lineWidth = 1; g.stroke(); g.fillStyle = f; g.fillText(p[2] ? '+' : '✓', x, y + .5); }
     g.restore(); });
-  Takt.intervall(() => { const R = r3(); if (!R || !R.fot || typeof på3d === 'undefined' || !på3d) { jobb = null; knapp.classList.remove('på'); if (performance.now() >= funnTil) lapp.classList.remove('på'); if (funnFor !== null && !funn2d) lukkFunn(); if (hintFor !== null) lukkHint(); skapKn.classList.remove('på'); } }, 500);
+  Takt.intervall(() => { const R = r3(); if (!R || !R.fot || typeof på3d === 'undefined' || !på3d) { jobb = null; kl(knapp, 'på', false); if (performance.now() >= funnTil) kl(lapp, 'på', false); if (funnFor !== null && !funn2d) lukkFunn(); if (hintFor !== null) lukkHint(); kl(skapKn, 'på', false); } }, 500);
   function start() { const S = window.OppstartSpill && OppstartSpill.tilstand(); leirId = S && S.leir ? Math.round(S.leir.x) + ',' + Math.round(S.leir.y) : 'x'; les(); klar = true; }
   window.addEventListener('riksbrudd-spill', () => setTimeout(start, 0));
   window.LeteSpill = { test: false, areal: arealAv, visResultat, lukkFunn, funnÅpent: () => funn.classList.contains('på'), lukkHint, start, ferdig, ta, hent, restAv, plassTil, antall: () => (window.Etasjer2D && Etasjer2D.husLett ? Etasjer2D.husLett(lett).size : lett.size), lett: () => lett, jobb: () => jobb, nullstill: () => { lett = new Map(); lagre(); }, spol: () => { if (jobb) jobb.start -= 60000; } };

@@ -3578,7 +3578,7 @@ function visLag3d(vis) { document.getElementById('c3').hidden = document.getElem
 function framdrift(tekst, andel) {
   if (typeof R3 !== 'undefined' && R3) R3.steg = tekst || '';
   let k = document.getElementById('bygg3d');
-  if (tekst == null || !på3d || (R3 && R3.ut)) { if (k) k.classList.remove('på'); return; }
+  if (tekst == null || !på3d || (R3 && R3.ut)) { if (k && k.classList.contains('på')) k.classList.remove('på'); return; }
   if (!k) { k = document.createElement('div'); k.id = 'bygg3d'; k.setAttribute('role', 'status');
     k.innerHTML = '<div class="rad"><span>Bygger 3D … <b class="pst">0 %</b> <span class="tid"></span></span><button type="button">Avbryt</button></div><div class="linje"><i></i></div><small class="hva"></small><br><small class="nett"></small>';
     // tidtakeren og hentingene (brukeren 15. nov: «legg en liten tidteller på denne skjermen» – så et skjermbilde sier hvor lenge det har lastet)
@@ -3587,9 +3587,11 @@ function framdrift(tekst, andel) {
       const n = typeof hentIGang !== 'undefined' ? hentIGang + hentKø.length : 0; const fl = typeof FLIS_VENTER !== 'undefined' ? Object.keys(FLIS_VENTER).filter(l => FLIS_VENTER[l] > 0).map(l => l + ' ' + FLIS_VENTER[l]).join(', ') : '';
       k.querySelector('.nett').textContent = [R3 && R3.venterPå ? 'venter på: ' + R3.venterPå : '', fl ? 'fliser: ' + fl : '', n ? `nett: ${hentIGang} hentes, ${hentKø.length} i kø` : ''].filter(Boolean).join(' · '); }, 250);
     k.querySelector('button').onclick = () => { slå3d(false); logg('3D avbrutt.'); }; document.body.appendChild(k); }
-  if (!k.classList.contains('på')) k.start = performance.now();
-  k.classList.add('på'); const p = Math.round(Math.max(0, Math.min(1, andel || 0)) * 100);
-  k.querySelector('.pst').textContent = p + ' %'; k.querySelector('i').style.width = p + '%'; k.querySelector('.hva').textContent = tekst[0].toUpperCase() + tekst.slice(1) + ' …';
+  if (!k.classList.contains('på')) { k.start = performance.now(); k.classList.add('på'); }
+  // (7. des) kalles hvert bilde mens det bygges: teksten og streken skrives bare når de endrer seg
+  const p = Math.round(Math.max(0, Math.min(1, andel || 0)) * 100), hva = tekst[0].toUpperCase() + tekst.slice(1) + ' …';
+  if (k.pst !== p) { k.pst = p; k.querySelector('.pst').textContent = p + ' %'; k.querySelector('i').style.width = p + '%'; }
+  if (k.hva !== hva) { k.hva = hva; k.querySelector('.hva').textContent = hva; }
 }
 // styring i 3D
 (function () {
@@ -3889,7 +3891,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/gate.js?v=9ee37c3bc8"></script>
 <script src="/dovre-fliser/spill/gate3d.js?v=a14beb67ee"></script>
 <script src="/dovre-fliser/spill/leting.js?v=c7c6b3777c"></script>
-<script src="/dovre-fliser/spill/leting-visning.js?v=c1a68b5419"></script>
+<script src="/dovre-fliser/spill/leting-visning.js?v=e812b510bd"></script>
 <script src="/dovre-fliser/spill/lut.js?v=0eb5a7f2ce"></script>
 <script src="/dovre-fliser/spill/lut-visning.js?v=897251eb8c"></script>
 <script src="/dovre-fliser/spill/spor.js?v=8e78418546"></script>
