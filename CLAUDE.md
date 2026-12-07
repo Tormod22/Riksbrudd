@@ -1784,9 +1784,13 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   rutene grovere (2,4/4,8 m) når leirens område ble over REGLER.maksRuter (250 000 ruter, ca. 600 × 600 m) – ett bygg langt unna (en
   utpost) var nok, og maskiner inntil en vegg mistet veien til bruksplassen. Nå beholdes 1,2 m, og området krympes rundt midten (valget
   midt = det kartet lages for, ellers start = leirens midte; K.krympet sier fra). Utenfor rutenettet går folk rett mot målet, som før
-  (folkgang.js iNett). Test: test_fabrikk.js 9b. Gjør ALDRI rutene grovere for å spare plass – krymp området. Vakta ut9-maskiner2
-  skriver et kart over hallen når en maskin avvises (d.diag.kart; window.__maskinDiag tvinger det fram). Prøvevakter i scratchpad kan
-  kjøres foran en vakt (kn7.js med sti ../../…/vakt1/probe-fjern: legger et bygg AVST m på skrå fra leiren).
+  (folkgang.js iNett). Test: test_fabrikk.js 9b. Gjør ALDRI rutene grovere for å spare plass – krymp området. Dette var en ekte feil i
+  spillet, men IKKE årsaken i kontrollen: der sto prøvehallen tvers over det lukkede gjerdet uten port som hoveddelen (K2) bygger rundt
+  leiren (−60/−60 til 80/60 m fra midten), så stripa bak gjerdet var stengt inne. Vakta ut9-maskiner2 flytter nå hallen til hele gulvet
+  nås fra leirens midte (d.hallFlyttet), og skriver et kart over hallen når en maskin avvises (d.diag.kart: '.' nås, '#' sperret,
+  '~' ingen vei; window.__maskinDiag tvinger det fram) – det var kartet som viste gjerdet. Vakter som bygger noe ved leiren, skal ikke
+  anta at stedet er ledig: hoveddelen har gjerdet inn leiren og satt 56 bygg der. Prøvevakter i scratchpad kan kjøres foran en vakt
+  (kn7.js med sti ../../…/vakt1/probe-fjern: et bygg AVST m på skrå fra leiren; probe-gjerde: gjerdet fra hoveddelen).
   KONTROLLEN ER LENGRE ENN 28 MINUTTER (7. des): med SpilletSpill.test = true starter spillet selv røverbølger etter planen
   (Trussel.vent(1).ekte = 28 ekte minutter). Sjekker som slår på flagget sent, skyver planen ut først (T.nesteSpill = T.nesteEkte =
   Infinity), ellers står det røverlag igjen («seier» feilet). Vakter som setter prøvehus (ga), finner et ledig sted med PrøveSted først:

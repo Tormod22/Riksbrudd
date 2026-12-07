@@ -23,9 +23,21 @@ module.exports = {
       ok(d.knapper.length === 4, 'fanen Maskin viser ikke de nye maskinene: ' + d.knapper.join(', '));
       d.ikoner = NYE.filter(t => window.Ikoner && Ikoner.BYGG[t + '_1'] && Ikoner.har(Ikoner.BYGG[t + '_1'])).length; ok(d.ikoner === 4, 'ikonene mangler (' + d.ikoner + ' av 4)');
       // (2) en hall med to porter og en flishogger
-      const i0 = Math.round((S.leir.x + 70 - o.ox) / U / 4) * 4, j0 = Math.round((S.leir.y - 60 - o.oy) / U / 4) * 4;
+      let i0 = Math.round((S.leir.x + 70 - o.ox) / U / 4) * 4, j0 = Math.round((S.leir.y - 60 - o.oy) / U / 4) * 4;
       const M = BS.lagHus({ navn: 'Prøvehall', w: 8, h: 16, s: 4, gulv: 'bs_fundament', stoff: 'blikk', tak: 'bs_tak_blikk', inngang: 'port' });
       const D = M.deler.map(q => ({ ...q })); const p2 = D.find(q => q.a === 'x' && q.j === 16 && q.i === 4); if (p2) p2.type = 'bs_vegg_blikk_port_4';
+      // (7. des) Hoveddelen av kontrollen gjerder inn leiren (lukket gjerde ca. 80 m øst for midten). Hallen sto tvers over gjerdet, så stripa
+      // bak det var stengt inne, og maskinene ved østveggen fikk «Ingen vei til bruksplassen» – spillet hadde rett, stedet var feil. Hallen
+      // flyttes nå i steg på fire ruter til HELE gulvet nås fra leirens midte (ingen bygg, gjerder eller andre vegger i veien).
+      if (window.Vei) { const gamle = BS.fraLeir(l, LB).map(a => ({ ...a, ferdig: true })), start = [S.leir.x, S.leir.y];
+        const fri = (i, j) => { const deler = gamle.concat(D.map((q, k) => ({ ...q, i: q.i + i, j: q.j + j, u: true, id: 'hall' + k, ferdig: true })));
+          const K = Vei.lag({ deler, leir: l, opphav: o, start, midt: [o.ox + (i + 4) * U, o.oy + (j + 8) * U], prøve: true });
+          for (let b = .25; b < 16; b += .5) for (let a = .25; a < 8; a += .5) if (!Vei.kanNå({ x: o.ox + (i + a) * U, y: o.oy + (j + b) * U, e: 1 }, { kart: K }).ok) return false;
+          return true; };
+        const kand = []; for (let b = -10; b <= 10; b++) for (let a = -10; a <= 10; a++) kand.push([a * 4, b * 4]); kand.sort((p, q) => Math.hypot(p[0], p[1]) - Math.hypot(q[0], q[1]));
+        let funnet = null, prøvd = 0; for (const [a, b] of kand.slice(0, 80)) { prøvd++; if (fri(i0 + a, j0 + b)) { funnet = [a, b]; break; } }
+        if (!funnet) return { ok: false, tekst: 'fant ikke et sted til prøvehallen der hele gulvet nås fra leirens midte (' + prøvd + ' steder prøvd rundt ' + Math.round(o.ox + i0 * U) + '/' + Math.round(o.oy + j0 * U) + ')', data: d };
+        d.hallFlyttet = [funnet[0], funnet[1], prøvd]; i0 += funnet[0]; j0 += funnet[1]; }
       for (const q0 of D) { const q = { ...q0, i: q0.i + i0, j: q0.j + j0, u: true }, m = BS.midt(o, q); l.bygg.push({ id: id++, type: q.type, x: m.x, y: m.y, ret: m.ret, igjen: 0, hp: 1, nivå: 1, pris: 0, bs: BS.plassFor(q) }); }
       const sett = async (maskin, i, j, rot) => { Byggesett.velg({ fane: 'maskin', maskin, rot, nivå: 'auto' }); Byggesett.trykk(o.ox + (i + .5) * U, o.oy + (j + .5) * U); await Byggesett.oppdater(); return Byggesett.forslag()[0] || null; };
       const lagt = {};
