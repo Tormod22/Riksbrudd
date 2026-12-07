@@ -75,6 +75,10 @@ module.exports = {
         const s = sjekk([{ id: 'snikemåler', r: snik }]); ut.sjekk = s; ut.sist = M.sist && M.sist.lapper.map(p => p.id.replace('#', '') + (p.vent ? '(venter)' : p.dy ? `(${p.dy > 0 ? '+' : ''}${p.dy})` : '')).join(' ');
         krev(s.par.length === 0, 'tekstbokser oppå hverandre: ' + s.par.join(', '));
         krev(s.utenfor.length === 0, 'utenfor skjermen: ' + s.utenfor.join(', '));
+        // feilsøking (7. des: «utenfor skjermen: top knapper» bare sent i hele mobilkontrollen): hvor ligger boksene, og hva står i knapperaden?
+        if (s.utenfor.length) { const rekt = e => { const q = e.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.right), Math.round(q.bottom)]; };
+          ut.utenfor = { skjerm: [W, H], kropp: document.body.className, bokser: bokser().filter(b => s.utenfor.includes(b.id)).map(b => [b.id, [b.r.l, b.r.t, b.r.r, b.r.b].map(Math.round)]),
+            knapper: [...document.querySelectorAll('.top .knapper > *')].filter(e => e.getClientRects().length).map(e => [e.id || e.textContent.trim().slice(0, 10), e.textContent.trim().slice(0, 10), rekt(e)]) }; }
         const ang = document.getElementById('mtprove-angrep'); krev(ang && getComputedStyle(ang).visibility !== 'hidden', 'angrepsbanneret venter (det skal alltid vises)');
         if (i3) krev(ut.inne && /Gå ut/.test(ut.knapp), 'kom ikke inn i prøvehuset: ' + ut.knapp);
         // selvtest: med regelen av skal kontrollen finne overlapp

@@ -1791,6 +1791,12 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   '~' ingen vei; window.__maskinDiag tvinger det fram) – det var kartet som viste gjerdet. Vakter som bygger noe ved leiren, skal ikke
   anta at stedet er ledig: hoveddelen har gjerdet inn leiren og satt 56 bygg der. Prøvevakter i scratchpad kan kjøres foran en vakt
   (kn7.js med sti ../../…/vakt1/probe-fjern: et bygg AVST m på skrå fra leiren; probe-gjerde: gjerdet fra hoveddelen).
+  KNAPPERADEN PÅ TELEFON (7. des, funnet av hele mobilkontrollen da 3D ble satt ved leiren): hver knapp i raden øverst (.top .knapper)
+  som har et ord, skal ha et ikon i spill/knapper.js (IKON) – på telefon vises bare ikonet. «Kontrollrom» manglet ikon: ti knapper ble
+  406 px på en 390 px bred telefon når du gikk ved kontrollrommet, og 3D-knappen havnet utenfor venstre kant. Legger du en ny knapp i
+  raden: gi den ikon der, og kjør ut11-mobiltekst på mobil i leirens tilstand. SJEKK_VAKTER=navn1,navn2 (sjekk.js) kjører hoveddelen og
+  så bare de vaktene (6 min på mobil) – bruk det når en vakt bare feiler i hele kontrollen; enkeltkjøringene har ikke leiren, gjerdet og
+  de 56 byggene fra hoveddelen.
   KONTROLLEN ER LENGRE ENN 28 MINUTTER (7. des): med SpilletSpill.test = true starter spillet selv røverbølger etter planen
   (Trussel.vent(1).ekte = 28 ekte minutter). Sjekker som slår på flagget sent, skyver planen ut først (T.nesteSpill = T.nesteEkte =
   Infinity), ellers står det røverlag igjen («seier» feilet). Vakter som setter prøvehus (ga), finner et ledig sted med PrøveSted først:

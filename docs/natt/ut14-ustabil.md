@@ -256,3 +256,13 @@ Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst 
   - «seier» i delen etter vaktene (2–3 røverlag sto igjen): spillet starter selv første røverbølge 28 ekte minutter ut i spillet når
     testflagget slås på (`auto` i spillet-visning.js), og kontrollen varer nå lenger enn det. Sjekken skyver bølgeplanen ut
     (`nesteSpill`/`nesteEkte` = Infinity) før den slår på flagget. Ikke en feil i spillet.
+  - Hele mobilkontrollen med 3D ved leiren fant en EKTE FEIL I SPILLET på telefon (`ut11-mobiltekst`: «utenfor skjermen: top
+    knapper»): når du går ved kontrollrommet, kom knappen «Kontrollrom» inn i raden øverst med hele ordet (79 px). Ti knapper ble
+    406 px på en 390 px bred telefon, og 3D-knappen lå fra −22 til 11 px – nesten helt utenfor venstre kant. De andre knappene har
+    ikon på telefon (knapper.js); kontrollromknappen manglet. Nå har den et ikon (en skjerm): bare ikonet på telefon, ikon og ord på
+    PC. Feilen syntes aldri før fordi 3D sto ved Snøhetta under vaktene, langt fra kontrollrommet. Vakta skriver nå hvor boksene
+    ligger og hva som står i knapperaden når noe er utenfor (`ut.utenfor`).
+  - Nytt valg i kontrollen: `SJEKK_VAKTER=navn1,navn2` kjører hoveddelen som vanlig og så bare de vaktene (6 min på mobil i stedet
+    for 26). Leiren, gjerdet og 3D er da som i hele kontrollen – det enkeltkjøringene (kn7.js) ikke har. Det er ikke hele kontrollen
+    (en «merk»-linje sier fra).
+

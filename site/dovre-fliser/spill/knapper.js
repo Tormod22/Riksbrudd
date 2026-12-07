@@ -1,13 +1,16 @@
 'use strict';
 /* Riksbrudd – KNAPPERADEN ØVERST (17. nov, brukeren var enig i punkt 5: raden var full av ord – 3D, Gå, Leir, Krig, Sekk, Utenfra, Deg …).
- * Lastes sist. Gå, Leir, Krig og Deg får ikoner: på telefon bare ikonet (ordet står igjen i knappen for skjermlesere og tester, men
+ * Lastes sist. Gå, Leir, Krig, Deg og Kontrollrom får ikoner: på telefon bare ikonet (ordet står igjen i knappen for skjermlesere og tester, men
  * vises ikke), på PC ikon og ord. Sekken og «Utenfra» er samlet under Deg: trykker du Deg mens du går, kommer en liten meny med
  * Karakterark, Sekken og Se deg utenfra. Ellers åpner Deg karakterarket direkte. Tastene (O, I, V) virker som før.
  */
 (function () {
   const svg = d => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'>${d}</svg>`)}")`;
   const IKON = { gaaknapp: "<circle cx='13' cy='4.5' r='2'/><path d='M13 8l-3 5 3 3v5M10 13l-3 1.5M13 9.5l4 2.5M10 16l-2 5'/>", leirknapp: "<path d='M3 20L12 5l9 15zM12 5v15M9.5 20l2.5-4.5 2.5 4.5'/>",
-    krigknapp: "<path d='M5 4l12 12M19 4L7 16M4.5 17.5l2.5 2.5M19.5 17.5L17 20M6.5 13.5l-2.5 2.5M17.5 13.5l2.5 2.5'/>", karakterknapp: "<circle cx='12' cy='8' r='4'/><path d='M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7'/>" };
+    krigknapp: "<path d='M5 4l12 12M19 4L7 16M4.5 17.5l2.5 2.5M19.5 17.5L17 20M6.5 13.5l-2.5 2.5M17.5 13.5l2.5 2.5'/>", karakterknapp: "<circle cx='12' cy='8' r='4'/><path d='M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7'/>",
+    // (7. des, funnet av hele mobilkontrollen da 3D ble satt ved leiren) «Kontrollrom» sto med hele ordet (79 px) i raden når du gikk ved
+    // kontrollrommet: ti knapper ble 406 px på en 390 px bred telefon, og 3D-knappen havnet utenfor venstre kant. Nå et ikon (en skjerm).
+    kontrollknapp: "<rect x='3' y='4' width='18' height='12' rx='1.5'/><path d='M8 20h8M12 16v4M7 9h4M7 12h7'/>" };
   const css = document.createElement('style');
   css.textContent = `.knapper button[data-kn]::before{ content:''; display:inline-block; width:1.15em; height:1.15em; margin-right:.35em; vertical-align:-.2em; background:currentColor; -webkit-mask:var(--kn) center/contain no-repeat; mask:var(--kn) center/contain no-repeat; }
 ${Object.entries(IKON).map(([id, d]) => `#${id}{ --kn:${svg(d)}; }`).join('\n')}
