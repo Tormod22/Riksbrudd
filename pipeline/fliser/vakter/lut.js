@@ -28,7 +28,7 @@ module.exports = {
         let c = null;
         if (i3d) {
           // PRØVEHUSET (som i vakten «interiør»): 10 × 8 m, dør midt på sørveggen
-          const u = R3.ut, R = R3, [x0, y0] = PrøveSted(R3, 40, 60, 10, 8); P = [[x0, y0], [x0 + 10, y0], [x0 + 10, y0 + 8], [x0, y0 + 8]]; P.bygg = { i: 4242, t: 0, h: 6, kl: 'hus' };
+          const u = R3.ut, R = R3, [x0, y0, flyttet] = PrøveSted(R3, 40, 60, 10, 8); d.sted = [x0, y0, flyttet]; P = [[x0, y0], [x0 + 10, y0], [x0 + 10, y0 + 8], [x0, y0 + 8]]; P.bygg = { i: 4242, t: 0, h: 6, kl: 'hus' };
           P.dør = { x: x0 + 5, y: y0, ux: 1, uy: 0, w: 1, hh: 2.1, z0: (hoyde3d(u.cx + x0 + 5, u.cy + y0 + 4, u) - u.h0) * R.EX };
           husFør = u.hus; o = { P }; if (!u.hus) u.hus = { omriss: [] };
           for (let a = Math.floor(x0 / 20); a <= Math.floor((x0 + 10) / 20); a++) for (let q = Math.floor(y0 / 20); q <= Math.floor((y0 + 8) / 20); q++) { const k = a + ',' + q; if (!R.hindre.has(k)) R.hindre.set(k, []); R.hindre.get(k).push(o); nøkler.push(k); }
@@ -37,7 +37,7 @@ module.exports = {
           sett(x0 + 5, y0 + 1, 0); for (let q = 0; q < 12; q++) Interior3d.oppdater(true);
           const kj = P.inne && P.inne.møbler.find(m => m.type === 'kjøleskap'); krev(!!kj, 'prøvehuset har ikke kjøleskap');
           if (kj) { const dx = x0 + 5 - kj.x, dy = y0 + 4 - kj.y, l = Math.hypot(dx, dy); sett(kj.x + dx / l, kj.y + dy / l, 0); for (let q = 0; q < 3; q++) { Interior3d.oppdater(true); KROKER.ramme3d.forEach(f => f(R)); } LS.oppdaterKnapp();
-            const kn = document.getElementById('lutknapp'); d.knapp = kn.textContent; krev(kn.classList.contains('på') && /Åpne kjøleskapet/.test(kn.textContent), 'knappen «Åpne kjøleskapet (E)» kom ikke ved kjøleskapet');
+            const kn = document.getElementById('lutknapp'); d.knapp = kn.textContent; { const Pi = Interior3d.inne(R.bane.x, R.bane.y); d.hus = Pi ? { i: Pi.bygg && Pi.bygg.i, leir: Pi.leir || null, samme: Pi === P, aktive: Interior3d.aktivP().map(q => (q.bygg && q.bygg.i) + (q.leir ? ':' + q.leir : '')) } : null; d.kj = [Math.round(kj.x * 10) / 10, Math.round(kj.y * 10) / 10]; } krev(kn.classList.contains('på') && /Åpne kjøleskapet/.test(kn.textContent), 'knappen «Åpne kjøleskapet (E)» kom ikke ved kjøleskapet');
             d.beholdere = LS.beholdere().map(q => q.fane); krev(d.beholdere.includes('Kjøleskap') && d.beholdere.includes('Gulvet'), 'kjøleskapet eller gulvet mangler i lista');
             kn.click(); krev(pn.classList.contains('på') && /Kjøleskap/.test(pn.querySelector('.faner button.på') ? pn.querySelector('.faner button.på').textContent : ''), 'panelet åpnet ikke med kjøleskapet');
             c = LS.aktiv(); }
