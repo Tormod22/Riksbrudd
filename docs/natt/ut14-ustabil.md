@@ -265,4 +265,11 @@ Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst 
   - Nytt valg i kontrollen: `SJEKK_VAKTER=navn1,navn2` kjører hoveddelen som vanlig og så bare de vaktene (6 min på mobil i stedet
     for 26). Leiren, gjerdet og 3D er da som i hele kontrollen – det enkeltkjøringene (kn7.js) ikke har. Det er ikke hele kontrollen
     (en «merk»-linje sier fra).
+  - `ui` («to paneler på samme plass står åpne samtidig: verdenpanel,sjopanel») feilet én av fire fulle mobilkjøringer. Panelene ordnes
+    av en takt hvert 120. ms (spill/paneler.js), men med 3D på under vaktene kan ett bilde ta over 0,5 s på denne maskinen, og takten
+    kommer ikke til før bildet er ferdig. Vakta leste 320 ms etter åpningen. Første forklaring («begge ble nye i samme takt») ble prøvd
+    og stemte IKKE: da viker Verden likevel. Vakta venter nå til takten har ordnet det (høyst 3 s). Ikke en feil i spillet. Dette er
+    trolig også grunnen til at `ui` feilet én gang på PC tidligere (da forklart med `lut` – ikke bekreftet).
+  - Kjøringene 7. des etter rettingene: PC 223 av 224 (bare maskinvakta, så rettet), mobil 223 av 224 to ganger (først knapperaden, så
+    `ui`), «eldre iPhone» 224 av 224.
 
