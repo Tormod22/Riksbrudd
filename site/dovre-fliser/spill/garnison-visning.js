@@ -209,7 +209,12 @@ body.kort #bykamp{ top:calc(var(--topp,58px) + 42px); font-size:13px; padding:4p
     g.save(); g.lineJoin = 'round';
     for (const by of byer()) { const t = S.get(by.e.id); if (!t || (!t.eier && !t.inntar)) continue;
       if (sx(by.bb[2]) < -20 || sx(by.bb[0]) > VW + 20 || sy(by.bb[1]) < -20 || sy(by.bb[3]) > VH + 20) continue;
-      if (t.eier && m < 600) { g.beginPath(); for (const a of by.deler) { g.moveTo(sx(a[0]), sy(a[1])); for (let i = 2; i < a.length; i += 2) g.lineTo(sx(a[i]), sy(a[i + 1])); g.closePath(); }
+      // (7. des, flerspiller med hele Norge: 990 tettsteder med eier ga 89 ms per bilde mot 25 uten) omrisset tegnes bare når tettstedet
+      // er minst 12 piksler på skjermen (ellers sier merket nok), og punkter som ligger under 1,2 piksler fra forrige, hoppes over.
+      // Tallene er Claudes forslag.
+      if (t.eier && m < 600 && Math.max(by.bb[2] - by.bb[0], by.bb[3] - by.bb[1]) >= 12 * m) { g.beginPath();
+        for (const a of by.deler) { let px = sx(a[0]), py = sy(a[1]); g.moveTo(px, py);
+          for (let i = 2; i < a.length; i += 2) { const x = sx(a[i]), y = sy(a[i + 1]); if (Math.abs(x - px) < 1.2 && Math.abs(y - py) < 1.2 && i < a.length - 2) continue; g.lineTo(x, y); px = x; py = y; } g.closePath(); }
         g.globalAlpha = .12; g.fillStyle = sidefarge(t.eier, 'lys'); g.fill('evenodd'); g.globalAlpha = 1;
         g.strokeStyle = sidefarge(t.eier, 'sti'); g.lineWidth = 2; g.setLineDash([8, 4]); g.stroke(); g.setLineDash([]); }
       const x = sx((by.bb[0] + by.bb[2]) / 2) - 34, y = sy((by.bb[1] + by.bb[3]) / 2) - 4, r = 9;   // vimpelen ved navnet
