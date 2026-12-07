@@ -93,6 +93,21 @@ krev(KORT_MED_VALG.includes('hendelse') && KORT_MED_VALG.includes('morgenkort'),
     krev(P2.S.nær.length === 1 && P2.S.nær[0].i === 7 && P2.S.sist === null, 'glemHus rydder lista over nære hus og ber om ny leting: ' + JSON.stringify(P2.S.nær) + ' ' + P2.S.sist);
     krev(await glemHus(side({}, { Plantegning2D: P2 })) === 0 && P2.S.nær.length === 1, 'glemHus en gang til gjør ingenting');
     krev(await glemHus(side({})) === 0, 'glemHus uten plantegningen svarer 0'); }
-  console.log(feil ? `${feil} FEIL i test_tilstandsvakt` : 'ok  test_tilstandsvakt: 45 sjekker');
+  // 9) tilbake3d etter et langt hopp (vakta «gå» lot utsnittet ligge 1894 m unna): spilløkka måler farten til kameraet og bestiller et
+  //    utsnitt «foran deg» når kameraet flytter seg langt mellom to bilder – et hopp fra kontrollen skal ikke telle som fart
+  { const R3 = { ut: { cx: 201571, cy: 6923683, S: 6000 }, bygger: false, neste: null, fot: null, bane: { x: 1644, y: -940, avst: 7920, yaw: 0, pitch: .75 }, renderer: { render: ekte }, forut: null, forutT: 0 };
+    const bestilt = [];
+    // som spillets nytt3dUtsnitt: en bestilling mens det bygges, legges i kø og vinner; kameraet beholder plassen sin i verden
+    const nytt = async (cx, cy, S) => { if (R3.bygger) { R3.neste = [cx, cy, S]; return; } R3.bygger = true; bestilt.push([cx, cy]); await new Promise(r => setTimeout(r, 40));
+      if (!R3.neste) { const u = R3.ut; R3.bane.x += u.cx - cx; R3.bane.y += u.cy - cy; R3.ut = { cx, cy, S }; } R3.bygger = false;
+      if (R3.neste) { const n = R3.neste; R3.neste = null; await nytt(...n); } };
+    // som forut3d i spilløkka: mer enn 500 m mellom to bilder = «du flyr fort» -> et utsnitt 43 m foran bestilles
+    const forut = setInterval(() => { const u = R3.ut, x = u.cx + R3.bane.x, y = u.cy + R3.bane.y; if (!R3.forut) R3.forut = { x, y }; const F = R3.forut, d = Math.hypot(x - F.x, y - F.y); F.x = x; F.y = y; R3.forutT = 1;
+      if (d > 500 && !R3.bygger) nytt(Math.round(x) + 43, Math.round(y), u.S); }, 7);
+    const l = løkke(R3), mål = [203215.4, 6922743.3, 6000], g = await tilbake3d(side(R3, { nytt3dUtsnitt: nytt }), { d3: true, utsnitt: mål, bane: { x: 0, y: 0, avst: 7920, yaw: 0, pitch: .75 } }, 8000);
+    await new Promise(r => setTimeout(r, 150)); clearInterval(l); clearInterval(forut);
+    krev(Math.abs(R3.ut.cx - mål[0]) < .5 && Math.abs(R3.ut.cy - mål[1]) < .5 && R3.bane.x === 0 && R3.bane.y === 0 && !R3.bygger, 'tilbake3d etter et langt hopp: utsnittet havnet i ' + JSON.stringify(R3.ut) + ' ' + JSON.stringify(R3.bane) + ' bestilt ' + JSON.stringify(bestilt) + ' ' + JSON.stringify(g));
+    krev(bestilt.length === 1 && /bygget på nytt/.test(g.join()), 'tilbake3d etter et langt hopp skal bygge én gang: ' + JSON.stringify(bestilt) + ' ' + JSON.stringify(g)); }
+  console.log(feil ? `${feil} FEIL i test_tilstandsvakt` : 'ok  test_tilstandsvakt: 47 sjekker');
   process.exit(feil ? 1 : 0);
 })();

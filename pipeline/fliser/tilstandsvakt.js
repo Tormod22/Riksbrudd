@@ -141,9 +141,13 @@ const tilbake3d = (pg, f, ms = 300000) => pg.evaluate(`(async (f, ms) => { ${STI
   try {
     if (!!på3d !== !!f.d3 && typeof slå3d === 'function') { await slå3d(!!f.d3); stilt = true; await ro(); gjort.push('3D slått ' + (f.d3 ? 'på' : 'av')); }
     if (f.d3 && på3d && typeof R3 !== 'undefined' && R3 && f.bane && f.utsnitt && !R3.fot) { await ro();
-      const sett = () => { for (const k of Object.keys(f.bane)) R3.bane[k] = f.bane[k]; };
+      // (7. des, vakta «gå» lot utsnittet ligge 1894 m unna) et hopp er ikke fart: spilløkka måler farten til kameraet (forut3d) og
+      // bestilte et utsnitt «foran deg» etter hoppet – 3D lot seg ikke sette tilbake. Fartsmålingen nullstilles hver gang kameraet settes.
+      const sett = () => { for (const k of Object.keys(f.bane)) R3.bane[k] = f.bane[k]; R3.forut = null; R3.forutT = 0; };
       const u = R3.ut, flyttet = !u || Math.abs(u.cx - f.utsnitt[0]) > .5 || Math.abs(u.cy - f.utsnitt[1]) > .5 || Math.abs(u.S - f.utsnitt[2]) > .5;
-      sett(); if (flyttet) { tegn(false); try { await nytt3dUtsnitt(f.utsnitt[0], f.utsnitt[1], f.utsnitt[2]); } finally { tegn(true); } sett(); gjort.push('3D-utsnittet bygget på nytt'); } else gjort.push('3D-kameraet satt tilbake');
+      const borte = () => { const v = R3.ut; return !v || Math.abs(v.cx - f.utsnitt[0]) > .5 || Math.abs(v.cy - f.utsnitt[1]) > .5 || Math.abs(v.S - f.utsnitt[2]) > .5; };
+      sett(); if (flyttet) { for (let forsøk = 0; forsøk < 2 && borte(); forsøk++) { tegn(false); try { await nytt3dUtsnitt(f.utsnitt[0], f.utsnitt[1], f.utsnitt[2]); } finally { tegn(true); } sett(); if (forsøk) gjort.push('to forsøk'); }
+        gjort.push('3D-utsnittet bygget på nytt'); } else gjort.push('3D-kameraet satt tilbake');
       await ro(); sett(); }
   } catch (e) { gjort.push('feil: ' + String(e && e.message).slice(0, 100)); } finally { tegn(true); }
   if (typeof skitten !== 'undefined') skitten = true; return gjort; })(${JSON.stringify({ d3: !!f.d3, bane: f.bane || null, utsnitt: f.utsnitt || null })}, ${+ms})`).catch(e => ['3D lot seg ikke sette tilbake: ' + String(e && e.message).slice(0, 120)]);
