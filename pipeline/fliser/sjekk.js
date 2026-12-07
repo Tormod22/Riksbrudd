@@ -3,7 +3,7 @@
 const { spawn } = require('child_process'), path = require('path');
 const { chromium } = require('playwright');
 // TILSTANDSVAKT (3. des, ut14): hva hver vakt etterlater seg i spillet – se pipeline/fliser/tilstandsvakt.js
-const { tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked, ro3d, tilbake3d, glemHus, mål3d } = require('./tilstandsvakt');
+const { tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked, ro3d, tilbake3d, glemHus, mål3d, grunn3d } = require('./tilstandsvakt');
 const srv = spawn('python3', [path.join(__dirname, 'server.py'), path.join(__dirname, '../../site')], { stdio: 'ignore' });
 const VISNINGER = [ // navn, sentrum (EPSG:25833), meter per punkt, forventet høyde (min, maks)
   ['Dombås 2 m', 193200, 6896300, 1.2, 600, 700],
@@ -709,7 +709,9 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       // 3D I SAMME STAND FØR HVER VAKT (7. des): byggingen får falle til ro (ro3d) før tilstanden leses, og 3D av/på, utsnittet og
       // kameraet settes tilbake (tilbake3d) når vakta lot dem stå et annet sted – skrives som merk
       // HUSMODELLENE GLEMMES før første vakt og etter hver vakt (glemHus i tilstandsvakt.js): prøvehusene deler husnummer
-      await ro3d(pg); await glemHus(pg); let forrige = await tilstandEtterVakt(pg);
+      // 3D VED LEIREN før første vakt (grunn3d i tilstandsvakt.js): hoveddelen lot 3D stå ved Snøhetta, 25 km fra leiren
+      await ro3d(pg); { const g0 = await grunn3d(pg); if (g0) console.log(`merk ${navn} før vaktene: 3D satt ved leiren (${g0.join(', ')})`); }
+      await glemHus(pg); let forrige = await tilstandEtterVakt(pg);
       if (process.env.SJEKK_MAAL) console.log(`     ${navn} måling før første vakt: ${await mål3d(pg)}`);
       for (const f of filer) { let r; try { const V = require(require('path').join(vdir, f)); r = await V.kjør(pg, navn); r.navn = V.navn || f; } catch (e) { r = { ok: false, navn: f, tekst: 'kastet: ' + String(e && e.message).slice(0, 300) }; }
         if (!r.ok) { feil++; if (r.data) console.log(JSON.stringify(r.data).slice(0, 1200)); } console.log(`${r.ok ? 'ok  ' : 'FEIL'} ${navn} ${r.navn}: ${r.tekst || ''}`);
@@ -1409,7 +1411,9 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       SS.markedNå(); ut.marked = Leir.REGLER.salg === .8 && Leir.MATERIALER.tre.pris % 100 === 0 && SS.M().dag >= 1;
       await SS.fyllOppdrag(); await vent(1200); ut.oppdrag = SS.O().liste.length; const o = SS.O().liste[0];
       if (o) { SS.ta(o.id); ut.post = o.type !== 'post' || ENHETER.some(e => e.post === o.id); const lag = ENHETER.find(e => e.side === 'blå' && levende(e)), x0 = lag.x, y0 = lag.y, pf = S.penger; if (o.type === 'post') ENHETER.filter(q => q.post === o.id).forEach(e => e.menn.forEach(m => { m.hp = 0; })); else { lag.x = o.x + 10; lag.y = o.y; } SS.oppdragSteg(); lag.x = x0; lag.y = y0; ut.fullført = SS.O().gjort >= 1 && S.penger > pf && !ENHETER.some(e => e.post === o.id); }
-      ut.angrep = await SS.angrep(); await vent(300); const rø = ENHETER.filter(e => e.raid); ut.røvere = rø.length; ut.unna = rø.every(e => Math.hypot(e.x - leir.x, e.y - leir.y) > 1300); const pa = S.penger; rø.forEach(e => e.menn.forEach(m => { m.hp = 0; })); SS.angrepSteg(); ut.seier = S.penger > pa && !SS.T().aktiv && !ENHETER.some(e => e.raid);
+      ut.angrep = await SS.angrep(); await vent(300); const rø = ENHETER.filter(e => e.raid); ut.røvere = rø.length; ut.unna = rø.every(e => Math.hypot(e.x - leir.x, e.y - leir.y) > 1300); const pa = S.penger, nrA = SS.T().aktiv; rø.forEach(e => e.menn.forEach(m => { m.hp = 0; })); SS.angrepSteg(); ut.seier = S.penger > pa && !SS.T().aktiv && !ENHETER.some(e => e.raid);
+      // hjelp til feilsøking (7. des: «seier» uteble i én full kjøring med 3 røverlag): hva sto igjen, og kom belønningen?
+      if (!ut.seier) ut.seierData = { bølge: SS.T().bølge, aktivFør: nrA, aktivEtter: SS.T().aktiv, lag: rø.map(e => [e.raid, e.navn, !!e.trekker, !!e.flykter, !!e.nærVært]), igjen: ENHETER.filter(e => e.raid).map(e => [e.raid, e.navn]), pengerØkt: S.penger - pa, slapp: !!(window.KrigSpill && KrigSpill.slapp && KrigSpill.slapp(nrA)), soldater: ENHETER.filter(e => e.side === 'blå' && !e.karakter && levende(e)).reduce((t, e) => t + e.menn.filter(m => m.hp >= 1).length, 0) };
       ut.hendelse = SS.hendelse(); const kn = [...document.querySelectorAll('#hendelse button')]; ut.valg = kn.length; const kb = kn.find(b => !b.disabled); if (kb) kb.click(); ut.lukket = !SS.H().åpen && !document.getElementById('hendelse').classList.contains('på');
       const u = SS.minLenke(), v0 = SS.V().length, d = SS.leggTilVenn(u); ut.venn = !!d && SS.V().length === v0 + 1 && /#venn=[A-Za-z0-9_-]+$/.test(u); SS.V().splice(0, 1); try { localStorage.removeItem('riksbrudd-venner'); } catch (e) { /* ok */ }
       // kamp: en røver 50 m rett fram blir truffet, bom når du sikter et annet sted, og du tar skade når de er nær

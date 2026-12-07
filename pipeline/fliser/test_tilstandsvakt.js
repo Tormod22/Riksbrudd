@@ -1,6 +1,6 @@
 // Test for pipeline/fliser/tilstandsvakt.js (ut14, 3. des): reglene for hva en vakt ikke får etterlate seg.
 // Kjør: node pipeline/fliser/test_tilstandsvakt.js
-const { etterlattAvVakt, KORT_MED_VALG, ro3d, tilbake3d, glemHus } = require('./tilstandsvakt');
+const { etterlattAvVakt, KORT_MED_VALG, ro3d, tilbake3d, glemHus, grunn3d, GRUNN3D } = require('./tilstandsvakt');
 const vm = require('vm');
 let feil = 0; const krev = (b, t) => { if (!b) { feil++; console.log('FEIL ' + t); } };
 const før = () => ({ karakter: 1, karakterLever: true, karakterHp: [1], lagnavn: ['1. lag', '2. lag', 'Kari (deg)', 'Patrulje (rød)'], blåMenn: 13, kjøretøy: 2, tempo: 1, fartsknapp: 'sp1', tid: 4000,
@@ -108,6 +108,16 @@ krev(KORT_MED_VALG.includes('hendelse') && KORT_MED_VALG.includes('morgenkort'),
     await new Promise(r => setTimeout(r, 150)); clearInterval(l); clearInterval(forut);
     krev(Math.abs(R3.ut.cx - mål[0]) < .5 && Math.abs(R3.ut.cy - mål[1]) < .5 && R3.bane.x === 0 && R3.bane.y === 0 && !R3.bygger, 'tilbake3d etter et langt hopp: utsnittet havnet i ' + JSON.stringify(R3.ut) + ' ' + JSON.stringify(R3.bane) + ' bestilt ' + JSON.stringify(bestilt) + ' ' + JSON.stringify(g));
     krev(bestilt.length === 1 && /bygget på nytt/.test(g.join()), 'tilbake3d etter et langt hopp skal bygge én gang: ' + JSON.stringify(bestilt) + ' ' + JSON.stringify(g)); }
-  console.log(feil ? `${feil} FEIL i test_tilstandsvakt` : 'ok  test_tilstandsvakt: 47 sjekker');
+  // 10) grunn3d: 3D settes ved leiren før første vakt (hoveddelen lot den stå 25 km unna) – ikke uten 3D eller uten leir
+  { const lagR3 = () => ({ ut: { cx: 203215.4, cy: 6922743.3, S: 6000 }, bygger: false, neste: null, fot: null, bane: { x: 12, y: 3, avst: 7920, yaw: .4, pitch: .75 }, renderer: { render: ekte } });
+    const nyttFor = R3 => async (cx, cy, S) => { R3.bygger = true; await new Promise(r => setTimeout(r, 30)); R3.ut = { cx, cy, S }; R3.bygger = false; };
+    const Opp = { tilstand: () => ({ leir: { x: 196400, y: 6898900 } }) };
+    { const R3 = lagR3(), l = løkke(R3), g = await grunn3d(side(R3, { nytt3dUtsnitt: nyttFor(R3), OppstartSpill: Opp }), 5000); clearInterval(l);
+      krev(g && /bygget på nytt/.test(g.join()) && R3.ut.cx === 196400 && R3.ut.cy === 6898900 && R3.ut.S === GRUNN3D.S && R3.bane.x === 0 && R3.bane.y === 0 && R3.bane.avst === GRUNN3D.avst && R3.bane.yaw === 0, 'grunn3d setter 3D ved leiren: ' + JSON.stringify(g) + ' ' + JSON.stringify(R3.ut) + ' ' + JSON.stringify(R3.bane)); }
+    { const R3 = lagR3(), pg = side(R3, { nytt3dUtsnitt: nyttFor(R3), OppstartSpill: Opp }); pg.ctx.på3d = false; const g = await grunn3d(pg, 5000);
+      krev(g === null && R3.ut.cx === 203215.4, 'grunn3d uten 3D skal ikke gjøre noe: ' + JSON.stringify(g)); }
+    { const R3 = lagR3(), g = await grunn3d(side(R3, { nytt3dUtsnitt: nyttFor(R3), OppstartSpill: { tilstand: () => null } }), 5000);
+      krev(g === null && R3.ut.cx === 203215.4, 'grunn3d uten leir skal ikke gjøre noe: ' + JSON.stringify(g)); } }
+  console.log(feil ? `${feil} FEIL i test_tilstandsvakt` : 'ok  test_tilstandsvakt: 50 sjekker');
   process.exit(feil ? 1 : 0);
 })();

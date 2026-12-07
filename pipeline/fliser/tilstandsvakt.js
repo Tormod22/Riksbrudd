@@ -28,6 +28,9 @@ const tilstandEtterVakt = pg => pg.evaluate(KORT => { const ut = {}, prøv = (k,
   prøv('kortTekst', () => { const id = KORT.find(q => { const e = document.getElementById(q); return !!(e && e.classList.contains('på')); }); return id ? document.getElementById(id).textContent.replace(/\s+/g, ' ').slice(0, 100) : ''; });
   prøv('kortkø', () => (window.Kortkø && Kortkø.venter ? Kortkø.venter().map(q => q.id) : []));
   prøv('angrep', () => (window.SpilletSpill && SpilletSpill.klar() ? SpilletSpill.T().aktiv : null));
+  // bølgenummeret og røverlagene (7. des, bare til opplysning i SJEKK_TILSTAND): «seier» uteble i delen etter vaktene i én full kjøring
+  prøv('bølge', () => (window.SpilletSpill && SpilletSpill.klar() ? SpilletSpill.T().bølge : null));
+  prøv('røverlag', () => ENHETER.filter(e => e.raid).map(e => e.raid));
   prøv('penger', () => Math.round(OppstartSpill.tilstand().penger));
   prøv('folk', () => FolkSpill.tilstand().personer.length);
   prøv('bygg', () => LeirSpill.tilstand().bygg.length);
@@ -170,4 +173,14 @@ const mål3d = pg => pg.evaluate(`(async () => { const t = []; let f = performan
   const inf = R ? R.renderer.info : null;
   return 'bilde ' + t.join('/') + ' ms' + (typeof tempo !== 'undefined' ? ', fart ' + tempo : '') + (R ? ', 3D ' + (d3 ? 'på' : 'av') + ', S ' + (R.ut ? Math.round(R.ut.S) : '-') + ', ting ' + ting + ' (' + synlig + ' tegnes), trekanter ' + inf.render.triangles + ', kall ' + inf.render.calls + ', geometrier ' + inf.memory.geometries + ', teksturer ' + inf.memory.textures : '')
     + (performance.memory ? ', minne ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : ''); })()`).catch(e => 'måling feilet: ' + String(e && e.message).slice(0, 80));
-module.exports = { KORT_MED_VALG, tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked, ro3d, tilbake3d, glemHus, mål3d };
+// 3D VED LEIREN FØR FØRSTE VAKT (7. des, «liv i leiren» og «maskiner i egen fabrikk» feilet bare i hele kontrollen: «småtingene
+// mangler», «byggesettet tegnet ingenting»). Hoveddelen av kontrollen lot 3D stå ved Snøhetta (dyrevakta), 25 km fra leiren – vaktene
+// som ser etter leiren i 3D, fant ingenting. Alene sto 3D ved leiren. grunn3d setter utgangspunktet: utsnittet midt på leiren,
+// GRUNN3D.S m bredt og kameraet rett over (som en spiller som ser på leiren sin). Uten 3D eller uten leir gjøres ingenting.
+const GRUNN3D = { S: 6000, avst: 7920, yaw: 0, pitch: .75 };
+const grunn3d = async (pg, ms = 300000) => {
+  const leir = await pg.evaluate(`(() => { const O = typeof OppstartSpill !== 'undefined' ? OppstartSpill : null, s = O && O.tilstand ? O.tilstand() : null, l = s && s.leir;
+    return typeof på3d !== 'undefined' && på3d && typeof R3 !== 'undefined' && R3 && R3.ut && l && Number.isFinite(l.x) && Number.isFinite(l.y) ? [l.x, l.y] : null; })()`).catch(() => null);
+  if (!leir) return null;
+  return tilbake3d(pg, { d3: true, utsnitt: [leir[0], leir[1], GRUNN3D.S], bane: { x: 0, y: 0, avst: GRUNN3D.avst, yaw: GRUNN3D.yaw, pitch: GRUNN3D.pitch } }, ms); };
+module.exports = { KORT_MED_VALG, tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked, ro3d, tilbake3d, glemHus, mål3d, grunn3d, GRUNN3D };

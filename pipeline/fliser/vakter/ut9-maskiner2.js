@@ -35,7 +35,14 @@ module.exports = {
       if (NYE.some(t => d[t] !== 'ok')) { const hx = o.ox + (i0 + 4) * U, hy = o.oy + (j0 + 8) * U;
         d.diag = { V: Byggesett.tilstand(), bygg: l.bygg.length, nye: l.bygg.filter(b => !før.ider.has(b.id)).length, hall: [Math.round(hx), Math.round(hy)], leir: [Math.round(S.leir.x), Math.round(S.leir.y)],
           nær: l.bygg.filter(b => før.ider.has(b.id) && Math.hypot(b.x - hx, b.y - hy) < 45).map(b => b.type + ' ' + Math.round(b.x - hx) + ',' + Math.round(b.y - hy) + (b.bs ? ' bs' : '')).slice(0, 30),
-          gjerder: Array.isArray(l.gjerder) ? l.gjerder.length : undefined, forslag: Byggesett.forslag().slice(0, 2).map(q => ({ feil: q.feil, d: q.d })) }; }
+          gjerder: Array.isArray(l.gjerder) ? l.gjerder.length : undefined, forslag: Byggesett.forslag().slice(0, 2).map(q => ({ feil: q.feil, d: q.d })) };
+        // nås selve hallen fra leirens midte (uten den nye maskinen)? og hvilke deler står i hallen?
+        try { const alle = BS.fraLeir(l, LB).map(a => ({ ...a, ferdig: true })), K = Vei.lag({ deler: alle, leir: l, opphav: o, start: [S.leir.x, S.leir.y], prøve: true }), typer = {};
+          for (const a of alle) if (a.i >= i0 - 1 && a.i <= i0 + 9 && a.j >= j0 - 1 && a.j <= j0 + 17) typer[a.type] = (typer[a.type] || 0) + 1;
+          d.diag.hallNås = [[2, 12], [5, 12], [5, 3], [5, 9]].map(([i, j]) => { const r = Vei.kanNå({ x: o.ox + (i0 + i + .5) * U, y: o.oy + (j0 + j + .5) * U, e: 1 }, { kart: K }); return r.ok ? 'ja' : r.grunn; }); d.diag.typer = typer;
+        } catch (e) { d.diag.hallNås = 'feil: ' + String(e && e.message).slice(0, 80); } }
+      // (7. des) alle fire skal få plass: i en full kjøring fikk to av dem «Ingen vei til bruksplassen» uten at vakta sa fra
+      for (const t of NYE) ok(d[t] === 'ok', t + ' ble ikke godtatt i hallen: ' + d[t]);
       ok(lagt.bs_flishogger, 'flishoggeren ble ikke godtatt i hallen: ' + d.bs_flishogger);
       d.lagt = Object.keys(lagt).length;
       if (lagt.bs_flishogger) { const L = l, b = lagt.bs_flishogger;
@@ -44,7 +51,9 @@ module.exports = {
         L.lager.tømmer = 0; const s2 = PR.steg(PR.ny(), L, 60, { kraft: 6 }).status[b.id]; d.selvtest = s2 && s2.tekst; ok(s2 && !s2.går && /tømmer/.test(s2.tekst), 'selvtest: uten tømmer gikk den likevel: ' + d.selvtest); }
       // (3) 3D
       const i3d = typeof på3d !== 'undefined' && på3d;
-      if (i3d && typeof R3 !== 'undefined' && R3 && R3.ut) { const adv = [], gml = console.error; console.error = (...q) => { adv.push(q.join(' ')); gml.apply(console, q); };
+      if (i3d && typeof R3 !== 'undefined' && R3 && R3.ut) { const adv = [], gml = console.error;
+        // (7. des) leiren må ligge i 3D-utsnittet: i hele kontrollen sto 3D ved Snøhetta, og vakta sa bare «tegnet ingenting»
+        { const borte = Math.hypot(S.leir.x - R3.ut.cx, S.leir.y - R3.ut.cy); ok(Math.max(Math.abs(S.leir.x - R3.ut.cx), Math.abs(S.leir.y - R3.ut.cy)) < R3.ut.S - 150, '3D-utsnittet ligger ikke ved leiren (' + (borte / 1000).toFixed(1) + ' km unna) – kontrollen skal sette 3D ved leiren før vaktene (grunn3d)'); } console.error = (...q) => { adv.push(q.join(' ')); gml.apply(console, q); };
         try { if (LeirSpill.oppdater3d) LeirSpill.oppdater3d(); if (window.Byggesett.lag3d) Byggesett.lag3d(); await new Promise(r => setTimeout(r, 1500)); } finally { console.error = gml; }
         let n = 0; R3.scene.traverse(m => { if (m.userData && m.userData.byggesett) n += m.geometry.attributes.position.count / 3; }); d.trekanter = n;
         ok(!adv.length, '3D: feil når hallen tegnes: ' + adv.slice(0, 2).join(' | ')); ok(n > 0, '3D: byggesettet tegnet ingenting');

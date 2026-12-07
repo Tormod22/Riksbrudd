@@ -42,7 +42,9 @@ module.exports = {
           krev(!ut.hund.iBygg, 'hunden står i et bygg'); tid = ((1 - 6 + 24) % 24) * 60; for (let k = 0; k < 200 && !h.ligger; k++) LV.steg(.02); ut.hund.natt = h.ligger;
           krev(h.ligger === 1, 'hunden legger seg ikke om natta ' + JSON.stringify(ut.hund)); void x0; void y0; } }
       // 4. 3D: står på bakken og ikke i bygg, lys i vinduene om natta, pipa ryker ved middag, plassen i køya og ved bordet er inne i bygget
-      if (i3d) { tid = ((22.75 - 6 + 24) % 24) * 60; const holdMørkt = setInterval(() => { if (window.NATT) NATT.mørke = .9; }, 50); if (window.NATT) NATT.mørke = .9; LV.oppdater(); await vent(1600); clearInterval(holdMørkt);
+      // (7. des) leiren må ligge i 3D-utsnittet: i hele kontrollen sto 3D ved Snøhetta, og vakta sa bare «småtingene mangler»
+      if (i3d) { const borte = Math.hypot(m.x - R3.ut.cx, m.y - R3.ut.cy); krev(Math.max(Math.abs(m.x - R3.ut.cx), Math.abs(m.y - R3.ut.cy)) < R3.ut.S - 150, '3D-utsnittet ligger ikke ved leiren (' + (borte / 1000).toFixed(1) + ' km unna) – kontrollen skal sette 3D ved leiren før vaktene (grunn3d)');
+        tid = ((22.75 - 6 + 24) % 24) * 60; const holdMørkt = setInterval(() => { if (window.NATT) NATT.mørke = .9; }, 50); if (window.NATT) NATT.mørke = .9; LV.oppdater(); await vent(1600); clearInterval(holdMørkt);
         const s = LV.sjekk(); ut.d3 = s;
         krev(s && s.ting.snor >= 1 && s.ting.kasse + s.ting.verktøy + s.ting.bukk >= 2, '3D: småtingene mangler ' + JSON.stringify(s));
         krev(s && s.iBygg === 0 && s.svever === 0, '3D: noe står i et bygg eller svever ' + JSON.stringify(s));
