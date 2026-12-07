@@ -136,4 +136,21 @@ function døgn(L, ctxF, timer = 24) { const P = PR.ny(); L.lager.tømmer = 200; 
   const K2 = Vei.lag({ leir: L2, start: [-8, -8], prøve: true }), r2 = Vei.kanNå({ x: P2.bruks[0].x, y: P2.bruks[0].y, bruksplass: true }, { kart: K2 });
   ok(!r2.ok && /bruksplassen|dør/.test(r2.grunn), 'hall uten port: ' + r2.grunn); }
 
+// 9b. (7. des, funnet av hele kontrollen) en enorm leir – et bygg 1,5 km unna – gjør ikke rutene grovere: knuseren en rute fra veggen har
+// fortsatt vei til bruksplassen. Før ble rutene 4,8 m, og maskinen fikk «Ingen vei til bruksplassen».
+{ const Vei = require(SP + '/vei.js');
+  const L = leir(hall()), lagt = leggTil(L, 'bs_knuser_1', 5, 9, 1); ok(!lagt.feil, 'knuseren settes i hallen' + (lagt.feil ? ': ' + lagt.feil : ''));
+  if (!lagt.feil) { const b = lagt.b, P = FB.plasser(b), nås = K => P.bruks.map(q => Vei.kanNå({ x: q.x, y: q.y, bruksplass: true }, { kart: K })), tekst = r => r.map(q => (q.ok ? 'ja' : q.grunn)).join(', ');
+    const K0 = Vei.lag({ leir: L, start: [-8, -8], prøve: true }), r0 = nås(K0); ok(!K0.krympet && r0.every(q => q.ok), 'vanlig leir: knuserens bruksplasser nås, området er ikke krympet (' + tekst(r0) + ')');
+    L.bygg.push({ id: 9000, type: 'lagertelt', x: 1500, y: 1500, ret: 0, igjen: 0, hp: 1, nivå: 1 });
+    const K = Vei.lag({ leir: L, start: [-8, -8], prøve: true }), G = K.lagene[0], r = nås(K);
+    ok(G.s === Vei.REGLER.rute && !!K.krympet, 'bygg 1,5 km unna: ruta er fortsatt ' + Vei.REGLER.rute + ' m (er ' + G.s + ' m), området er krympet');
+    ok(G.W * G.H <= Vei.REGLER.maksRuter, 'det krympede området holder seg under grensen: ' + G.W * G.H + ' ruter');
+    ok(r.every(q => q.ok), 'bygg 1,5 km unna: knuserens bruksplasser nås fortsatt (' + tekst(r) + ')');
+    const inne = (x, y) => x >= G.x0 && y >= G.y0 && x <= G.x0 + G.W * G.s && y <= G.y0 + G.H * G.s;
+    ok(inne(b.x, b.y) && !inne(1500, 1500), 'hallen er inne i rutenettet, bygget langt unna er utenfor (dit går folk rett)');
+    // kartet lages for maskinen (midt) også når leirens midte ligger langt unna hallen
+    const K3 = Vei.lag({ leir: L, start: [1500, 1500], midt: [b.x, b.y], prøve: true }), r3 = nås(K3);
+    ok(K3.lagene[0].s === Vei.REGLER.rute && r3.every(q => q.ok), 'leirens midte 2 km fra hallen, kartet rundt maskinen (midt): bruksplassene nås (' + tekst(r3) + ')'); } }
+
 console.log(feil ? `\n${feil} FEIL` : '\nAlle testene for fabrikken er ok'); if (feil) process.exit(1);

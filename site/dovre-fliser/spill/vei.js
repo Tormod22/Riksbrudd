@@ -37,7 +37,8 @@
     bruksAvst: .5,
     // et punkt hører til den nærmeste frie ruta innen så mange ruter
     søkRuter: 2,
-    // høyst så mange ruter i ett lag (vern mot enorme leirer: ruta blir større)
+    // høyst så mange ruter i ett lag (vern mot enorme leirer): blir området større, krympes det mot midten (se lag()) – rutene blir
+    // IKKE grovere, for da mister maskiner inntil en vegg veien til bruksplassen. 250 000 ruter på 1,2 m = ca. 600 × 600 m. (Claudes forslag)
     maksRuter: 250000,
     // veikartene som huskes (de vanligste målene)
     maksKart: 24,
@@ -177,6 +178,7 @@
   // ---------- hele leiren ----------
   // o = { bygninger: [modell] (husene i kartet, B7), leir: L (Leir-tilstanden: bygg, romBruk), deler (byggesettets deler; ellers fra leir),
   //       opphav: { ox, oy } (byggesettets rutenett), start: [x, y] (leirens midte), margin, mål: { navn: [[x, y, e?, hus?]] } (ekstra mål) }
+  //       midt: [x, y] (det kartet lages for – en maskin som prøves; i en enorm leir krympes området rundt dette punktet, ellers rundt start)
   function lag(o = {}) {
     const t0 = Date.now(), s = REGLER.rute, lagene = [], lenker = [], mål = new Map(), G = BS ? BS.G : 2.4;
     const leir = o.leir || null, deler = o.deler || (leir && BS ? BS.fraLeir(leir, Leir) : []);
@@ -199,6 +201,19 @@
     for (const q of Object.values(o.mål || {})) for (const p of q) pkt.push(p);
     if (!pkt.length) pkt.push([opphav.ox, opphav.oy]);
     const M = o.margin !== undefined ? o.margin : REGLER.margin; let [a, b, c, d] = boks(pkt); a -= M; b -= M; c += M; d += M;
+    // (7. des, funnet av kontrollen: «Ingen vei til bruksplassen» for to maskiner sent i hele kontrollen) Et bygg langt unna – en utpost,
+    // et hogstfelt 1,5 km borte – gjorde før rutene i HELE leiren grovere (2,4 eller 4,8 m): maskiner og vegger falt mellom rutene, og en
+    // maskin en meter fra veggen fikk ingen vei til bruksplassen. Nå beholdes ruta, og området krympes rundt midten (o.midt: det som sjekkes,
+    // ellers o.start: leirens midte) til det får plass. Det som havner utenfor rutenettet, går folk rett mot (folkgang.js, iNett).
+    let krympet = null;
+    if (((c - a) / s) * ((d - b) / s) > REGLER.maksRuter) {
+      const m = o.midt || o.start || [(a + c) / 2, (b + d) / 2], mx = Math.min(c, Math.max(a, m[0])), my = Math.min(d, Math.max(b, m[1]));
+      const vest = mx - a, øst = c - mx, sør = my - b, nord = d - my, A = REGLER.maksRuter * s * s * .97, areal = t => (Math.min(vest, t) + Math.min(øst, t)) * (Math.min(sør, t) + Math.min(nord, t));
+      // største avstand t fra midten som får plass (korte sider beholdes hele, lange kappes likt på begge sider av midten)
+      let lo = 0, hi = Math.max(vest, øst, sør, nord); for (let k = 0; k < 40; k++) { const t = (lo + hi) / 2; if (areal(t) > A) hi = t; else lo = t; }
+      krympet = { fra: [a, b, c, d].map(Math.round), midt: [Math.round(mx), Math.round(my)], t: Math.round(lo) };
+      a = mx - Math.min(vest, lo); c = mx + Math.min(øst, lo); b = my - Math.min(sør, lo); d = my + Math.min(nord, lo); }
+    // (siste vern – skal ikke slå til etter krympingen)
     let sB = s; while (((c - a) / sB) * ((d - b) / sB) > REGLER.maksRuter) sB *= 2;
     const x0 = opphav.ox + Math.floor((a - opphav.ox) / sB) * sB, y0 = opphav.oy + Math.floor((b - opphav.oy) / sB) * sB, W = Math.ceil((c - x0) / sB) + 1, H = Math.ceil((d - y0) / sB) + 1;
     // byggesettets 1. etasje ligger på bakken: gulvrutene er «inne», veggene sperrer kantene
@@ -225,7 +240,7 @@
     let N = 0; for (const L of lagene) { L.off = N; N += L.W * L.H; }
     const nlag = new Uint16Array(N), nx = new Float32Array(N), ny = new Float32Array(N);
     lagene.forEach((L, li) => { for (let k = 0; k < L.W * L.H; k++) { const n = L.off + k; nlag[n] = li; nx[n] = L.x0 + (k % L.W + .5) * L.s; ny[n] = L.y0 + (((k / L.W) | 0) + .5) * L.s; } });
-    const K = { versjon: (lag.teller = (lag.teller || 0) + 1), lagene, N, nlag, nx, ny, lenker: new Map(), mål, kart: new Map(), opphav, bs, hus, leirBygg: LBYGG, start: null, ms: 0 };
+    const K = { versjon: (lag.teller = (lag.teller || 0) + 1), lagene, N, nlag, nx, ny, lenker: new Map(), mål, kart: new Map(), opphav, bs, hus, leirBygg: LBYGG, start: null, ms: 0, krympet };
     const finnLag = (nøkkel, e) => lagene.find(L => L.hus === nøkkel && L.e === e) || null;
     const lenk = (a, b2, kost, ref) => { if (a < 0 || b2 < 0 || a === b2) return; for (const [p, q] of [[a, b2], [b2, a]]) { if (!K.lenker.has(p)) K.lenker.set(p, []); K.lenker.get(p).push([q, kost, ref]); } lenker.push({ a, b: b2, kost, ref }); };
     // trappene binder etasjene sammen

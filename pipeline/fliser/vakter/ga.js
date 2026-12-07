@@ -6,6 +6,7 @@
 module.exports = {
   navn: 'gå (gå hit, døra, Esc, kort, vær, varsel)',
   kjør: async (pg, profil) => {
+    await pg.evaluate(require('../provehus.js'));   // PrøveSted: ledig plass til prøvehusene (ingen andre bygg innen pilas rekkevidde)
     const data = await pg.evaluate(async () => {
       const d = { feil: [] }, krev = (b, t) => { if (!b) d.feil.push(t); }, vent = ms => new Promise(r => setTimeout(r, ms));
       if (!window.Gaavalg || !window.Gange || !window.VaerSpill) { d.feil.push('Gaavalg, Gange eller VaerSpill mangler'); return d; }
@@ -77,7 +78,12 @@ module.exports = {
         // (rekkefølgen: døra, Esc og kortene uten pauser rett etter at du begynner å gå – et nytt utsnitt kan bli satt inn ved neste bilde –,
         // så valget og reisen til slutt)
         if (!R.fot) Gange.start();
-        const U = R.ut, k = Gange.kropp(), x0 = Math.round(k.x) - 5, y0 = Math.round(k.y) + 3;
+        const U = R.ut, k = Gange.kropp();
+        // (7. des) ledig plass: med 3D ved leiren sto et annet bygg 15 m foran deg, og pila mot inngangen pekte på det («Bolig 15 m» mens
+        // prøvehuset var bak deg). Pila leter 70 m (Gaavalg.REGLER.peker.maks): ingen andre bygg innen 75 m av der prøvehusene og du står.
+        { const [fx, fy, flyttet] = PrøveSted(R, Math.round(k.x) - 15, Math.round(k.y) - 40, 30, 50, 75); d.sted = [fx + 15, fy + 40, flyttet];
+          if (flyttet) { k.x = fx + 15; k.y = fy + 40; k.vx = k.vy = 0; k.z = (hoyde3d(U.cx + k.x, U.cy + k.y, U) - U.h0) * R.EX; R.bane.x = k.x; R.bane.y = k.y; if (R.forut !== undefined) { R.forut = null; R.forutT = 0; } } }
+        const x0 = Math.round(k.x) - 5, y0 = Math.round(k.y) + 3;
         // døra: et prøvehus foran deg (dør mot sør); du står 2,5 m ute og 0,45 m til siden
         const P = [[x0, y0], [x0 + 10, y0], [x0 + 10, y0 + 8], [x0, y0 + 8]]; P.bygg = { i: 4244, t: 0, h: 6, kl: 'hus' };
         P.dør = { x: x0 + 5, y: y0, ux: 1, uy: 0, w: 1, hh: 2.1, z0: (hoyde3d(U.cx + x0 + 5, U.cy + y0 + 4, U) - U.h0) * R.EX };

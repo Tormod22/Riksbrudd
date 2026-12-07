@@ -32,7 +32,7 @@ module.exports = {
       for (const [t, i, j] of [['bs_flishogger', 2, 3], ['bs_filetmaskin', 2, 8], ['bs_ballepresse', 5, 3], ['bs_knuser', 5, 9]]) { const q = await sett(t, i0 + i, j0 + j, 1); d[t] = q ? q.feil || 'ok' : 'ingen';
         if (q && !q.feil) { Byggesett.bekreft(true); const b = l.bygg.find(x => !før.ider.has(x.id) && x.type === t + '_1'); if (b) { b.igjen = 0; lagt[t] = b; } } }
       // hjelp til feilsøking (7. des: «Ingen vei til bruksplassen» bare sent i hele kontrollen): hva annet står ved prøvehallen?
-      if (NYE.some(t => d[t] !== 'ok')) { const hx = o.ox + (i0 + 4) * U, hy = o.oy + (j0 + 8) * U;
+      if (NYE.some(t => d[t] !== 'ok') || window.__maskinDiag) { const hx = o.ox + (i0 + 4) * U, hy = o.oy + (j0 + 8) * U;
         d.diag = { V: Byggesett.tilstand(), bygg: l.bygg.length, nye: l.bygg.filter(b => !før.ider.has(b.id)).length, hall: [Math.round(hx), Math.round(hy)], leir: [Math.round(S.leir.x), Math.round(S.leir.y)],
           nær: l.bygg.filter(b => før.ider.has(b.id) && Math.hypot(b.x - hx, b.y - hy) < 45).map(b => b.type + ' ' + Math.round(b.x - hx) + ',' + Math.round(b.y - hy) + (b.bs ? ' bs' : '')).slice(0, 30),
           gjerder: Array.isArray(l.gjerder) ? l.gjerder.length : undefined, forslag: Byggesett.forslag().slice(0, 2).map(q => ({ feil: q.feil, d: q.d })) };
@@ -40,6 +40,16 @@ module.exports = {
         try { const alle = BS.fraLeir(l, LB).map(a => ({ ...a, ferdig: true })), K = Vei.lag({ deler: alle, leir: l, opphav: o, start: [S.leir.x, S.leir.y], prøve: true }), typer = {};
           for (const a of alle) if (a.i >= i0 - 1 && a.i <= i0 + 9 && a.j >= j0 - 1 && a.j <= j0 + 17) typer[a.type] = (typer[a.type] || 0) + 1;
           d.diag.hallNås = [[2, 12], [5, 12], [5, 3], [5, 9]].map(([i, j]) => { const r = Vei.kanNå({ x: o.ox + (i0 + i + .5) * U, y: o.oy + (j0 + j + .5) * U, e: 1 }, { kart: K }); return r.ok ? 'ja' : r.grunn; }); d.diag.typer = typer;
+          // den siste maskinen som ble prøvd: fotavtrykket, bruksplassene (i hallens ruter) og et kart over hallen med maskinen satt inn
+          // ('.' nås, '#' sperret, ' ' uten gulv, 'd' rom uten dør, 'l' låst, '~' ingen vei) – nord øverst, en halv rute per tegn
+          // (når alle ble godtatt og feilsøkingen er tvunget fram med __maskinDiag: den sist satte maskinen, tatt ut og satt inn igjen)
+          const q = Byggesett.forslag()[0], satt = q && q.d ? null : alle.filter(a => /^bs_(knuser|ballepresse)_/.test(a.type)).pop(), dd = q && q.d ? { ...q.d, id: 'ny', ferdig: true } : satt;
+          if (dd && window.Fabrikk) { const K2 = Vei.lag({ deler: alle.filter(a => a !== satt).concat([dd]), leir: l, opphav: o, start: [S.leir.x, S.leir.y], prøve: true }), mm = BS.midt(o, dd), Pl = Fabrikk.plasser({ type: dd.type, x: mm.x, y: mm.y, ret: mm.ret });
+            const celle = pt => [+((pt.x - o.ox) / U - i0).toFixed(2), +((pt.y - o.oy) / U - j0).toFixed(2)], svar = r => (r.ok ? 'ja' : r.grunn), B0 = LB.BYGG[dd.type] || {};
+            d.diag.maskin = { type: dd.type, midt: celle(mm), ret: mm.ret, r: dd.r, fot: B0.fot || [B0.w, B0.h], del: BS.DELER[dd.type] && { s: BS.DELER[dd.type].s, w: BS.DELER[dd.type].w, h: BS.DELER[dd.type].h }, bruks: Pl.bruks.map(pt => [...celle(pt), svar(Vei.kanNå({ x: pt.x, y: pt.y, e: 1, bruksplass: true }, { kart: K2 }))]) };
+            const tegn = r => (r.ok ? '.' : /sperret/.test(r.grunn) ? '#' : /gulv/.test(r.grunn) ? ' ' : /dør/.test(r.grunn) ? 'd' : /låst/.test(r.grunn) ? 'l' : '~'), rader = [];
+            for (let j = 16.25; j >= -.5; j -= .5) { let rad = ''; for (let i = -.25; i < 8.5; i += .5) rad += tegn(Vei.kanNå({ x: o.ox + (i0 + i) * U, y: o.oy + (j0 + j) * U, e: 1 }, { kart: K2 })); rader.push(rad); }
+            d.diag.kart = rader; }
         } catch (e) { d.diag.hallNås = 'feil: ' + String(e && e.message).slice(0, 80); } }
       // (7. des) alle fire skal få plass: i en full kjøring fikk to av dem «Ingen vei til bruksplassen» uten at vakta sa fra
       for (const t of NYE) ok(d[t] === 'ok', t + ' ble ikke godtatt i hallen: ' + d[t]);

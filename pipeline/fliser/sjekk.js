@@ -714,7 +714,7 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       await glemHus(pg); let forrige = await tilstandEtterVakt(pg);
       if (process.env.SJEKK_MAAL) console.log(`     ${navn} måling før første vakt: ${await mål3d(pg)}`);
       for (const f of filer) { let r; try { const V = require(require('path').join(vdir, f)); r = await V.kjør(pg, navn); r.navn = V.navn || f; } catch (e) { r = { ok: false, navn: f, tekst: 'kastet: ' + String(e && e.message).slice(0, 300) }; }
-        if (!r.ok) { feil++; if (r.data) console.log(JSON.stringify(r.data).slice(0, 1200)); } console.log(`${r.ok ? 'ok  ' : 'FEIL'} ${navn} ${r.navn}: ${r.tekst || ''}`);
+        if (!r.ok) { feil++; if (r.data) console.log(JSON.stringify(r.data).slice(0, 3600)); } console.log(`${r.ok ? 'ok  ' : 'FEIL'} ${navn} ${r.navn}: ${r.tekst || ''}`);
         const ro = await ro3d(pg); if (!ro.ferdig) { feil++; console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: 3D ble ikke ferdig bygget på ${Math.round(ro.ventet / 1000)} s${ro.feil ? ' (' + ro.feil + ')' : ''}`); }
         await glemHus(pg); let nå = await tilstandEtterVakt(pg); const e = etterlattAvVakt(forrige, nå);
         if (process.env.SJEKK_TILSTAND) { const ulik = Object.keys(nå).filter(k => JSON.stringify(nå[k]) !== JSON.stringify(forrige[k]));
@@ -1407,7 +1407,11 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       if (!før3d.på3d || !før3d.ut) console.log('merk: 3D var av før skytesjekken (' + JSON.stringify(før3d) + ') – slått på igjen'); }
     const sp = await pg.evaluate(async () => { const SS = window.SpilletSpill; if (!SS || !SS.klar()) return { uten: true }; await ventPåBygging();
       const ut = {}, vent = ms => new Promise(q => setTimeout(q, ms)), S = OppstartSpill.tilstand(), leir = S.leir, p0 = S.penger, t0 = tempo, F = FolkSpill.tilstand(), mor0 = F.moral, mat0 = F.mat, n0 = F.personer.length, tre0 = Leir.MATERIALER.tre.pris, salg0 = Leir.REGLER.salg, diesel0 = Leir.DRIVSTOFF.prisPerLiter, matpris0 = FolkRegler.R.matPris;
-      ut.stille = !SS.T().aktiv && SS.O().liste.length === 0 && !SS.H().åpen && Leir.REGLER.salg === .5; SS.test = true; tempo = 1;
+      ut.stille = !SS.T().aktiv && SS.O().liste.length === 0 && !SS.H().åpen && Leir.REGLER.salg === .5;
+      // (7. des) spillet starter selv første angrep 28 ekte minutter etter at leiren ble slått (Trussel.vent). Kontrollen varer nå lenger enn
+      // det, og med prøveflagget på startet bølge 1 av seg selv rett før angrepet under – «Røvere 1.1» sto igjen, og «seier» uteble.
+      // Planen skyves bort; angrepet under ber selv om neste bølge når det er over (planlegg).
+      { const Tq = SS.T(); Tq.nesteSpill = Tq.nesteEkte = Infinity; } SS.test = true; tempo = 1;
       SS.markedNå(); ut.marked = Leir.REGLER.salg === .8 && Leir.MATERIALER.tre.pris % 100 === 0 && SS.M().dag >= 1;
       await SS.fyllOppdrag(); await vent(1200); ut.oppdrag = SS.O().liste.length; const o = SS.O().liste[0];
       if (o) { SS.ta(o.id); ut.post = o.type !== 'post' || ENHETER.some(e => e.post === o.id); const lag = ENHETER.find(e => e.side === 'blå' && levende(e)), x0 = lag.x, y0 = lag.y, pf = S.penger; if (o.type === 'post') ENHETER.filter(q => q.post === o.id).forEach(e => e.menn.forEach(m => { m.hp = 0; })); else { lag.x = o.x + 10; lag.y = o.y; } SS.oppdragSteg(); lag.x = x0; lag.y = y0; ut.fullført = SS.O().gjort >= 1 && S.penger > pf && !ENHETER.some(e => e.post === o.id); }
