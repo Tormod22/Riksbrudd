@@ -3,7 +3,7 @@
 const { spawn } = require('child_process'), path = require('path');
 const { chromium } = require('playwright');
 // TILSTANDSVAKT (3. des, ut14): hva hver vakt etterlater seg i spillet – se pipeline/fliser/tilstandsvakt.js
-const { tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked, ro3d, tilbake3d } = require('./tilstandsvakt');
+const { tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked, ro3d, tilbake3d, glemHus, mål3d } = require('./tilstandsvakt');
 const srv = spawn('python3', [path.join(__dirname, 'server.py'), path.join(__dirname, '../../site')], { stdio: 'ignore' });
 const VISNINGER = [ // navn, sentrum (EPSG:25833), meter per punkt, forventet høyde (min, maks)
   ['Dombås 2 m', 193200, 6896300, 1.2, 600, 700],
@@ -708,11 +708,13 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       // FEIL på den vakta og ryddes, så vaktene etterpå ikke rammes – reglene står i tilstandsvakt.js (test_tilstandsvakt.js)
       // 3D I SAMME STAND FØR HVER VAKT (7. des): byggingen får falle til ro (ro3d) før tilstanden leses, og 3D av/på, utsnittet og
       // kameraet settes tilbake (tilbake3d) når vakta lot dem stå et annet sted – skrives som merk
-      await ro3d(pg); let forrige = await tilstandEtterVakt(pg);
+      // HUSMODELLENE GLEMMES før første vakt og etter hver vakt (glemHus i tilstandsvakt.js): prøvehusene deler husnummer
+      await ro3d(pg); await glemHus(pg); let forrige = await tilstandEtterVakt(pg);
+      if (process.env.SJEKK_MAAL) console.log(`     ${navn} måling før første vakt: ${await mål3d(pg)}`);
       for (const f of filer) { let r; try { const V = require(require('path').join(vdir, f)); r = await V.kjør(pg, navn); r.navn = V.navn || f; } catch (e) { r = { ok: false, navn: f, tekst: 'kastet: ' + String(e && e.message).slice(0, 300) }; }
         if (!r.ok) { feil++; if (r.data) console.log(JSON.stringify(r.data).slice(0, 1200)); } console.log(`${r.ok ? 'ok  ' : 'FEIL'} ${navn} ${r.navn}: ${r.tekst || ''}`);
         const ro = await ro3d(pg); if (!ro.ferdig) { feil++; console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: 3D ble ikke ferdig bygget på ${Math.round(ro.ventet / 1000)} s${ro.feil ? ' (' + ro.feil + ')' : ''}`); }
-        let nå = await tilstandEtterVakt(pg); const e = etterlattAvVakt(forrige, nå);
+        await glemHus(pg); let nå = await tilstandEtterVakt(pg); const e = etterlattAvVakt(forrige, nå);
         if (process.env.SJEKK_TILSTAND) { const ulik = Object.keys(nå).filter(k => JSON.stringify(nå[k]) !== JSON.stringify(forrige[k]));
           console.log(`     ${navn} tilstand etter ${f}: ` + (ulik.length ? ulik.map(k => `${k}: ${JSON.stringify(forrige[k])} -> ${JSON.stringify(nå[k])}`).join(' | ').slice(0, 1500) : 'uendret')); }
         if (e.merk.length) console.log(`merk ${navn} ${r.navn} (${f}) etterlot: ${e.merk.join('; ')}`);
@@ -722,6 +724,7 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
         if (e.marked) { await ryddMarked(pg, forrige); nå = await tilstandEtterVakt(pg); if (nå.marked !== forrige.marked || nå.salg !== forrige.salg || JSON.stringify(nå.priser) !== JSON.stringify(forrige.priser)) { feil++; console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: markedet lot seg ikke sette tilbake (salg ${forrige.salg} -> ${nå.salg})`); } }
         if (e.feil.length) { feil++; const ryddet = await ryddEtterVakt(pg, forrige); nå = await tilstandEtterVakt(pg);
           console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: ${e.feil.join('; ')}${ryddet.length ? ' – ryddet av kontrollen: ' + ryddet.join(', ') : ''}`); }
+        if (process.env.SJEKK_MAAL) console.log(`     ${navn} måling etter ${f}: ${await mål3d(pg)}`);
         forrige = nå; } };
     if (RASK) { await kjørVakter(); console.log(`–    ${navn} SJEKK_DEL=rask: 3D-delen er hoppet over`); } else {
     // 3D: bygges av flisene, viser riktig høyde, og en ordre kan gis

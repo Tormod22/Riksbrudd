@@ -148,4 +148,22 @@ const tilbake3d = (pg, f, ms = 300000) => pg.evaluate(`(async (f, ms) => { ${STI
   } catch (e) { gjort.push('feil: ' + String(e && e.message).slice(0, 100)); } finally { tegn(true); }
   if (typeof skitten !== 'undefined') skitten = true; return gjort; })(${JSON.stringify({ d3: !!f.d3, bane: f.bane || null, utsnitt: f.utsnitt || null })}, ${+ms})`).catch(e => ['3D lot seg ikke sette tilbake: ' + String(e && e.message).slice(0, 120)]);
 
-module.exports = { KORT_MED_VALG, tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked, ro3d, tilbake3d };
+// HUSMODELLENE GLEMMES MELLOM VAKTENE (7. des, vakta «lut» i full kontroll med 3D på: «Åpne baderomsskapet», kjøleskapet 240 m unna).
+// Spillet husker bygningsmodellen etter husnummeret (Plantegning2D.HUS, nyttHus) – i spillet er nummeret ett bygg i hele landet, men
+// prøvehusene i kontrollen deler nummer (4242 i hoveddelen, «inne» og «lut») og ligger i hvert sitt utsnitt. Modellen fra det første
+// stedet ble brukt på det neste. glemHus tømmer minnet (huset i fokus og registrerte prøvehus beholdes) og svarer med antallet.
+const glemHus = pg => pg.evaluate(`(() => { const P2 = typeof Plantegning2D !== 'undefined' ? Plantegning2D : null; if (!P2 || !P2.HUS || !P2.S) return 0;
+  const S = P2.S, behold = new Set(); if (S.fokus && S.fokus.i != null) behold.add(S.fokus.i); if (S.prøve) for (const i of S.prøve.keys()) behold.add(i);
+  let n = 0; for (const i of [...P2.HUS.keys()]) if (!behold.has(i)) { P2.HUS.delete(i); n++; }
+  if (n) { if (Array.isArray(S.nær)) S.nær = S.nær.filter(h => h && P2.HUS.has(h.i)); S.sist = null; } return n; })()`).catch(() => 0);
+// MÅLING ETTER HVER VAKT (7. des, SJEKK_MAAL=1): tid per bilde (tre bilder etter hverandre), hva som ligger i 3D-scenen og på
+// grafikkortet, og farten i spillet. Brukes til å finne vakter som bare feiler sent i hele kontrollen (bildene kommer for sjelden,
+// eller noe hoper seg opp). Svarer med en kort tekst; uten 3D bare tiden per bilde.
+const mål3d = pg => pg.evaluate(`(async () => { const t = []; let f = performance.now();
+  for (let i = 0; i < 3; i++) { await new Promise(r => { let ferdig = false; const g = () => { if (!ferdig) { ferdig = true; r(); } }; requestAnimationFrame(g); setTimeout(g, 8000); }); const n = performance.now(); t.push(Math.round(n - f)); f = n; }
+  const R = typeof R3 !== 'undefined' && R3 && R3.renderer ? R3 : null, d3 = typeof på3d !== 'undefined' && på3d; let ting = 0, synlig = 0;
+  if (R && R.scene) R.scene.traverse(m => { ting++; if (m.visible && (m.isMesh || m.isPoints || m.isLine)) synlig++; });
+  const inf = R ? R.renderer.info : null;
+  return 'bilde ' + t.join('/') + ' ms' + (typeof tempo !== 'undefined' ? ', fart ' + tempo : '') + (R ? ', 3D ' + (d3 ? 'på' : 'av') + ', S ' + (R.ut ? Math.round(R.ut.S) : '-') + ', ting ' + ting + ' (' + synlig + ' tegnes), trekanter ' + inf.render.triangles + ', kall ' + inf.render.calls + ', geometrier ' + inf.memory.geometries + ', teksturer ' + inf.memory.textures : '')
+    + (performance.memory ? ', minne ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : ''); })()`).catch(e => 'måling feilet: ' + String(e && e.message).slice(0, 80));
+module.exports = { KORT_MED_VALG, tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked, ro3d, tilbake3d, glemHus, mål3d };

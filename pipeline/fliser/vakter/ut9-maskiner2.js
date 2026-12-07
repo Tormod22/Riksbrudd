@@ -31,6 +31,11 @@ module.exports = {
       const lagt = {};
       for (const [t, i, j] of [['bs_flishogger', 2, 3], ['bs_filetmaskin', 2, 8], ['bs_ballepresse', 5, 3], ['bs_knuser', 5, 9]]) { const q = await sett(t, i0 + i, j0 + j, 1); d[t] = q ? q.feil || 'ok' : 'ingen';
         if (q && !q.feil) { Byggesett.bekreft(true); const b = l.bygg.find(x => !før.ider.has(x.id) && x.type === t + '_1'); if (b) { b.igjen = 0; lagt[t] = b; } } }
+      // hjelp til feilsøking (7. des: «Ingen vei til bruksplassen» bare sent i hele kontrollen): hva annet står ved prøvehallen?
+      if (NYE.some(t => d[t] !== 'ok')) { const hx = o.ox + (i0 + 4) * U, hy = o.oy + (j0 + 8) * U;
+        d.diag = { V: Byggesett.tilstand(), bygg: l.bygg.length, nye: l.bygg.filter(b => !før.ider.has(b.id)).length, hall: [Math.round(hx), Math.round(hy)], leir: [Math.round(S.leir.x), Math.round(S.leir.y)],
+          nær: l.bygg.filter(b => før.ider.has(b.id) && Math.hypot(b.x - hx, b.y - hy) < 45).map(b => b.type + ' ' + Math.round(b.x - hx) + ',' + Math.round(b.y - hy) + (b.bs ? ' bs' : '')).slice(0, 30),
+          gjerder: Array.isArray(l.gjerder) ? l.gjerder.length : undefined, forslag: Byggesett.forslag().slice(0, 2).map(q => ({ feil: q.feil, d: q.d })) }; }
       ok(lagt.bs_flishogger, 'flishoggeren ble ikke godtatt i hallen: ' + d.bs_flishogger);
       d.lagt = Object.keys(lagt).length;
       if (lagt.bs_flishogger) { const L = l, b = lagt.bs_flishogger;

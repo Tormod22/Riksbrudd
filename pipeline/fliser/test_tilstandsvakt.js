@@ -1,6 +1,6 @@
 // Test for pipeline/fliser/tilstandsvakt.js (ut14, 3. des): reglene for hva en vakt ikke får etterlate seg.
 // Kjør: node pipeline/fliser/test_tilstandsvakt.js
-const { etterlattAvVakt, KORT_MED_VALG, ro3d, tilbake3d } = require('./tilstandsvakt');
+const { etterlattAvVakt, KORT_MED_VALG, ro3d, tilbake3d, glemHus } = require('./tilstandsvakt');
 const vm = require('vm');
 let feil = 0; const krev = (b, t) => { if (!b) { feil++; console.log('FEIL ' + t); } };
 const før = () => ({ karakter: 1, karakterLever: true, karakterHp: [1], lagnavn: ['1. lag', '2. lag', 'Kari (deg)', 'Patrulje (rød)'], blåMenn: 13, kjøretøy: 2, tempo: 1, fartsknapp: 'sp1', tid: 4000,
@@ -86,6 +86,13 @@ krev(KORT_MED_VALG.includes('hendelse') && KORT_MED_VALG.includes('morgenkort'),
   { const R3 = { ut: { cx: 1, cy: 2, S: 3 }, bygger: false, neste: null, fot: null, bane: { x: 0, y: 0, avst: 1, yaw: 0, pitch: 0 }, renderer: { render: ekte } };
     const g = await tilbake3d(side(R3, { nytt3dUtsnitt: async () => { throw new Error('nei'); } }), { d3: true, utsnitt: [5, 6, 7], bane: { x: 0, y: 0, avst: 1, yaw: 0, pitch: 0 } }, 5000);
     krev(/feil: nei/.test(g.join()) && R3.renderer.render === ekte, 'tilbake3d når byggingen kaster: ' + JSON.stringify(g)); }
-  console.log(feil ? `${feil} FEIL i test_tilstandsvakt` : 'ok  test_tilstandsvakt: 41 sjekker');
+  // 8) glemHus: husmodellene glemmes mellom vaktene – huset i fokus og registrerte prøvehus beholdes, lista over nære hus følger med
+  { const hus = i => ({ i }), P2 = { HUS: new Map([[4242, hus(4242)], [7, hus(7)], [8, hus(8)], [9, hus(9)]]), S: { fokus: { i: 7 }, prøve: new Map([[9, {}]]), nær: [hus(4242), hus(7), hus(8)], sist: 'x' } };
+    const n = await glemHus(side({}, { Plantegning2D: P2 }));
+    krev(n === 2 && !P2.HUS.has(4242) && !P2.HUS.has(8) && P2.HUS.has(7) && P2.HUS.has(9), 'glemHus glemmer alt unntatt fokus og prøvehus: ' + n + ' ' + [...P2.HUS.keys()]);
+    krev(P2.S.nær.length === 1 && P2.S.nær[0].i === 7 && P2.S.sist === null, 'glemHus rydder lista over nære hus og ber om ny leting: ' + JSON.stringify(P2.S.nær) + ' ' + P2.S.sist);
+    krev(await glemHus(side({}, { Plantegning2D: P2 })) === 0 && P2.S.nær.length === 1, 'glemHus en gang til gjør ingenting');
+    krev(await glemHus(side({})) === 0, 'glemHus uten plantegningen svarer 0'); }
+  console.log(feil ? `${feil} FEIL i test_tilstandsvakt` : 'ok  test_tilstandsvakt: 45 sjekker');
   process.exit(feil ? 1 : 0);
 })();
