@@ -9,6 +9,7 @@
 module.exports = {
   navn: 'forlatte steder (spor i husene, lapper, gatene)',
   kjør: async (pg, profil) => {
+    await pg.evaluate(require('../provehus.js'));   // PrøveSted: ledig plass til prøvehuset (ikke oppå leirens bygg)
     const r = await pg.evaluate(async () => {
       const ut = { feil: [] }, ok = (v, t) => { if (!v) ut.feil.push(t); }, S = window.Spor, SS = window.SporSpill;
       ok(S && SS && S.LAPPER && S.LAPPER.length >= 40 && S.LAPPER.length <= 60, 'Spor/SporSpill mangler eller feil antall lapper');
@@ -26,7 +27,7 @@ module.exports = {
           if (!R.fot) Gange.start();
           // et bygg-nummer med mange spor og en lapp inne
           let i0 = 5000; for (let i = 5000; i < 9000; i++) { const h = S.historie('hus', i), l = S.lapp('hus', i, h); if (l && !S.ute(l) && Object.keys(h.ting).length >= 3 && (h.ting.sykeseng || h.ting.koffert)) { i0 = i; break; } }
-          const x0 = 60, y0 = 80, w = 11, hh = 9, P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + hh], [x0, y0 + hh]]; P.bygg = { i: i0, t: 0, h: 6, kl: 'hus' };
+          const w = 11, hh = 9, [x0, y0] = PrøveSted(R3, 60, 80, w, hh), P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + hh], [x0, y0 + hh]]; P.bygg = { i: i0, t: 0, h: 6, kl: 'hus' };
           P.dør = { x: x0 + w / 2, y: y0, ux: 1, uy: 0, w: 1, hh: 2.1, z0: (hoyde3d(u.cx + x0 + w / 2, u.cy + y0 + 4, u) - u.h0) * R.EX };
           const o = { P }; for (let a = Math.floor(x0 / 20); a <= Math.floor((x0 + w) / 20); a++) for (let c = Math.floor(y0 / 20); c <= Math.floor((y0 + hh) / 20); c++) { const k = a + ',' + c; if (!R.hindre.has(k)) R.hindre.set(k, []); R.hindre.get(k).push(o); lagt.push([k, o]); }
           // byggingen uten scenen (Interior3d.prøvBygg): med og uten sporene, og kassene i sporene tatt opp

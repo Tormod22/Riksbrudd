@@ -5,6 +5,7 @@
 module.exports = {
   navn: 'lut og beholdere',
   kjør: async (pg, profil) => {
+    await pg.evaluate(require('../provehus.js'));   // PrøveSted: ledig plass til prøvehuset (ikke oppå leirens bygg)
     const data = await pg.evaluate(async () => {
       const d = { feil: [] }, krev = (b, t) => { if (!b) d.feil.push(t); }, DAG = 1440;
       if (!window.LutSpill || !LutSpill.klar() || !window.UtstyrSpill || !UtstyrSpill.klar() || !window.KarakterSpill || !KarakterSpill.klar()) { d.feil.push('LutSpill, sekken eller karakteren er ikke klar'); return d; }
@@ -27,7 +28,7 @@ module.exports = {
         let c = null;
         if (i3d) {
           // PRØVEHUSET (som i vakten «interiør»): 10 × 8 m, dør midt på sørveggen
-          const u = R3.ut, R = R3, x0 = 40, y0 = 60; P = [[x0, y0], [x0 + 10, y0], [x0 + 10, y0 + 8], [x0, y0 + 8]]; P.bygg = { i: 4242, t: 0, h: 6, kl: 'hus' };
+          const u = R3.ut, R = R3, [x0, y0] = PrøveSted(R3, 40, 60, 10, 8); P = [[x0, y0], [x0 + 10, y0], [x0 + 10, y0 + 8], [x0, y0 + 8]]; P.bygg = { i: 4242, t: 0, h: 6, kl: 'hus' };
           P.dør = { x: x0 + 5, y: y0, ux: 1, uy: 0, w: 1, hh: 2.1, z0: (hoyde3d(u.cx + x0 + 5, u.cy + y0 + 4, u) - u.h0) * R.EX };
           husFør = u.hus; o = { P }; if (!u.hus) u.hus = { omriss: [] };
           for (let a = Math.floor(x0 / 20); a <= Math.floor((x0 + 10) / 20); a++) for (let q = Math.floor(y0 / 20); q <= Math.floor((y0 + 8) / 20); q++) { const k = a + ',' + q; if (!R.hindre.has(k)) R.hindre.set(k, []); R.hindre.get(k).push(o); nøkler.push(k); }

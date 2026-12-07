@@ -11,6 +11,7 @@
 module.exports = {
   navn: 'ut9-industri2 (stabil industritype)',
   kjør: async (pg) => {
+    await pg.evaluate(require('../provehus.js'));   // PrøveSted: ledig plass til prøvehuset (ikke oppå leirens bygg)
     const r = await pg.evaluate(async () => {
       const ut = { feil: [] }, ok = (v, t) => { if (!v) ut.feil.push(t); }, I = window.Industri, IS = window.IndustriSpill, vent = ms => new Promise(r => setTimeout(r, ms));
       if (!I || !IS) { ut.feil.push('Industri/IndustriSpill mangler'); return ut; }
@@ -46,7 +47,7 @@ module.exports = {
         const R = R3, u = R.ut, varPå = !!R.fot, lagt = [], bane0 = { x: R.bane.x, y: R.bane.y };
         try {
           if (!R.fot) Gange.start();
-          const x0 = 170, y0 = -120, w = 34, h = 20, P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], X = u.cx + x0 + w / 2, Y = u.cy + y0 + h / 2;
+          const w = 34, h = 20, [x0, y0] = PrøveSted(R3, 170, -120, w, h), P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], X = u.cx + x0 + w / 2, Y = u.cy + y0 + h / 2;
           IS.cache.delete(990974); P.bygg = { i: 990974, t: 6, h: 8, kl: 'industri', X, Y };
           P.dør = { x: x0 + w / 2, y: y0, ux: 1, uy: 0, w: 4, hh: 4.2, z0: (hoyde3d(u.cx + x0 + w / 2, u.cy + y0 + 4, u) - u.h0) * R.EX };
           const o = { P }; for (let a2 = Math.floor(x0 / 20); a2 <= Math.floor((x0 + w) / 20); a2++) for (let c = Math.floor(y0 / 20); c <= Math.floor((y0 + h) / 20); c++) { const k = a2 + ',' + c; if (!R.hindre.has(k)) R.hindre.set(k, []); R.hindre.get(k).push(o); lagt.push([k, o]); }

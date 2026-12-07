@@ -7,6 +7,7 @@
 module.exports = {
   navn: 'lys og skygger',
   kjør: async (pg, profil) => {
+    await pg.evaluate(require('../provehus.js'));   // PrøveSted: ledig plass til prøvehuset (ikke oppå leirens bygg)
     const r = await pg.evaluate(async () => {
       const ut = { feil: [] }, ok = (v, t) => { if (!v) ut.feil.push(t); };
       ok(window.KVAL && typeof KVAL.effekter === 'function' && KVAL.fx, 'KVAL.effekter/KVAL.fx mangler');
@@ -136,7 +137,7 @@ module.exports = {
       try {
         const R = typeof R3 !== 'undefined' && R3;
         if (R && R.ut && R.hindre && typeof på3d !== 'undefined' && på3d && !R.bygger && window.Interior3d && Interior3d.prøvBygg && window.Gange) {
-          const u = R.ut, x0 = 40, y0 = 60, P = [[x0, y0], [x0 + 10, y0], [x0 + 10, y0 + 8], [x0, y0 + 8]]; P.bygg = { i: 4747, t: 0, h: 6, kl: 'hus' };
+          const u = R.ut, [x0, y0] = PrøveSted(R, 40, 60, 10, 8), P = [[x0, y0], [x0 + 10, y0], [x0 + 10, y0 + 8], [x0, y0 + 8]]; P.bygg = { i: 4747, t: 0, h: 6, kl: 'hus' };
           P.dør = { x: x0 + 5, y: y0, ux: 1, uy: 0, w: 1, hh: 2.1, z0: (hoyde3d(u.cx + x0 + 5, u.cy + y0 + 4, u) - u.h0) * R.EX };
           const o = { P }, nøkler = [], gikk = !!R.fot, bane = { ...R.bane }, kr = gikk && Gange.kropp() ? { ...Gange.kropp() } : null, r7 = {}, bitMs = Interior3d.BIT.ms;
           const tall = q => ({ rom: q.plan.rom.length, møbler: q.plan.møbler.length, trekanter: q.trekanter, nett: q.nett.length, a: q.nett[0].geometry.attributes.position.array });

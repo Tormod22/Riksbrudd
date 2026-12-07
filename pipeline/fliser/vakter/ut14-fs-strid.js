@@ -4,10 +4,11 @@
 // alliertes, ikke når eieren er borte) og sender påSkade({ mål: { kj } }), brukSkade skader eget kjøretøy (bare fra en i krig),
 // treffene samles i ÉN loggmelding og merkes i kartet, krigslinja viser varsel/krig og skriver ikke til DOM når teksten er lik,
 // flagget blir et bilde, trykk gir panelet med «Diplomati», «slått ut» og «et kjøretøy er ødelagt» meldes, ruiner huskes.
+// I 3D: flaggstanga flyttes ut av trær, og et ekte trykk på en annen spillers leir gir panelet.
 // Alt settes tilbake.
 module.exports = {
   navn: 'ut14-fs-strid: de andres kjøretøy som mål, flagg, krigslinje, samlet melding og panel',
-  kjør: async (pg) => pg.evaluate(async () => {
+  kjør: async (pg, profil) => { const res = await pg.evaluate(async () => {
     const feil = [], data = {};
     const sjekk = (b, t) => { if (!b) feil.push(t); };
     const vent = ms => new Promise(r => setTimeout(r, ms));
@@ -167,5 +168,34 @@ module.exports = {
       kam.x = kam0.x; kam.y = kam0.y; kam.m = kam0.m; tempo = tempo0; tid = tid0; valgt = valgt0; skitten = true;
     }
     return { ok: !feil.length, tekst: feil.length ? feil.join(' | ') : 'kjøretøy som mål, påSkade/brukSkade med kj, samlet melding, merker, flagg, krigslinje, panel, slått ut og ruiner virker', data };
-  })
+  });
+    // (7. des) et EKTE trykk i 3D (mus på PC, finger på mobil) på en annen spillers leirmerke gir panelet med selskapet.
+    // Leiren legges et sted i bildet der ingenting annet tar trykket (ikke ved egne bygg eller lag, ikke under en knapp).
+    try {
+      const sted = await pg.evaluate(() => {
+        if (!(typeof på3d !== 'undefined' && på3d && typeof R3 !== 'undefined' && R3 && R3.ut && !R3.bygger) || R3.fot || !window.Spillere || typeof proj3 !== 'function') return null;
+        const u = R3.ut, c3 = document.getElementById('c3'), c = c3.getBoundingClientRect(), LS = window.LeirSpill && LeirSpill.tilstand(), bygg = LS ? LS.bygg : [];
+        if (typeof lukkPanel === 'function') lukkPanel();
+        for (const [dx, dy] of [[70, 0], [-70, 0], [0, 70], [0, -70], [120, 60], [-120, -60], [0, 0], [160, 0], [0, 160]]) {
+          const X = Math.round(u.cx + R3.bane.x + dx), Y = Math.round(u.cy + R3.bane.y + dy);
+          if (bygg.some(b => Math.hypot(b.x - X, b.y - Y) < 45) || ENHETER.some(s => Math.hypot(s.x - X, s.y - Y) < 45) || KJORETOY.some(k => Math.hypot(k.x - X, k.y - Y) < 45)) continue;
+          const q = proj3(X, Y, 0); if (!q) continue; const x = c.left + q[0], y = c.top + q[1];
+          if (x < c.left + 20 || y < c.top + 20 || x > c.right - 20 || y > c.bottom - 20 || document.elementFromPoint(x, y) !== c3) continue;
+          Spillere.sett('u14t', { navn: 'Ola', selskap: 'Nordfjell AS', farge: '#c0503a', på: true, forhold: 'fred' }, { lag: [], kjøretøy: [], leir: { x: X, y: Y, bygg: [] } });
+          return { x, y, X, Y };
+        }
+        return { utenfor: true };
+      });
+      if (sted && !sted.utenfor) {
+        if (profil && profil !== 'PC') { try { await pg.touchscreen.tap(sted.x, sted.y); } catch (e) { await pg.mouse.click(sted.x, sted.y); } } else await pg.mouse.click(sted.x, sted.y);
+        await pg.waitForTimeout(200);
+        const etter = await pg.evaluate(() => { const P = document.getElementById('panel'); return { på: P.classList.contains('på'), spiller: P.dataset.spiller || null, navn: document.getElementById('pnavn').textContent, sub: document.getElementById('psub').textContent }; });
+        res.data.trykk3d = etter;
+        if (!(etter.på && etter.spiller === 'u14t' && etter.navn === 'Nordfjell AS' && /Leiren/.test(etter.sub))) { const t = 'et trykk i 3D på en annen spillers leir ga ikke panelet: ' + JSON.stringify(etter); res.tekst = res.ok ? t : res.tekst + ' | ' + t; res.ok = false; }
+        else res.tekst += '; trykk i 3D på leiren gir panelet';
+      } else res.data.trykk3d = sted ? 'fant ikke et ledig sted i bildet' : 'uten 3D';
+    } catch (e) { res.tekst = (res.ok ? '' : res.tekst + ' | ') + 'unntak i 3D-trykket: ' + e.message; res.ok = false; }
+    finally { await pg.evaluate(() => { if (window.Spillere) { Spillere.fjern('u14t'); try { Spillere.oppdaterKrigslinje(); } catch (e) { /* ok */ } } const P = document.getElementById('panel'); if (P && P.dataset.spiller === 'u14t' && typeof lukkPanel === 'function') lukkPanel(); }).catch(() => {}); }
+    return res;
+  }
 };

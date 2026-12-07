@@ -11,6 +11,7 @@
 module.exports = {
   navn: 'industri (industritype og innredning)',
   kjør: async (pg, profil) => {
+    await pg.evaluate(require('../provehus.js'));   // PrøveSted: ledig plass til prøvehuset (ikke oppå leirens bygg)
     const r = await pg.evaluate(async () => {
       const ut = { feil: [] }, ok = (v, t) => { if (!v) ut.feil.push(t); }, I = window.Industri, In = window.Interior;
       ok(I && In && I.koble && window.IndustriSpill, 'Industri/IndustriSpill mangler (lastes rett etter interior.js)');
@@ -63,7 +64,7 @@ module.exports = {
         const lagt = [], bane0 = { x: R.bane.x, y: R.bane.y };
         try {
           if (!R.fot) Gange.start();
-          const x0 = 160, y0 = 60, w = 30, h = 18, P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]];
+          const w = 30, h = 18, [x0, y0] = PrøveSted(R3, 160, 60, w, h), P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]];
           P.bygg = { i: 990883, t: 6, h: 8, kl: 'industri', ind: 6, X: u.cx + x0 + w / 2, Y: u.cy + y0 + h / 2 };
           P.dør = { x: x0 + w / 2, y: y0, ux: 1, uy: 0, w: 4, hh: 4.2, z0: (hoyde3d(u.cx + x0 + w / 2, u.cy + y0 + 4, u) - u.h0) * R.EX };
           const o = { P }; for (let a2 = Math.floor(x0 / 20); a2 <= Math.floor((x0 + w) / 20); a2++) for (let c = Math.floor(y0 / 20); c <= Math.floor((y0 + h) / 20); c++) { const k = a2 + ',' + c; if (!R.hindre.has(k)) R.hindre.set(k, []); R.hindre.get(k).push(o); lagt.push([k, o]); }
