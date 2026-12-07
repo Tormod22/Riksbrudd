@@ -139,6 +139,19 @@ module.exports = {
       { const u12 = snitt(4.2); u12.kjøretøy = Array.from({ length: 4 }, (_, i) => ({ nid: 'k' + i, type: 'lastebil', x: kx + i * 20, y: ky + 50, mål: null, r: 3 + i / 10 }));
         const t0 = performance.now(); for (let i = 0; i < 200; i++) { u12.kjøretøy[0].x += 1; Spillere.sett(K, infoK(), u12); }
         data.msPerSett = Math.round((performance.now() - t0) / 200 * 1000) / 1000; sjekk(data.msPerSett < 2, 'sett() er billig (' + data.msPerSett + ' ms per kall)'); }
+      // (7. des) flaggstanga i 3D står ikke i et tre: leiren til krigsspilleren legges midt i en trestamme, og stanga skal da stå
+      // minst 3 m fra alle stammer (Spillere.sjekk3d().flaggSted)
+      if (typeof på3d !== 'undefined' && på3d && typeof R3 !== 'undefined' && R3 && R3.ut && R3.hindre && !R3.bygger && Spillere._bygg3d) {
+        const u3 = R3.ut; let tre = null, best = Infinity;
+        for (const liste of R3.hindre.values()) for (const o of liste) { if (o.P || !Number.isFinite(o.x)) continue; const d = Math.hypot(o.x, o.y); if (d < best && d < u3.S - 60) { best = d; tre = o; } }
+        if (tre) {
+          Spillere.sett(K, infoK(), { lag: [], kjøretøy: [], leir: { x: Math.round(u3.cx + tre.x), y: Math.round(u3.cy + tre.y), bygg: [] } }); Spillere._bygg3d(R3);
+          const st = Spillere.sjekk3d().flaggSted.find(q => q.id === K); let nær = Infinity;
+          if (st) for (const liste of R3.hindre.values()) for (const o of liste) if (!o.P && Number.isFinite(o.x)) nær = Math.min(nær, Math.hypot(o.x - st.x, o.y - st.y));
+          data.flagg3d = st ? { flyttet: st.flyttet, nærmesteTre: Math.round(nær * 10) / 10, fraLeiren: Math.round(Math.hypot(st.x - tre.x, st.y - tre.y) * 10) / 10 } : null;
+          sjekk(!!st && st.flyttet && nær >= 3 && !hindring3d(st.x, st.y, R3.hindre) && data.flagg3d.fraLeiren <= 40, 'flaggstanga i 3D flyttes ut av treet: ' + JSON.stringify(data.flagg3d));
+        } else data.flagg3d = 'ingen trær i utsnittet';
+      } else data.flagg3d = 'uten 3D';
       // fjern
       Spillere.fjern(K); Spillere.fjern(V); Spillere.oppdaterKrigslinje();
       sjekk(!KL().classList.contains('på') && !document.body.classList.contains('krigsl'), 'uten spillere: krigslinja er borte');

@@ -551,7 +551,21 @@
     const sg = new THREE.CylinderGeometry(.045, .07, H, 8); sg.rotateX(Math.PI / 2); sg.translate(0, 0, H / 2); M3.stangGeo = sg;
     const st = new THREE.InstancedMesh(sg, M3.mat, med.length); st.name = 'spillere-stang'; st.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(med.length * 3), 3);
     const dg = new THREE.PlaneGeometry(B, Hd); dg.rotateX(Math.PI / 2); M3.dukGeo = dg; M3.duker = [];
-    med.forEach((p, i) => { const x = p.leir.x - u.cx, y = p.leir.y - u.cy, z = (hoyde3d(p.leir.x, p.leir.y, u) - u.h0) * (R.EX || 1);
+    // (7. des) stanga settes på nærmeste frie sted ved leirmerket: ikke i et tre (3 m fra stammen), et hus eller et av leirens bygg.
+    // Før sto den alltid midt i leirmerket – og hos deg kan det stå ei gran der. M3.flaggSted = hvor stengene står (for kontrollen).
+    const opptatt = (p, X, Y) => {
+      if (p.leir.bygg.some(b => Math.hypot(b.x - u.cx - X, b.y - u.cy - Y) < 7)) return true;
+      const rute = R.hindre; if (!rute) return false;
+      for (let cx = Math.floor((X - 3) / 20); cx <= Math.floor((X + 3) / 20); cx++) for (let cy = Math.floor((Y - 3) / 20); cy <= Math.floor((Y + 3) / 20); cy++)
+        for (const o of rute.get(cx + ',' + cy) || []) if (!o.P && Math.hypot(o.x - X, o.y - Y) < 3) return true;
+      return typeof hindring3d === 'function' && [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => hindring3d(X + a, Y + b, rute));
+    };
+    const friPlass = (p, x, y) => { if (!opptatt(p, x, y)) return [x, y, false];
+      for (let r = 3; r <= 36; r += 3) for (let k = 0; k < 10; k++) { const v = k * Math.PI / 5 + r, X = x + Math.cos(v) * r, Y = y + Math.sin(v) * r; if (Math.abs(X) < u.S - 2 && Math.abs(Y) < u.S - 2 && !opptatt(p, X, Y)) return [X, Y, true]; }
+      return [x, y, false]; };
+    M3.flaggSted = [];
+    med.forEach((p, i) => { const [x, y, flyttet] = friPlass(p, p.leir.x - u.cx, p.leir.y - u.cy), z = (hoyde3d(x + u.cx, y + u.cy, u) - u.h0) * (R.EX || 1);
+      M3.flaggSted.push({ id: p.id, x, y, flyttet });
       d.position.set(x, y, z - .1); d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1); d.updateMatrix(); st.setMatrixAt(i, d.matrix); st.setColorAt(i, hvit);
       let c = null; try { c = document.createElement('canvas'); c.width = 192; c.height = 128; Oppstart.tegnFlagg(c.getContext('2d'), p.info.flagg, 192, 128); } catch (e) { c = null; }
       if (!c) return; const tex = new THREE.CanvasTexture(c); tex.anisotropy = 2;
@@ -699,7 +713,8 @@ body.kort.krigsl #logg{ top:calc(var(--topp, 44px) + 48px); } body.kort.kompass3
     kjMål, kjFiender, treffKj, kj3d, krigslinje: krigslinjeNå, oppdaterKrigslinje, varsler: varslerNå, trykk: trykkTing, visTing: (id, hva) => { const p = SP.get(String(id)); if (p) visTing(p, hva); return !!p; },
     lagKnapper: (s, H) => { if (s && s.spøkelse && H) H.appendChild(diplomatiKnapp()); }, åpneDiplomati,
     beskutt: () => BESKUTT.filter(q => q.til > nå()).map(q => ({ x: q.x, y: q.y })), flaggBilde: id => { const p = SP.get(String(id)); return p ? flaggBilde(p) : null; },
-    sjekk3d: () => (M3 ? { bygg: M3.bygg ? M3.bygg.count : 0, kasser: M3.kj ? M3.kj.count : 0, stenger: M3.stang ? M3.stang.count : 0, flagg: (M3.duker || []).length } : { bygg: 0, kasser: 0, stenger: 0, flagg: 0 }),
+    sjekk3d: () => (M3 ? { bygg: M3.bygg ? M3.bygg.count : 0, kasser: M3.kj ? M3.kj.count : 0, stenger: M3.stang ? M3.stang.count : 0, flagg: (M3.duker || []).length, flaggSted: (M3.flaggSted || []).slice() } : { bygg: 0, kasser: 0, stenger: 0, flagg: 0, flaggSted: [] }),
+    _bygg3d: R => bygg3d(R),
     _lyttere: lyttere, _koble: koble
   });
   rot.Spillere = api;
