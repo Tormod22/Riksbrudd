@@ -60,6 +60,23 @@ module.exports = {
       // artilleri: en salve ved kjøretøyet gir treff på det (ganget opp), ikke på den alliertes
       { const n0 = sendt.length; Spillere.nedslag(kx, ky, 6, a); const d = sendt.slice(n0);
         sjekk(d.some(m => m.til === K && m.mål.kj === K + '-k') && d.filter(m => m.mål && m.mål.kj).reduce((n, m) => n + m.treff, 0) === 6 * R.artKjFaktor && !d.some(m => m.til === V), 'artillerinedslag ved kjøretøyet sender ' + 6 * R.artKjFaktor + ' treff på det'); }
+      // (7. des) stridsvognkanonen: uten lag i sikte skyter den på krigsspillerens kjøretøy, og skaden sendes til eieren (ganget opp som
+      // artilleriet). En prøvevogn som ikke ligger i KJORETOY; krigsspillerens lag flyttes bort så kjøretøyet er eneste mål.
+      if (window.S6 && S6.kanon && Spillere.kjFiender) {
+        sjekk(Spillere.kjFiender(a).length === 1 && Spillere.kjFiender(a)[0] === k, 'kjFiender: bare krigsspillerens kjøretøy (ikke den alliertes)');
+        const vogn = { type: 'stridsvogn', side: 'blå', navn: 'Prøvevogn', x: kx + 150, y: ky, antall: 1 }, spk = ENHETER.find(s => s.spøkelse && s.spiller === K), sx2 = spk.x; spk.x += 30000;
+        try {
+          const n0 = sendt.length, s0 = { antall: k.antall, skade: k.skade }; let lagMål = false;
+          for (let i = 0; i < 80 && !sendt.slice(n0).some(m => m.mål && m.mål.kj); i++) { vogn.skyterPå = null; S6.kanon(vogn); if (vogn.skyterPå && vogn.skyterPå !== k) { lagMål = true; break; } }
+          const d = sendt.slice(n0).filter(m => m.mål && m.mål.kj); data.kanon = lagMål ? 'et annet mål sto nærmere – ikke prøvd' : { mål: vogn.skyterPå === k, treff: d.map(m => m.treff) };
+          if (!lagMål) {
+            sjekk(vogn.skyterPå === k && d.length > 0 && d.every(m => m.til === K && m.mål.kj === K + '-k') && d.reduce((n, m) => n + m.treff, 0) % R.artKjFaktor === 0, 'stridsvognkanonen skyter på krigsspillerens kjøretøy og sender treffene til eieren: ' + JSON.stringify(data.kanon));
+            sjekk(k.antall === s0.antall && k.skade === s0.skade && !sendt.slice(n0).some(m => m.til === V), 'kanonen skader ikke kjøretøyet lokalt og treffer ikke den allierte');
+            Spillere.sett(K, infoK(true, 'fred'), null); const n1 = sendt.length; for (let i = 0; i < 12; i++) { vogn.skyterPå = null; S6.kanon(vogn); }
+            sjekk(vogn.skyterPå !== k && !sendt.slice(n1).some(m => m.mål && m.mål.kj), 'i fred skyter ikke kanonen på kjøretøyet'); Spillere.sett(K, infoK(), null);
+          }
+        } finally { spk.x = sx2; }
+      } else data.kanon = 'S6.kanon mangler';
       // 4) eieren ser et kjøretøy mindre: «et kjøretøy er ødelagt» – og borte: «er ødelagt»
       Spillere.sett(K, infoK(), snitt(2.1)); await vent(30);
       sjekk(loggTekst().some(t => /Nordfjell AS.*et kjøretøy er ødelagt, 2 igjen/.test(t)), 'loggen sier at et kjøretøy i kolonnen er ødelagt (etter egen ild)');

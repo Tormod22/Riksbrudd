@@ -20,6 +20,7 @@
  *     Spillere.treffKj(a, kj, treff) som sender påSkade({ til, mål: { kj: nid }, treff, fra }); hos eieren skader brukSkade kjøretøyet
  *     med window.skadKjoretoy. Kjøretøyene ligger i spillerens egen liste (p.kj) – aldri i KJORETOY. Utsnittet har antall og hp for
  *     kjøretøyene; fordi tjenerens sjekkUtsnitt bare slipper nid, type, x, y, mål og r, ligger tallene også i r (kjKode).
+ *     (7. des) Stridsvognkanonen skyter også på dem når den ikke ser noe lag: Spillere.kjFiender(a) gir kjøretøyene til dem du er i krig med.
  *   – flagg: info.flagg tegnes med Oppstart.tegnFlagg ved leirmerket i 2D og på en flaggstang i 3D (Spillere.flaggBilde(id)).
  *   – krigslinja øverst (#krigslinje): «Krig med X om 12 min» / «I krig med X» (NettSelskap.varsler() når den finnes, ellers egen
  *     reserve fra NettSelskap.dipl) – skrives bare når teksten endres. Trykk åpner diplomatiet.
@@ -350,6 +351,12 @@
       for (const k of p.kj.values()) { if (!(k.antall > 0)) continue; const d = Math.hypot(k.x - a.x, k.y - a.y); if (d >= bd) continue;
         let sett = false; try { sett = ser(a, k.x, k.y); } catch (e) { sett = false; } if (sett) { bd = d; best = k; } } }
     return best ? { kj: best, avstand: bd } : null;
+  }
+  // (7. des) alle kjøretøyene til spillere a er i krig med (og som er pålogget) – stridsvognkanonen velger blant dem selv
+  function kjFiender(a) {
+    const ut = []; if (!SP.size || !a) return ut;
+    for (const p of SP.values()) { if (!p.kj.size || !fiendeSiden(a, p.side)) continue; for (const k of p.kj.values()) if (k.antall > 0) ut.push(k); }
+    return ut;
   }
   // egen ild traff et kjøretøy hos en annen spiller: eieren tar skaden (Enheter.skad hos eieren)
   function treffKj(a, k, treff) {
@@ -689,7 +696,7 @@ body.kort.krigsl #logg{ top:calc(var(--topp, 44px) + 48px); } body.kort.kompass3
     brukSkade, farge, treffSpøkelse, treffBygg, nedslag, sesAlltid: allierte, panelTekst: s => panelTekst((spiller(s) || {}).info),
     spiller: id => { const p = SP.get(String(id)); return p ? { id: p.id, info: Object.assign({}, p.info), lag: [...p.lag.values()], kjøretøy: [...p.kj.values()], leir: p.leir } : null; },
     // F2a: kjøretøy som mål, flagg, varsel og panel
-    kjMål, treffKj, kj3d, krigslinje: krigslinjeNå, oppdaterKrigslinje, varsler: varslerNå, trykk: trykkTing, visTing: (id, hva) => { const p = SP.get(String(id)); if (p) visTing(p, hva); return !!p; },
+    kjMål, kjFiender, treffKj, kj3d, krigslinje: krigslinjeNå, oppdaterKrigslinje, varsler: varslerNå, trykk: trykkTing, visTing: (id, hva) => { const p = SP.get(String(id)); if (p) visTing(p, hva); return !!p; },
     lagKnapper: (s, H) => { if (s && s.spøkelse && H) H.appendChild(diplomatiKnapp()); }, åpneDiplomati,
     beskutt: () => BESKUTT.filter(q => q.til > nå()).map(q => ({ x: q.x, y: q.y })), flaggBilde: id => { const p = SP.get(String(id)); return p ? flaggBilde(p) : null; },
     sjekk3d: () => (M3 ? { bygg: M3.bygg ? M3.bygg.count : 0, kasser: M3.kj ? M3.kj.count : 0, stenger: M3.stang ? M3.stang.count : 0, flagg: (M3.duker || []).length } : { bygg: 0, kasser: 0, stenger: 0, flagg: 0 }),

@@ -752,13 +752,30 @@ html.iverden :is(#kommando,#kommer,#mkom,#mkommer) button[data-k="lagre"]{ displ
 
   // ---------- F2a: merkene fra de allierte i kartet, og trykket som setter ditt eget ----------
   if (typeof KROKER !== 'undefined') {
+    // ett merke på skjermpunktet (x, y): ring med kors og teksten over. (7. des) Samme tegning i kartet og i 3D.
+    const tegnMerke = (g, x, y, q, t) => { const p = S.spillere.find(z => z.id === q.fra) || {}, farge = q.fra === S.id ? '#e8c36a' : '#a8e6a8';
+      g.strokeStyle = '#0b0d10'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.stroke(); g.strokeStyle = farge; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(x - 17, y); g.lineTo(x - 6, y); g.moveTo(x + 6, y); g.lineTo(x + 17, y); g.moveTo(x, y - 17); g.lineTo(x, y - 6); g.moveTo(x, y + 6); g.lineTo(x, y + 17); g.stroke();
+      const tekst = (q.fra === S.id ? 'Ditt merke' : (p.selskap || p.navn || 'Alliert')) + (q.tekst ? ': ' + q.tekst : '') + ` (${Math.max(1, Math.ceil(q.til - t))} min)`;
+      g.lineWidth = 3; g.strokeStyle = 'rgba(11,13,16,.9)'; g.strokeText(tekst, x, y - 22); g.fillStyle = '#f0e6cf'; g.fillText(tekst, x, y - 22); };
     KROKER.tegn.push((g, vx0, vy1) => {
       if (!S.på || !S.merker.length) return; const t = klokkeTid(), m = kam.m; S.merker = S.merker.filter(q => q.til > t); g.save(); g.font = '600 13px "Cormorant Garamond", serif'; g.textAlign = 'center';
-      for (const q of S.merker) { const x = (q.x - vx0) / m, y = (vy1 - q.y) / m, p = S.spillere.find(z => z.id === q.fra) || {}, farge = q.fra === S.id ? '#e8c36a' : '#a8e6a8';
-        g.strokeStyle = '#0b0d10'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.stroke(); g.strokeStyle = farge; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2); g.stroke();
-        g.beginPath(); g.moveTo(x - 17, y); g.lineTo(x - 6, y); g.moveTo(x + 6, y); g.lineTo(x + 17, y); g.moveTo(x, y - 17); g.lineTo(x, y - 6); g.moveTo(x, y + 6); g.lineTo(x, y + 17); g.stroke();
-        const tekst = (q.fra === S.id ? 'Ditt merke' : (p.selskap || p.navn || 'Alliert')) + (q.tekst ? ': ' + q.tekst : '') + ` (${Math.max(1, Math.ceil(q.til - t))} min)`;
-        g.lineWidth = 3; g.strokeStyle = 'rgba(11,13,16,.9)'; g.strokeText(tekst, x, y - 22); g.fillStyle = '#f0e6cf'; g.fillText(tekst, x, y - 22); }
+      for (const q of S.merker) tegnMerke(g, (q.x - vx0) / m, (vy1 - q.y) / m, q, t);
+      g.restore();
+    });
+    // (7. des) merkene også i 3D (før bare i kartet): 6 m over bakken. Bak en ås eller et hus tegnes merket svakere, så du ser
+    // hvor det er uten at det ser ut som det står foran åsen. S.merker3d = det som ble tegnet sist (for kontrollen).
+    if (KROKER.tegn3d) KROKER.tegn3d.push((g, proj3) => {
+      S.merker3d = []; if (!S.på || !S.merker.length || typeof R3 === 'undefined' || !R3 || !R3.ut || !R3.cam) return;
+      const t = klokkeTid(), u = R3.ut; S.merker = S.merker.filter(q => q.til > t); g.save(); g.font = '600 13px "Cormorant Garamond", serif'; g.textAlign = 'center';
+      for (const q of S.merker) {
+        if (Math.abs(q.x - u.cx) > u.S || Math.abs(q.y - u.cy) > u.S) continue;
+        let p = proj3(q.x, q.y, 6), skjult = false;
+        if (!p && typeof projFørst === 'function' && typeof hoyde3d === 'function' && !(R3.fot && window.Interior3d && Interior3d.inne(R3.bane.x, R3.bane.y))) {
+          p = projFørst(new THREE.Vector3(q.x - u.cx, q.y - u.cy, (hoyde3d(q.x, q.y) - u.h0) * R3.EX + 6)); skjult = !!p; }
+        if (!p) continue;
+        g.globalAlpha = skjult ? .45 : 1; tegnMerke(g, p[0], p[1], q, t); S.merker3d.push({ x: q.x, y: q.y, sx: Math.round(p[0]), sy: Math.round(p[1]), skjult });
+      }
       g.restore();
     });
     const settMerke = (X, Y) => { if (!S.på || !S.merkeVelg) return false; S.merkeVelg = false; if (!S.sendMerke(X, Y, '')) sikkerLogg('Ingen forbindelse med tjeneren – merket ble ikke sendt.'); return true; };

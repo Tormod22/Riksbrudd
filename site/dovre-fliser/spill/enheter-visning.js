@@ -88,8 +88,10 @@
     const valg = E.velgKanonmål(k, lag, b => kanonF(k, b));
     let best = valg && valg.mål, bd = valg ? valg.avstand : R.stridsvogn.rekkevidde;
     // ROLLER (18. nov): ingen lag i sikte – da skyter kanonen på fiendens kjøretøy
-    if (!best) { const kv = E.velgKanonmål(k, KJORETOY.filter(q => q.side !== k.side), q => kanonF(k, q)), kj = kv && kv.mål, kd = kv && kv.avstand;
-      if (kj) { const t = E.tynn(E.kanonMotKj(kd, { skytterPåMarsj: !!k.sti, målPåMarsj: !!kj.sti }, rng), kv.faktor, rng); if (k.skyterPå !== kj) logg(`${k.navn} skyter mot ${kj.navn} (${Math.round(kd)} m).`); k.skyterPå = kj; SKUDD.push({ a: k, b: kj, til: performance.now() + 1400 }); if (t) skadKj(kj, t, true, k.navn); return; }
+    // flerspiller (7. des): kjøretøyene til en spiller du er i krig med (spill/spillere.js) er også mål for kanonen – skaden tas hos eieren
+    if (!best) { const kand = KJORETOY.filter(q => q.side !== k.side); if (k.side === 'blå' && window.Spillere && Spillere.kjFiender) kand.push(...Spillere.kjFiender(k));
+      const kv = E.velgKanonmål(k, kand, q => kanonF(k, q)), kj = kv && kv.mål, kd = kv && kv.avstand;
+      if (kj) { const t = E.tynn(E.kanonMotKj(kd, { skytterPåMarsj: !!k.sti, målPåMarsj: !!kj.sti }, rng), kv.faktor, rng); if (k.skyterPå !== kj) logg(`${k.navn} skyter mot ${kj.navn} (${Math.round(kd)} m).`); k.skyterPå = kj; SKUDD.push({ a: k, b: kj, til: performance.now() + 1400 }); if (t) { if (kj.spøkelse) Spillere.treffKj(k, kj, t * ((Spillere.REGLER && Spillere.REGLER.artKjFaktor) || 5)); else skadKj(kj, t, true, k.navn); } return; }
       k.skyterPå = null; meldtUtenSikt(k, lag); return; }
     let treff = E.tynn(E.kanonrunde(bd, { målISkog: !!best.her && best.her.k === 1, skytterPåMarsj: !!k.sti }, rng), valg.faktor, rng);
     // ROLLER (18. nov): kanonen knekker stillinger – et mål i skyttergrav eller stilling tar flere treff, og stillingen kan rives

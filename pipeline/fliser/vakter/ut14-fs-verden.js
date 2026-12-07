@@ -116,6 +116,14 @@ module.exports = {
         sj(S.verdenslogg.length === 3 && /Kari AS mistet Vaktby/.test(P.textContent) && /I verden: Kari AS mistet Vaktby/.test(loggT()), 'ny hendelse kommer i panelet og loggen');
         S.dipl = alli; S.motta({ t: 'merke', merke: { fra: 'k', x: 200000, y: 6900000, tekst: 'vaktmerke', fraTid: nå, til: nå + 10 } });
         sj(S.merker.length === 1 && /har merket et sted/.test(loggT()), 'merke fra en alliert tas imot');
+        // (7. des) merket vises også i 3D: ett merke der kameraet ser, tegnes i overlegget (S.merker3d = det som ble tegnet sist)
+        if (typeof på3d !== 'undefined' && på3d && typeof R3 !== 'undefined' && R3 && R3.ut && !R3.bygger && R3.bane && typeof tegn3d === 'function') {
+          const mx = Math.round(R3.ut.cx + R3.bane.x), my = Math.round(R3.ut.cy + R3.bane.y);
+          S.motta({ t: 'merke', merke: { fra: 'k', x: mx, y: my, tekst: 'her', fraTid: nå, til: nå + 10 } }); tegn3d();
+          const m3 = (S.merker3d || []).find(q => q.x === mx && q.y === my); data.merke3d = m3 ? [m3.sx, m3.sy, m3.skjult] : null;
+          sj(!!m3 && m3.sx > 0 && m3.sx < innerWidth && m3.sy > 0 && m3.sy < innerHeight, 'merket fra en alliert tegnes i 3D der kameraet ser: ' + JSON.stringify(S.merker3d));
+          S.merker = []; tegn3d(); sj(S.merker3d.length === 0, 'uten merker tegnes ingen i 3D');
+        } else data.merke3d = 'uten 3D';
         // 3d. en F1-tjener (uten f2): ingenting av dette vises, og ukjente meldinger tåles
         S.f2 = false; S.motta({ t: 'noe-helt-ukjent', x: 1 }); N.vis(); await vent(40);
         sj(!P.querySelector('table.still') && !P.querySelector('button[data-e="til"]') && !/Hva har skjedd/.test(P.textContent) && !!P.querySelector('#emld'), 'gammel tjener: ingen stilling/logg/privat, men meldinger til alle');

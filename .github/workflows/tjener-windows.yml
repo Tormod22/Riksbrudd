@@ -1,0 +1,26 @@
+# Prøver start-tjener.bat på en ekte Windows-maskin (7. des): pakker ut zip-en slik verten gjør og starter .bat-fila.
+# Kjøres når tjeneren eller .bat-fila endres på en claude/-gren, eller for hånd. Ingen nøkler, ingenting publiseres.
+name: Prøv start-tjener.bat på Windows
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'tjener/**'
+      - 'site/tjener/riksbrudd-tjener.zip'
+      - 'pipeline/fliser/test_tjener_windows.ps1'
+      - '.github/workflows/tjener-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tjener-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start-tjener.bat (uten og med Node.js)
+        shell: pwsh
+        run: ./pipeline/fliser/test_tjener_windows.ps1
