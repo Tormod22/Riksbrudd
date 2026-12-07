@@ -45,6 +45,9 @@ module.exports = {
           const av = boks.querySelector('[data-advarsel=avbryt]'); if (av) av.click(); }
         else { d.boks = 'ikke synlig (3D/lukket)'; }
         // trekket: ruta står på forslaget og trekker det ned
+        // (7. des) i 3D er Krig lukket (panelet hører til kartet), og da bestiller ingen ruta for laget forslaget bruker – vakta ber om
+        // den selv, så forslaget prøves også med 3D på (før sto 3D av her, og kravet under ble aldri prøvd i 3D)
+        { const T0 = SS.bilde(), t0 = T0 && T0.trekk.find(q => q.by.id === 'kr-mål'); if (t0 && !t0.rute && t0.lag && t0.lag.lag && SS.ruteSjekk && !SS.erÅpen()) { d.bestilt = t0.lag.navn; await SS.ruteSjekk(t0.lag.lag, by); } }
         const T = SS.bilde(), t = T && T.trekk.find(q => q.by.id === 'kr-mål'); d.trekk = t ? { rute: !!t.rute, sterk: t.sterk } : null;
         krev(t && t.rute && t.rute.mann > 0, 'forslaget i «Neste trekk» vet ikke om ruta gjennom beltet');
         // uten ruteTest: ingen rute (de andre vaktene går som før)

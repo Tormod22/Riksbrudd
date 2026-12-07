@@ -35,6 +35,16 @@ krev(!etterlattAvVakt({ ...før(), kort: ['hendelse'] }, { ...før(), kort: ['he
   krev(!e.feil.length && e.marked === true && /markedet flyttet prisene/.test(e.merk.join()), 'markedet flyttet: ' + JSON.stringify(e));
   const u = etterlattAvVakt({ ...før(), marked: m, salg: .5 }, { ...før(), marked: m, salg: .5 }); krev(!u.feil.length && !u.merk.length && u.marked === false, 'markedet uendret: ' + JSON.stringify(u));
   const s2 = etterlattAvVakt({ ...før(), marked: m, salg: .5 }, { ...før(), marked: m, salg: .33 }); krev(s2.feil.length === 1 && /salgsandelen er 0.33/.test(s2.feil[0]), 'salgsandelen: ' + JSON.stringify(s2)); }
+// 3D (7. des): av/på, utsnittet og kameraet gir «d3» (kontrollen setter det tilbake) og merk – ikke FEIL; mens du går meldes bare «Gå»
+{ const u = [196400, 6898900, 3828], b = { x: 0, y: 0, avst: 3000, yaw: 0, pitch: .75 }, f3 = { ...før(), utsnitt: u, bane: b };
+  const lik = etterlattAvVakt(f3, { ...f3, utsnitt: u.slice(), bane: { ...b } }); krev(!lik.d3 && !lik.merk.length && !lik.feil.length, '3D uendret: ' + JSON.stringify(lik));
+  const av = etterlattAvVakt(f3, { ...f3, d3: false, utsnitt: null, bane: null }); krev(av.d3 === true && /3D er av/.test(av.merk.join()) && !av.feil.length, '3D slått av: ' + JSON.stringify(av));
+  const fl = etterlattAvVakt(f3, { ...f3, utsnitt: [196430, 6898880, 3828] }); krev(fl.d3 === true && /utsnittet er flyttet 36 m/.test(fl.merk.join()) && !fl.feil.length, 'utsnittet flyttet: ' + JSON.stringify(fl));
+  const sm = etterlattAvVakt(f3, { ...f3, utsnitt: [196400, 6898900, 1200] }); krev(sm.d3 === true && /bredde 3828 -> 1200/.test(sm.merk.join()), 'utsnittet mindre: ' + JSON.stringify(sm));
+  const ka = etterlattAvVakt(f3, { ...f3, bane: { ...b, x: 30, y: -20 } }); krev(ka.d3 === true && /kameraet er flyttet 36 m/.test(ka.merk.join()) && !ka.feil.length, 'kameraet flyttet: ' + JSON.stringify(ka));
+  const vr = etterlattAvVakt(f3, { ...f3, bane: { ...b, yaw: .4 } }); krev(vr.d3 === true, 'kameraet vridd: ' + JSON.stringify(vr));
+  const gå = etterlattAvVakt(f3, { ...f3, går: true, bane: { ...b, x: 42, y: 61, avst: 3 } }); krev(!gå.d3 && gå.feil.length === 1 && /«Gå» er på/.test(gå.feil[0]), 'går: ' + JSON.stringify(gå));
+  const d2 = etterlattAvVakt({ ...før(), d3: false }, { ...før(), d3: false }); krev(!d2.d3 && !d2.merk.length, '2D uendret: ' + JSON.stringify(d2)); }
 krev(KORT_MED_VALG.includes('hendelse') && KORT_MED_VALG.includes('morgenkort'), 'kortlista');
-console.log(feil ? `${feil} FEIL i test_tilstandsvakt` : 'ok  test_tilstandsvakt: 23 sjekker');
+console.log(feil ? `${feil} FEIL i test_tilstandsvakt` : 'ok  test_tilstandsvakt: 31 sjekker');
 process.exit(feil ? 1 : 0);

@@ -16,7 +16,7 @@ module.exports = {
       catch (e) { ja(null); db.close(); } }; r.onerror = () => ja(null); } catch (e) { ja(null); } });
     // ta vare på alt (localStorage rått og databasens nøkler, via key()/rå.get som også ser databasen)
     const før = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^riksbrudd-/.test(k)) før[k] = LS.rå.get(k); }
-    const varÅpen = M.erÅpen();
+    const varÅpen = M.erÅpen(), flyttetFør = new Set(LS.flyttede());
     try {
       krev(LS.database() === 'ok', 'databasen virker ikke: ' + LS.database() + ' ' + (LS.dbFeil() ? LS.dbFeil().message : ''));
       // (1) plassen
@@ -66,13 +66,19 @@ module.exports = {
     } catch (e) { feil.push('kastet: ' + e.message); }
     finally {
       LS.simuler(null); LS.lås(false); if (!varÅpen) M.lukk();
+      // (7. des) med 3D på tar vakta halvannet minutt, og mens localStorage «er full» skriver spillet klokka og verden av seg selv – de
+      // nøklene ble da flyttet til databasen og sto der (med merket riksbrudd-ovl) etter vakta. En flyttet nøkkel går tilbake når den
+      // skrives på nytt og det er plass, så de skrives her
+      for (const k of LS.flyttede()) if (!flyttetFør.has(k)) { const v = LS.rå.get(k); if (v !== null) LS.rå.set(k, v); }
       const nå = []; for (let i = 0; i < localStorage.length; i++) nå.push(localStorage.key(i));
       for (const k of nå) if (k && /^riksbrudd-/.test(k) && !(k in før)) LS.rå.del(k);
       for (const [k, v] of Object.entries(før)) if (LS.rå.get(k) !== v) LS.rå.set(k, v);
       // (sjekkes før noe ventes på: modulene skriver klokka og verden av seg selv)
-      let likt = true; for (const [k, v] of Object.entries(før)) if (LS.rå.get(k) !== v) likt = false;
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^riksbrudd-/.test(k) && !(k in før)) likt = false; }
-      krev(likt && !LS.flyttede().includes(LS.tilRå('riksbrudd-vaktut2')), 'lagringen ble ikke satt tilbake');
+      const ulike = []; for (const [k, v] of Object.entries(før)) if (LS.rå.get(k) !== v) ulike.push(k + (LS.rå.get(k) === null ? ' (borte)' : ' (endret)'));
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^riksbrudd-/.test(k) && !(k in før)) ulike.push(k + ' (ny)'); }
+      if (LS.flyttede().includes(LS.tilRå('riksbrudd-vaktut2'))) ulike.push('riksbrudd-vaktut2 (står igjen i databasen)');
+      // (7. des) feilen sier hvilke nøkler det gjelder – «ble ikke satt tilbake» alene sa ingenting
+      krev(!ulike.length, 'lagringen ble ikke satt tilbake: ' + ulike.slice(0, 6).join(', ') + (ulike.length > 6 ? ' … (' + ulike.length + ')' : ''));
       await LS.tømt();
     }
     const ok = feil.length === 0;

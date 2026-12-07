@@ -20,6 +20,9 @@ const tilstandEtterVakt = pg => pg.evaluate(KORT => { const ut = {}, prøv = (k,
   prøv('tid', () => Math.round(tid));
   prøv('ai', () => !!(window.AI && AI.på));
   prøv('d3', () => !!på3d);
+  // 3D-utsnittet og kameraet (7. des): vaktene deler 3D-scenen – leses etter at byggingen har falt til ro (ro3d under)
+  prøv('utsnitt', () => (på3d && typeof R3 !== 'undefined' && R3 && R3.ut ? [R3.ut.cx, R3.ut.cy, R3.ut.S].map(v => Math.round(v * 10) / 10) : null));
+  prøv('bane', () => { if (!på3d || typeof R3 === 'undefined' || !R3 || !R3.bane) return null; const b = {}; for (const k of ['x', 'y', 'avst', 'yaw', 'pitch']) b[k] = Math.round((+R3.bane[k] || 0) * 1000) / 1000; return b; });
   prøv('går', () => !!(typeof R3 !== 'undefined' && R3 && R3.fot));
   prøv('kort', () => KORT.filter(id => { const e = document.getElementById(id); return !!(e && e.classList.contains('på')); }));
   prøv('kortTekst', () => { const id = KORT.find(q => { const e = document.getElementById(q); return !!(e && e.classList.contains('på')); }); return id ? document.getElementById(id).textContent.replace(/\s+/g, ' ').slice(0, 100) : ''; });
@@ -63,12 +66,21 @@ function etterlattAvVakt(f, n) { const feil = [], merk = [], lik = (a, b) => JSO
   const marked = (typeof f.marked === 'string' && typeof n.marked === 'string' && n.marked !== f.marked) || (!!f.priser && !!n.priser && !lik(f.priser, n.priser));
   if (marked) merk.push('markedet flyttet prisene (satt tilbake av kontrollen)');
   else if (n.salg !== f.salg && f.salg != null) feil.push(`salgsandelen er ${n.salg} (var ${f.salg})`);
-  if (n.d3 !== f.d3) merk.push(`3D er ${n.d3 ? 'på' : 'av'} (var ${f.d3 ? 'på' : 'av'})`);
+  // 3D (7. des): slått av/på, utsnittet bygget et annet sted eller kameraet flyttet – kontrollen setter det tilbake (tilbake3d), så
+  // neste vakt møter samme 3D som den forrige. Før sto 3D av etter «krig-r2» (94 vakter gikk uten 3D), og etter «karakter» sto kameraet
+  // 36 m unna, så neste utsnitt ble bygget ved siden av leiren. Mens du går (R3.fot) flytter kameraet seg selv: det meldes som «Gå».
+  let d3 = false;
+  if (n.d3 !== f.d3) { merk.push(`3D er ${n.d3 ? 'på' : 'av'} (var ${f.d3 ? 'på' : 'av'})`); d3 = true; }
+  else if (n.d3 && f.utsnitt && f.bane && !n.går) { const u = n.utsnitt, b = n.bane || {};
+    if (!u || Math.abs(u[0] - f.utsnitt[0]) > .5 || Math.abs(u[1] - f.utsnitt[1]) > .5 || Math.abs(u[2] - f.utsnitt[2]) > .5) { d3 = true;
+      merk.push(u ? `3D-utsnittet er flyttet ${Math.round(Math.hypot(u[0] - f.utsnitt[0], u[1] - f.utsnitt[1]))} m (bredde ${Math.round(f.utsnitt[2])} -> ${Math.round(u[2])} m)` : '3D-utsnittet er borte'); }
+    else if (['x', 'y', 'avst', 'yaw', 'pitch'].some(k => Math.abs((b[k] || 0) - (f.bane[k] || 0)) > (k === 'yaw' || k === 'pitch' ? .002 : .05))) { d3 = true;
+      merk.push(`3D-kameraet er flyttet ${Math.round(Math.hypot((b.x || 0) - f.bane.x, (b.y || 0) - f.bane.y))} m (avstand ${Math.round(f.bane.avst)} -> ${Math.round(b.avst || 0)} m)`); } }
   for (const [k, navn] of [['kjøretøy', 'kjøretøy'], ['folk', 'folk i leiren'], ['bygg', 'bygg i leiren']]) if (n[k] !== f[k]) merk.push(`${navn}: ${f[k]} -> ${n[k]}`);
   if (n.kroker !== f.kroker) merk.push(`krokene: ${f.kroker} -> ${n.kroker}`);
   // (knappen som lyser – fartsknapp – kan være en annen enn farten etter en vakt som satte tempo rett; den leses, men meldes ikke:
   // vaktene skal lese farten fra tempo, og SJEKK_TILSTAND=1 viser hvem som endret den)
-  return { feil, merk, marked }; }
+  return { feil, merk, marked, d3 }; }
 // rydder det som lar seg rydde (ett kall til, bare når noe er etterlatt): karakteren, kortene, farten, AI-en og prøveflaggene
 const ryddEtterVakt = (pg, f) => pg.evaluate(([f, KORT]) => { const gjort = [], $ = id => document.getElementById(id), prøv = fn => { try { fn(); } catch (e) { gjort.push('feil: ' + String(e && e.message).slice(0, 80)); } };
   prøv(() => { let k = ENHETER.find(e => e.karakter === true);
@@ -94,4 +106,26 @@ const ryddMarked = (pg, f) => pg.evaluate(([tekst, priser, salg]) => { const SS 
   if (salg != null) Leir.REGLER.salg = salg;
   try { if (localStorage.getItem('riksbrudd-marked') !== null) localStorage.setItem('riksbrudd-marked', JSON.stringify(M)); } catch (e) { /* uten lagring */ } return true; }, [f.marked, f.priser, f.salg]).catch(() => false);
 
-module.exports = { KORT_MED_VALG, tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked };
+// 3D I RO (7. des): venter til 3D-utsnittet er ferdig bygget og ingen ny bygging er bestilt (to bilder på rad). En vakt som gikk en tur
+// eller flyttet kameraet, etterlater en bygging som tar opptil et minutt her – vakta etterpå fikk da et halvferdig 3D («3D var av»,
+// småting som manglet). Svarer { ventet (ms), ferdig } – ferdig false = byggingen ble ikke ferdig på tiden.
+const ro3d = (pg, ms = 300000) => pg.evaluate(async ms => { const t0 = performance.now(), bilde = () => new Promise(r => { let ferdig = false; const f = () => { if (!ferdig) { ferdig = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 600); });
+  let rolig = 0;
+  while (performance.now() - t0 < ms) { if (typeof på3d === 'undefined' || !på3d || typeof R3 === 'undefined' || !R3) return { ventet: Math.round(performance.now() - t0), ferdig: true, av: true };
+    if (R3.ut && !R3.bygger && !R3.neste) { if (++rolig >= 2) return { ventet: Math.round(performance.now() - t0), ferdig: true }; } else rolig = 0;
+    await bilde(); }
+  return { ventet: Math.round(performance.now() - t0), ferdig: false }; }, ms).catch(e => ({ ventet: 0, ferdig: false, feil: String(e && e.message).slice(0, 120) }));
+// setter 3D tilbake slik det sto før vakta: av/på, kameraet (R3.bane) og – om utsnittet ligger et annet sted – bygger det på nytt der
+const tilbake3d = (pg, f, ms = 300000) => pg.evaluate(async ([f, ms]) => { const gjort = [], t0 = performance.now();
+  const ro = async () => { let rolig = 0; while (performance.now() - t0 < ms) { if (!på3d || (R3 && R3.ut && !R3.bygger && !R3.neste && ++rolig >= 2)) return true; if (på3d && R3 && (R3.bygger || R3.neste || !R3.ut)) rolig = 0; await new Promise(r => setTimeout(r, 150)); } return false; };
+  try {
+    if (!!på3d !== !!f.d3 && typeof slå3d === 'function') { await slå3d(!!f.d3); await ro(); gjort.push('3D slått ' + (f.d3 ? 'på' : 'av')); }
+    if (f.d3 && på3d && typeof R3 !== 'undefined' && R3 && f.bane && f.utsnitt && !R3.fot) { await ro();
+      const sett = () => { for (const k of Object.keys(f.bane)) R3.bane[k] = f.bane[k]; };
+      const u = R3.ut, flyttet = !u || Math.abs(u.cx - f.utsnitt[0]) > .5 || Math.abs(u.cy - f.utsnitt[1]) > .5 || Math.abs(u.S - f.utsnitt[2]) > .5;
+      sett(); if (flyttet) { await nytt3dUtsnitt(f.utsnitt[0], f.utsnitt[1], f.utsnitt[2]); sett(); gjort.push('3D-utsnittet bygget på nytt'); } else gjort.push('3D-kameraet satt tilbake');
+      await ro(); sett(); }
+  } catch (e) { gjort.push('feil: ' + String(e && e.message).slice(0, 100)); }
+  if (typeof skitten !== 'undefined') skitten = true; return gjort; }, [f, ms]).catch(e => ['3D lot seg ikke sette tilbake: ' + String(e && e.message).slice(0, 120)]);
+
+module.exports = { KORT_MED_VALG, tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked, ro3d, tilbake3d };
