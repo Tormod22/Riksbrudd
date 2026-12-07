@@ -77,6 +77,8 @@ module.exports = {
           ut.vegRute = { veger: veger.length, sanne, ulik };
         }
         // (3) kartbildet og vannmasken sendt i striper (lastOppIBiter): på grafikkortet står det samme som i lerretet, rad for rad
+        // (7. des: vannmasken sendes fra tallrekka u.vann.piksler, der skogIVannmaske også har lagt skogen i den blå kanalen på land –
+        // lerretet har ikke den. Fasiten er derfor tallrekka når den finnes. Denne delen sto uprøvd mens 3D var av i kontrollen.)
         const R = typeof R3 !== 'undefined' && R3;
         if (R && R.ut && R.tex && typeof på3d !== 'undefined' && på3d && !R.bygger) {
           const r = R.renderer, gl = r.getContext(), tx = {};
@@ -85,7 +87,8 @@ module.exports = {
             gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
             const fullt = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE, buf = new Uint8Array(W * 4); let ulik = 0, snudd = 0;
             if (fullt) for (const rad of [0, 255, 256, W >> 1, W - 257, W - 1]) { gl.readPixels(0, rad, W, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-              const d = g.getImageData(0, W - 1 - rad, W, 1).data, e = g.getImageData(0, rad, W, 1).data;
+              const px = c.piksler && c.piksler.length === W * W * 4 ? c.piksler : null;
+              const d = px ? px.subarray((W - 1 - rad) * W * 4, (W - rad) * W * 4) : g.getImageData(0, W - 1 - rad, W, 1).data, e = px ? px.subarray(rad * W * 4, (rad + 1) * W * 4) : g.getImageData(0, rad, W, 1).data;
               for (let i = 0; i < W * 4; i++) { if (d[i] !== buf[i]) ulik++; if (e[i] !== buf[i]) snudd++; } }
             gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); r.resetState();
             tx[navn] = { fullt, ulik, snudd, iBiter: !!tex.iBiter, bilde: tex.image === c };
@@ -163,7 +166,15 @@ module.exports = {
             const st = Interior3d.stat(), oo = Interior3d.aktive().find(q => q.plan === P.inne); r7.biter = st.sist ? st.sist.biter : 0; r7.lengst = st.lengst; r7.sist = st.sist;
             ok(!!oo, 'prøvehuset fikk ikke interiør på den ekte veien');
             ok(st.sist && st.sist.biter > 3, 'interiøret ble ikke bygget i biter: ' + JSON.stringify(st.sist));
-            if (oo) { const tc = tall(oo); ok(tc.rom === ta.rom && tc.møbler === ta.møbler && tc.trekanter === ta.trekanter && lik(tc.a, ta.a), 'interiøret bygget i biter er ulikt det i ett strekk'); r7.hus = { rom: tc.rom, møbler: tc.møbler, trekanter: tc.trekanter }; }
+            // (7. des) fasiten lages her, der du står: på avstand får huset den enkle planen, og først innen Etasjer3d sin nærgrense den fulle
+            // modellen med etasjer (28. nov, B2) – planen fra (1) er laget før du gikk bort til huset og kan derfor ha andre rom.
+            // (Denne delen sto uprøvd mens 3D var av i kontrollen: «rom 8/7, møbler 22/24».)
+            if (oo) { const fasit = Interior3d.prøvBygg(P, false), tf = tall(fasit.o), tc = tall(oo);
+              const ulikVed = (A, B) => { for (let i = 0; i < Math.max(A.length, B.length); i++) if (A[i] !== B[i]) return i; return -1; }, iu = ulikVed(tc.a, tf.a);
+              ok(tc.rom === tf.rom && tc.møbler === tf.møbler && tc.trekanter === tf.trekanter && lik(tc.a, tf.a), `interiøret bygget i biter er ulikt det i ett strekk (rom ${tc.rom}/${tf.rom}, møbler ${tc.møbler}/${tf.møbler}, trekanter ${tc.trekanter}/${tf.trekanter}, tall ${tc.a.length}/${tf.a.length}, første ulike plass ${iu}: ${tc.a[iu]} mot ${tf.a[iu]})`);
+              // feil med vilje: ett hjørne flyttet i fasiten blir sett
+              { const kopi = tf.a.slice(); kopi[11] += .01; ok(!lik(tc.a, kopi), 'selvtest: et flyttet hjørne i fasiten ble ikke sett'); }
+              Interior3d.kast(fasit.o); r7.hus = { rom: tc.rom, møbler: tc.møbler, trekanter: tc.trekanter, romPåAvstand: ta.rom }; }
             // (3) du går fra huset: det hviler; du snur: det samme nettet kommer tilbake uten ny bygging
             if (oo) { const g1 = oo.nett[0].geometry; sett(x0 + 5, y0 - 80); Interior3d.oppdater(true); ok(!P.inne && Interior3d.stat().hvile >= 1, 'interiøret hviler ikke når du går fra det');
               sett(x0 + 5, y0 - 5); Interior3d.oppdater(true); const o2 = Interior3d.aktive().find(q => q.plan === P.inne); ok(!!o2 && o2.nett[0].geometry === g1 && Interior3d.stat().gjenbrukt >= 1, 'interiøret ble bygget på nytt i stedet for å komme tilbake');

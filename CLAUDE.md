@@ -1756,6 +1756,16 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   det skrives som `merk … 3D satt tilbake av kontrollen`, og `FEIL … 3D lot seg ikke sette tilbake` om det ikke går. En vakt som trenger
   noe som bare finnes i 2D (Krig-panelet lukker 3D), ber om det selv (ut8-kr-krig: `SS.ruteSjekk`) – ikke slå 3D av uten å slå det på.
   En vakt som later som lageret er fullt, må flytte nøklene tilbake etterpå (ut2-lagring: `LS.flyttede()` skrives på nytt).
+  UTEN TEGNING MENS KONTROLLEN VENTER (7. des): etter «kamp på bakken» (du går i 3D) meldte kontrollen «3D ble ikke ferdig bygget på 302 s».
+  Ingenting hang i spillet: først bygges nærutsnittet etter «Gå» (196 kartfliser), så utsnittet for kameraet i lufta – 4,5 min hver her, for
+  i programvare-grafikk tegnes det gamle bildet 1,4 ganger i sekundet og tar alle kjernene (bakgrunnstråden laget én flis i sekundet, og
+  byggingen på siden får én bit per bilde). `ro3d`/`tilbake3d` slår derfor tegningen av mens det bygges (som `utenTegning` i sjekk.js) og
+  venter på to ekte tegnede bilder etterpå: 9 min -> 17 s + 9 s. test_tilstandsvakt.js kjører begge mot en liksom-side (41 sjekker).
+  Leter du etter en bygging som «henger»: mål `pustAntall`, `ARB_VENT.size` og bilder per sekund over tid før du tror det er en vranglås.
+  VAKTENES 3D-DELER STO UPRØVD mens 3D var av i kontrollen (`if (på3d …)` hopper stille over): lysvakta sammenlignet vannbildet på
+  grafikkortet med lerretet (fasiten er tallrekka `u.vann.piksler`, der skogIVannmaske har lagt skogen i den blå kanalen) og interiøret
+  «i biter» med en plan laget på avstand (innen Etasjer3d sin nærgrense får huset den fulle modellen – andre rom). Begge var foreldede
+  forutsetninger i vakta, ikke feil i spillet. En vakt som hopper over en del fordi 3D er av, bør si det i svaret sitt.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

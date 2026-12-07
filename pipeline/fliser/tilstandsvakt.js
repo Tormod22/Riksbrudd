@@ -109,23 +109,43 @@ const ryddMarked = (pg, f) => pg.evaluate(([tekst, priser, salg]) => { const SS 
 // 3D I RO (7. des): venter til 3D-utsnittet er ferdig bygget og ingen ny bygging er bestilt (to bilder på rad). En vakt som gikk en tur
 // eller flyttet kameraet, etterlater en bygging som tar opptil et minutt her – vakta etterpå fikk da et halvferdig 3D («3D var av»,
 // småting som manglet). Svarer { ventet (ms), ferdig } – ferdig false = byggingen ble ikke ferdig på tiden.
-const ro3d = (pg, ms = 300000) => pg.evaluate(async ms => { const t0 = performance.now(), bilde = () => new Promise(r => { let ferdig = false; const f = () => { if (!ferdig) { ferdig = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 600); });
-  let rolig = 0;
-  while (performance.now() - t0 < ms) { if (typeof på3d === 'undefined' || !på3d || typeof R3 === 'undefined' || !R3) return { ventet: Math.round(performance.now() - t0), ferdig: true, av: true };
-    if (R3.ut && !R3.bygger && !R3.neste) { if (++rolig >= 2) return { ventet: Math.round(performance.now() - t0), ferdig: true }; } else rolig = 0;
-    await bilde(); }
-  return { ventet: Math.round(performance.now() - t0), ferdig: false }; }, ms).catch(e => ({ ventet: 0, ferdig: false, feil: String(e && e.message).slice(0, 120) }));
+// UTEN TEGNING MENS DET BYGGES (7. des, målt etter vakta «kamp på bakken»: nærutsnittet etter «Gå» og så utsnittet for kameraet i lufta
+// tok 4,5 min hver – 9 min i alt, og kontrollen meldte «3D ble ikke ferdig bygget på 302 s». Ingenting hang: i programvare-grafikk
+// tegnes det gamle bildet 1,4 ganger i sekundet og tar alle kjernene, så bakgrunnstråden laget bare én kartflis i sekundet og byggingen
+// på siden fikk én bit per bilde.) Som utenTegning i sjekk.js: mens det bygges, tegnes ikke scenen; tegningen er tilbake før svaret.
+// ETTERPÅ TEGNES TO EKTE BILDER før svaret (7. des: lysvakta leste vannbildet på grafikkortet rett etter en bygging uten tegning –
+// det var ikke sendt ennå, «ulikt lerretet i 4652 verdier»): tegnet() teller kallene til den ekte tegningen.
+// STILLE (kildetekst, settes inn i begge funksjonene på siden): tegn(false) slår tegningen av, tegn(true) setter den tilbake,
+// iRo(t0, ms) venter til 3D er i ro (svarer { ferdig, av }).
+const STILLE = `const stille = () => {}; let rnd = null, r0 = null, stilt = false;
+  const tegn = på => { if (på) { if (rnd && rnd.render === stille) rnd.render = r0; rnd = null; return; }
+    const r = typeof R3 !== 'undefined' && R3 && R3.renderer; stilt = true; if (!r || r.render === stille) return; if (rnd) tegn(true); rnd = r; r0 = r.render; r.render = stille; };
+  const tegnet = async (antall, ms) => { const r = typeof R3 !== 'undefined' && R3 && R3.renderer; if (!r) return 0; const ekte = r.render; let n = 0;
+    const teller = function () { n++; return ekte.apply(this, arguments); }; r.render = teller; const t = performance.now();
+    try { while (n < antall && performance.now() - t < ms && r.render === teller && på3d && !R3.bygger) await new Promise(q => setTimeout(q, 50)); } finally { if (r.render === teller) r.render = ekte; }
+    return n; };
+  const bilde = () => new Promise(r => { let ferdig = false; const f = () => { if (!ferdig) { ferdig = true; r(); } }; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 600); });
+  const iRo = async (t0, ms) => { let rolig = 0;
+    try {
+      while (performance.now() - t0 < ms) { if (typeof på3d === 'undefined' || !på3d || typeof R3 === 'undefined' || !R3) return { ferdig: true, av: true };
+        if (R3.ut && !R3.bygger && !R3.neste) { tegn(true); if (stilt) { stilt = false; rolig = 0; await tegnet(2, 20000); continue; } if (++rolig >= 2) return { ferdig: true }; } else { rolig = 0; tegn(false); }
+        await bilde(); }
+      return { ferdig: false };
+    } finally { tegn(true); } };`;
+const ro3d = (pg, ms = 300000) => pg.evaluate(`(async ms => { ${STILLE}
+  const t0 = performance.now(), r = await iRo(t0, ms); return { ventet: Math.round(performance.now() - t0), ...r }; })(${+ms})`).catch(e => ({ ventet: 0, ferdig: false, feil: String(e && e.message).slice(0, 120) }));
 // setter 3D tilbake slik det sto før vakta: av/på, kameraet (R3.bane) og – om utsnittet ligger et annet sted – bygger det på nytt der
-const tilbake3d = (pg, f, ms = 300000) => pg.evaluate(async ([f, ms]) => { const gjort = [], t0 = performance.now();
-  const ro = async () => { let rolig = 0; while (performance.now() - t0 < ms) { if (!på3d || (R3 && R3.ut && !R3.bygger && !R3.neste && ++rolig >= 2)) return true; if (på3d && R3 && (R3.bygger || R3.neste || !R3.ut)) rolig = 0; await new Promise(r => setTimeout(r, 150)); } return false; };
+// (også uten tegning mens det bygges)
+const tilbake3d = (pg, f, ms = 300000) => pg.evaluate(`(async (f, ms) => { ${STILLE}
+  const gjort = [], t0 = performance.now(), ro = () => iRo(t0, ms);
   try {
-    if (!!på3d !== !!f.d3 && typeof slå3d === 'function') { await slå3d(!!f.d3); await ro(); gjort.push('3D slått ' + (f.d3 ? 'på' : 'av')); }
+    if (!!på3d !== !!f.d3 && typeof slå3d === 'function') { await slå3d(!!f.d3); stilt = true; await ro(); gjort.push('3D slått ' + (f.d3 ? 'på' : 'av')); }
     if (f.d3 && på3d && typeof R3 !== 'undefined' && R3 && f.bane && f.utsnitt && !R3.fot) { await ro();
       const sett = () => { for (const k of Object.keys(f.bane)) R3.bane[k] = f.bane[k]; };
       const u = R3.ut, flyttet = !u || Math.abs(u.cx - f.utsnitt[0]) > .5 || Math.abs(u.cy - f.utsnitt[1]) > .5 || Math.abs(u.S - f.utsnitt[2]) > .5;
-      sett(); if (flyttet) { await nytt3dUtsnitt(f.utsnitt[0], f.utsnitt[1], f.utsnitt[2]); sett(); gjort.push('3D-utsnittet bygget på nytt'); } else gjort.push('3D-kameraet satt tilbake');
+      sett(); if (flyttet) { tegn(false); try { await nytt3dUtsnitt(f.utsnitt[0], f.utsnitt[1], f.utsnitt[2]); } finally { tegn(true); } sett(); gjort.push('3D-utsnittet bygget på nytt'); } else gjort.push('3D-kameraet satt tilbake');
       await ro(); sett(); }
-  } catch (e) { gjort.push('feil: ' + String(e && e.message).slice(0, 100)); }
-  if (typeof skitten !== 'undefined') skitten = true; return gjort; }, [f, ms]).catch(e => ['3D lot seg ikke sette tilbake: ' + String(e && e.message).slice(0, 120)]);
+  } catch (e) { gjort.push('feil: ' + String(e && e.message).slice(0, 100)); } finally { tegn(true); }
+  if (typeof skitten !== 'undefined') skitten = true; return gjort; })(${JSON.stringify({ d3: !!f.d3, bane: f.bane || null, utsnitt: f.utsnitt || null })}, ${+ms})`).catch(e => ['3D lot seg ikke sette tilbake: ' + String(e && e.message).slice(0, 120)]);
 
 module.exports = { KORT_MED_VALG, tilstandEtterVakt, etterlattAvVakt, ryddEtterVakt, ryddMarked, ro3d, tilbake3d };

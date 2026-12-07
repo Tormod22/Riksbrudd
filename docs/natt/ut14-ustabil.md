@@ -199,3 +199,18 @@ Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst 
     Vakta ber om ruta selv.
   Kontrollen venter nå til 3D er ferdig bygget etter hver vakt og setter 3D av/på, utsnittet og kameraet tilbake (`ro3d`, `tilbake3d` i
   `tilstandsvakt.js`, 8 nye sjekker i `test_tilstandsvakt.js`). Det skrives som `merk`.
+
+  Samme dag, da hele kontrollen ble kjørt på nytt: etter `bakkekamp` (du går i 3D) sto det «3D ble ikke ferdig bygget på 302 s», og
+  alle vaktene etterpå ventet 300 s hver. Det så ut som en vranglås, men var det ikke:
+  - Målt: byggingen sto ikke stille, den var treg. Etter «Gå» bygges først nærutsnittet (196 kartfliser på nivå 14), så utsnittet for
+    kameraet i lufta (162 fliser). Hver tok 4,5 min her – ni minutter i alt. Bakgrunnstråden laget én flis i sekundet, fordi tegningen av
+    det gamle bildet (1,4 bilder i sekundet i programvare-grafikk) tok alle kjernene, og byggingen på siden får én bit per bilde.
+  - Rettet i kontrollen, ikke i spillet: mens kontrollen venter på 3D, tegnes ikke scenen (som `utenTegning` i sjekk.js), og etterpå
+    ventes det på to ekte tegnede bilder. Samme rekkefølge (`bakkekamp`, `lut`, `lys`): 17 s venting + 9 s for å sette 3D tilbake.
+    `test_tilstandsvakt.js` kjører `ro3d` og `tilbake3d` mot en liksom-side (41 sjekker; tre feil lagt inn med vilje ble fanget:
+    tegningen kom ikke tilbake, det ble tegnet mens det ble bygget, svaret kom før to ekte bilder).
+  - `lys` feilet også alene med 3D på – to deler av vakta hadde stått uprøvd siden 3D ble slått av midt i kontrollen:
+    «vannbildet på grafikkortet er ulikt lerretet i 4652 verdier» (bare den blå kanalen: vannbildet sendes fra tallrekka
+    `u.vann.piksler`, der skogen ligger i den blå kanalen på land; lerretet har ikke den) og «interiøret bygget i biter er ulikt det i
+    ett strekk» (rom 8/7: fasiten var laget før du gikk bort til huset; på nært hold får huset den fulle modellen med etasjer).
+    Vakta sammenligner nå med tallrekka og lager fasiten der du står. Spillet er uendret.
