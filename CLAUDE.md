@@ -1727,16 +1727,27 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   Tjeneren (protokoll v2, `velkommen.f2 = 1`; uten f2 skjuler nettleseren alt det nye) holder nå også: FELLES TETTSTEDER (`tettsteder: { id: spiller }`,
   reglene Flerspiller.kanTaTettsted/taTettsted: ledig = ditt; en annens bare i krig og når eieren er pålogget; hos de andre eier 'sp:<id>' i TETTSTEDER,
   garnison.js steg() har en valgfri sperre, NettSelskap.tettSperre), STILLINGEN (verdi, folk, lag, tettsteder, rykte – tabell i «Spill sammen»),
-  VERDENSLOGGEN (100 siste hendelser, «Siden sist» ved pålogging), PRIVATE MELDINGER og MERKE TIL ALLIERTE (10 spillminutter, bare 2D).
+  VERDENSLOGGEN (100 siste hendelser, «Siden sist» ved pålogging), PRIVATE MELDINGER og MERKE TIL ALLIERTE (10 spillminutter; 2D og fra 7. des også 3D:
+  KROKER.tegn3d i nett-selskap.js, NettSelskap.merker3d for vakta).
   spill/spillere.js: de andres KJØRETØY er mål i krig (Spillere.kjMål/treffKj via motKjøretøy i enheter-visning.js, skade `mål: { kj: nid }`, eieren
   tar den med skadKjoretoy; antall/hp i utsnittet), FLAGG ved de andres leir (2D og flaggstang i 3D), KRIGSLINJA øverst (#krigslinje, leser
   NettSelskap.varsler()), én samlet melding og merke i kartet når du blir beskutt, trykk på de andres ting gir panel med «Diplomati», skadde bygg/ruiner
   i andres leir (2D), de andres kjøretøy som vanlige modeller i 3D. Mens eget spill regnes fram (NettSelskap.fram) er ingen spillere fiender.
   Like farger skilles hos deg (NettRegler.skillFarger: din farge og Ravnsund/Mosevakt er opptatt, reservefarger etter id).
   VERTEN: tjener/start-tjener.bat henter selv Node.js 24.23.0 (nodejs.org, SHA-256 sjekkes) og cloudflared (siste fra GitHub) til tjenermappa
-  første gang, etter å ha spurt – IKKE PRØVD PÅ WINDOWS. Tester: test_tjener_v2.js (91), test_flerspiller.js, test_spillere.js, test_nett_selskap.js;
+  første gang, etter å ha spurt – PRØVD PÅ EKTE WINDOWS 7. des (.github/workflows/tjener-windows.yml kjører pipeline/fliser/test_tjener_windows.ps1
+  på windows-latest når tjener/ eller zip-en endres på en claude/-gren: fire tilfeller, svarene gis som TASTETRYKK i vinduet – svar fra en fil virket
+  ikke i første forsøk, årsaken er ikke funnet: choice alene leser en fil fint). Tester: test_tjener_v2.js (93), test_flerspiller.js, test_spillere.js, test_nett_selskap.js;
   vakter ut14-fs-verden, ut14-fs-strid; ende til ende: scratchpad natt/fs2-verden/fs2.js og natt/fs2-strid/e2e.js.
-  IKKE GJORT: felles Ravnsund/Mosevakt, angrep på leirer når eieren er borte, kontrakter mellom spillere, stridsvogn/droner mot andres kjøretøy.
+  ETTERARBEID 7. des (brukeren: «gjør det som ikke er gjort ennå»): TJENEREN håndhever «ikke mens eieren har lag der» (nettleseren sender
+  `omriss` med `tettsted`-meldingen, Flerspiller.tettOmriss/rensOmriss/iOmriss/forsvarereI; tjeneren husker første omriss per tettsted i v.omriss
+  og teller eierens lag fra utsnittet; svar 'forsvart'; uten omriss som før). STRIDSVOGNKANONEN tar også krigsspillernes kjøretøy
+  (Spillere.kjFiender i kanon(k), enheter-visning.js; dronene er bare oppklaring). FLAGGSTANGA i 3D flyttes ut av trær/hus (friPlass i flagg3d,
+  Spillere.sjekk3d().flaggSted). Vaktene ut14-fs-verden/-strid prøver merket i 3D, kanonen, flagget og et EKTE trykk i 3D på en annens leir.
+  IKKE GJORT: felles Ravnsund/Mosevakt, angrep på leirer når eieren er borte, kontrakter mellom spillere.
+  3D PÅ GJENNOM HELE KONTROLLEN (7. des): krig-r2 slo 3D av og lot den stå av, så vaktene etter den aldri prøvde 3D-delene sine. Den slår nå 3D på
+  igjen. Det avslørte at prøvehusene i vaktene lå på en FAST plass i utsnittet og kunne havne oppå leirens bygg: bruk
+  `await pg.evaluate(require('../provehus.js'))` og `PrøveSted(R3, x0, y0, w, h)` (pipeline/fliser/provehus.js) for et prøvehus i 3D.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

@@ -1,7 +1,8 @@
 # Proever tjener/start-tjener.bat paa en ekte Windows-maskin (GitHub Actions, windows-latest): pakker ut zip-en slik verten gjoer,
 # i en mappe med mellomrom og norsk bokstav i navnet, og starter .bat-fila. Svarene gis som TASTETRYKK i vinduet til .bat-fila
-# (AttachConsole + WriteConsoleInput), slik verten gjoer det. Svar fra en fil virker ikke: choice leser ikke en fil naar
-# tegnsettet er 65001 (foerste forsoek 7. des: 'ERROR: The file is either empty or does not contain the valid choices').
+# (AttachConsole + WriteConsoleInput), slik verten gjoer det. Svar fra en fil virket ikke i foerste forsoek 7. des
+# ('ERROR: The file is either empty or does not contain the valid choices'), enda choice alene leser en fil fint i begge
+# tegnsett (se merk-linjene). Aarsaken er ikke funnet; tastetrykk er uansett det verten gjoer.
 #   A  uten Node.js og cloudflared, svar J og J: begge hentes til mappa, tjeneren svarer paa port 8787
 #   B  samme mappe en gang til: ingen spoersmaal, tjeneren svarer
 #   C  ny mappe, uten Node.js, svar N: forklaring om aa installere selv, avslutter med kode 1, ingenting hentet
@@ -102,7 +103,7 @@ function Vis($navn, $tekst) { Write-Host "----- ${navn}: det verten ser -----"; 
 
 Write-Host "Windows: $([Environment]::OSVersion.VersionString)  mappe: $rot"
 Krev (Test-Path $zip) 'zip-fila finnes'
-# Opplysning: leser choice svaret fra en fil? (Derfor brukes tastetrykk.)
+# Opplysning: leser choice svaret fra en fil naar den kjoeres alene?
 $diag = Join-Path $temp 'svar-diag.txt'; [IO.File]::WriteAllText($diag, "J`r`n", [Text.Encoding]::ASCII)
 foreach ($cp in 65001, 437) {
   try {

@@ -243,4 +243,18 @@ Modellen fra 9.1 står: hver nettleser regner sin egen leir, tjeneren holder det
 - **Kjøretøy som mål:** de andres kjøretøy kan skytes på i krig (`skade` med `mål: { kj: nid }`), og skaden tas hos eieren.
 - **Flagg og varsel:** de andres leirer viser eierens flagg i 2D og 3D; krigsvarselet teller ned øverst; tydelig melding når du blir beskutt.
 - **Lettere for verten:** `start-tjener.bat` henter Node.js og cloudflared selv hvis de mangler (ingen installasjon).
+- **Etterarbeid 7. des (brukeren: «gjør det som ikke er gjort ennå»):**
+  - *Tjeneren passer selv på regelen «ikke mens eieren har lag der»:* nettleseren som vil ta et tettsted, sender omrisset
+    (`omriss`, tynnet til høyst 160 punkter i hele meter, `Flerspiller.tettOmriss`). Tjeneren husker det første omrisset per tettsted
+    (bare i minnet) og teller eierens lag inne i det fra utsnittet eieren selv sender (`Flerspiller.forsvarereI`). Står det lag der,
+    svarer den `forsvart`. Eldre nettlesere uten omriss: som før.
+  - *Merker til allierte vises også i 3D* (ring med navnet 6 m over bakken; dempet når en ås står i veien).
+  - *Stridsvognkanonen* skyter på kjøretøyene til spillere du er i krig med (skaden tas hos eieren, som for artilleriet).
+    Dronene i spillet er bare oppklaring og skyter ikke på noe – det er ikke endret.
+  - *Flaggstanga i 3D* ved de andres leir flyttes til nærmeste frie sted (ikke i et tre, et hus eller leirens bygg).
+  - *Trykk i 3D* på de andres leir, bygg og kjøretøy gir det samme panelet som i 2D (prøvd med ekte mus/finger i vakta).
+  - *`start-tjener.bat` er prøvd på ekte Windows* (GitHub Actions, `.github/workflows/tjener-windows.yml` +
+    `pipeline/fliser/test_tjener_windows.ps1`): zip-en pakkes ut i en mappe med mellomrom og «ø» i navnet, og svarene gis som
+    tastetrykk i vinduet. Fire tilfeller: uten Node.js og cloudflared (begge hentes, tjeneren svarer, tunnelen kommer opp), andre
+    start (ingen spørsmål), nei til Node.js (forklaring, kode 1), Node.js på PC-en og nei til cloudflared. Alle gikk bra.
 - **Fortsatt ikke:** felles Ravnsund/Mosevakt, angrep på leirer når eieren er borte, kontrakter mellom spillere.
