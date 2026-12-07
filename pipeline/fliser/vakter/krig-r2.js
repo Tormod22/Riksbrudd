@@ -10,7 +10,7 @@ module.exports = { navn: 'krig-r2', kjør: async (pg, profil) => {
     const by = INFRA.tettsted.find(b => /Domb/.test(b.e.navn)) || INFRA.tettsted[0], id = by.e.id, S0 = OppstartSpill.tilstand(), L = S0.leir;
     const blå = ENHETER.filter(e => e.side === 'blå' && !e.karakter && levende(e)).slice(0, 3); if (blå.length < 2) return { uten: true };
     const før = blå.map(s => ({ s, x: s.x, y: s.y, sti: s.sti, menn: s.menn.map(m => ({ ...m })), seg: s.seg, prog: s.prog, framVed: s.framVed })), tid0 = tid, T0 = TETTSTEDER.get(id) ? { ...TETTSTEDER.get(id) } : null;
-    const KT = KrigSpill.T(), vern0 = KT.vern[id], regler0 = S0.regler ? JSON.parse(JSON.stringify(S0.regler)) : undefined, sc0 = ScenarioSpill.tilstand() ? JSON.stringify(ScenarioSpill.tilstand().sc) : null, åpen0 = StrategiSpill.erÅpen();
+    const KT = KrigSpill.T(), vern0 = KT.vern[id], regler0 = S0.regler ? JSON.parse(JSON.stringify(S0.regler)) : undefined, sc0 = ScenarioSpill.tilstand() ? JSON.stringify(ScenarioSpill.tilstand().sc) : null, åpen0 = StrategiSpill.erÅpen(), d30 = typeof på3d !== 'undefined' && på3d;
     const LOGG = [], lo = window.logg; window.logg = (t, ...a) => { LOGG.push(String(t)); return lo(t, ...a); }; const nye = [];
     try {
       // (6) for sterkt sted trekkes ned (reglene)
@@ -50,7 +50,10 @@ module.exports = { navn: 'krig-r2', kjør: async (pg, profil) => {
       for (const q of før) { Object.assign(q.s, { x: q.x, y: q.y, sti: q.sti, seg: q.seg, prog: q.prog, framVed: q.framVed }); q.s.menn = q.menn; q.s.siktSkitten = true; }
       if (vern0 === undefined) delete KT.vern[id]; else KT.vern[id] = vern0; if (T0) TETTSTEDER.set(id, T0); else TETTSTEDER.delete(id); tid = tid0;
       if (regler0 === undefined) delete S0.regler; else S0.regler = regler0; ScenarioSpill.settRegler(); if (ScenarioSpill.tilstand() && sc0 !== null) ScenarioSpill.tilstand().sc = JSON.parse(sc0);
-      if (åpen0) StrategiSpill.åpne(); else StrategiSpill.lukk(); skitten = true; }
+      if (åpen0) StrategiSpill.åpne(); else StrategiSpill.lukk(); skitten = true;
+      // (7. des) strategikartet slår av 3D: slås på igjen her (som i krig.js). Før sto 3D av etter denne vakta, og de ca. 94
+      // vaktene etter den ble prøvd uten 3D.
+      if (d30 && !på3d && typeof slå3d === 'function') { await slå3d(true); for (let i = 0; i < 1800 && (!R3 || !R3.ut || R3.bygger); i++) await new Promise(r => setTimeout(r, 100)); } }
     return ut; });
   if (d.uten) return { ok: true, tekst: 'krig-r2: ikke prøvd (mangler tettsted eller moduler)', data: d };
   const ute = d.ute ? true : d.live && d.sistMeldt && d.varsel;

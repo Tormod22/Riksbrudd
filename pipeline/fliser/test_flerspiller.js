@@ -129,6 +129,27 @@ sjekk(!F.leirLovlig(0, 0, [{ leir: null }, { leir: { x: 1000, y: 1000 } }]) && F
   sjekk(F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: krig, tid: 5, pålogget: ['a'] }).grunn === 'borte', 'krig, men eieren borte: vernet');
   sjekk(F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: krig, tid: 5, pålogget: id => id === 'b' }).ok, 'pålogget kan være en funksjon');
   sjekk(F.kanTaTettsted({ eier: 'b', av: 'a', diplomati: krig, tid: 5, pålogget: ['b'], forsvarere: 2 }).grunn === 'forsvart', 'eieren har lag i tettstedet: slå dem ut først');
+  // (7. des) omrisset som følger med meldingen, og tjenerens egen kontroll av eierens lag
+  const firkant = [[0, 0, 1000, 0, 1000, 1000, 0, 1000]], om = F.tettOmriss(firkant);
+  sjekk(om && om.length === 1 && om[0].length === 8 && F.iOmriss(om, 500, 500) && !F.iOmriss(om, 1500, 500) && !F.iOmriss(om, NaN, 0), 'tettOmriss/iOmriss: en firkant');
+  const sirkel = Array.from({ length: 2000 }, (_, i) => [Math.cos(i * Math.PI / 1000) * 3000 + 200000, Math.sin(i * Math.PI / 1000) * 3000 + 6900000]).flat();
+  const hull = [199500, 6899500, 200500, 6899500, 200500, 6900500, 199500, 6900500], om2 = F.tettOmriss([new Float64Array(sirkel), hull]);
+  const np = om2.reduce((n, r) => n + r.length / 2, 0);
+  sjekk(np <= F.REGLER.maksOmrissPunkt && om2.length === 2 && om2.every(r => r.every(Number.isInteger)), `tettOmriss tynner 2004 punkter til ${np} (høyst ${F.REGLER.maksOmrissPunkt}), hele meter`);
+  sjekk(F.iOmriss(om2, 202500, 6900000) && !F.iOmriss(om2, 200000, 6900000) && !F.iOmriss(om2, 203200, 6900000), 'iOmriss: inne i ringen, ikke i hullet, ikke utenfor');
+  sjekk(F.tettOmriss([[1, 2, 3, 4]]) === null && F.tettOmriss(null) === null && F.tettOmriss([[0, 0, NaN, 1, 2, 2]]) === null, 'tettOmriss: uten gyldig ring = null');
+  sjekk(JSON.stringify(F.rensOmriss(om2)) === JSON.stringify(om2) && F.rensOmriss([[0, 0, 1, 1]]) === null && F.rensOmriss('x') === null && F.rensOmriss([[0, 0, 1e9, 0, 1, 1]]) === null
+    && F.rensOmriss([[0, 0, 400000, 0, 400000, 400000]]) === null && F.rensOmriss(Array.from({ length: 13 }, () => [0, 0, 1, 0, 1, 1])) === null, 'rensOmriss: bare ringer innenfor grensene');
+  sjekk(F.forsvarereI(om, [{ x: 500, y: 500, menn: 4 }, { x: 600, y: 600, menn: 0 }, { x: 5000, y: 500, menn: 6 }]) === 1 && F.forsvarereI(null, [{ x: 1, y: 1, menn: 3 }]) === 0, 'forsvarereI: bare lag med folk i live inne i omrisset');
+  { const T = { 7: 'a' }, o = { diplomati: krig, tid: 5, pålogget: ['a', 'b'], navnPå: () => 'Kari AS' }; let fikk = null;
+    let q = F.taTettsted(T, { id: 7, navn: 'Dombås', tar: true, omriss: om }, 'b', Object.assign({ forsvarere: (eier, omr) => { fikk = [eier, omr]; return F.forsvarereI(omr, [{ x: 500, y: 500, menn: 4 }]); } }, o));
+    sjekk(!q.ok && q.grunn === 'forsvart' && /Kari AS har lag i Dombås/.test(q.feil) && fikk[0] === 'a' && JSON.stringify(fikk[1]) === JSON.stringify(om), 'taTettsted: eieren har lag i omrisset – avvist som forsvart');
+    q = F.taTettsted(T, { id: 7, navn: 'Dombås', tar: true, omriss: om }, 'b', Object.assign({ forsvarere: (eier, omr) => F.forsvarereI(omr, [{ x: 5000, y: 500, menn: 4 }]) }, o));
+    sjekk(q.ok && q.tett['7'] === 'b', 'taTettsted: eierens lag står utenfor – tettstedet tas');
+    q = F.taTettsted(T, { id: 7, navn: 'Dombås', tar: true, omriss: 'tull' }, 'b', Object.assign({ forsvarere: (eier, omr) => { fikk = omr; return 0; } }, o));
+    sjekk(q.ok && fikk === null, 'taTettsted: ugyldig omriss gis videre som null');
+    q = F.taTettsted({}, { id: 8, tar: true, omriss: om }, 'b', Object.assign({ forsvarere: () => { throw new Error('skal ikke spørres'); } }, o));
+    sjekk(q.ok, 'taTettsted: tettsted uten eier spør ikke etter forsvarere'); }
   // tabellen
   const T0 = {};
   let t = F.taTettsted(T0, { id: 7, navn: 'Dombås', tar: true }, 'a', { diplomati: fred, tid: 0, pålogget: ['a'] });

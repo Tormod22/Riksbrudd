@@ -325,8 +325,21 @@ async function main() {
   // allianse: Per får det ikke
   Cn.send({ t: 'tettsted', id: 1101, navn: 'Dombås', tar: true });
   påstå((await Cn.vent('tettsted-avvist', 'avvist i allianse')).grunn === 'allianse', 'en alliert sitt tettsted: avvist');
-  // krig og eieren pålogget: Ola tar det
-  B3.send({ t: 'tettsted', id: 1101, navn: 'Dombås', tar: true });
+  // (7. des) tjeneren ser selv etter eierens lag: Kari har et lag inne i omrisset som følger med meldingen – avvist som forsvart
+  const omriss = [[196000, 6898500, 197000, 6898500, 197000, 6899500, 196000, 6899500]];
+  await vent(600); A.send(lagUtsnitt(196500, 6899000, leirVed(196400, 6898900)));
+  await B3.vent((m) => m.t === 'utsnitt' && m.fra === A.id && m.lag[0].x === 196500, 'Karis lag i Dombås');
+  B3.send({ t: 'tettsted', id: 1101, navn: 'Dombås', tar: true, omriss });
+  const fv = await B3.vent('tettsted-avvist', 'avvist: eieren har lag der');
+  påstå(fv.grunn === 'forsvart' && fv.eier === A.id && /Kari AS har lag i Dombås/.test(fv.tekst), 'eieren har lag i tettstedet: tjeneren avviser (' + fv.tekst + ')');
+  // det første omrisset gjelder: et annet omriss (langt unna) hjelper ikke
+  B3.send({ t: 'tettsted', id: 1101, navn: 'Dombås', tar: true, omriss: [[0, 0, 10, 0, 10, 10, 0, 10]] });
+  påstå((await B3.vent('tettsted-avvist', 'avvist med byttet omriss')).grunn === 'forsvart', 'et annet omriss etterpå endrer ikke tjenerens omriss');
+  // Karis lag går ut av tettstedet: nå kan Ola ta det
+  await vent(600); A.send(lagUtsnitt(150000, 6899000, leirVed(196400, 6898900)));
+  await B3.vent((m) => m.t === 'utsnitt' && m.fra === A.id && m.lag[0].x === 150000, 'Karis lag ute av Dombås');
+  // krig og eieren pålogget (og ingen lag i tettstedet): Ola tar det
+  B3.send({ t: 'tettsted', id: 1101, navn: 'Dombås', tar: true, omriss });
   const t2 = await A.vent((m) => m.t === 'tettsteder' && m.eiere['1101'] === B.id, 'Ola tar Dombås');
   påstå(t2.hendelse.fra === A.id && t2.hendelse.av === B.id, 'i krig og eieren pålogget: tettstedet skifter eier');
   påstå((await Cn.vent((m) => m.t === 'logg' && m.ny[0].hva === 'tettsted' && m.ny[0].fra === A.id, 'logg tatt fra')).ny[0].fraN === 'Kari AS', 'verdensloggen: tatt fra Kari AS');

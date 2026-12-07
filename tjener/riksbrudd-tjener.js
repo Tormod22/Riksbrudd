@@ -732,7 +732,18 @@ function håndterEget(k, m) {
       return;
     }
     case 'tettsted': {
-      const r = FS.taTettsted(v.tettsteder, m, p.id, { diplomati: v.diplomati, tid: klokkeTid(v), pålogget: pålogget(v), navnPå: (id) => selskapNavn(v, id) });
+      // (7. des) tjeneren ser selv etter om eieren har lag i tettstedet: omrisset kommer med meldingen (tjeneren har ikke kartet),
+      // og det første omrisset som er meldt for et tettsted, gjelder til tjeneren startes på nytt (så det ikke kan byttes ut etterpå).
+      // Lagene er eierens siste utsnitt. Uten omriss (eldre nettleser) er det som før: bare nettleseren passer på regelen.
+      const forsvarere = (eier, omriss) => {
+        const tid = FS.tettId(m.id); if (tid == null) return 0;
+        if (!v.omriss) v.omriss = new Map();
+        let o = v.omriss.get(tid);
+        if (!o && omriss && v.omriss.size < FS.REGLER.maksTettsteder) { o = omriss; v.omriss.set(tid, o); }
+        const q = v.spillere.get(eier);
+        return o && q && q.utsnitt ? FS.forsvarereI(o, q.utsnitt.lag) : 0;
+      };
+      const r = FS.taTettsted(v.tettsteder, m, p.id, { diplomati: v.diplomati, tid: klokkeTid(v), pålogget: pålogget(v), navnPå: (id) => selskapNavn(v, id), forsvarere });
       if (!r.ok) { k.sendJSON({ t: 'tettsted-avvist', id: r.id, navn: r.navn, eier: r.eier, grunn: r.grunn, tekst: r.feil }); return; }
       if (!r.endret) return;
       v.tettsteder = r.tett; v.endret = true;

@@ -232,6 +232,9 @@
     // ----- F2a (3. des, kap. 9.5) – Claudes forslag -----
     // Felles tettsteder: høyst så mange med eier i én verden, navnet høyst 40 tegn
     maksTettsteder: 3000, maksTettNavn: 40,
+    // (7. des) omrisset av tettstedet som nettleseren sender med meldingen (tjeneren har ikke kartet): høyst så mange punkter og
+    // ringer, og høyst så mange km på tvers
+    maksOmrissPunkt: 160, maksOmrissRinger: 12, maksOmrissKm: 150,
     // Stillingen: nettleseren sender tallene hvert 30. sekund (og ved endring); tjeneren tar imot høyst hvert 3. sekund per spiller
     stillingHvertS: 30, stillingMinS: 3,
     // Verdensloggen: de siste 100 hendelsene
@@ -443,6 +446,48 @@
   // Tettstedene: { tettsted-id: spiller-id }. Alle reglene er Claudes forslag.
   const tettId = id => (typeof id === 'string' && id.length > 0 && id.length <= 40 ? id : Number.isFinite(id) ? String(id) : null);
   const rensTettNavn = n => String(n == null ? '' : n).replace(/[<>&"]/g, '').trim().slice(0, REGLER.maksTettNavn) || 'tettstedet';
+  // ---------- omrisset av et tettsted (7. des – Claudes forslag) ----------
+  // Tjeneren har ikke kartet. For at den selv skal kunne se om eieren har lag i tettstedet, sender nettleseren et forenklet omriss
+  // med meldingen. deler = ringer [x0, y0, x1, y1, …] (som INFRA.tettsted[i].deler). Svar: de største ringene (høyst
+  // maksOmrissRinger), tynnet til høyst maksOmrissPunkt punkter i alt, i hele meter – eller null uten en ring med tre punkter.
+  function tettOmriss(deler, maks) {
+    const M = Math.max(12, maks || REGLER.maksOmrissPunkt), ringer = [];
+    for (const a of deler || []) { if (!a || a.length < 6) continue; let ok = true; for (let i = 0; i < a.length; i++) if (!Number.isFinite(+a[i])) { ok = false; break; } if (ok) ringer.push(a); }
+    if (!ringer.length) return null;
+    ringer.sort((p, q) => q.length - p.length); const valgt = ringer.slice(0, Math.min(REGLER.maksOmrissRinger, Math.floor(M / 4)));
+    // hver ring får sin del av punktene etter størrelsen, minst fire; går det over, tas det av den største
+    const sum = valgt.reduce((n, a) => n + (a.length >> 1), 0), vil = valgt.map(a => Math.min(a.length >> 1, Math.max(4, Math.floor(M * (a.length >> 1) / sum)))), ut = [];
+    const over = vil.reduce((n, v) => n + v, 0) - M; if (over > 0) vil[0] = Math.max(4, vil[0] - over);
+    valgt.forEach((a, q) => { const n = a.length >> 1, ant = vil[q], r = [];
+      for (let k = 0; k < ant; k++) { const i = Math.min(n - 1, Math.floor(k * n / ant)) * 2; r.push(Math.round(+a[i]), Math.round(+a[i + 1])); }
+      if (r.length >= 6) ut.push(r); });
+    return ut.length ? ut : null;
+  }
+  // Et omriss fra en melding, renset: null når det ikke er ringer av hele tall innenfor grensene
+  function rensOmriss(o) {
+    if (!Array.isArray(o) || !o.length || o.length > REGLER.maksOmrissRinger) return null;
+    let n = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const ut = [];
+    for (const r of o) {
+      if (!Array.isArray(r) || r.length < 6 || r.length % 2) return null; n += r.length >> 1; if (n > REGLER.maksOmrissPunkt + 8) return null;
+      const q = [];
+      for (let i = 0; i < r.length; i += 2) { if (!okSted(r[i], r[i + 1])) return null; const x = m0(r[i]), y = m0(r[i + 1]); q.push(x, y); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      ut.push(q);
+    }
+    if (x1 - x0 > REGLER.maksOmrissKm * 1000 || y1 - y0 > REGLER.maksOmrissKm * 1000) return null;
+    return ut;
+  }
+  // Ligger punktet inne i omrisset? (alle ringene, partall/oddetall – som Garnison.inni)
+  function iOmriss(o, x, y) {
+    if (!o || !Number.isFinite(+x) || !Number.isFinite(+y)) return false; let inn = false;
+    for (const a of o) for (let i = 0, j = a.length - 2; i < a.length; j = i, i += 2) {
+      const xi = a[i], yi = a[i + 1], xj = a[j], yj = a[j + 1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inn = !inn;
+    }
+    return inn;
+  }
+  // Hvor mange av lagene (fra et utsnitt: { x, y, menn }) står i omrisset med folk i live?
+  const forsvarereI = (o, lag) => (o && Array.isArray(lag) ? lag.filter(s => s && +s.menn > 0 && iOmriss(o, +s.x, +s.y)).length : 0);
+
   // Kan spilleren «av» ta et tettsted som «eier» har? o = { eier, av, diplomati, tid, pålogget (liste med id-er eller funksjon id -> bool),
   // eierNavn, navn (tettstedet), forsvarere (lag eieren har stående i tettstedet – bare nettleseren vet det) }.
   // Svar: { ok: true } eller { ok: false, grunn: 'fred'|'allianse'|'varsel'|'borte'|'forsvart', tekst }.
@@ -465,7 +510,8 @@
     return { ok: true };
   }
   // En melding om et tettsted fra spilleren «av»: m = { id, navn, tar } (tar = false: jeg har mistet det hos meg, f.eks. til Ravnsund).
-  // o = { diplomati, tid, pålogget, navnPå: id -> selskapets navn }. Den gamle tabellen røres ikke.
+  // o = { diplomati, tid, pålogget, navnPå: id -> selskapets navn, forsvarere (valgfri) }. Den gamle tabellen røres ikke.
+  // m.omriss (valgfri): det forenklede omrisset av tettstedet (tettOmriss), som tjeneren bruker til å se etter eierens lag.
   // Svar: { ok: true, endret, tett (ny tabell), fra (forrige eier eller null), id, navn } eller { ok: false, feil, grunn, eier, id, navn }.
   function taTettsted(tett, m, av, o) {
     const id = tettId(m && m.id), navn = rensTettNavn(m && m.navn), T = tett && typeof tett === 'object' ? tett : {};
@@ -478,7 +524,9 @@
     }
     if (eier === String(av)) return { ok: true, endret: false, tett: T, fra: eier, id, navn };
     if (!eier && Object.keys(T).length >= REGLER.maksTettsteder) return { ok: false, feil: 'Verden har for mange tettsteder med eier.', grunn: 'full', eier, id, navn };
-    const r = kanTaTettsted({ eier, av, diplomati: o && o.diplomati, tid: o && o.tid, pålogget: o && o.pålogget, navn, eierNavn: eier && o && o.navnPå ? o.navnPå(eier) : null });
+    // (7. des) o.forsvarere: tallet, eller en funksjon (eier, omrisset i meldingen) -> antall lag eieren har i tettstedet
+    const fv = !eier || !o || o.forsvarere == null ? 0 : typeof o.forsvarere === 'function' ? +o.forsvarere(eier, rensOmriss(m.omriss)) || 0 : +o.forsvarere || 0;
+    const r = kanTaTettsted({ eier, av, diplomati: o && o.diplomati, tid: o && o.tid, pålogget: o && o.pålogget, navn, eierNavn: eier && o && o.navnPå ? o.navnPå(eier) : null, forsvarere: fv });
     if (!r.ok) return { ok: false, feil: r.tekst, grunn: r.grunn, eier, id, navn };
     const ny = Object.assign({}, T); ny[id] = String(av);
     return { ok: true, endret: true, tett: ny, fra: eier, id, navn };
@@ -564,7 +612,7 @@
     sjekkKommando, nesteEier, framTid, tynnSti,
     TILLAT, TILLAT_STANDARD, rensTillat, leirLov, BARE_HOS_VERTEN, REGLER_LEIR, pakkLeir, brukLeirNå, leirTekst,
     REGLER, FORHOLD, parNøkkel, forhold, krigVarsel, nyDiplomati, startKriger, tellStemmer, gyldigTempo, sjekkHandel, sjekkUtsnitt, leirAvstand, leirLovlig,
-    tettId, rensTettNavn, kanTaTettsted, taTettsted, rensTettsteder, tellTettsteder, STILLING_FELT, rensStilling, stillingTabell,
+    tettId, rensTettNavn, tettOmriss, rensOmriss, iOmriss, forsvarereI, kanTaTettsted, taTettsted, rensTettsteder, tellTettsteder, STILLING_FELT, rensStilling, stillingTabell,
     LOGG_HVA, loggFør, sidenSist, tidTekst, loggTekst, rensMelding, rensMerke, allierte };
   if (typeof module !== 'undefined' && module.exports) module.exports = F; else rot.Flerspiller = F;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

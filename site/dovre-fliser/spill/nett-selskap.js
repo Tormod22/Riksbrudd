@@ -314,7 +314,10 @@
     if (!S.tilkoblet) return;
     for (const q of plan.send) { if (q.tar && S.tettNei.has(q.id)) continue; const f = S.tettSendt.get(q.id);
       if (f && f.tar === q.tar && nå - f.kl < REGLER.tettIgjenMs) continue; const by = byMed(q.id);
-      S.tettSendt.set(q.id, { tar: q.tar, kl: nå }); send({ t: 'tettsted', id: q.id, navn: by ? by.e.navn : '', tar: q.tar }); }
+      S.tettSendt.set(q.id, { tar: q.tar, kl: nå }); const ut = { t: 'tettsted', id: q.id, navn: by ? by.e.navn : '', tar: q.tar };
+      // (7. des) omrisset følger med når du tar et tettsted, så tjeneren selv kan se om eieren har lag der
+      if (q.tar && by && by.deler && F.tettOmriss) { const o = F.tettOmriss(by.deler); if (o) ut.omriss = o; }
+      send(ut); }
   }
   function settTettsteder(eiere, hendelse, stille) {
     const før = S.tett || {}; S.tett = eiere && typeof eiere === 'object' && !Array.isArray(eiere) ? Object.assign({}, eiere) : {};
