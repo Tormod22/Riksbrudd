@@ -221,3 +221,17 @@ Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst 
     hoveddelen, `inne` og `lut`) og ligger i hvert sitt utsnitt. Gjenskapt med en sonde som la hus 4242 i minnet 240 m unna (samme
     feil, kjøleskapet i 17,8/305,4). Rettet i kontrollen: `glemHus` tømmer minnet før første vakt og etter hver vakt (huset i fokus og
     registrerte prøvehus beholdes). `test_tilstandsvakt.js` har 45 sjekker; to feil lagt inn med vilje ble funnet. Spillet er uendret.
+  - `ut9-liv` og `ut9-maskiner2` («3D: småtingene mangler», «3D: byggesettet tegnet ingenting»): målingen etter hver vakt
+    (`SJEKK_MAAL=1`: ca. 550 ms per bilde, 199 000 trekanter, 86–96 ting i scenen hele veien) viste at ingenting hopet seg opp. Årsaken
+    sto i tilstanden: 3D-utsnittet lå i 203215/6922743 (Snøhetta, der dyrevakta i hoveddelen slapp det), leiren i 196400/6898900 –
+    24,8 km unna. Gjenskapt alene ved å flytte 3D dit først (begge feilet), og borte når 3D settes ved leiren. Rettet i kontrollen:
+    `grunn3d` setter 3D ved leiren før første vakt (6000 m bredt, kameraet 7920 m over). De to vaktene sier nå selv «3D-utsnittet
+    ligger ikke ved leiren (24,8 km unna)». Maskinvakta krever at alle fire maskinene får plass (to fikk «Ingen vei til bruksplassen» i
+    hele kontrollen uten at vakta sa fra – skriver nå hva som står i hallen når det skjer).
+  - `gå` (ny i kjøringen etter): «3D lot seg ikke sette tilbake (utsnittet er flyttet 1937 m)». Vakta lot utsnittet ligge 1894 m fra
+    kameraet (lov i spillet: innenfor 45 % av bredden). Da kontrollen satte kameraet tilbake i ett hopp, målte spilløkka (`forut3d`)
+    en enorm fart og bestilte et utsnitt 43 m «foran deg». `tilbake3d` nullstiller nå fartsmålingen hver gang kameraet settes, og prøver
+    en gang til om utsnittet likevel havnet et annet sted. Testet mot en liksom-spilløkke (feilen lagt inn med vilje ble funnet).
+  - `ui` og `utseende` besto i neste fulle kjøring uten egne rettinger. `ui` feilet trolig fordi `lut` kastet midt i og lot panelet
+    sitt stå (ikke bekreftet); `utseende` («8 fliser tomme etter 9,5 s») er lastavhengig på denne maskinen.
+  - `test_tilstandsvakt.js`: 50 sjekker (glemHus, langt hopp, grunn3d – hver med en feil lagt inn med vilje).

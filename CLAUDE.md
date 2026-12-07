@@ -1771,6 +1771,15 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   sitt utsnitt. «lut» fikk modellen fra det første stedet: «Åpne baderomsskapet», kjøleskapet 240 m unna. glemHus (tilstandsvakt.js)
   tømmer minnet før første vakt og etter hver vakt. SJEKK_MAAL=1 skriver tid per bilde og innholdet i 3D-scenen etter hver vakt
   (mål3d) – til vakter som bare feiler sent i hele kontrollen.
+  3D VED LEIREN FØR VAKTENE (7. des): hoveddelen av kontrollen lot 3D stå ved Snøhetta (dyrevakta), 25 km fra leiren. «Liv i leiren» og
+  «maskiner i egen fabrikk» fant da ingenting i 3D («småtingene mangler», «byggesettet tegnet ingenting») – alene sto 3D ved leiren, og
+  de besto. grunn3d (tilstandsvakt.js, GRUNN3D: 6000 m bredt, kameraet 7920 m rett over) setter 3D ved leiren før første vakt. En vakt
+  som trenger leiren i 3D-utsnittet, skal si fra når den ikke ligger der (ut9-liv og ut9-maskiner2 gjør det).
+  ET HOPP ER IKKE FART (7. des): spilløkka måler farten til 3D-kameraet (forut3d) og bestiller neste utsnitt «foran deg». Da kontrollen
+  satte kameraet 1,9 km tilbake i ett hopp (etter vakta «gå»), ble det bestilt et utsnitt 43 m foran: «3D lot seg ikke sette tilbake».
+  tilbake3d nullstiller fartsmålingen (R3.forut = null, R3.forutT = 0) hver gang kameraet settes. Gjør det samme i en vakt som flytter
+  3D-kameraet langt.
+  Enkeltkjøring med samme utgangspunkt som hele kontrollen: scratchpad vakt1/kn7.js (STED=x,y flytter 3D dit først, GRUNN=1 kjører grunn3d).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
