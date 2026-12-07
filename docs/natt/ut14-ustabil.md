@@ -280,4 +280,6 @@ Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst 
     «N USTABILE (…)». En ekte feil feiler to ganger og blir FEIL som før. Prøvd med to prøvevakter (én som feiler første gang, én som
     alltid feiler): den første ble «ok … USTABIL», den andre FEIL. `SJEKK_ETT_FORSOK=1` slår ordningen av. USTABILE skal ses på og
     gjøres tålmodige (vent til det spillet skal gjøre, er gjort – ikke et fast øyeblikk); de er ikke «bestått og glemt».
+  - SLUTTKJØRINGENE 7. des (3D på gjennom alle vaktene, 3D ved leiren, c08a2de): PC 224 av 224, mobil 224 av 224, «eldre iPhone»
+    224 av 224 (kjørt på aa8f782 – samme spillkode; etterpå er bare kontrollen endret). Ingen USTABILE i noen av dem.
 
