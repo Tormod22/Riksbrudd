@@ -1780,6 +1780,17 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   tilbake3d nullstiller fartsmålingen (R3.forut = null, R3.forutT = 0) hver gang kameraet settes. Gjør det samme i en vakt som flytter
   3D-kameraet langt.
   Enkeltkjøring med samme utgangspunkt som hele kontrollen: scratchpad vakt1/kn7.js (STED=x,y flytter 3D dit først, GRUNN=1 kjører grunn3d).
+  VEIKARTET I EN ENORM LEIR (7. des, funnet av hele kontrollen: to maskiner fikk «Ingen vei til bruksplassen»): spill/vei.js gjorde før
+  rutene grovere (2,4/4,8 m) når leirens område ble over REGLER.maksRuter (250 000 ruter, ca. 600 × 600 m) – ett bygg langt unna (en
+  utpost) var nok, og maskiner inntil en vegg mistet veien til bruksplassen. Nå beholdes 1,2 m, og området krympes rundt midten (valget
+  midt = det kartet lages for, ellers start = leirens midte; K.krympet sier fra). Utenfor rutenettet går folk rett mot målet, som før
+  (folkgang.js iNett). Test: test_fabrikk.js 9b. Gjør ALDRI rutene grovere for å spare plass – krymp området. Vakta ut9-maskiner2
+  skriver et kart over hallen når en maskin avvises (d.diag.kart; window.__maskinDiag tvinger det fram). Prøvevakter i scratchpad kan
+  kjøres foran en vakt (kn7.js med sti ../../…/vakt1/probe-fjern: legger et bygg AVST m på skrå fra leiren).
+  KONTROLLEN ER LENGRE ENN 28 MINUTTER (7. des): med SpilletSpill.test = true starter spillet selv røverbølger etter planen
+  (Trussel.vent(1).ekte = 28 ekte minutter). Sjekker som slår på flagget sent, skyver planen ut først (T.nesteSpill = T.nesteEkte =
+  Infinity), ellers står det røverlag igjen («seier» feilet). Vakter som setter prøvehus (ga), finner et ledig sted med PrøveSted først:
+  3D står ved leiren, og der er det bygg.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

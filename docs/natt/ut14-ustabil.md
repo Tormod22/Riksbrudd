@@ -235,3 +235,17 @@ Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst 
   - `ui` og `utseende` besto i neste fulle kjøring uten egne rettinger. `ui` feilet trolig fordi `lut` kastet midt i og lot panelet
     sitt stå (ikke bekreftet); `utseende` («8 fliser tomme etter 9,5 s») er lastavhengig på denne maskinen.
   - `test_tilstandsvakt.js`: 50 sjekker (glemHus, langt hopp, grunn3d – hver med en feil lagt inn med vilje).
+  - `ut9-maskiner2` «Ingen vei til bruksplassen» (ballepressa og knuseren, bare i hele kontrollen) var en EKTE FEIL I SPILLET, ikke i
+    kontrollen. Veikartet (spill/vei.js) hadde et vern mot enorme leirer: over 250 000 ruter ble ruta doblet (2,4 m, så 4,8 m). Et eneste
+    leirbygg langt unna – en utpost – gjorde altså rutene grove i HELE leiren, og en maskin en meter fra veggen fikk ingen vei til
+    bruksplassen. I hele kontrollen har leiren 56 bygg spredt over mer enn en kilometer; alene sto hallen i en tom leir. Gjenskapt alene
+    med et lagertelt 1,5 km på skrå fra leiren (800 m rett øst holdt ikke: området må være stort i begge retninger; 700 m på skrå ga
+    2,4 m-ruter og et helt annet kart, men maskinene ble godtatt). Rettet i spillet: ruta beholdes, og området krympes rundt midten
+    (`o.midt` = det som sjekkes, ellers `o.start` = leirens midte); det som havner utenfor rutenettet, går folk rett mot, som før
+    (folkgang.js `iNett`). Test: `test_fabrikk.js` 9b (slår ut når krympingen tas bort: «ruta … er 4.8 m»). Vakta skriver nå et kart
+    over hallen når en maskin avvises (`d.diag.kart`: '.' nås, '#' sperret) – det var det som viste rutene.
+  - `gå` (ny etter at 3D står ved leiren): «pila sto mens huset var bak deg: Bolig 15 m». Vakta satte prøvehusene midt i leiren, med et
+    annet bygg 15 m foran. Nå flytter den seg til et ledig sted (`PrøveSted`, 75 m fritt) før husene settes.
+  - «seier» i delen etter vaktene (2–3 røverlag sto igjen): spillet starter selv første røverbølge 28 ekte minutter ut i spillet når
+    testflagget slås på (`auto` i spillet-visning.js), og kontrollen varer nå lenger enn det. Sjekken skyver bølgeplanen ut
+    (`nesteSpill`/`nesteEkte` = Infinity) før den slår på flagget. Ikke en feil i spillet.
