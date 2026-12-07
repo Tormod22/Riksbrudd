@@ -1748,6 +1748,14 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   3D PÅ GJENNOM HELE KONTROLLEN (7. des): krig-r2 slo 3D av og lot den stå av, så vaktene etter den aldri prøvde 3D-delene sine. Den slår nå 3D på
   igjen. Det avslørte at prøvehusene i vaktene lå på en FAST plass i utsnittet og kunne havne oppå leirens bygg: bruk
   `await pg.evaluate(require('../provehus.js'))` og `PrøveSted(R3, x0, y0, w, h)` (pipeline/fliser/provehus.js) for et prøvehus i 3D.
+  3D I SAMME STAND FØR HVER VAKT (7. des): med 3D på hele veien feilet åtte vakter i hele PC-kontrollen. Årsaken var ikke spillet, men at
+  vaktene deler 3D-scenen: «karakter» lot kameraet stå 36 m unna, «krig-r2» bygget da 3D ved siden av leiren, og prøvehuset 4242 (samme
+  nummer i inne/lut/ut12-hakk2d/ut6-mangefolk) fikk møblene fra det gamle stedet; en vakt som gikk en tur, etterlot en bygging (opptil et
+  minutt her) som vakta etterpå møtte halvferdig («3D var av», småting som manglet, byggesettet tegnet ingenting). Nå venter kontrollen til
+  3D er ferdig bygget etter hver vakt (`ro3d`) og setter 3D av/på, utsnittet og kameraet tilbake (`tilbake3d`, begge i tilstandsvakt.js);
+  det skrives som `merk … 3D satt tilbake av kontrollen`, og `FEIL … 3D lot seg ikke sette tilbake` om det ikke går. En vakt som trenger
+  noe som bare finnes i 2D (Krig-panelet lukker 3D), ber om det selv (ut8-kr-krig: `SS.ruteSjekk`) – ikke slå 3D av uten å slå det på.
+  En vakt som later som lageret er fullt, må flytte nøklene tilbake etterpå (ut2-lagring: `LS.flyttede()` skrives på nytt).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

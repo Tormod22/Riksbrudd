@@ -257,4 +257,11 @@ Modellen fra 9.1 står: hver nettleser regner sin egen leir, tjeneren holder det
     `pipeline/fliser/test_tjener_windows.ps1`): zip-en pakkes ut i en mappe med mellomrom og «ø» i navnet, og svarene gis som
     tastetrykk i vinduet. Fire tilfeller: uten Node.js og cloudflared (begge hentes, tjeneren svarer, tunnelen kommer opp), andre
     start (ingen spørsmål), nei til Node.js (forklaring, kode 1), Node.js på PC-en og nei til cloudflared. Alle gikk bra.
+  - *Hele Norge med alle 990 tettstedene* (siden åpnet som `/norge` lokalt, kartdataene fra den ekte siden): omrisset som sendes
+    til tjeneren er gyldig for alle (høyst 160 punkter, størst Oslo med 2,4 kB) og er enig med spillets egen «inne i tettstedet» for
+    99,5 % av tilfeldige punkter. Dårligst er Tønsberg (80 %): tettsteder i mange biter mister de minste bitene i forenklingen, så
+    tjeneren kan overse et lag som står i en slik bit. Ikke rettet. Å ta imot hele eierlista tar 10 ms. Kartet tegnet 89 ms per bilde
+    med alle tettstedene eid (25 uten); omrisset tegnes nå bare når tettstedet er minst 12 piksler stort: 36 ms (31 uten).
+  - *Ny nettleser mot gammel tjener* (den som ligger ute, F1): to nettlesere (PC og mobil) gjennom hele løpet, 43 av 43 sjekker ok,
+    og det samme mot den nye tjeneren. De nye delene (felles tettsteder, stilling, logg, merker) vises bare når tjeneren kan dem.
 - **Fortsatt ikke:** felles Ravnsund/Mosevakt, angrep på leirer når eieren er borte, kontrakter mellom spillere.

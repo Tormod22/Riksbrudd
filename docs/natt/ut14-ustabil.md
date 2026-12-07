@@ -185,3 +185,17 @@ Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst 
   med vilje: `{før: sp1, under: sp4, etter: sp4}`). Spilløkka gir høyst 2,5 spillminutter per bilde i 600×, så en treg telefon kan
   gå så mye over – ikke mer.
 - **To hele mobilkontroller på rad** etter at gå-vakta ventet ut reisen: 224 ok, 0 FEIL begge ganger (før feilet den omtrent annenhver).
+- **3D i samme stand før hver vakt (7. des):** `krig-r2` slår 3D på igjen, og hele PC-kontrollen gikk for første gang med 3D på gjennom
+  alle vaktene. Åtte vakter feilet – ingen av dem på grunn av spillet:
+  - `lut` og `lys`: «karakter» lot 3D-kameraet stå 36 m fra midten, og da `krig-r2` slo 3D av og på, ble utsnittet bygget der. Prøvehuset
+    (nummer 4242 i flere vakter) fikk da møblene fra det gamle stedet, 36 m unna.
+  - `ut9-liv`, `ut9-maskiner2`, `utseende`: vakta foran hadde gått en tur, og 3D ble bygget på nytt (opptil et minutt på denne maskinen)
+    mens vakta kjørte.
+  - `ut12-takt`: 157 skrivinger til skjermen i sekundet mens du går i 3D – en ekte sløsing i spillet, rettet (lappen og knappene
+    skrives bare når de endrer seg).
+  - `ut2-lagring`: med 3D på tar vakta halvannet minutt, og mens den later som lageret er fullt, skrev spillet klokka og verden. De
+    nøklene ble stående i databasen etter vakta. Vakta flytter dem nå tilbake og sier hvilke nøkler det gjelder.
+  - `ut8-kr-krig`: Krig-panelet lukker 3D, så vakta åpnet det ikke i 3D – og da var det ingen som bestilte ruta forslaget trengte.
+    Vakta ber om ruta selv.
+  Kontrollen venter nå til 3D er ferdig bygget etter hver vakt og setter 3D av/på, utsnittet og kameraet tilbake (`ro3d`, `tilbake3d` i
+  `tilstandsvakt.js`, 8 nye sjekker i `test_tilstandsvakt.js`). Det skrives som `merk`.
