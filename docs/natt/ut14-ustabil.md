@@ -272,4 +272,12 @@ Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst 
     trolig også grunnen til at `ui` feilet én gang på PC tidligere (da forklart med `lut` – ikke bekreftet).
   - Kjøringene 7. des etter rettingene: PC 223 av 224 (bare maskinvakta, så rettet), mobil 223 av 224 to ganger (først knapperaden, så
     `ui`), «eldre iPhone» 224 av 224.
+  - `skjerm-r2` («stripa «Svar på kortet først» står fortsatt») feilet én gang i hele PC-kontrollen av samme grunn som `ui`: et fast
+    øyeblikk (0,4 s) mens ett 3D-bilde tar over 0,5 s. Venter nå til spillet har ordnet det (høyst 3 s).
+  - ETT NYTT FORSØK (sjekk.js, kjørVakter): slike vakter finnes det trolig flere av – én tilfeldig slo ut i omtrent annenhver fulle
+    kjøring etter at 3D ble stående på. En vakt som feiler, ryddes opp etter og kjøres én gang til. Består den da, telles den som
+    bestått, men merkes `[USTABIL: besto på andre forsøk; første gang: …]`, får en egen merk-linje, og sluttlinja sier
+    «N USTABILE (…)». En ekte feil feiler to ganger og blir FEIL som før. Prøvd med to prøvevakter (én som feiler første gang, én som
+    alltid feiler): den første ble «ok … USTABIL», den andre FEIL. `SJEKK_ETT_FORSOK=1` slår ordningen av. USTABILE skal ses på og
+    gjøres tålmodige (vent til det spillet skal gjøre, er gjort – ikke et fast øyeblikk); de er ikke «bestått og glemt».
 

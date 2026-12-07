@@ -24,7 +24,9 @@ module.exports = { navn: 'skjerm r2: ett overlegg om gangen, én pauselinje, «T
         m.innerHTML = '<h3>Morgenmøtet</h3><p>Prøve fra vakta.</p><button type="button">Valg</button>'; m.classList.add('på');
         const f = $('flytkort'), fhtml = f ? f.innerHTML : '', fpå = f && f.classList.contains('på');
         if (f) { f.innerHTML = '<span>⏭ <b>Svar på kortet først – spillet står på pause til du svarer.</b></span>'; f.classList.add('på'); }
-        await vent(400);
+        // (7. des: feilet én gang i hele PC-kontrollen) taktene i spillet kommer ikke til før et tregt 3D-bilde er ferdig (over 0,5 s her):
+        // det ventes til stripa er borte (og kortvent satt på telefon), høyst 3 s – ikke et fast øyeblikk
+        for (let k = 0; k < 30 && ((f && f.classList.contains('på')) || (tlf && !document.body.classList.contains('kortvent'))); k++) await vent(100);
         ut.kortvent = document.body.classList.contains('kortvent');
         krev(!f || !f.classList.contains('på'), 'stripa «Svar på kortet først» står fortsatt ved siden av pauselappen');
         if (tlf) {
@@ -34,7 +36,7 @@ module.exports = { navn: 'skjerm r2: ett overlegg om gangen, én pauselinje, «T
           if (kasse && !var0) { kasse.click(); await vent(250); krev(!(lm && lm.classList.contains('på')), 'trykk på kassa åpnet Leir bak kortet'); if (lm && lm.classList.contains('på') && $('leirknapp')) $('leirknapp').click(); }
         }
         m.classList.remove('på'); m.innerHTML = html; if (f) { f.innerHTML = fhtml; f.classList.toggle('på', !!fpå); }
-        await vent(400); krev(!document.body.classList.contains('kortvent'), 'body.kortvent står etter at kortet er borte');
+        for (let k = 0; k < 30 && document.body.classList.contains('kortvent'); k++) await vent(100); krev(!document.body.classList.contains('kortvent'), 'body.kortvent står etter at kortet er borte');
         if (typeof tempo !== 'undefined' && tempo !== fart) { const b = $(fart > 0 ? 'sp1' : 'sp0'); if (b) b.click(); tempo = fart; }
       } else ut.kortHoppet = true;
       // (2) flisa øverst og én aktiv fane

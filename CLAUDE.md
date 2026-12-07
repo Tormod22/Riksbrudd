@@ -1797,6 +1797,12 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   raden: gi den ikon der, og kjør ut11-mobiltekst på mobil i leirens tilstand. SJEKK_VAKTER=navn1,navn2 (sjekk.js) kjører hoveddelen og
   så bare de vaktene (6 min på mobil) – bruk det når en vakt bare feiler i hele kontrollen; enkeltkjøringene har ikke leiren, gjerdet og
   de 56 byggene fra hoveddelen.
+  USTABILE VAKTER OG ETT NYTT FORSØK (7. des): med 3D på under vaktene tar ett bilde over 0,5 s på økt-maskinen (programvare-GL), og
+  spillets takter (Takt.intervall, f.eks. Paneler hvert 120. ms) kommer ikke til før bildet er ferdig. Vakter som ventet et fast, kort
+  øyeblikk (vent(320), vent(400)), leste av og til for tidlig (ui, skjerm-r2). REGEL for vakter: vent til det spillet skal gjøre, ER
+  gjort (løkke med vent(100), høyst 3 s), aldri et fast øyeblikk. sjekk.js kjører en vakt som feiler, én gang til etter opprydding:
+  består den da, står det «[USTABIL: besto på andre forsøk; første gang: …]», en merk-linje, og «N USTABILE (…)» i sluttlinja – se på
+  dem og gjør dem tålmodige. En ekte feil feiler to ganger (FEIL som før). SJEKK_ETT_FORSOK=1 slår det av.
   KONTROLLEN ER LENGRE ENN 28 MINUTTER (7. des): med SpilletSpill.test = true starter spillet selv røverbølger etter planen
   (Trussel.vent(1).ekte = 28 ekte minutter). Sjekker som slår på flagget sent, skyver planen ut først (T.nesteSpill = T.nesteEkte =
   Infinity), ellers står det røverlag igjen («seier» feilet). Vakter som setter prøvehus (ga), finner et ledig sted med PrøveSted først:

@@ -20,6 +20,8 @@ const sek = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
 // SJEKK_DEL=rask (18. nov): bare det som ikke trenger 3D – 2D-delen (høyder, marsj, kamp, infrastruktur, leiren, folk, oppstart,
 // grensesnitt …) og vaktene i vakter/*.js (de tåler at 3D er av). Full kjøring (uten SJEKK_DEL) sjekker alt som før.
 const RASK = process.env.SJEKK_DEL === 'rask';
+// vakter som besto først på andre forsøk (se «ETT NYTT FORSØK» i kjørVakter); SJEKK_ETT_FORSOK=1 slår det nye forsøket av
+const USTABILE = [];
 const skriv = console.log.bind(console);
 console.log = (...a) => { const s = TID.getStore() || UTENFOR, nå = Date.now(), d = nå - s.sist; s.sist = nå;
   const tekst = require('util').format(...a); if (/^(ok  |FEIL)/.test(tekst)) TIDER.push([d, s.navn, tekst.slice(0, 110)]); skriv(tekst + ` (${sek(d)})`); };
@@ -715,21 +717,34 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       await ro3d(pg); { const g0 = await grunn3d(pg); if (g0) console.log(`merk ${navn} før vaktene: 3D satt ved leiren (${g0.join(', ')})`); }
       await glemHus(pg); let forrige = await tilstandEtterVakt(pg);
       if (process.env.SJEKK_MAAL) console.log(`     ${navn} måling før første vakt: ${await mål3d(pg)}`);
-      for (const f of filer) { let r; try { const V = require(require('path').join(vdir, f)); r = await V.kjør(pg, navn); r.navn = V.navn || f; } catch (e) { r = { ok: false, navn: f, tekst: 'kastet: ' + String(e && e.message).slice(0, 300) }; }
-        if (!r.ok) { feil++; if (r.data) console.log(JSON.stringify(r.data).slice(0, 3600)); } console.log(`${r.ok ? 'ok  ' : 'FEIL'} ${navn} ${r.navn}: ${r.tekst || ''}`);
-        const ro = await ro3d(pg); if (!ro.ferdig) { feil++; console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: 3D ble ikke ferdig bygget på ${Math.round(ro.ventet / 1000)} s${ro.feil ? ' (' + ro.feil + ')' : ''}`); }
+      // ETT NYTT FORSØK (7. des): med 3D på under vaktene tar ett bilde over 0,5 s på denne maskinen (programvare-GL), og vakter som
+      // venter et fast, kort øyeblikk på spillets takter, leser av og til for tidlig – én tilfeldig vakt i omtrent annenhver fulle kjøring.
+      // En vakt som feiler, ryddes opp etter og kjøres én gang til. Består den da, telles den som bestått, men skrives som USTABIL
+      // (en merk-linje med den første feilen, og en samlet linje til slutt) – de skal ses på og gjøres tålmodige. En ekte feil feiler to ganger.
+      const kjørEn = async f => { let r; try { const V = require(require('path').join(vdir, f)); r = await V.kjør(pg, navn); r.navn = V.navn || f; } catch (e) { r = { ok: false, navn: f, tekst: 'kastet: ' + String(e && e.message).slice(0, 300) }; } return r; };
+      // etterarbeidet etter hvert forsøk (stille = første forsøk av to: det den etterlot, ryddes og skrives som merk, ikke FEIL)
+      const etter = async (f, r, stille) => { const F = stille ? 'merk' : 'FEIL', tell = () => { if (!stille) feil++; };
+        const ro = await ro3d(pg); if (!ro.ferdig) { tell(); console.log(`${F} ${navn} ${r.navn} (${f}) etterlot: 3D ble ikke ferdig bygget på ${Math.round(ro.ventet / 1000)} s${ro.feil ? ' (' + ro.feil + ')' : ''}`); }
         await glemHus(pg); let nå = await tilstandEtterVakt(pg); const e = etterlattAvVakt(forrige, nå);
         if (process.env.SJEKK_TILSTAND) { const ulik = Object.keys(nå).filter(k => JSON.stringify(nå[k]) !== JSON.stringify(forrige[k]));
           console.log(`     ${navn} tilstand etter ${f}: ` + (ulik.length ? ulik.map(k => `${k}: ${JSON.stringify(forrige[k])} -> ${JSON.stringify(nå[k])}`).join(' | ').slice(0, 1500) : 'uendret')); }
         if (e.merk.length) console.log(`merk ${navn} ${r.navn} (${f}) etterlot: ${e.merk.join('; ')}`);
         if (e.d3) { const gjort = await tilbake3d(pg, forrige); nå = await tilstandEtterVakt(pg); const e2 = etterlattAvVakt(forrige, nå);
-          if (e2.d3) { feil++; console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: 3D lot seg ikke sette tilbake (${e2.merk.filter(t => /3D/.test(t)).join('; ')}; ${gjort.join(', ')})`); }
+          if (e2.d3) { tell(); console.log(`${F} ${navn} ${r.navn} (${f}) etterlot: 3D lot seg ikke sette tilbake (${e2.merk.filter(t => /3D/.test(t)).join('; ')}; ${gjort.join(', ')})`); }
           else console.log(`merk ${navn} ${r.navn} (${f}): 3D satt tilbake av kontrollen (${gjort.join(', ')}${ro.ventet > 3000 ? ', ventet ' + Math.round(ro.ventet / 1000) + ' s på byggingen' : ''})`); }
-        if (e.marked) { await ryddMarked(pg, forrige); nå = await tilstandEtterVakt(pg); if (nå.marked !== forrige.marked || nå.salg !== forrige.salg || JSON.stringify(nå.priser) !== JSON.stringify(forrige.priser)) { feil++; console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: markedet lot seg ikke sette tilbake (salg ${forrige.salg} -> ${nå.salg})`); } }
-        if (e.feil.length) { feil++; const ryddet = await ryddEtterVakt(pg, forrige); nå = await tilstandEtterVakt(pg);
-          console.log(`FEIL ${navn} ${r.navn} (${f}) etterlot: ${e.feil.join('; ')}${ryddet.length ? ' – ryddet av kontrollen: ' + ryddet.join(', ') : ''}`); }
+        if (e.marked) { await ryddMarked(pg, forrige); nå = await tilstandEtterVakt(pg); if (nå.marked !== forrige.marked || nå.salg !== forrige.salg || JSON.stringify(nå.priser) !== JSON.stringify(forrige.priser)) { tell(); console.log(`${F} ${navn} ${r.navn} (${f}) etterlot: markedet lot seg ikke sette tilbake (salg ${forrige.salg} -> ${nå.salg})`); } }
+        if (e.feil.length) { tell(); const ryddet = await ryddEtterVakt(pg, forrige); nå = await tilstandEtterVakt(pg);
+          console.log(`${F} ${navn} ${r.navn} (${f}) etterlot: ${e.feil.join('; ')}${ryddet.length ? ' – ryddet av kontrollen: ' + ryddet.join(', ') : ''}`); }
         if (process.env.SJEKK_MAAL) console.log(`     ${navn} måling etter ${f}: ${await mål3d(pg)}`);
-        forrige = nå; } };
+        forrige = nå; };
+      for (const f of filer) { let r = await kjørEn(f);
+        if (!r.ok && !process.env.SJEKK_ETT_FORSOK) { if (r.data) console.log(JSON.stringify(r.data).slice(0, 3600));
+          console.log(`merk ${navn} ${r.navn} (${f}): FEILET FØRSTE GANG – ${String(r.tekst || '').slice(0, 400)} – prøver én gang til`);
+          await etter(f, r, true); const r1 = r; r = await kjørEn(f);
+          if (r.ok) { USTABILE.push(`${navn} ${f.replace(/\.js$/, '')}`); r.tekst = `[USTABIL: besto på andre forsøk; første gang: ${String(r1.tekst || '').slice(0, 200)}] ${r.tekst || ''}`; } }
+        if (!r.ok) { feil++; if (r.data) console.log(JSON.stringify(r.data).slice(0, 3600)); } console.log(`${r.ok ? 'ok  ' : 'FEIL'} ${navn} ${r.navn}: ${r.tekst || ''}`);
+        await etter(f, r, false); }
+      { const mine = USTABILE.filter(u => u.startsWith(navn + ' ')).map(u => u.slice(navn.length + 1)); if (mine.length) console.log(`merk ${navn}: USTABILE vakter (besto først på andre forsøk): ${mine.join(', ')}`); } };
     if (RASK) { await kjørVakter(); console.log(`–    ${navn} SJEKK_DEL=rask: 3D-delen er hoppet over`); } else {
     // 3D: bygges av flisene, viser riktig høyde, og en ordre kan gis
     await pg.click('#v3d'); await pg.waitForFunction(() => R3 && R3.ut && !R3.bygger, null, { timeout: 60000 });
@@ -1590,7 +1605,7 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
   await b.close(); srv.kill();
   // tidene: de 20 tregeste linjene og hver profil for seg
   const godkjent = TIDER.filter(t => /^ok/.test(t[2])).length;
-  skriv(`\nTID: ${sek(Date.now() - T_START)} i alt` + PROFIL_TID.map(([n, ms]) => `, ${n} ${sek(ms)}`).join('') + ` – ${godkjent} ok, ${TIDER.length - godkjent} FEIL. De tregeste:`);
+  skriv(`\nTID: ${sek(Date.now() - T_START)} i alt` + PROFIL_TID.map(([n, ms]) => `, ${n} ${sek(ms)}`).join('') + ` – ${godkjent} ok, ${TIDER.length - godkjent} FEIL${USTABILE.length ? ', ' + USTABILE.length + ' USTABILE (' + USTABILE.join(', ') + ')' : ''}. De tregeste:`);
   for (const [d, n, t] of TIDER.slice().sort((a, b) => b[0] - a[0]).slice(0, 25)) skriv(`  ${sek(d).padStart(8)}  ${t}`);
   skriv('De tregeste kallene til siden (linje i sjekk.js eller vakta):');
   for (const [d, n, t] of KALL_TID.slice().sort((a, b) => b[0] - a[0]).slice(0, 30)) skriv(`  ${sek(d).padStart(8)}  ${n}: ${t}`);
