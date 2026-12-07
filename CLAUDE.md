@@ -1766,6 +1766,11 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   grafikkortet med lerretet (fasiten er tallrekka `u.vann.piksler`, der skogIVannmaske har lagt skogen i den blå kanalen) og interiøret
   «i biter» med en plan laget på avstand (innen Etasjer3d sin nærgrense får huset den fulle modellen – andre rom). Begge var foreldede
   forutsetninger i vakta, ikke feil i spillet. En vakt som hopper over en del fordi 3D er av, bør si det i svaret sitt.
+  HUSMODELLENE GLEMMES MELLOM VAKTENE (7. des): spillet husker bygningsmodellen etter husnummeret (Plantegning2D.HUS, nyttHus) – i spillet
+  er nummeret ett bygg i hele landet, men prøvehusene i kontrollen deler nummer (4242 i hoveddelen, «inne» og «lut») og ligger i hvert
+  sitt utsnitt. «lut» fikk modellen fra det første stedet: «Åpne baderomsskapet», kjøleskapet 240 m unna. glemHus (tilstandsvakt.js)
+  tømmer minnet før første vakt og etter hver vakt. SJEKK_MAAL=1 skriver tid per bilde og innholdet i 3D-scenen etter hver vakt
+  (mål3d) – til vakter som bare feiler sent i hele kontrollen.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

@@ -214,3 +214,10 @@ Lærdom: kjør ikke enkeltvakter (`kn.js`) mens en full kontroll går, og helst 
     `u.vann.piksler`, der skogen ligger i den blå kanalen på land; lerretet har ikke den) og «interiøret bygget i biter er ulikt det i
     ett strekk» (rom 8/7: fasiten var laget før du gikk bort til huset; på nært hold får huset den fulle modellen med etasjer).
     Vakta sammenligner nå med tallrekka og lager fasiten der du står. Spillet er uendret.
+  - Full PC-kontroll med 3D på hele veien (741b105): 219 ok, 5 FEIL (`lut`, `ui`, `ut9-liv`, `ut9-maskiner2`, `utseende`). Alle fem
+    består alene – også utzoomet som i hele kontrollen (utsnitt 6000 m), så utzoomingen var ikke årsaken.
+  - `lut`: «Åpne baderomsskapet (E)», kjøleskapet 26 m vest og 239 m nord for prøvehuset. Spillet husker bygningsmodellen etter
+    husnummeret (`Plantegning2D.HUS`). I spillet er nummeret ett bygg i hele landet; i kontrollen deler prøvehusene nummer (4242 i
+    hoveddelen, `inne` og `lut`) og ligger i hvert sitt utsnitt. Gjenskapt med en sonde som la hus 4242 i minnet 240 m unna (samme
+    feil, kjøleskapet i 17,8/305,4). Rettet i kontrollen: `glemHus` tømmer minnet før første vakt og etter hver vakt (huset i fokus og
+    registrerte prøvehus beholdes). `test_tilstandsvakt.js` har 45 sjekker; to feil lagt inn med vilje ble funnet. Spillet er uendret.
