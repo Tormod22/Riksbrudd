@@ -336,6 +336,13 @@
     g.restore(); });
 
   // ================= KARTET: oppdragene =================
+  // (playtest 10. des, telefon: oppdragsmerkene i kartet svarte ikke på trykk) – trykk på merket sier hva det er og åpner fanen Mål i
+  // Leir-menyen, der oppdraget tas. Et eget lag nærmere enn merket går foran.
+  KROKER.trykk.push((X, Y) => { if (!O || !O.liste.length || kam.m > 40) return false; let best = null, bd = 16 * kam.m;
+    for (const o of O.liste) { const d = Math.hypot(o.x - X, o.y - Y); if (d < bd) { bd = d; best = o; } } if (!best) return false;
+    if (ENHETER.some(s => s.side === 'blå' && Math.hypot(s.x - X, s.y - Y) < bd)) return false;
+    logg(`Oppdrag: ${Oppdrag.TYPER[best.type].navn}${best.tatt ? ' (tatt)' : ''} – se Leir → Mål.`);
+    const m = document.getElementById('leirmeny'), lk = document.getElementById('leirknapp'); if (m && lk && !m.classList.contains('på')) lk.click(); if (window.LeirSpill && LeirSpill.fane) LeirSpill.fane('mål'); return true; });
   KROKER.tegn.push((g, vx0, vy1) => { if (!O || !O.liste.length || kam.m > 40) return; g.save(); g.font = '12px sans-serif'; g.textAlign = 'center';
     // (runde 13, kritikk H: «diamantene mister navnet og blir svarte ruter uten forklaring» – navnet sto bare under 6 m per punkt) navnet står
     // alltid (gjennom Etikett: lenger ute med lav viktighet, så det skjules bare når det ikke er plass), og ruta har en lys kjerne

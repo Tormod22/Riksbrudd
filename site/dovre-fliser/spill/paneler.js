@@ -93,6 +93,8 @@ body.spill.minivik #mini2d, body.spill.minivik #minikart{ visibility:hidden; } b
       const mini = ['mini2d', 'minikart'].map($).filter(e => e && e.getClientRects().length).map(rekt).filter(Boolean);
       if (mini.length && (!navigator.webdriver || Paneler.test === true)) for (const id of PLASS.høyre) { const e = $(id); if (!vises(id)) continue; const r = rekt(e); if (r && mini.some(m => møtes(r, m))) minivik = true; } }
     let v = '', skjul = false; if (kant > 0) { const kr = vises('kommando') ? rekt($('kommando')) : null; if (!kr || kant + VIK.luft + VIK.skala < kr.left - 8) v = Math.round(kant + VIK.luft) + 'px'; else skjul = true; }
+    // (playtest 10. des) panelets høyre kant for «Neste»-lappen (spill/selskap-visning.js), som flytter seg til høyre for panelet
+    { const pk = kant > 0 ? Math.round(kant) + 'px' : ''; if (B.style.getPropertyValue('--panelkant') !== pk) { if (pk) B.style.setProperty('--panelkant', pk); else B.style.removeProperty('--panelkant'); } }
     if (B.style.getPropertyValue('--venstrekant') !== v) { if (v) B.style.setProperty('--venstrekant', v); else B.style.removeProperty('--venstrekant'); }
     if (B.classList.contains('skalavik') !== skjul) B.classList.toggle('skalavik', skjul); if (B.classList.contains('minivik') !== minivik) B.classList.toggle('minivik', minivik);
     // kortene i midten (hendelse, samfunnskort, stoppkortet) midt i det frie feltet mellom panelene til venstre og høyre når de får plass

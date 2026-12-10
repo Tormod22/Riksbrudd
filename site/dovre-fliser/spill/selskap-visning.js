@@ -581,6 +581,16 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
     }
     g.restore();
   });
+  // (playtest 10. des, telefon: kontraktmerkene i kartet svarte ikke på trykk) – trykk på merket (eller nødlageret) åpner Selskapet og
+  // sier hvilken kontrakt det er. Et eget lag nærmere enn merket går foran (lagene velges etter krokene).
+  KROKER.trykk.push((X, Y) => {
+    if (!S || !klar || gjest()) return false; const m = kam.m, r = 18 * m;
+    let best = null, bd = r; for (const k of [...S.sider[ID].aktive, ...S.tilbud.filter(q => q.første)]) { if (k.type === 'avtale' || k.type === 'kjøp' || !k.sted) continue;
+      const d = Math.hypot(k.sted.x - X, k.sted.y - Y); if (d < bd) { bd = d; best = k; } }
+    if (!best) return false;
+    if (typeof ENHETER !== 'undefined' && ENHETER.some(s => s.side === 'blå' && Math.hypot(s.x - X, s.y - Y) < bd)) return false;
+    logg(`Kontrakt: ${best.tittel || typeNavn(best)}.`); vis(true); return true;
+  });
   // (R1-løkka, kritikken: «vis nødlageret tydelig i kartet») nødlageret: en kasse med navn, en stiplet linje fra leiren og
   // avstanden; når troppen bærer det, står «Lever her» ved leiren
   function tegnLager(g, k, P) {
@@ -661,6 +671,11 @@ body.kort.nesteløft #skala, body.kort.nesteløft #nordpil, body.kort.nesteløft
     let topp = bar.getBoundingClientRect().top; for (const id of ['opplaering', 'kommer', 'mkommer']) { const e = document.getElementById(id); if (e && e.classList.contains('på') && synligEl(e)) topp = Math.min(topp, e.getBoundingClientRect().top); }
     const bunn = Math.round(window.innerHeight - topp + 6) + 'px'; if (lappEl.style.bottom !== bunn) lappEl.style.bottom = bunn;
     løftVenstre(b.classList.contains('kort') ? Math.round(lappEl.getBoundingClientRect().height + 6) : 0);
+    // (playtest 10. des, PC: lagpanelet nede til venstre dekket starten av lappen) – lappen flytter seg til høyre for panelet når det er plass
+    { const pk = parseFloat(b.style.getPropertyValue('--panelkant')) || 0; let v = '';
+      if (pk > 0 && b.classList.contains('spill')) { const w = lappEl.getBoundingClientRect().width, venstre = (window.innerWidth - w) / 2;
+        if (venstre < pk + 8 && pk + 8 + w <= window.innerWidth - 70) v = Math.round(pk + 8 + w / 2) + 'px'; }
+      if (lappEl.style.left !== v) lappEl.style.left = v; }
   }
   // (playtest 10. des, telefon: lappen lå oppå målestokken og kildeteksten, og nordpila sto på målestokken) – på smal skjerm løftes
   // nordpila, målestokken og kildeteksten over lappen mens den vises (transform, så reglene for bottom i de andre filene står)

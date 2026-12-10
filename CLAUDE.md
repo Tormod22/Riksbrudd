@@ -1807,6 +1807,24 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   (Trussel.vent(1).ekte = 28 ekte minutter). Sjekker som slår på flagget sent, skyver planen ut først (T.nesteSpill = T.nesteEkte =
   Infinity), ellers står det røverlag igjen («seier» feilet). Vakter som setter prøvehus (ga), finner et ledig sted med PrøveSted først:
   3D står ved leiren, og der er det bygg.
+  SPILLTESTEN 10. DES (brukeren: «Fortsett forbedringer»; to testere på den ekte siden, PC og telefon, bilder i scratchpad test-pc/ og
+  test-mob/). GRENEN: arbeidet ligger på claude/nattfiks – den tildelte grenen claude/hallo-ohbasy på GitHub har en gammel historie
+  uten felles opphav (13. nov) og kan ikke flettes. Rettet: store kjøp (storkjop.js) regner ikke «+5 millioner kr» og priser per
+  liter/døgn som kjøp, og bygdevernavtalen spør bare én gang ([data-avtale]); dieselknappene viser totalprisen («Kjøp 500 l diesel
+  (1,5 mill. kr)»); BYGDEVERNET gir laget R.vern.etterOppdrag = 180 spillminutter på å gå ut etter en levert kontrakt (T.vernFrist i
+  krig-visning.js, Claudes tall; vakt kontrakt-r1 del 3b); «Forretningskvinne» (Oppstart.bakgrunnNavn), navnefeilen går bort;
+  Kontrollrom.retning(fra, til, hva) sier «ved leiren» under 75 m (ikke «ca. 0 m sørøst»); Tropper.stopper(personer, valgte) –
+  «Leiren mister …» sier hvilke oppgaver som blir uten folk (hogsten stopper) og loggen sier det når troppen settes opp (knappen blir
+  ikke «likevel»), «Opprett troppen (n) · pris», «Velg 2–4» følger kjøretøyet (#troppvelg); huspanelet i 2D har ingen gåknapper når
+  huset er for langt unna; LAG UTEN RADIOKONTAKT (KROKER.skjul) viser «N mann da de dro · uten radiokontakt · sist meldt kl. …»
+  (KontrollromSpill.info(s).meldt) og ingen styrkemålere; Neste-lappen flytter seg til høyre for lagpanelet på PC (--panelkant fra
+  paneler.js) og løfter nordpil/målestokk/kildetekst over seg på telefon (body.nesteløft, --nesteloft); knappene i lagpanelet står fast
+  nederst på telefon (sticky #handl); 3D-hjelpelinja har ord for telefon eller PC (ikke «høyreklikk/Shift» – Shift + dra er rammevalg);
+  «Lagret 18:50 (klokka på maskinen din, ikke i spillet)»; trykk på kontraktmerker (selskap-visning.js) og oppdragsmerker
+  (spillet-visning.js) i kartet åpner Selskapet / Leir → Mål (et eget lag nærmere går foran). VAKT vakter/playtest-10des.js.
+  IKKE RETTET: fartsknappen på telefon blar bare oppover, ☰ setter ikke spillet på pause, kartnavn som ligger oppå hverandre, «1 bygg
+  uten strøm» rett etter lasting, gåmodus på telefon (boks i synsfeltet, «Lag» uklart). NB: nye spill starter med 40 mill. kr (100 mill.
+  bare når navigator.webdriver – testene).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
