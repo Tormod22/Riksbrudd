@@ -59,7 +59,7 @@ body:not(.kort) #innelapp{ bottom:auto; top:calc(var(--topp,58px) + 58px); }`;
   // DOM-skriving hver gang (vakta ut12-takt, 7. des: 150 skrivinger i sekundet med 3D på)
   const kl = (e, navn, på) => { if (e.classList.contains(navn) !== på) e.classList.toggle(navn, på); };
   const visFunn = t => { lapp.textContent = t; lapp.classList.add('på', 'funn'); funnTil = performance.now() + 5000; };
-  const visLapp = P => { if (performance.now() < funnTil) return; kl(lapp, 'funn', false); if (!P || !P.bygg) { kl(lapp, 'på', false); return; } const t = P.leir ? ({ sykestue: 'Sykestua', verksted: 'Verkstedet', lagertelt: 'Lagerteltet', container: 'Containeren', drivhus: 'Drivhuset' }[P.leir] || NAVN[P.bygg.kl] || 'Leiren') : (NAVN[P.bygg.kl] || 'Bygg') + (klar ? (lett.has(P.bygg.i) ? (restAv(P) ? ' · noe ligger igjen' : ' · gjennomsøkt') : ' · ikke gjennomsøkt') : '') + (klar && P.inne && !bærbare(P) ? ' · ingen møbler du kan bære' : ''); if (lapp.textContent !== t) lapp.textContent = t; kl(lapp, 'på', true); };
+  const visLapp = P => { if (performance.now() < funnTil) return; kl(lapp, 'funn', false); if (!P || !P.bygg) { kl(lapp, 'på', false); return; } const t = P.leir ? ({ sykestue: 'Sykestua', verksted: 'Verkstedet', lagertelt: 'Lagerteltet', container: 'Containeren', drivhus: 'Drivhuset' }[P.leir] || NAVN[P.bygg.kl] || 'Leiren') : ((window.Bygningstype && Bygningstype.navn(P.bygg)) || NAVN[P.bygg.kl] || 'Bygg') + (klar ? (lett.has(P.bygg.i) ? (restAv(P) ? ' · noe ligger igjen' : ' · gjennomsøkt') : ' · ikke gjennomsøkt') : '') + (klar && P.inne && !bærbare(P) ? ' · ingen møbler du kan bære' : ''); if (lapp.textContent !== t) lapp.textContent = t; kl(lapp, 'på', true); };
   // møbler i bygget du kan løfte (spill/mobler.js: nøkkel nk og ikke for tungt) – huskes på planen
   const bærbare = P => { const I = P.inne; if (I.bærbare === undefined) I.bærbare = window.Mobler ? (I.møbler || []).filter(m => m.nk && Mobler.kanBære(m, 0).ok).length : 1; return I.bærbare; };
   const tekst = t => { const s = knapp.querySelector('span'); if (s.textContent !== t) s.textContent = t; }, fyll = a => { knapp.querySelector('i').style.width = Math.round(a * 100) + '%'; };
@@ -76,7 +76,7 @@ body:not(.kort) #innelapp{ bottom:auto; top:calc(var(--topp,58px) + 58px); }`;
   function lukkFunn() { funn.classList.remove('på'); funn.replaceChildren(); funnFor = null; funn2d = false; }
   // d: { tittel, fikk, tomt, igjen, sekken: [tekst], person, hentet }
   function visResultat(P, d) {
-    const navn = P.leir ? 'Bygget' : NAVN[P.bygg.kl] || 'Bygget', ny = [];
+    const navn = P.leir ? 'Bygget' : (window.Bygningstype && Bygningstype.navn(P.bygg)) || NAVN[P.bygg.kl] || 'Bygget', ny = [];
     const x = lagEl('button', '×', 'x'); x.type = 'button'; x.setAttribute('aria-label', 'Lukk'); x.onclick = lukkFunn; ny.push(x);
     ny.push(lagEl('h3', d.tittel || `${navn} er gjennomsøkt`));
     const leir = []; for (const m of ['mat', 'tre', 'betong', 'stål', 'diesel', 'penger']) { const n = d.fikk && d.fikk[m]; if (n > 0) { const li = lagEl('li'); li.append(lagEl('b', `${tall2(n)} ${NAVN2[m](n)}`), lagEl('small', ` → ${DIT[m]}`)); leir.push(li); } }
@@ -137,7 +137,7 @@ body:not(.kort) #innelapp{ bottom:auto; top:calc(var(--topp,58px) + 58px); }`;
     // (balansen 18. nov, Claudes forslag) det første huset du leter i, er aldri tomt: fire rasjoner og 20 000 kr når det ellers var tomt
     // (ut8-hverdag) rommene fra interiøret (når huset har et) bestemmer hverdagstingene
     const roller = P.inne && Array.isArray(P.inne.rom) ? P.inne.rom.map(r => r && r.rolle).filter(Boolean) : null;
-    let f = Leting.funn(P.bygg.kl, arealAv(P), P.bygg.i, roller && roller.length ? { rom: roller } : {}); if (f.tomt && !lett.size && !navigator.webdriver) f = { ...f, tomt: false, mat: 4, penger: 20000 };
+    let f = Leting.funn(P.bygg.kl, arealAv(P), P.bygg.i, { ...(roller && roller.length ? { rom: roller } : {}), ...(P.bygg.mt || P.bygg.sf ? { mt: P.bygg.mt, sf: P.bygg.sf } : {}) }); if (f.tomt && !lett.size && !navigator.webdriver) f = { ...f, tomt: false, mat: 4, penger: 20000 };
     // (R18-F) huset en lapp pekte mot, har et gjemt lager i tillegg (spill/spor-visning.js)
     if (window.SporSpill && SporSpill.medGjemt) f = SporSpill.medGjemt(P, f);
     const fikk = ta(f); lett.set(P.bygg.i, Number.isFinite(o.X) ? [o.X, o.Y] : u ? [u.cx + mx / P.length, u.cy + my / P.length] : null); lagre();

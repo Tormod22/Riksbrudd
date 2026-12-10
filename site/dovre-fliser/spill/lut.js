@@ -260,7 +260,11 @@
     return n; }
   function innhold0(kl, type, i, k, aldriRansaket) {
     const B = ny(), D = BEHOLDERE[type]; if (!D || LEIR[kl]) return B;
-    const K = KLASSER[kl] || KLASSER.hus, frø = (Math.imul(i | 0, 131) + TYPER.indexOf(type) * 7919 + (k | 0) * 104729) | 0, r = n => hash(frø, n);
+    const K0 = KLASSER[kl] || KLASSER.hus, BT = rot.Bygningstype, bt = BT && BT.av(i), F = BT && bt && BT.lut(bt.mt);
+    // (10. des) bygningstypen fra Matrikkelen: politistasjonen har våpen, legekontoret medisin, kafeen mat … (spill/bygningstype.js)
+    const grunn = kat => K0.kat[kat] === undefined ? 1 : K0.kat[kat];
+    const K = F ? { ...K0, kat: { ...K0.kat, ...Object.fromEntries(Object.entries(F).map(([kat, g]) => [kat, (grunn(kat) || .25) * g])) } } : K0;
+    const frø = (Math.imul(i | 0, 131) + TYPER.indexOf(type) * 7919 + (k | 0) * 104729) | 0, r = n => hash(frø, n);
     const ransaket = !aldriRansaket && hash(i | 0, 901) < K.tomt;
     const n = Math.round((D.n[0] + Math.floor((D.n[1] - D.n[0] + 1) * r(1))) * (K.rik || 1));
     const kandidater = []; let sum = 0;

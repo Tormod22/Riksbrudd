@@ -834,7 +834,7 @@ function husomriss(g, z, hs) {
       }
     }
     g.strokeStyle = 'rgba(18,13,8,.75)'; g.lineWidth = z >= 15 ? 1 : .6; g.beginPath(); sti(P); g.stroke();
-    if (z >= 15 && arealM2 > 80) byggmerke(g, t, f.sx, f.sy, Math.max(5, Math.min(12, Math.sqrt(f.areal) * .22)), o.e.k, z, o.e.ind);
+    if (z >= 15 && arealM2 > 80) byggmerke(g, t, f.sx, f.sy, Math.max(5, Math.min(12, Math.sqrt(f.areal) * .22)), o.e.k, z, o.e.ind, o.e.mt);
   }
 }
 // Kjennetegn på taket når man er nær: kirke (kors), sykehus (rødt kors), flyplass (fly), skole (bok), butikk (handlepose), industri/lager (tannhjul)
@@ -850,7 +850,16 @@ const INDMERKE = {
   9: (g, r) => { g.beginPath(); g.moveTo(-r * .6, r * .1); g.lineTo(r * .6, r * .1); g.lineTo(r * .38, r * .42); g.lineTo(-r * .4, r * .42); g.closePath(); g.fill(); g.beginPath(); g.moveTo(0, r * .1); g.lineTo(0, -r * .6); g.lineTo(r * .35, -r * .05); g.lineTo(0, -r * .05); g.stroke(); },
   10: (g, r) => { g.fillStyle = '#e8c94a'; g.beginPath(); g.moveTo(r * .12, -r * .62); g.lineTo(-r * .32, r * .08); g.lineTo(-r * .02, r * .08); g.lineTo(-r * .14, r * .62); g.lineTo(r * .32, -r * .1); g.lineTo(r * .02, -r * .1); g.closePath(); g.fill(); },
 };
-function byggmerke(g, t, x, y, r, k, z, ind) {
+// (10. des) merker for bygningstyper fra Matrikkelen (mt) som betyr noe i spillet: politi, brann, tilfluktsrom, vannverk, kraft
+const MTMERKE = {
+  821: (g, r) => { g.fillStyle = '#4a7ac8'; g.beginPath(); g.moveTo(0, -r * .6); g.lineTo(r * .5, -r * .35); g.lineTo(r * .4, r * .3); g.lineTo(0, r * .62); g.lineTo(-r * .4, r * .3); g.lineTo(-r * .5, -r * .35); g.closePath(); g.fill(); },
+  822: (g, r) => { g.fillStyle = '#e0582e'; g.beginPath(); g.moveTo(0, -r * .62); g.bezierCurveTo(r * .55, -r * .1, r * .45, r * .55, 0, r * .55); g.bezierCurveTo(-r * .45, r * .55, -r * .55, -r * .1, 0, -r * .62); g.fill(); },
+  825: (g, r) => { g.beginPath(); g.moveTo(-r * .55, r * .4); g.lineTo(0, -r * .5); g.lineTo(r * .55, r * .4); g.closePath(); g.stroke(); },
+  216: (g, r) => { g.fillStyle = '#6aa8d8'; g.beginPath(); g.moveTo(0, -r * .6); g.bezierCurveTo(r * .55, 0, r * .4, r * .55, 0, r * .55); g.bezierCurveTo(-r * .4, r * .55, -r * .55, 0, 0, -r * .6); g.fill(); },
+  221: (g, r) => { g.fillStyle = '#e8c84a'; g.beginPath(); g.moveTo(r * .1, -r * .65); g.lineTo(-r * .35, r * .08); g.lineTo(0, r * .08); g.lineTo(-r * .1, r * .65); g.lineTo(r * .38, -r * .1); g.lineTo(r * .03, -r * .1); g.closePath(); g.fill(); },
+};
+MTMERKE[829] = MTMERKE[825]; MTMERKE[223] = MTMERKE[229] = MTMERKE[221]; MTMERKE[819] = MTMERKE[821];
+function byggmerke(g, t, x, y, r, k, z, ind, mt) {
   const kj = k && BUTIKKER[k];
   if (kj) {
     // kjedebutikk: skilt i kjedens farger med navnet (nær), ellers en prikk med forbokstaven
@@ -862,10 +871,11 @@ function byggmerke(g, t, x, y, r, k, z, ind) {
       g.fillStyle = kj[2]; g.font = `bold ${r * 1.15}px sans-serif`; g.fillText(kj[0][0], 0, r * .05); }
     g.restore(); return;
   }
-  if (![6, 7, 8, 9, 12, 13, 14, 15, 16].includes(t) && !INDMERKE[ind]) return;
+  if (![6, 7, 8, 9, 12, 13, 14, 15, 16].includes(t) && !INDMERKE[ind] && !MTMERKE[mt]) return;
   g.save(); g.translate(x, y); g.fillStyle = 'rgba(20,16,10,.55)'; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill();
   g.strokeStyle = g.fillStyle = '#f1ead9'; g.lineWidth = Math.max(1.2, r * .18); g.lineCap = 'round';
-  if (INDMERKE[ind] && (t === 6 || t === 12 || t === 1 || t === 2 || t === 4 || t === 5)) INDMERKE[ind](g, r);
+  if (MTMERKE[mt]) MTMERKE[mt](g, r);
+  else if (INDMERKE[ind] && (t === 6 || t === 12 || t === 1 || t === 2 || t === 4 || t === 5)) INDMERKE[ind](g, r);
   else if (t === 8) { g.beginPath(); g.moveTo(0, -r * .65); g.lineTo(0, r * .65); g.moveTo(-r * .38, -r * .2); g.lineTo(r * .38, -r * .2); g.stroke(); }
   else if (t === 15 || t === 16) {
     // (runde 15) sykehjem: hjerte; legevakt/legesenter: grønt kors (som apotek/legesenter-skilt)

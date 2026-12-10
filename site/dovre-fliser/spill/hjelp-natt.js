@@ -177,6 +177,16 @@ window.HJELP_TILLEGG = [
 "I 3D"
 ],
 [
+"Hva slags bygg er det?",
+"Trykk på et bygg i kartet (eller i 3D) for å se hva det er. Typen kommer fra Kartverkets Matrikkelen, det offentlige registeret over alle bygg i Norge: politistasjon, brannstasjon, legekontor, sykehjem, hotell, kafé, bensinstasjon, kjølelager, vannverk, tilfluktsrom og mer enn hundre andre. Politi, brann, tilfluktsrom, vannverk og kraftstasjoner har eget merke på taket når du zoomer langt inn.",
+"Kom i gang"
+],
+[
+"Hva du finner i byggene",
+"Bygningstypen avgjør hva som ligger i skapene og hva letingen gir: politistasjonen har våpen og ammunisjon, legekontoret og brannstasjonen medisin, kafeen og kjølelageret mat, bensinstasjonen diesel og drikke, banken penger. Gamle bygg (registrert som SEFRAK-bygg, oftest fra før 1900) har mer tømmer å hente.",
+"Kom i gang"
+],
+[
 "Elver som renner",
 "Brede elver som Lågen, Glomma og Nidelva renner nedover i 3D: krusningen og lysrefleksene flyter med strømmen, raskest midt i elva. I stryk og fosser blir vannet hvitt av skum. Der elva munner ut i en innsjø eller i sjøen, roer strømmen seg, og vannet ligger stille som på en innsjø. Små bekker har sitt eget rennende vannbånd.",
 "I 3D"

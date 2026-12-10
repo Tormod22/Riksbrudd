@@ -35,12 +35,18 @@
   const ENHET = { mat: ['rasjon', 'rasjoner'], tre: ['m³ tre', 'm³ tre'], betong: ['m³ betong', 'm³ betong'], stål: ['t stål', 't stål'], diesel: ['l diesel', 'l diesel'], penger: ['kr', 'kr'] };
   const rund = (slag, v) => slag === 'mat' || slag === 'diesel' ? Math.round(v) : slag === 'penger' ? Math.round(v / 1000) * 1000 : Math.round(v * 10) / 10;
   // o (ut8-hverdag): { rom: rollene fra interiøret, etasje } – bare for tingene
+  const GRUNN = { mat: 4, tre: 1, stål: .5, diesel: 25, penger: 20000 };   // (10. des) Claudes tall
   function funn(kl, areal, i, o = {}) {
     const K = KLASSER[kl] || KLASSER.hus, f = { mat: 0, tre: 0, betong: 0, stål: 0, diesel: 0, penger: 0, tomt: false, person: hash(i, 3) < (OVERLEVENDE[KLASSER[kl] ? kl : 'hus'] || 0) };
     if (hash(i, 1) < K.tomt) { f.tomt = true; return f; }
     // større bygg har mer, men ikke i takt med arealet (roten), og høyst seks ganger et bygg på 100 m²
     const skala = Math.max(.4, Math.min(6, Math.sqrt(Math.max(10, areal) / 100)));
     K.ting.forEach(([slag, sjanse, a, b], n) => { if (hash(i, 10 + n) < sjanse) f[slag] = rund(slag, (a + (b - a) * hash(i, 40 + n)) * skala); });
+    // (10. des) bygningstypen fra Matrikkelen (spill/bygningstype.js): bank har mer penger, bensinstasjonen diesel, kjølelageret mat …
+    { const BT = rot.Bygningstype, e = o.mt !== undefined ? o : BT && BT.av(i), F = BT && e && BT.leting(e.mt, e.sf);
+      // et slag huset ellers ikke har (diesel i en butikk som er bensinstasjon), kommer med en grunnmengde når faktoren er minst 2
+      if (F) Object.entries(F).forEach(([slag, g], n) => { if (f[slag] > 0) f[slag] = rund(slag, f[slag] * g);
+        else if (g >= 2 && GRUNN[slag] && hash(i, 90 + n) < .6) f[slag] = rund(slag, GRUNN[slag] * skala * g / 2); }); }
     if (!(f.mat || f.tre || f.betong || f.stål || f.diesel || f.penger)) f.tomt = true;
     // (ut8-hverdag) hverdagsting etter rommene i bygget (spill/ting.js): f.ting = [{ id, n }] – fast per bygg som resten
     const Tg = Ting_(); if (Tg && !f.tomt) f.ting = Tg.funnIBygg(kl, areal, i, o);

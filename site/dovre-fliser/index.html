@@ -127,7 +127,7 @@ function skjulMelding(type) {
   window.addEventListener('unhandledrejection', e => vis(e.reason && e.reason.message || String(e.reason))); })();
 </script>
 <script src="/dovre-fliser/lib/pmtiles-4.3.0.js"></script>
-<script src="/dovre-fliser/kartflis.js?v=cf2e3c62b9"></script>
+<script src="/dovre-fliser/kartflis.js?v=a0ff10ca80"></script>
 <script src="/dovre-fliser/terreng.js?v=0c83ac7342"></script>
 <script src="/dovre-fliser/spill/simulering.js?v=dc4a0c87ec"></script>
 <script src="/dovre-fliser/spill/riksgrense.js?v=7a24da0c27"></script>
@@ -195,7 +195,7 @@ const KLAR = (async () => {
   if (HUS_TAG) {   // byggomriss fra egen release; mangler den, brukes byggpunktene i vektorlaget
     try { const mh = await MANIFEST_HUS;
       if (mh) { filer.hus = mh.filer.hus.map(f => Object.assign({}, f, { tag: HUS_TAG }));
-        document.getElementById('kilde').textContent += ' · Byggomriss: © OpenStreetMap-bidragsytere (ODbL)'; } else mangler.push('byggene'); } catch (e) { mangler.push('byggene'); }
+        document.getElementById('kilde').textContent += ' · Byggomriss: © OpenStreetMap-bidragsytere (ODbL)' + (/Kartverket/.test(mh.kilde || '') ? ' · Bygningstyper: © Kartverket (CC BY 4.0)' : ''); } else mangler.push('byggene'); } catch (e) { mangler.push('byggene'); }
   }
   if (OMLAND_TAG && ER_NORGE && fraLageret) {   // omlandet: kartet glir over i det mot kanten av Norge-blokkene (ikke rundt Dovre-reserven)
     try { const mo = await MANIFEST_OMLAND;
@@ -259,7 +259,7 @@ let ARB = null, arbId = 0; const ARB_VENT = new Map();
 function startArbeider(filer, release, riksgrense = null) {
   if (!HAR_OFFSCREEN || typeof Worker === 'undefined') return;
   try {
-    const w = new Worker('/dovre-fliser/kartflis-arbeider.js?v=8198d5e50d');
+    const w = new Worker('/dovre-fliser/kartflis-arbeider.js?v=ad508af1c7');
     w.onmessage = ({ data: m }) => {
       if (m.type === 'bytes') { STAT.byte += m.n; STAT.req += m.req; if (m.kilde) STAT.kilde = m.kilde; tegnHud(); nettOk(); return; }
       if (m.type === 'feil') { visFeil(new Error(m.melding)); return; }
@@ -2087,6 +2087,8 @@ async function hus3d(u) {
       // (veggTopp: der ytterveggen slutter – taket begynner. Interiøret, spill/interior3d.js, holder himlingen under den.)
       // (runde 15) tetthet og kjede til interiøret (stil eldre/nyere og butikkens innhold)
       P.bygg = { i, t, h, kl, tett: tettI, k: o && o.e ? o.e.k : undefined }; P.veggTopp = undefined;
+      // (10. des) bygningstypen fra Matrikkelen (spill/bygningstype.js): mt = koden, sf = gammelt bygg/kulturminne
+      if (o && o.e && (o.e.mt || o.e.sf)) { P.bygg.mt = o.e.mt; P.bygg.sf = o.e.sf; if (window.Bygningstype) Bygningstype.husk(i, o.e); }
       // (ut8-industri) industritypen fra dataene og midten i kartets meter (spill/industri.js velger innredningen etter den)
       if (kl === 'industri' || kl === 'lager') { P.bygg.ind = o.e.ind; P.bygg.X = mx + u.cx; P.bygg.Y = my + u.cy; }
       const bs = BY && !rundt ? BY.stil(kl, t, i, h, f.areal, tettI, enkel) : null;
@@ -2393,11 +2395,12 @@ function skilt3d(liste) {
 }
 async function visByggVed(X, Y) {
   const b = await finnBygg(X, Y); if (!b) return false;
-  const e = b.o.e, f = form(b.P), navn = e.k && BUTIKKER[e.k] ? BUTIKKER[e.k][0] + ' (butikk)' : (window.Industri && Industri.panelNavn && Industri.panelNavn(e, b.P)) || BYGGTYPE[e.t] || 'Bygg';
+  const e = b.o.e, f = form(b.P), BT = window.Bygningstype, navn = e.k && BUTIKKER[e.k] ? BUTIKKER[e.k][0] + ' (butikk)' : (window.Industri && Industri.panelNavn && Industri.panelNavn(e, b.P)) || (BT && BT.navn(e)) || BYGGTYPE[e.t] || 'Bygg';
+  if (BT) BT.husk(e.i, e);
   document.getElementById('pnavn').textContent = navn;
-  document.getElementById('psub').textContent = [e.h ? 'ca. ' + nf.format(Math.round(e.h)) + ' m høyt' : null, nf.format(Math.round(f.areal)) + ' m² grunnflate', e.h > 4 ? 'ca. ' + Math.max(1, Math.round((e.h - 1) / 3)) + ' etasjer' : null].filter(Boolean).join(' · ');
+  document.getElementById('psub').textContent = [BT && BT.merknad(e) || null, e.h ? 'ca. ' + nf.format(Math.round(e.h)) + ' m høyt' : null, nf.format(Math.round(f.areal)) + ' m² grunnflate', e.h > 4 ? 'ca. ' + Math.max(1, Math.round((e.h - 1) / 3)) + ' etasjer' : null].filter(Boolean).join(' · ');
   document.getElementById('handl').innerHTML = ''; document.getElementById('menn').innerHTML = '';
-  document.getElementById('hint').textContent = 'Byggomriss og type: © OpenStreetMap-bidragsytere (ODbL).' + (e.t === 2 ? ' Typen er ikke skilt ut ennå i dataene (bygges på nytt).' : '') + (window.Industri && Industri.panelHint ? Industri.panelHint(e, b.P) : '');
+  document.getElementById('hint').textContent = 'Byggomriss: © OpenStreetMap-bidragsytere (ODbL).' + (e.mt || e.sf ? ' ' + BT.KILDE + '.' : e.t === 2 ? ' Typen er ikke skilt ut ennå i dataene (bygges på nytt).' : '') + (window.Industri && Industri.panelHint ? Industri.panelHint(e, b.P) : '');
   valgt = null; document.getElementById('panel').classList.add('på'); return true;
 }
 // Trekledning (stående panel, ca. 20 cm bord) med samme vindu som vindusflisen; takstein (en rad per flis med skygge under).
@@ -3762,7 +3765,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/feltarbeid-visning.js?v=e67c399d30"></script>
 <script src="/dovre-fliser/spill/flom.js?v=47a26f294e"></script>
 <script src="/dovre-fliser/spill/flom-visning.js?v=ac6e0a3ab9"></script>
-<script src="/dovre-fliser/spill/hjelp-natt.js?v=4459d9c3ef"></script>
+<script src="/dovre-fliser/spill/hjelp-natt.js?v=966b63ee78"></script>
 <script src="/dovre-fliser/spill/hjelp.js?v=8771cbfcc4"></script>
 <script src="/dovre-fliser/spill/bevegelse.js?v=9da5661eb9"></script>
 <script src="/dovre-fliser/spill/gange.js?v=b3ab2736f3"></script>
@@ -3860,6 +3863,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/dyr3d.js?v=5d58ce1732"></script>
 <script src="/dovre-fliser/spill/gard3d.js?v=61b5c2338f"></script>
 <script src="/dovre-fliser/spill/vakt3d.js?v=9818cd6e22"></script>
+<script src="/dovre-fliser/spill/bygningstype.js?v=e50c16cccd"></script>
 <script src="/dovre-fliser/spill/interior.js?v=76c6cebc61"></script>
 <script src="/dovre-fliser/spill/maskiner.js?v=7344127800"></script>
 <script src="/dovre-fliser/spill/industri.js?v=05e604e67d"></script>
@@ -3897,9 +3901,9 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/sti3d.js?v=172e1b3f81"></script>
 <script src="/dovre-fliser/spill/gate.js?v=9ee37c3bc8"></script>
 <script src="/dovre-fliser/spill/gate3d.js?v=a14beb67ee"></script>
-<script src="/dovre-fliser/spill/leting.js?v=c7c6b3777c"></script>
-<script src="/dovre-fliser/spill/leting-visning.js?v=e812b510bd"></script>
-<script src="/dovre-fliser/spill/lut.js?v=0eb5a7f2ce"></script>
+<script src="/dovre-fliser/spill/leting.js?v=7a2c855e46"></script>
+<script src="/dovre-fliser/spill/leting-visning.js?v=d0f72a2bbf"></script>
+<script src="/dovre-fliser/spill/lut.js?v=1c77108ee8"></script>
 <script src="/dovre-fliser/spill/lut-visning.js?v=897251eb8c"></script>
 <script src="/dovre-fliser/spill/spor.js?v=8e78418546"></script>
 <script src="/dovre-fliser/spill/spor-visning.js?v=9aae1b31bc"></script>
@@ -3996,7 +4000,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/selskapspanel.js?v=66437a5ff5"></script>
 <script src="/dovre-fliser/spill/bakkekamp.js?v=df5617e107"></script>
 <script src="/dovre-fliser/spill/bakkekamp-visning.js?v=d8e66d7735"></script>
-<script src="/dovre-fliser/spill/spill2d.js?v=15010ecc6d"></script>
+<script src="/dovre-fliser/spill/spill2d.js?v=b18f2d7b3d"></script>
 <script src="/dovre-fliser/spill/meny.js?v=b018049d45"></script>
 <script src="/dovre-fliser/spill/flyt.js?v=4c312da114"></script>
 <script src="/dovre-fliser/spill/tida.js?v=8b0b0ad530"></script>
