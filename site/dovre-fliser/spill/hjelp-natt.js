@@ -1347,6 +1347,16 @@ window.HJELP_TILLEGG = [
 "Kom i gang"
 ],
 [
+"Farten på telefon",
+"På telefon er fartsknappene samlet i én knapp. Trykk for å gå opp (1× → 10× → 60× → 600×), hold inne for å gå ett steg ned. Pauseknappen ved siden av stopper tida.",
+"Kom i gang"
+],
+[
+"Lag uten radiokontakt",
+"Når du ikke har radiokontakt med et lag, vet du ikke hvordan det går med det akkurat nå. Panelet viser da hvor mange som dro, og når laget sist meldte seg. Bygg radiomast eller gi laget feltradio for å holde kontakten.",
+"Lag og strid"
+],
+[
 "Falne og døde",
 "Faller en i et av lagene dine (også Leirvakta), står det én linje i loggen, og personen er borte fra Folk med en gang – folketallet øverst går ned. De døde står i Samfunn-panelet til dere tar farvel (begravelse). Folk som går inn i en tropp, er ikke borte: de står i troppen og kommer tilbake til Folk når troppen oppløses ved leiren.",
 "Leiren"

@@ -1823,7 +1823,7 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   «Lagret 18:50 (klokka på maskinen din, ikke i spillet)»; trykk på kontraktmerker (selskap-visning.js) og oppdragsmerker
   (spillet-visning.js) i kartet åpner Selskapet / Leir → Mål (et eget lag nærmere går foran); gåknappen for lagkameratene heter «Ordre»
   (#lagkamknapp, før «Lag»). VAKT vakter/playtest-10des.js (prøvd med feilene lagt inn med vilje).
-  IKKE RETTET: fartsknappen på telefon blar bare oppover, ☰ setter ikke spillet på pause, kartnavn som ligger oppå hverandre, «1 bygg
+  Langt trykk på fartsknappen på telefon går ett steg ned (kompakt.js). IKKE RETTET: ☰ setter ikke spillet på pause, kartnavn som ligger oppå hverandre, «1 bygg
   uten strøm» rett etter lasting, gåmodus på telefon (boks i synsfeltet, «Lag» uklart). NB: nye spill starter med 40 mill. kr (100 mill.
   bare når navigator.webdriver – testene).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som

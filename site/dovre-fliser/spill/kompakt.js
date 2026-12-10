@@ -57,6 +57,14 @@ body.kort #leirmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + ${B}); 
 
   // fartsknappene: på en lav skjerm vises bare den valgte, og et trykk går videre til neste (1× → 10× → 60× → 600× → 1×)
   const fart = ['sp1', 'sp2', 'sp3', 'sp4'].map(id => document.getElementById(id)).filter(Boolean); let blar = false;
+  // (playtest 10. des, telefon: «fartsknappen blar bare oppover» – fra 60× til 10× måtte man gjennom 600× og 1×) – langt trykk går ett
+  // steg ned. Står først, så klikket etter det lange trykket ikke blar videre eller setter farten tilbake.
+  fart.forEach((b, i) => { let t = 0, holdt = false; const kort = () => document.body.classList.contains('kort');
+    b.addEventListener('pointerdown', () => { clearTimeout(t); holdt = false; if (!kort() || !b.classList.contains('på')) return;
+      t = setTimeout(() => { holdt = true; blar = true; fart[(i + fart.length - 1) % fart.length].click(); blar = false; }, 550); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => clearTimeout(t));
+    b.addEventListener('click', e => { if (holdt && e.isTrusted) { holdt = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    b.addEventListener('contextmenu', e => { if (kort()) e.preventDefault(); }); });
   fart.forEach((b, i) => b.addEventListener('click', e => {
     // RUNDE 14 (kritiker I: farten gikk fra 1× til 10× av seg selv rett etter at en tropp ble laget): bare et ekte trykk blar videre –
     // når et skript trykker på farten som alt er valgt (f.eks. «sett 1×» etter en pause), blir farten stående
