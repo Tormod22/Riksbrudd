@@ -38,7 +38,7 @@
     let moh; try { const v = typeof hoydeVed === 'function' ? hoydeVed(Pv[0][0], Pv[0][1]) : null; if (Number.isFinite(v)) moh = v; } catch (er) { moh = undefined; }
     const H = hjelp(); let inf;
     if (H) inf = PT.info(Pv, e, tett, moh, H);
-    else { const o = PT.ramme(Pv); inf = { o, P: PT.lokal(Pv, o), info: { i, t: e.t, h: e.h || 6, tett: tett || 0, k: e.k, moh }, tak: { rund: false } }; }
+    else { const o = PT.ramme(Pv); inf = { o, P: PT.lokal(Pv, o), info: { i, t: e.t, h: e.h || 6, tett: tett || 0, k: e.k, moh, mt: e.mt, sf: e.sf }, tak: { rund: false } }; }
     let A = 0; for (let k = 0; k < Pv.length; k++) { const a = Pv[k], b = Pv[(k + 1) % Pv.length]; A += a[0] * b[1] - b[0] * a[1]; }
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const [x, y] of Pv) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     h = { i, e, Pv, o: inf.o, P: inf.P, info: inf.info, tak: inf.tak, m0: null, m: null, klar: false, feil: null, brukt: ++S.nr, A: Math.abs(A) / 2, bb: [x0, y0, x1, y1], tett: tett || 0 };
@@ -329,7 +329,7 @@
       if (nye.length && velger.classList.contains('på') && performance.now() - sistEkte < VINDU.ekte) { lukk(h0); return skjul(); }
       if (A.lukker.length || A.skjuler.length) return skjul(); }
     const h = h0, n = etasjeFor(h), et = PT.etasje(h.m, n), valg = PT.etasjeValg(h.m);
-    let html = `<div class="rad hode"><b>${esc(NAVN[h.info.kl] || 'Bygg')}</b>` + valg.map(v => `<button type="button" data-n="${v.n}" class="${v.n === n ? 'valgt' : ''}${v.stengt ? ' grå' : ''}" title="${esc(v.navn)}${v.stengt ? ' (stengt)' : ''}">${esc(v.kort)}</button>`).join('')
+    let html = `<div class="rad hode"><b>${esc((window.Bygningstype && Bygningstype.navn(h.e || h.info)) || NAVN[h.info.kl] || 'Bygg')}</b>` + valg.map(v => `<button type="button" data-n="${v.n}" class="${v.n === n ? 'valgt' : ''}${v.stengt ? ' grå' : ''}" title="${esc(v.navn)}${v.stengt ? ' (stengt)' : ''}">${esc(v.kort)}</button>`).join('')
       + `<span class="fyll"></span><button type="button" data-h="mer" class="mer" aria-expanded="${S.mer ? 'true' : 'false'}" title="Flere valg for huset">${S.mer ? 'Mindre' : 'Mer'}</button>`
       + '<button type="button" data-h="lukk" class="x" id="plan2dlukk" title="Lukk husvinduet (trykk på huset for å åpne det igjen)" aria-label="Lukk husvinduet">×</button></div>';
     const o = S.valgt && S.valgt.i === h.i ? PT.figur(h.m, S.valgt.e).åpninger.find(q => q.id === S.valgt.id) : null;
