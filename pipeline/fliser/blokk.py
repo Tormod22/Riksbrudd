@@ -237,6 +237,17 @@ def veger(b):
     return ut
 
 def bygg(b):
+    """Byggpunktene i boksen fra matrikkel.npz (matrikkel.py, miljøvariabel MATRIKKEL). WFS-en som ble brukt før, svarer ikke
+    lenger (des. 2026); den prøves bare når fila mangler."""
+    sti = os.environ.get('MATRIKKEL') or os.path.join(HER, 'arbeid', 'matrikkel.npz')
+    if os.path.exists(sti):
+        from matrikkel import utsnitt
+        x, y, t, f = utsnitt(sti, b)
+        return [[round(float(X), 1), round(float(Y), 1), int(T)] for X, Y, T in zip(x, y, t)]
+    return bygg_wfs(b)
+
+
+def bygg_wfs(b):
     import re
     bb = ','.join(f'{v:.0f}' for v in b)
     base = ("https://wfs.geonorge.no/skwms1/wfs.matrikkelen-bygningspunkt?service=WFS&version=2.0.0&request=GetFeature"
