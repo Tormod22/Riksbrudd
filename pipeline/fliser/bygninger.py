@@ -21,7 +21,12 @@ ellers fra det minste industriområdet bygget står i (landuse=industrial/quarry
 power=plant/substation, amenity=recycling …). Skrives bare når den er kjent. Bygg merket bare building=yes (t 5) inne i et
 industriområde blir t 6 (industri) eller 12 (lager i havn/depot) når de er minst 60 m².
 
-Bruk: python3 bygninger.py INN.osm.pbf UTMAPPE [PUNKT.osm.pbf]     -> UTMAPPE/hus-0.pmtiles + manifest.json
+Matrikkelen (10. des, docs/kartdata-bygg.md): med matrikkel.npz (matrikkel.py) får omrisset typen fra matrikkelpunktet inni det:
+mt = bygningstypen (NS 3457, tre sifre), sf = 1 SEFRAK-bygg / 2 kulturminne, t etter matrikkel.ny_type, og høyden etter etasjene
+for store boligbygg uten høyde i OSM. Kilden blir «bygningstyper © Kartverket (CC BY 4.0)».
+
+Bruk: python3 bygninger.py INN.osm.pbf UTMAPPE [PUNKT.osm.pbf] [matrikkel.npz]   -> UTMAPPE/hus-0.pmtiles + manifest.json
+      (matrikkel.npz også fra miljøvariabelen MATRIKKEL)
 """
 import os, sys, json, gzip, time, hashlib, numpy as np
 import osmium
@@ -256,6 +261,7 @@ class Samler(osmium.SimpleHandler):
     def __init__(s):
         super().__init__(); s.tr = Transformer.from_crs('EPSG:4326', CRS, always_xy=True)
         s.ringer, s.h, s.t, s.k, s.u = [], [], [], [], []
+        s.hk = []                       # 1 = høyden er kjent fra OSM (height eller building:levels)
         s.ind = []                      # industritypen fra byggets egne merker (0 = ukjent)
         s.indpunkt = []                 # punkter med industritype: (x, y, ind)
         s.område = []                   # industriområder: (ring, ind, areal)
@@ -319,11 +325,11 @@ class Samler(osmium.SimpleHandler):
             for ytre in a.outer_rings():
                 xs, ys = s.tr.transform([n.lon for n in ytre], [n.lat for n in ytre])
                 if len(xs) < 4: continue
-                h = tall(a.tags.get('height'))
+                h = tall(a.tags.get('height')); hk = h is not None
                 if h is None:
-                    l = tall(a.tags.get('building:levels'))
+                    l = tall(a.tags.get('building:levels')); hk = bool(l)
                     h = l * 3 + 1 if l else HØYDE.get(b, 6)
-                s.ringer.append(np.column_stack([xs, ys]).astype(np.float64)); s.h.append(round(min(max(h, 2), 300), 1)); t = bygg_type(b, a.tags); s.t.append(t if t is not None else 5); s.k.append(kjede(a.tags)); s.u.append(utseende(a.tags)); s.ind.append(industri_type(a.tags, b))
+                s.ringer.append(np.column_stack([xs, ys]).astype(np.float64)); s.h.append(round(min(max(h, 2), 300), 1)); t = bygg_type(b, a.tags); s.t.append(t if t is not None else 5); s.k.append(kjede(a.tags)); s.u.append(utseende(a.tags)); s.ind.append(industri_type(a.tags, b)); s.hk.append(1 if hk else 0)
         except Exception: pass
 
 
@@ -493,7 +499,7 @@ def lag_fliser(ringer, h, t, k=None, anlegg=(), anlegg_t=(), anlegg_r=(), fuel=(
     return ut
 
 
-def main(inn, utmappe, punktfil=None):
+def main(inn, utmappe, punktfil=None, matrikkelfil=None):
     os.makedirs(utmappe, exist_ok=True)
     s = Samler()
     if punktfil: s.apply_file(punktfil); s.punkter = False   # butikkpunktene for seg (liten fil), så ikke alle nodene går gjennom Python
@@ -508,6 +514,11 @@ def main(inn, utmappe, punktfil=None):
         if nær is None: fuel.append((x, y, kj))
         elif kj and not fuel[nær][2]: fuel[nær] = (fuel[nær][0], fuel[nær][1], kj)
     logg('bensinstasjoner:', len(fuel))
+    mstat = None
+    if matrikkelfil and os.path.exists(matrikkelfil):
+        import matrikkel
+        s.u = [dict(e) if e else {} for e in s.u]
+        mstat = matrikkel.koble(s.ringer, s.t, s.h, s.hk, s.u, matrikkel.last(matrikkelfil)); logg('matrikkelen:', mstat)
     fl = lag_fliser(s.ringer, s.h, s.t, s.k, s.anlegg, s.anlegg_t, s.anlegg_r, fuel, s.u, s.ind)
     fil = os.path.join(utmappe, 'hus-0.pmtiles'); l = sorted(fl.items(), key=lambda kv: zxy_to_tileid(*kv[0]))
     with open(fil, 'wb') as f:
@@ -517,13 +528,14 @@ def main(inn, utmappe, punktfil=None):
                     'min_lon_e7': 0, 'min_lat_e7': 0, 'max_lon_e7': 0, 'max_lat_e7': 0, 'center_zoom': 0, 'center_lon_e7': 0, 'center_lat_e7': 0},
                    {'description': 'Byggomriss fra OpenStreetMap (© OpenStreetMap-bidragsytere, ODbL)', 'crs': CRS})
     b = os.path.getsize(fil); tag = 'kart-hus-' + hashlib.sha256(open(fil, 'rb').read()).hexdigest()[:12]
-    man = {'versjon': tag, 'kilde': '© OpenStreetMap-bidragsytere (ODbL)', 'filer': {'hus': [{'fil': 'hus-0.pmtiles', 'zmin': 12, 'zmax': 13, 'x6': None, 'byte': b, 'fliser': len(l)}]},
+    man = {'versjon': tag, 'kilde': '© OpenStreetMap-bidragsytere (ODbL)' + (', bygningstyper © Kartverket (CC BY 4.0)' if mstat else ''), 'filer': {'hus': [{'fil': 'hus-0.pmtiles', 'zmin': 12, 'zmax': 13, 'x6': None, 'byte': b, 'fliser': len(l)}]},
            'statistikk': {'bensinstasjoner': len(fuel), 'bygg': len(s.ringer), 'kjedebygg': sum(1 for v in s.k if v), 'anlegg': len(s.anlegg), 'med_hoyde_eller_etasjer': None, 'med_takform': sum(1 for e in s.u if 'r' in e), 'med_etasjer': sum(1 for e in s.u if 'l' in e), 'med_farge': sum(1 for e in s.u if 'tf' in e or 'vf' in e), 'helse': sum(1 for v in s.t if v in (15, 16)),
-                          'industritype': {IND[n]: sum(1 for v in s.ind if v == n) for n in IND if n}, 'industriområder': len(s.område)}}
+                          'industritype': {IND[n]: sum(1 for v in s.ind if v == n) for n in IND if n}, 'industriområder': len(s.område), 'matrikkelen': mstat,
+                          'typer': {str(v): s.t.count(v) for v in sorted(set(s.t))}, 'sefrak': sum(1 for e in s.u if e and e.get('sf', 0) & 1)}}
     json.dump(man, open(os.path.join(utmappe, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)
     open(os.path.join(utmappe, 'tag.txt'), 'w').write(tag)
     logg('ferdig:', len(l), 'fliser,', round(b / 1e6, 1), 'MB,', tag)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None, sys.argv[4] if len(sys.argv) > 4 else os.environ.get('MATRIKKEL'))

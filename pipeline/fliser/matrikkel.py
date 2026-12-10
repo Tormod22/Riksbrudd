@@ -102,5 +102,106 @@ def utsnitt(sti, b):
     return d['x'][i0:i1][m], y[m], d['t'][i0:i1][m], d['f'][i0:i1][m]
 
 
+# ---------- kobling til byggomrissene i OpenStreetMap (bygninger.py) ----------
+# Brukeren 10. des: «hva sier kartdataen? Sier den at dette er et sykehus, legevakt, bensinstasjon?» – OSM har omrisset, men sjelden
+# typen (187 helsebygg i hele landet); matrikkelen har den offisielle typen for hvert bygg. Målt ±1 km rundt fem steder: 84–96 % av
+# OSM-byggene har et matrikkelpunkt inni seg (docs/kartdata-bygg.md).
+
+def til_t(k):
+    """Matrikkelens bygningstype -> spillets type t (bygninger.py). None = ingen mening."""
+    if 111 <= k <= 136 or k in (193, 199): return 0
+    if 141 <= k <= 146 or k == 152: return 10
+    if k in (151, 159): return 15
+    if 161 <= k <= 172: return 11
+    if 181 <= k <= 183: return 1
+    if 211 <= k <= 229: return 6
+    if 231 <= k <= 239: return 12
+    if 241 <= k <= 249: return 4
+    if 311 <= k <= 319 or 411 <= k <= 449 or 511 <= k <= 539: return 2
+    if 321 <= k <= 330: return 7
+    if 611 <= k <= 629: return 9
+    if k in (671, 675): return 8
+    if 641 <= k <= 669 or 672 <= k <= 679 or 811 <= k <= 840: return 3
+    if k == 719: return 13
+    if 721 <= k <= 729: return 15
+    if 731 <= k <= 739: return 16
+    return None
+
+
+GENERELL = {0, 1, 2, 3, 5, 10}   # OSM-typer som sier lite: hus, uthus, næring, offentlig, ukjent, leilighetsbygg
+
+
+def prio(k):
+    """Når flere matrikkelpunkt ligger i samme omriss: det mest spesielle bygget vinner (sykehus foran bolig foran garasje)."""
+    if k >= 900: return 0
+    if 181 <= k <= 183: return 1
+    if k < 200: return 2
+    if k < 300: return 3
+    if k < 700: return 4
+    return 5
+
+
+ETASJER = {141: 2, 144: 2, 142: 3.5, 145: 3.5, 143: 6, 146: 6}   # store boligbygg: etasjer etter koden (5+ regnet som 6)
+
+
+def velg(koder, flagg):
+    """(kode, flagg) for ett omriss av punktene inni det."""
+    best = max(koder, key=lambda k: (prio(k), koder.count(k), -k))
+    f = 0
+    for v in flagg: f |= int(v)
+    return best, f
+
+
+def ny_type(t_osm, kode):
+    """Typen etter koblingen: matrikkelen bestemmer når OSM bare sier «bygg» eller noe generelt, og matrikkelen sier noe mer
+    spesielt (sykehjem, hytte, låve, kirke …). En spesiell OSM-type (butikk, kirke, skole …) beholdes."""
+    m = til_t(kode)
+    if m is None: return t_osm
+    if t_osm == 5: return m
+    if t_osm in GENERELL and m not in GENERELL: return m
+    if t_osm == 0 and m == 10: return 10
+    return t_osm
+
+
+def koble(ringer, t, h, hk, u, d, C=20000.0):
+    """Gir hvert omriss matrikkelens type: u[i]['mt'] = koden, u[i]['sf'] = 1 SEFRAK / 2 kulturminne, t[i] etter ny_type, og høyden
+    etter etasjene (ETASJER) når OSM ikke har høyde eller etasjer (hk[i] = 0). d = last(sti) eller samme form. Endrer listene.
+    Gir statistikk."""
+    import shapely
+    from shapely import STRtree
+    X, Y, T, F = d['x'], d['y'], d['t'], d['f']
+    grupper = {}
+    for i, r in enumerate(ringer):
+        mx, my = float(r[:, 0].mean()), float(r[:, 1].mean())
+        grupper.setdefault((int(mx // C), int(my // C)), []).append(i)
+    funnet = endret = høyde = 0
+    for idx in grupper.values():
+        x0 = min(float(ringer[i][:, 0].min()) for i in idx); x1 = max(float(ringer[i][:, 0].max()) for i in idx)
+        y0 = min(float(ringer[i][:, 1].min()) for i in idx); y1 = max(float(ringer[i][:, 1].max()) for i in idx)
+        a, b = np.searchsorted(X, x0), np.searchsorted(X, x1, side='right')
+        if a >= b: continue
+        py = Y[a:b]; m = (py >= y0) & (py <= y1)
+        if not m.any(): continue
+        px = X[a:b][m]; py = py[m]; pt = T[a:b][m]; pf = F[a:b][m]
+        polys = []
+        for i in idx:
+            try: polys.append(shapely.Polygon(ringer[i]))
+            except Exception: polys.append(shapely.Point(ringer[i][0]))
+        tre = STRtree(polys)
+        pi, gi = tre.query(shapely.points(px.astype(np.float64), py.astype(np.float64)), predicate='within')
+        per = {}
+        for p, g in zip(pi.tolist(), gi.tolist()): per.setdefault(g, []).append(p)
+        for g, ps in per.items():
+            i = idx[g]; kode, f = velg([int(pt[p]) for p in ps], [int(pf[p]) for p in ps])
+            funnet += 1
+            if u[i] is None: u[i] = {}
+            if kode < 900: u[i]['mt'] = kode
+            if f: u[i]['sf'] = f
+            nt = ny_type(t[i], kode)
+            if nt != t[i]: t[i] = nt; endret += 1
+            if not (hk[i] if i < len(hk) else 1) and kode in ETASJER: h[i] = round(ETASJER[kode] * 3 + 1, 1); høyde += 1
+    return {'med matrikkeltype': funnet, 'ny type': endret, 'høyde fra etasjer': høyde}
+
+
 if __name__ == '__main__':
     lag(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

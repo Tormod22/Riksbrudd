@@ -128,4 +128,21 @@ for i, (navn, dx, dy, b, d, tg, vt, vi) in enumerate(PRØVE):
 ok = all('ind' not in e for e in funnet.values() if not e.get('ind')) and man['statistikk']['industritype'].get('fisk/sjømat') == 5 and man['statistikk']['industriområder'] == 11
 feil += not ok; print(('ok   ' if ok else 'FEIL ') + f'manifestet: {man["statistikk"]["industritype"]}, områder {man["statistikk"]["industriområder"]}')
 
+# ---------- MATRIKKELEN (10. des): typen fra punktet inni omrisset ----------
+import matrikkel as M
+for kode, ventet in [(111, 0), (161, 11), (183, 1), (241, 4), (322, 7), (511, 2), (612, 9), (671, 8), (719, 13), (721, 15), (731, 16), (821, 3), (999, None)]:
+    v = M.til_t(kode); ok = v == ventet; feil += not ok; print(('ok   ' if ok else 'FEIL ') + f'matrikkelkode {kode} -> t {v}')
+for t0, kode, ventet in [(5, 111, 0), (0, 721, 15), (10, 731, 16), (0, 161, 11), (7, 111, 7), (8, 672, 8), (1, 111, 1), (0, 143, 10), (2, 322, 7), (9, 312, 9)]:
+    v = M.ny_type(t0, kode); ok = v == ventet; feil += not ok; print(('ok   ' if ok else 'FEIL ') + f'OSM t {t0} + matrikkel {kode} -> t {v}')
+ok = M.velg([181, 111, 181], [0, 1, 0]) == (111, 1) and M.velg([999, 721], [0, 2]) == (721, 2) and M.velg([111, 111, 322], [0, 0, 0]) == (322, 0)
+feil += not ok; print(('ok   ' if ok else 'FEIL ') + 'velg: det mest spesielle bygget i omrisset')
+kv = lambda x, y, w, hh: np.array([[x, y], [x + w, y], [x + w, y + hh], [x, y + hh], [x, y]], float)
+R = [kv(1000, 1000, 20, 10), kv(1100, 1000, 30, 20), kv(1200, 1000, 10, 10), kv(25000, 1000, 10, 10)]
+t = [0, 5, 10, 1]; h = [7, 6, 15, 3]; hk = [0, 0, 0, 0]; u = [{}, {}, {}, {}]
+d = {'x': np.array([1005, 1110, 1110.5, 1205, 1500, 25005], np.float32), 'y': np.array([1005, 1010, 1011, 1005, 1500, 1005], np.float32),
+     't': np.array([721, 999, 143, 181, 111, 999], np.uint16), 'f': np.array([1, 0, 0, 0, 0, 2], np.uint8)}
+st = M.koble(R, t, h, hk, u, d)
+ok = t == [15, 10, 10, 1] and u[0] == {'mt': 721, 'sf': 1} and u[1] == {'mt': 143} and h[1] == 19 and u[2] == {'mt': 181} and u[3] == {'sf': 2} and st['med matrikkeltype'] == 4
+feil += not ok; print(('ok   ' if ok else 'FEIL ') + f'koble: t {t}, u {u}, h {h}, {st}')
+
 sys.exit(1 if feil else 0)
