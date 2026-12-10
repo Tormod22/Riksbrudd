@@ -7,7 +7,7 @@
  *    skyt() i spillet-visning.js ganger treffsjansen med BakkekampSpill.treff(avst). Våpen med kikkert får en svart ring rundt bildet.
  *  - GRANATER: ny ting i sekken (Utstyr.TING.granat; kjøpes i Leir-menyen). G på PC, knappen «Granat» på telefon. Buen regnes i
  *    Bakkekamp.Granat, eksplosjonen med Effekter3d (spill/effekter3d.js), skaden på alle lag innen radiusen – også dine egne – og deg.
- *  - LAGKAMERATER: J (eller knappen «Lag») åpner en liten meny: velg lag i nærheten og gi «Følg meg», «Hold her» eller «Angrip dit».
+ *  - LAGKAMERATER: J (eller knappen «Ordre») åpner en liten meny: velg lag i nærheten og gi «Følg meg», «Hold her» eller «Angrip dit».
  *    Ordrene går gjennom KOMMANDO (spill/kommando-visning.js); lagene skyter etter de vanlige kampreglene.
  *  - TREFFMARKØR OG SKADEINDIKATOR: kort kryss midt i bildet når du treffer (rødt når en mann faller), rød bue på skjermkanten mot
  *    den som skyter på deg.
@@ -97,7 +97,7 @@ body.kort #siktknapp{ right:calc(152px + env(safe-area-inset-right,0px)); bottom
   document.head.appendChild(css);
   const siktKnapp = el('button', { id: 'siktknapp', klasse: 'bkknapp', type: 'button', title: 'Sikt (høyre museknapp)' }, 'Sikt');
   const granatKnapp = el('button', { id: 'granatknapp', klasse: 'bkknapp', type: 'button', title: 'Kast en granat (G)' }, 'Granat');
-  const lagKnapp = el('button', { id: 'lagkamknapp', klasse: 'bkknapp', type: 'button', title: 'Lagkamerater (J)' }, 'Lag');
+  const lagKnapp = el('button', { id: 'lagkamknapp', klasse: 'bkknapp', type: 'button', title: 'Ordre til lagene dine: følg meg, hold, angrip (J)' }, 'Ordre');
   const meny = el('div', { id: 'lagkam', role: 'dialog', 'aria-label': 'Lagkamerater' });
   const ring = el('div', { id: 'kikkertring' });
   document.body.append(siktKnapp, granatKnapp, lagKnapp, meny, ring);

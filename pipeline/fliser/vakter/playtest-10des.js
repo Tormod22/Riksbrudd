@@ -19,9 +19,14 @@ module.exports = {
           TropperSpill.åpne(); await vent(100);
           for (const id of [9104, 9105]) { const r = document.querySelector(`#tropppanel .p[data-person="${id}"]`); if (r && !r.classList.contains('på')) r.click(); await vent(30); }
           const u = document.querySelector('#tropppanel [data-utstyr]'); if (u && !u.classList.contains('på')) u.click(); await vent(60);
+          // det dyreste våpenet til én av dem, så troppen koster noe (det vanlige utstyret kan ligge gratis på leirens lager)
+          { const sv = document.querySelector('#tropppanel select[data-vapen="9104"]'), dyr = Object.entries(Tropper.VÅPEN).sort((a, b) => (b[1].pris || 0) - (a[1].pris || 0))[0];
+            if (sv && dyr) { sv.value = dyr[0]; sv.dispatchEvent(new Event('change')); await vent(80); } }
           const m = $('troppmister'), k = $('troppopprett'); d.mister = m ? m.textContent : ''; d.knapp = k ? k.textContent : '';
           krev(/«hogst» \(hogsten stopper\)/.test(d.mister) && /«vakt»/.test(d.mister), 'troppskjemaet sier ikke at hogsten stopper: «' + d.mister + '»');
-          krev(/kr/.test(d.knapp), '«Opprett» viser ikke prisen: «' + d.knapp + '»');
+          // prisen står på knappen når troppen koster noe (utstyr fra leirens lager er gratis)
+          d.sum = (($('troppsum') || {}).textContent || '').match(/Pris: ([\d\s\u00a0]+) kr/); const pris = d.sum ? +d.sum[1].replace(/\D/g, '') : 0; d.sum = pris;
+          krev(pris > 0 ? /kr/.test(d.knapp) : !/kr/.test(d.knapp), `«Opprett» og prisen (${pris} kr) er uenige: «${d.knapp}»`);
           krev(/^Velg 2–4 fra leiren/.test(($('troppvelg') || {}).textContent || '') || /^Velg 2–\d+/.test(($('troppvelg') || {}).textContent || ''), 'teksten «Velg …» mangler');
         } catch (e) { d.feil.push('troppskjema: ' + e.message); }
         finally { F.personer = før; const p = $('tropppanel'), l = p && p.querySelector('.lukk'); if (l) l.click(); else if (p) p.classList.remove('på'); await vent(50); }
