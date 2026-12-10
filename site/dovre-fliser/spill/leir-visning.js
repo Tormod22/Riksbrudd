@@ -277,7 +277,7 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
     kjøp.disabled = kap - L.drivstoff < 1; if (kjøp.disabled) kjøp.title = kap ? 'Tankene er fulle' : 'Bygg en dieseltank først';
     // to slags drivstoff (brukeren 12. nov: behold begge, men si tydelig hva som er hva)
     const dieselTekst = el('small', { id: 'dieseltekst', style: 'display:block; color:var(--ink-dim); font-size:12.5px; line-height:1.35; margin-top:4px' }, DIESEL + ' ' + dieselHvorfor());
-    const hode = el('div', { klasse: 'hode' }, knapp('×', () => leirKnapp.onclick(), { klasse: 'lukk', 'aria-label': 'Lukk' }), el('h2', {}, 'Leiren'), status, el('div', { style: 'margin-top:6px' }, kjøp), kap ? '' : el('div', { klasse: 'igang' }, 'Dieselen trenger en dieseltank (i lista under).'), dieselTekst);
+    const hode = el('div', { klasse: 'hode' }, knapp('×', () => leirKnapp.onclick(), { klasse: 'lukk', 'aria-label': 'Lukk' }), el('h2', {}, 'Leiren'), status, el('div', { style: 'margin-top:6px' }, kjøp), kap ? '' : el('div', { klasse: 'igang' }, 'Dieselen trenger en dieseltank – bygg en under fanen Bygg («Strøm og diesel»).'), dieselTekst);
     // folket og oppgavene (spill/folk-visning.js)
     if (window.FolkSpill) hode.appendChild(FolkSpill.menyRad());
     // materialene: lager og kjøp

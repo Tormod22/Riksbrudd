@@ -34,7 +34,7 @@ body.kort #gangeknapper{ right:calc(54px + ${Rt}); bottom:calc(10px + ${B}); gap
 body.kort #gangeknapper button{ width:54px; height:54px; font-size:13.5px; }
 body.kort #kilde{ left:calc(10px + ${L}); right:auto; bottom:calc(4px + ${B}); max-width:46vw; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:auto; cursor:pointer; }
 body.kort #kilde.åpen{ white-space:normal; max-width:none; right:calc(56px + ${Rt}); background:var(--panel); border:1px solid var(--rule); padding:6px 9px; z-index:8; }
-body.kort #skala{ left:calc(12px + ${L}); bottom:calc(22px + ${B}); } body.kort #nordpil{ left:calc(12px + ${L}); bottom:calc(46px + ${B}); width:40px; height:40px; }
+body.kort #skala{ left:calc(12px + ${L}); bottom:calc(22px + ${B}); } body.kort #nordpil{ left:calc(12px + ${L}); bottom:calc(52px + ${B}); width:40px; height:40px; }
 /* stående telefon: statuslinja på én rad over hele bredden, knappene på én rad under; minikartet og loggen under kompasset */
 body.kort.smal .top{ flex-wrap:wrap; justify-content:flex-end; }
 body.kort.smal .stats{ flex:1 1 100%; }

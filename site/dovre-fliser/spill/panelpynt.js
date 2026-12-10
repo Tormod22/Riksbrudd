@@ -24,7 +24,8 @@
       }
       // målere for et valgt lag
       const s = typeof valgt !== 'undefined' && valgt && valgt.menn && panel.classList.contains('på') ? valgt : null;
-      if (!s) { maal.classList.remove('på'); return; }
+      // (playtest 10. des) uten radiokontakt vet du ikke styrken nå – ingen målere (lagpanelet sier «uten radiokontakt»)
+      if (!s || (s.side === 'blå' && typeof KROKER !== 'undefined' && KROKER.skjul && KROKER.skjul.some(f => f(s)))) { maal.classList.remove('på'); return; }
       const alle = s.menn.length, lev = s.menn.filter(q => q.hp > 0).length, ammo = window.Forsyning && Forsyning.ammo ? Forsyning.ammo(s) : 1;
       const kl = v => v < .34 ? 'kritisk' : v < .67 ? 'lav' : '';
       const nøkkel = lev + '/' + alle + '/' + Math.round(ammo * 100); if (maal.dataset.n !== nøkkel) { maal.dataset.n = nøkkel;

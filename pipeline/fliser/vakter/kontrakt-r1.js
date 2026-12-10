@@ -42,6 +42,19 @@ module.exports = { navn: 'kontraktene etter kritikken (R1): trygg første kontra
           sted: { navn: by.e.navn, x: (by.bb[0] + by.bb[2]) / 2, y: (by.bb[1] + by.bb[3]) / 2, slag: 'tettsted', id: by.e.id }, nivå: 1, tittel: 'Hold (vakt)' };
         S.sider.blå.aktive.push(hk); const etter3 = KS.fiendtligeByer([]).some(b => b.by === by), v = ST.vern({ id: by.e.id, folk: by.e.folk, navn: by.e.navn });
         krev(før3 && !etter3 && SS.oppdragFor(by.e.id) === hk && (!v || v.mann === 0), `bygdevernet i ${by.e.navn}: fiendtlig før (${før3}), i fred under oppdraget (${!etter3})`);
+        // 3b) (10. des, spilltesten) når kontrakten er levert, får laget som står der tid på å gå ut – vernet angriper ikke samme minutt
+        { let inn = null; for (let i = 1; i < 12 && !inn; i++) for (let j = 1; j < 12 && !inn; j++) { const x = by.bb[0] + (by.bb[2] - by.bb[0]) * i / 12, y = by.bb[1] + (by.bb[3] - by.bb[1]) * j / 12; if (Garnison.inni(by, x, y)) inn = [x, y]; }
+          if (!inn) ut.ok.push('3b: fant ikke et punkt inne i ' + by.e.navn);
+          else { const kt0 = KS.test; KS.test = true; const vl = nyttLag('Vaktlag etter', inn[0], inn[1], 'blå'); ENHETER.push(vl); const hp0 = vl.menn.map(m => m.hp).join();
+            const l3 = [], lg0 = window.logg; window.logg = t => { l3.push(String(t)); return lg0(t); };
+            try { KS.steg.vern(0); krev(KS.T().vernFrist && KS.T().vernFrist[by.e.id] && KS.T().vernFrist[by.e.id].til > tid, '3b: fristen etter oppdraget er ikke satt');
+              S.sider.blå.aktive = S.sider.blå.aktive.filter(q => q !== hk);
+              for (let i = 0; i < 25; i++) KS.steg.vern(Terreng.KAMPRUNDE_MIN);
+              krev(vl.menn.map(m => m.hp).join() === hp0 && !l3.some(t => /vil ikke slippe dere inn/.test(t)), '3b: vernet angrep laget rett etter levert kontrakt: ' + l3.slice(-2).join(' | '));
+              krev(l3.filter(t => /på å gå ut/.test(t)).length === 1, '3b: meldingen om tid til å gå ut står ' + l3.filter(t => /på å gå ut/.test(t)).length + ' ganger');
+              KS.T().vernFrist[by.e.id].til = tid - 1; delete KS.T().vern[by.e.id]; KS.steg.vern(0);
+              krev(l3.some(t => /vil ikke slippe dere inn/.test(t)), '3b: etter fristen er vernet som før: ' + l3.slice(-1).join(''));
+            } finally { window.logg = lg0; const i = ENHETER.indexOf(vl); if (i >= 0) ENHETER.splice(i, 1); delete KS.T().vernFrist[by.e.id]; KS.test = kt0; } } }
         S.sider.blå.aktive = S.sider.blå.aktive.filter(q => q !== hk);
         // 4) ruta går utenom tettstedet (KrigSpill.test slår kroken på)
         KS.test = true; const lag = nyttLag('Vaktlag R1', by.bb[0] - 600, (by.bb[1] + by.bb[3]) / 2, 'blå'); ENHETER.push(lag);

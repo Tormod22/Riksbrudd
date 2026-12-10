@@ -194,10 +194,12 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
       ark.append(el('h2', {}, 'Riksbrudd – nytt spill'), el('div', { klasse: 'steg' }, 'Steg 1 av 3: din karakter. Norge har falt sammen. Du starter med ' + O.kroner(O.STARTPENGER) + ' og en håndfull folk.'));
       const navn = el('input', { type: 'text', maxlength: 30, placeholder: 'Navnet ditt', value: k.navn, 'aria-label': 'Navnet til karakteren' });
       const bilde = el('div'), oppd = () => { bilde.innerHTML = ''; bilde.appendChild(portrettBilde(k)); };
-      navn.oninput = () => { k.navn = navn.value; };
+      // (10. des, spilltesten) feilmeldingen forsvinner når navnet er langt nok; ved feil får feltet fokus (det var rullet ut av syne)
+      navn.oninput = () => { k.navn = navn.value; if (k.navn.trim().length >= 2 && /navn/.test(melding.textContent)) melding.textContent = ''; };
       const valg = el('div');
       // (runde 6) det spilleren trykker på selv, huskes med kjønnet hen hadde da (Oppstart.byttKjønn beholder det)
-      const velg = (felt, v) => { const p = k.portrett, vt = k.valgt || (k.valgt = {}); if (felt === 'gender') O.byttKjønn(p, v, vt); else { p[felt] = v; vt[felt] = p.gender; } };
+      let nyeBg = () => {};
+      const velg = (felt, v) => { const p = k.portrett, vt = k.valgt || (k.valgt = {}); if (felt === 'gender') { O.byttKjønn(p, v, vt); nyeBg(); } else { p[felt] = v; vt[felt] = p.gender; } };
       const lagValg = () => { valg.innerHTML = ''; const p = k.portrett;
         valg.appendChild(el('div', { klasse: 'faner', role: 'tablist', 'aria-label': 'Utseende' }, ...FANER.map(([t], i) => { const b = knapp(t, fane === i, () => { fane = i; lagValg(); }, ''); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(fane === i)); return b; })));
         for (const [tittel, felt, palett] of FANER[fane][1]) {
@@ -211,13 +213,13 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
       };
       lagValg(); oppd();
       const bg = el('div', { klasse: 'bakgrunn' });
-      const lagBg = () => { bg.innerHTML = ''; for (const [id, b] of Object.entries(O.BAKGRUNNER)) { const kn = knapp('', k.bakgrunn === id, () => { k.bakgrunn = id; lagBg(); }); kn.append(el('b', {}, b.navn), el('small', {}, b.tekst)); bg.appendChild(kn); } };
-      lagBg();
+      const lagBg = () => { bg.innerHTML = ''; for (const [id, b] of Object.entries(O.BAKGRUNNER)) { const kn = knapp('', k.bakgrunn === id, () => { k.bakgrunn = id; lagBg(); }); kn.append(el('b', {}, O.bakgrunnNavn(id, k)), el('small', {}, b.tekst)); bg.appendChild(kn); } };
+      lagBg(); nyeBg = lagBg;
       const lagret = andreSpill();
       if (lagret) ark.append(el('div', { klasse: 'lagret' }, lagret));
       ark.append(el('div', { klasse: 'to' }, el('div', {}, el('h3', {}, 'Navn'), navn, el('h3', { style: 'margin-top:18px' }, 'Utseende'), valg, el('h3', {}, 'Bakgrunn (gir en liten bonus)'), bg),
         el('div', { klasse: 'bilde' }, bilde)), melding,
-        el('div', { klasse: 'bunn' }, el('span'), knapp('Neste: fraksjonen →', false, () => { if (k.navn.trim().length < 2) { melding.textContent = 'Skriv et navn (minst 2 tegn).'; return; } vis(2); })));
+        el('div', { klasse: 'bunn' }, el('span'), knapp('Neste: fraksjonen →', false, () => { if (k.navn.trim().length < 2) { melding.textContent = 'Skriv et navn (minst 2 tegn).'; try { navn.scrollIntoView({ block: 'center' }); navn.focus({ preventScroll: true }); } catch (e) { /* */ } return; } vis(2); })));
       // (runde 8, kritikken: på telefon spratt tastaturet opp før man hadde sett skjermen) – fokus i navnefeltet bare med mus og tastatur
       const berøring = window.matchMedia && (matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches);
       if (!berøring) setTimeout(() => navn.focus(), 50);
@@ -471,7 +473,7 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     // andre moduler (leiren i K2) får vite at spillet er klart
     window.dispatchEvent(new Event('riksbrudd-spill'));
     if (ny) { kam.x = L.x; kam.y = L.y; skitten = true;
-      logg(`${S.karakter.navn} (${O.BAKGRUNNER[S.karakter.bakgrunn].navn.toLowerCase()}) leder ${S.fraksjon.navn}. Leiren er satt opp, og dere har ${O.kroner(S.penger)}.`);
+      logg(`${S.karakter.navn} (${O.bakgrunnNavn(S.karakter.bakgrunn, S.karakter).toLowerCase()}) leder ${S.fraksjon.navn}. Leiren er satt opp, og dere har ${O.kroner(S.penger)}.`);
       if (S.utenLag) logg('Du har ingen ferdige lag – bare Vaktlaget (4 mann). Lag troppene selv av folkene dine: Leir → Tropper → «Lag ny tropp».');
       // (R2-løkka 26. nov, kritikken: «7,9 mill. i startrådet, 8,7–8,8 mill. i byggelista») markedet setter materialprisene først når det har
       // hørt «riksbrudd-spill» (spillet-visning.js settPriser) – rådet regnes litt etter, med de samme prisene som byggelista

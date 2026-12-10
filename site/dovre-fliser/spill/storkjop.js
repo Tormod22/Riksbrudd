@@ -16,10 +16,11 @@
   const REGLER = { grense: 1e6 };
   const MRD = /^mrd/i, MILL = /^mill|^millioner/i;
   // den største prisen i en tekst, i kroner (0 når det ikke står noen). «2,7 mill. kr», «1 500 000 kr», «8 mill. kr», «1,2 mrd. kr».
-  // Priser per døgn («21 000 kr/døgn») teller ikke – det er lønn eller leie, ikke et kjøp nå.
+  // Priser per døgn («21 000 kr/døgn») og per enhet («3 000 kr/l») teller ikke – det er lønn, leie eller en literpris, ikke summen nå.
+  // (10. des, spilltesten) Et beløp med pluss foran («Forretningsmann +5 millioner kr ved start») er penger INN, ikke et kjøp.
   function pris(tekst) { const t = String(tekst || '').replace(/[   ]/g, ' '); let maks = 0;
-    const re = /(\d{1,3}(?:[ .]\d{3})+|\d+)(?:,(\d+))?\s*(mrd\.?|mill\.?|millioner)?\s*kr\b(\s*\/\s*døgn|\s*per døgn)?/gi; let m;
-    while ((m = re.exec(t))) { if (m[4]) continue; let v = +(m[1].replace(/[ .]/g, '') + (m[2] ? '.' + m[2] : '')); if (!Number.isFinite(v)) continue;
+    const re = /(\+\s*)?(\d{1,3}(?:[ .]\d{3})+|\d+)(?:,(\d+))?\s*(mrd\.?|mill\.?|millioner)?\s*kr\b(\s*\/\s*(?:døgn|time|t|l|liter|stk|mann|km)\b|\s*per (?:døgn|time|liter|stk|mann|km)\b)?/gi; let m;
+    while ((m = re.exec(t))) { if (m[1] || m[5]) continue; m = [m[0], m[2], m[3], m[4]]; let v = +(m[1].replace(/[ .]/g, '') + (m[2] ? '.' + m[2] : '')); if (!Number.isFinite(v)) continue;
       if (m[3] && MRD.test(m[3])) v *= 1e9; else if (m[3] && MILL.test(m[3])) v *= 1e6; if (v > maks) maks = v; }
     return maks; }
   // ikke kjøp: bekreftelsene selv, salg, riving, avbestilling, penger tilbake, lønnsbud, «Vis»/«Avbryt»
@@ -37,8 +38,9 @@
 
   const auto = () => !navigator.webdriver || api.test === true;
   const kroner = v => (rot.Oppstart && Oppstart.kroner ? Oppstart.kroner(v) : Math.round(v).toLocaleString('nb-NO') + ' kr');
-  // knapper med egen bekreftelse (byggene, avtalen med bygdevernet i Krig) og knapper i boksene selv
-  const EGEN = '#byggvalg, #byggbanner, #avtalekort, #stortkjop, [data-advarsel="avtale"], [data-advarsel="avtale-rute"], [data-stortkjop="nei"]';
+  // knapper med egen bekreftelse (byggene, avtalen med bygdevernet i Krig – også «Avtale med bygdevernet» i Dombås-boksen, data-avtale:
+  // den spurte to ganger, spilltesten 10. des) og knapper i boksene selv
+  const EGEN = '#byggvalg, #byggbanner, #avtalekort, #stortkjop, [data-avtale], [data-advarsel="avtale"], [data-advarsel="avtale-rute"], [data-stortkjop="nei"]';
   const css = document.createElement('style');
   css.textContent = `#stortkjop{ box-sizing:border-box; position:fixed; left:50%; top:calc(var(--topp,58px) + 70px); transform:translateX(-50%); z-index:60; width:min(420px,calc(100vw - 32px)); background:var(--panel,#1c170f); border:1px solid #c9b26a; color:var(--ink,#e7dcc3); padding:12px 14px; border-radius:6px; box-shadow:0 10px 34px rgba(0,0,0,.6); font-size:14.5px; line-height:1.4; }
 #stortkjop b{ display:block; font-family:'Cormorant Garamond', serif; font-size:19px; margin-bottom:4px; } #stortkjop small{ display:block; color:var(--ink-dim,#a99); font-size:12.5px; margin-top:5px; }

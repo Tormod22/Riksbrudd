@@ -1289,9 +1289,13 @@ function logg(t) { let nå = 0; try { nå = tid; } catch (e) { /* før tida finn
 function knapp(tekst, på, fn) { const b = document.createElement('button'); b.textContent = tekst; if (på) b.className = 'på'; b.onclick = fn; return b; }
 function visPanel() {
   const P = document.getElementById('panel'); if (!valgt) { P.classList.remove('på'); return; }
-  const s = valgt, her = s.her, lev = s.menn.filter(q => q.hp > 0).length;
+  const s = valgt, lev = s.menn.filter(q => q.hp > 0).length;
+  // (playtest 10. des: et lag uten radiokontakt viste likevel høyde, terreng, sikt og «i ildkamp» akkurat nå) – uten kontakt vises bare
+  // det som var kjent, og når laget sist meldte seg
+  const skjult = s.side === 'blå' && KROKER.skjul.some(f => f(s)), her = skjult ? null : s.her;
+  const meldt = skjult && window.KontrollromSpill && KontrollromSpill.info ? KontrollromSpill.info(s).meldt : null;
   document.getElementById('pnavn').textContent = s.navn;
-  document.getElementById('psub').textContent = [lev + ' mann' + (Terreng.uteAvKamp(s.menn) ? ' (' + s.menn.filter(q => q.hp > 0 && q.hp < 1).length + ' såret)' : ''),
+  document.getElementById('psub').textContent = skjult ? [s.menn.length + ' mann da de dro', 'uten radiokontakt', meldt ? 'sist meldt kl. ' + klokkeslett(meldt.tid) : 'ikke meldt seg ennå', s.sti ? 'hadde marsjordre' : null, ...KROKER.lagTekst.map(h => h(s))].filter(Boolean).join(' · ') : [lev + ' mann' + (Terreng.uteAvKamp(s.menn) ? ' (' + s.menn.filter(q => q.hp > 0 && q.hp < 1).length + ' såret)' : ''),
     Terreng.slattUt(s.menn) ? 'slått ut av kamp' : s.skyterPå && s.skyterPå.size ? 'i ildkamp' : null, her && her.h === her.h ? Math.round(her.h) + ' moh.' : null,
     her ? (Terreng.KLASSE[her.k] || 'utenfor kartet') : null, her && her.veg ? 'ved veg' : null,
     s.planlegger ? 'planlegger rute' : s.sti ? 'marsjerer, ' + nf.format(Math.max(0, s.timerIgjen)) + ' t igjen' : null,
@@ -3562,7 +3566,10 @@ async function slå3d(på) {
     setTimeout(() => forvarmBakke(R3), 30);
     logg('Bygger 3D …'); await nytt3dUtsnitt(mål ? mål.x : kam.x, mål ? mål.y : kam.y, S);
     framdrift(null); if (på3d && R3.ut) logg(`3D klart på ${((performance.now() - tStart) / 1000).toFixed(1).replace('.', ',')} s.`);
-    if (på3d && R3.ut) logg((sb && !mål0 ? '3D åpnet nær leiren – rull/knip for å se lenger ut. ' : mål ? `3D åpnet ved ${mål.navn} – zoom inn i kartet først for å åpne 3D et annet sted. ` : '3D: ') + 'Dra for å flytte, høyreklikk/Shift eller to fingre for å vri, rull/knip for å zoome.');
+    // (playtest 10. des: telefonen fikk «høyreklikk/Shift», og Shift + dra er rammevalg siden runde 4) – ordene etter hva skjermen har
+    if (på3d && R3.ut) { const fing = !!(window.matchMedia && (matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches));
+      logg((sb && !mål0 ? `3D åpnet nær leiren – ${fing ? 'knip' : 'rull'} for å se lenger ut. ` : mål ? `3D åpnet ved ${mål.navn} – zoom inn i kartet først for å åpne 3D et annet sted. ` : '3D: ')
+        + (fing ? 'Dra med én finger for å flytte, to fingre for å vri, knip for å zoome.' : 'Dra for å flytte, høyre museknapp for å vri, rull for å zoome.')); }
   } else {
     if (R3 && R3.ut) { const b = R3.bane; kam.x = R3.ut.cx + b.x; kam.y = R3.ut.cy + b.y; kam.m = Math.max(.1, Math.min(60, b.avst / (VH * 1.1))); }
     på3d = false; knapp.classList.remove('på'); knapp.setAttribute('aria-pressed', 'false'); skjulMelding('3d'); if (R3) R3.neste = null;
@@ -3752,7 +3759,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/spion.js?v=f3a4f40276"></script>
 <script src="/dovre-fliser/spill/spion-visning.js?v=1ea37cbb8e"></script>
 <script src="/dovre-fliser/spill/feltarbeid.js?v=38086b61ff"></script>
-<script src="/dovre-fliser/spill/feltarbeid-visning.js?v=12f55c02f5"></script>
+<script src="/dovre-fliser/spill/feltarbeid-visning.js?v=e67c399d30"></script>
 <script src="/dovre-fliser/spill/flom.js?v=47a26f294e"></script>
 <script src="/dovre-fliser/spill/flom-visning.js?v=ac6e0a3ab9"></script>
 <script src="/dovre-fliser/spill/hjelp-natt.js?v=d4331b9e13"></script>
@@ -3799,15 +3806,15 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/kraft.js?v=12cae959d3"></script>
 <script src="/dovre-fliser/spill/kraft3d.js?v=7a2a69c128"></script>
 <script src="/dovre-fliser/spill/portrett-motor.js?v=7ee137f575"></script>
-<script src="/dovre-fliser/spill/oppstart.js?v=94aead4eaf"></script>
+<script src="/dovre-fliser/spill/oppstart.js?v=709cee97db"></script>
 <script src="/dovre-fliser/spill/leir.js?v=cd8cca91ae"></script>
 <script src="/dovre-fliser/spill/folk.js?v=976ea1698d"></script>
-<script src="/dovre-fliser/spill/oppstart-visning.js?v=afba0b3d14"></script>
+<script src="/dovre-fliser/spill/oppstart-visning.js?v=5370c6b33a"></script>
 <script src="/dovre-fliser/spill/leirvalg.js?v=a4e95aa4c1"></script>
 <script src="/dovre-fliser/spill/helling.js?v=14983ad6c3"></script>
 <script src="/dovre-fliser/spill/helling-visning.js?v=55533490bc"></script>
-<script src="/dovre-fliser/spill/kontrollrom.js?v=e3181ca8ce"></script>
-<script src="/dovre-fliser/spill/leir-visning.js?v=bec696e2fc"></script>
+<script src="/dovre-fliser/spill/kontrollrom.js?v=22d0e59ae5"></script>
+<script src="/dovre-fliser/spill/leir-visning.js?v=263ab1b00a"></script>
 <script src="/dovre-fliser/spill/varelager.js?v=9debd674ad"></script>
 <script src="/dovre-fliser/spill/varelager-visning.js?v=9f7cf1e313"></script>
 <script src="/dovre-fliser/spill/ting.js?v=0850527911"></script>
@@ -3823,7 +3830,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/rekruttering-visning.js?v=afed957f05"></script>
 <script src="/dovre-fliser/spill/ledere.js?v=08050425ea"></script>
 <script src="/dovre-fliser/spill/ledere-visning.js?v=cd8ee17184"></script>
-<script src="/dovre-fliser/spill/strom-visning.js?v=12cfa18b9a"></script>
+<script src="/dovre-fliser/spill/strom-visning.js?v=7eaaec898c"></script>
 <script src="/dovre-fliser/spill/ressurser.js?v=75a7be157b"></script>
 <script src="/dovre-fliser/spill/ressurser-visning.js?v=37183db257"></script>
 <script src="/dovre-fliser/spill/produksjon.js?v=ea69c98dfa"></script>
@@ -3843,10 +3850,10 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/bransjer-visning.js?v=980a97beaa"></script>
 <script src="/dovre-fliser/spill/byggevisning.js?v=3ba91d3fb6"></script>
 <script src="/dovre-fliser/spill/leir2d.js?v=4bafcd6a54"></script>
-<script src="/dovre-fliser/spill/kontrollrom-visning.js?v=01481321eb"></script>
+<script src="/dovre-fliser/spill/kontrollrom-visning.js?v=f48a218900"></script>
 <script src="/dovre-fliser/spill/kamera-visning.js?v=e82bbd3b67"></script>
 <script src="/dovre-fliser/spill/lagring.js?v=f2dc89f7f1"></script>
-<script src="/dovre-fliser/spill/lagringsmeny.js?v=e010ca2200"></script>
+<script src="/dovre-fliser/spill/lagringsmeny.js?v=b1b577ace9"></script>
 <script src="/dovre-fliser/spill/fps.js?v=b6aed9d1fc"></script>
 <script src="/dovre-fliser/spill/ytelse.js?v=2cfdccf169"></script>
 <script src="/dovre-fliser/spill/dyr.js?v=a132dce7d5"></script>
@@ -3919,9 +3926,9 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/karaktervern.js?v=ff59d74761"></script>
 <script src="/dovre-fliser/spill/leirlyd.js?v=9732cf8d04"></script>
 <script src="/dovre-fliser/spill/byliv3d.js?v=d7bc090341"></script>
-<script src="/dovre-fliser/spill/narhud.js?v=ddfe22c9cf"></script>
+<script src="/dovre-fliser/spill/narhud.js?v=f1ba8349a6"></script>
 <script src="/dovre-fliser/spill/ikoner.js?v=2cb55ec60f"></script>
-<script src="/dovre-fliser/spill/panelpynt.js?v=a71edf6820"></script>
+<script src="/dovre-fliser/spill/panelpynt.js?v=cfa68c0863"></script>
 <script src="/dovre-fliser/spill/foto.js?v=f0352506d3"></script>
 <script src="/dovre-fliser/spill/strid.js?v=76235e3a9c"></script>
 <script src="/dovre-fliser/spill/strid-visning.js?v=034f137c8d"></script>
@@ -3933,13 +3940,13 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/morgen.js?v=9c94662ca9"></script>
 <script src="/dovre-fliser/spill/morgen-visning.js?v=78ebed6b79"></script>
 <script src="/dovre-fliser/spill/forsvar-hjemme.js?v=1d8131905f"></script>
-<script src="/dovre-fliser/spill/tropper.js?v=d8900a0e7c"></script>
-<script src="/dovre-fliser/spill/tropper-visning.js?v=e617885bbb"></script>
+<script src="/dovre-fliser/spill/tropper.js?v=1232fa5a37"></script>
+<script src="/dovre-fliser/spill/tropper-visning.js?v=448650c8fb"></script>
 <script src="/dovre-fliser/spill/karakter.js?v=9ae01b2b6c"></script>
 <script src="/dovre-fliser/spill/lager-visning.js?v=ff0b87de2f"></script>
 <script src="/dovre-fliser/spill/strategi.js?v=9e11e69af1"></script>
 <script src="/dovre-fliser/spill/strategi-visning.js?v=6b00c4f32a"></script>
-<script src="/dovre-fliser/spill/storkjop.js?v=ed190d7c70"></script>
+<script src="/dovre-fliser/spill/storkjop.js?v=349692792d"></script>
 <script src="/dovre-fliser/spill/seier.js?v=8e05d01784"></script>
 <script src="/dovre-fliser/spill/seier-visning.js?v=f25dfcfb31"></script>
 <script src="/dovre-fliser/spill/region.js?v=e1d88cf184"></script>
@@ -3952,8 +3959,8 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/samfunn-visning.js?v=59fe323be5"></script>
 <script src="/dovre-fliser/spill/formasjon.js?v=2efb6ba6b7"></script>
 <script src="/dovre-fliser/spill/formasjon-visning.js?v=0139de1651"></script>
-<script src="/dovre-fliser/spill/krig.js?v=222a52201e"></script>
-<script src="/dovre-fliser/spill/krig-visning.js?v=c44b32383d"></script>
+<script src="/dovre-fliser/spill/krig.js?v=28489e3a4d"></script>
+<script src="/dovre-fliser/spill/krig-visning.js?v=e6952e6f2b"></script>
 <script src="/dovre-fliser/spill/eskalering.js?v=cbce68f054"></script>
 <script src="/dovre-fliser/spill/eskalering-visning.js?v=63ffbc77a9"></script>
 <script src="/dovre-fliser/spill/krig3d.js?v=a9a4afbe8e"></script>
@@ -3977,7 +3984,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/flerspiller-visning.js?v=06346eaee7"></script>
 <script src="/dovre-fliser/spill/nett-selskap.js?v=0a6d5d8469"></script>
 <script src="/dovre-fliser/spill/selskap.js?v=ac908f3aef"></script>
-<script src="/dovre-fliser/spill/selskap-visning.js?v=f19f9210e3"></script>
+<script src="/dovre-fliser/spill/selskap-visning.js?v=20e157a5b1"></script>
 <script src="/dovre-fliser/spill/vare.js?v=06144dc53c"></script>
 <script src="/dovre-fliser/spill/vare-visning.js?v=76804b0706"></script>
 <script src="/dovre-fliser/spill/firma.js?v=5b90fc2ca0"></script>
@@ -3989,7 +3996,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/selskapspanel.js?v=66437a5ff5"></script>
 <script src="/dovre-fliser/spill/bakkekamp.js?v=df5617e107"></script>
 <script src="/dovre-fliser/spill/bakkekamp-visning.js?v=46b563a4db"></script>
-<script src="/dovre-fliser/spill/spill2d.js?v=3ca678cf73"></script>
+<script src="/dovre-fliser/spill/spill2d.js?v=15010ecc6d"></script>
 <script src="/dovre-fliser/spill/meny.js?v=b018049d45"></script>
 <script src="/dovre-fliser/spill/flyt.js?v=4c312da114"></script>
 <script src="/dovre-fliser/spill/tida.js?v=8b0b0ad530"></script>
@@ -4000,7 +4007,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/scenario-visning.js?v=ffd687ecf6"></script>
 <script src="/dovre-fliser/spill/neste.js?v=3143eba8ff"></script>
 <script src="/dovre-fliser/spill/telefonro.js?v=f58139005f"></script>
-<script src="/dovre-fliser/spill/kompakt.js?v=c47964cec1"></script>
+<script src="/dovre-fliser/spill/kompakt.js?v=77f2d06451"></script>
 <script src="/dovre-fliser/spill/lys3d.js?v=9a7e1bb68e"></script>
 <script src="/dovre-fliser/spill/luft.js?v=98926811be"></script>
 <script src="/dovre-fliser/spill/luft3d.js?v=3cbd5cb14f"></script>
@@ -4021,9 +4028,9 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/minikart2d.js?v=a42c91a854"></script>
 <script src="/dovre-fliser/spill/tegnforklaring.js?v=773a240e7c"></script>
 <script src="/dovre-fliser/spill/paneler.js?v=4a362672f5"></script>
-<script src="/dovre-fliser/spill/spillhud.js?v=f7451c02b1"></script>
+<script src="/dovre-fliser/spill/spillhud.js?v=7493e9b323"></script>
 <script src="/dovre-fliser/spill/taster.js?v=d821a03b79"></script>
-<script src="/dovre-fliser/spill/telefon.js?v=21fbc119bf"></script>
+<script src="/dovre-fliser/spill/telefon.js?v=411fb6a0c5"></script>
 <script src="/dovre-fliser/spill/skjermlag.js?v=4aa8305497"></script>
 <script src="/dovre-fliser/spill/loggdemp.js?v=ef663d252e"></script>
 <script src="/dovre-fliser/spill/logglager.js?v=21f719eba6"></script>

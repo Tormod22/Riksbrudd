@@ -37,8 +37,13 @@ assert.ok(/kjører/.test(T.ombordFeil({ menn: t.menn.slice(0, 3) }, { ...bil, st
   for (const id of Object.keys(T.MALER)) assert.ok(T.MALER[id].tekst.includes('{N}'), 'malteksten har {N}: ' + id);
   const a = T.advarsler(seks, [1, 2, 3, 4, 5, 6], { jobber: 1 }); assert.ok(a.length === 1 && /tom/.test(a[0]), 'alle seks: leiren blir tom ' + a);
   const b = T.advarsler(seks, [3, 4, 1], { jobber: 2 }); assert.ok(b.some(t => /«bygg»/.test(t) && /2 jobbene/.test(t)), 'byggerne tas: advarsel ' + b);
-  assert.ok(T.advarsler(seks, [1, 2], { jobber: 1, kjøkken: true }).some(t => /kokk/.test(t)) && !T.advarsler(seks, [1, 2], { jobber: 1, kjøkken: false }).length, 'kokken: bare når leiren har kjøkken');
+  assert.ok(T.advarsler(seks, [1, 2], { jobber: 1, kjøkken: true }).some(t => /kokk/.test(t)) && !T.advarsler(seks, [1, 2], { jobber: 1, kjøkken: false }).some(t => /kokk/.test(t)), 'kokken: bare når leiren har kjøkken');
+  assert.deepStrictEqual(T.advarsler(seks, [2, 3], { jobber: 0, kjøkken: false }).filter(t => !/bygg/.test(t)), [], 'kokken uten kjøkken og én bygger: ingen andre advarsler');
   assert.deepStrictEqual(T.advarsler(seks, [1, 5, 6], { jobber: 3 }), [], 'byggerne og kokken blir igjen: ingen advarsel');
+  { const st = T.stopper(seks, [1, 5, 6]).map(x => x.oppgave).sort(); assert.deepStrictEqual(st, ['frakt', 'hogst', 'vakt'], 'frakt, hogst og vakt stopper: ' + st);
+    assert.ok(/hogsten stopper/.test(T.stopper(seks, [5])[0].tekst), 'teksten for hogst');
+    assert.deepStrictEqual(T.stopper(seks.concat([q(7, 'hogst')]), [5]), [], 'en annen igjen på «hogst»: ingenting stopper');
+    assert.deepStrictEqual(T.stopper(seks, [1, 2, 3, 4, 5, 6]), [], 'alle går: leiren blir tom (egen advarsel)'); }
   assert.ok(T.advarsler(seks, [3, 1], {}).some(t => /halvt så fort/.test(t)), 'én bygger igjen: halvt så fort');
   // (R17 funn 14) stormtroppen tar åtte av ti: to igjen på «bygg» = ett byggelag mot tre jobber – si det før «Opprett»
   { const ti = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, navn: 'P' + (i + 1), oppgave: i < 4 ? 'bygg' : 'fri' })), valgt = [3, 4, 5, 6, 7, 8, 9, 10];

@@ -15,6 +15,7 @@ ok(!K.innsyn('kontrollrom', { kontakt: false }).live && K.innsyn(null, {}).live,
 const nb = { har: true, batteri: 8 }; K.batteri(nb, 120, false, false); ok(nb.batteri === 6, 'nettbrettet: 2 t ute bruker 2 t batteri');
 K.batteri(nb, 30, true, true); ok(nb.batteri === 8, 'lades fullt i leiren med strøm (2 t for fullt, 30 min for 2 t)');
 ok(K.retning({ x: 0, y: 0 }, { x: 560, y: 560 }) === 'ca. 800 m nordøst' && K.retning({ x: 0, y: 0 }, { x: 0, y: -3200 }) === 'ca. 3 km sør', 'retning og avstand i meldingene');
+ok(K.retning({ x: 0, y: 0 }, { x: 10, y: -20 }, 'leiren') === 'ved leiren' && K.retning({ x: 0, y: 0 }, { x: 10, y: 0 }) === 'like ved' && K.retning({ x: 0, y: 0 }, { x: 0, y: 900 }, 'leiren') === 'ca. 900 m nord for leiren', 'nær leiren: ingen «ca. 0 m sørøst» (10. des)');
 const sm = {}; let m = K.meldinger({ x: 0, y: 0 }, { marsj: true, ute: 0 }, { marsj: false, ute: 2, underIld: true, fiender: [{ id: 7, navn: 'patrulje', x: 0, y: 900 }] }, sm, 100);
 ok(m.length === 4 && /Framme/.test(m[0]) && /2 menn/.test(m[1]) && /Under ild/.test(m[2]) && /900 m nord/.test(m[3]), 'meldinger: framme, tap, under ild, fiende sett');
 m = K.meldinger({ x: 0, y: 0 }, { ute: 2 }, { ute: 2, underIld: true, fiender: [{ id: 7, navn: 'patrulje', x: 0, y: 900 }] }, sm, 103);

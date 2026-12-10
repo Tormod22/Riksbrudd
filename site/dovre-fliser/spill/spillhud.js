@@ -68,7 +68,7 @@ body.kort .stats > div[data-s="sPenger"]{ border-color:#c9b26a; } body.kort .sta
 #mkom button{ pointer-events:auto; position:relative; flex:1 1 0; min-width:0; max-width:76px; height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0; background:linear-gradient(180deg,rgba(46,37,22,.96),rgba(25,19,9,.97)); border:1px solid #8a7440; border-radius:5px; box-shadow:0 3px 10px rgba(0,0,0,.55); color:var(--ink,#e7dcc3); font:inherit; font-size:11.5px; letter-spacing:.03em; }
 #mkom button::before{ content:''; width:23px; height:23px; background:#d9c27a; -webkit-mask:var(--kn) center/contain no-repeat; mask:var(--kn) center/contain no-repeat; }
 #mkom button.på{ background:linear-gradient(180deg,#6a5a34,#3f331c); border-color:#e8d48a; color:#fff3c8; } #mkom button .merke{ position:absolute; right:3px; top:2px; min-width:14px; height:14px; line-height:14px; padding:0 3px; border-radius:7px; background:#5a4a2a; color:#fff; font-size:10px; text-align:center; }
-body.mkom #kilde{ bottom:calc(62px + env(safe-area-inset-bottom,0px)); } body.mkom #skala{ bottom:calc(80px + env(safe-area-inset-bottom,0px)); } body.mkom #nordpil{ bottom:calc(104px + env(safe-area-inset-bottom,0px)); }
+body.mkom #kilde{ bottom:calc(62px + env(safe-area-inset-bottom,0px)); } body.mkom #skala{ bottom:calc(80px + env(safe-area-inset-bottom,0px)); } body.mkom #nordpil{ bottom:calc(110px + env(safe-area-inset-bottom,0px)); }
 body.mkom .ctl{ bottom:calc(6px + env(safe-area-inset-bottom,0px)); }
 body.mtlf .knapper #leirknapp, body.mtlf .knapper #krigknapp, body.mtlf .knapper #karakterknapp{ display:none; }
 @media (prefers-reduced-motion:reduce){ #mkom.på, #flismerliste.på{ animation:none; } }

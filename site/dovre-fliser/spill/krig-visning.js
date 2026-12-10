@@ -27,7 +27,7 @@
   const harVm = s => erLag(s) && s.side !== 'blå' && !s.raid && !s.post;
 
   // ---------- tilstanden (lagres per leir i «riksbrudd-krig») ----------
-  const NØKKEL = 'riksbrudd-krig', ny = () => ({ fanger: [], etter: [], fred: {}, fredN: {}, brudd: {}, vern: {}, beleiring: {}, raid: {}, tatt: [], forslag: null });
+  const NØKKEL = 'riksbrudd-krig', ny = () => ({ fanger: [], etter: [], fred: {}, fredN: {}, brudd: {}, vern: {}, vernFrist: {}, beleiring: {}, raid: {}, tatt: [], forslag: null });
   let T = ny(), klar = false; const RØYK = [], LYS = []; let HELI = null, modus = null, natt0 = 0;
   const leirId = () => { const L = leir(); return L ? Math.round(L.x) + ',' + Math.round(L.y) : null; };
   // (runde 4) lagres også: røyk og lys som brenner, helikopteret i lufta og kjøreordre for egne kjøretøy (målet; ruta legges på nytt)
@@ -362,11 +362,19 @@
       // bygdelaget eller kommunen her (SelskapSpill.oppdragFor) – vernet vet om jobben
       const opp = window.SelskapSpill && SelskapSpill.oppdragFor ? SelskapSpill.oppdragFor(by.e.id) : null;
       if (opp) { const fredet = inne.filter(s => s.side === 'blå'); if (fredet.length) { inne = inne.filter(s => s.side !== 'blå'); const nøkkel = by.e.id + ':' + opp.id;
+        // (10. des, spilltesten) så lenge oppdraget varer, og en stund etter: laget skal få gå ut i fred når jobben er levert
+        T.vernFrist[by.e.id] = { til: tid + R.vern.etterOppdrag, giver: opp.giver.navn, meldt: false };
         if (!oppdragMeldt.has(nøkkel)) { oppdragMeldt.add(nøkkel); logg(`Bygdevernet i ${by.e.navn} slipper ${fredet[0].navn} inn – dere er her på oppdrag for ${opp.giver.navn}.`); } } if (!inne.length) continue; }
+      // (10. des, spilltesten: «Hold Dombås» ble levert, og bygdevernet angrep troppen samme minutt mens kommunen betalte) – når kontrakten
+      // er over, får egne lag som er der ETTER_OPPDRAG spilltimer på å gå ut før vernet behandler dem som fremmede. Ny kontrakt: som før.
+      else if (T.vernFrist[by.e.id] && T.vernFrist[by.e.id].til > tid) { const F0 = T.vernFrist[by.e.id], fredet = inne.filter(s => s.side === 'blå');
+        if (fredet.length) { inne = inne.filter(s => s.side !== 'blå');
+          if (!F0.meldt) { F0.meldt = true; logg(`Jobben for ${F0.giver} er gjort. Bygdevernet i ${by.e.navn} gir ${fredet.map(s => s.navn).join(' og ')} ${Math.round((F0.til - tid) / 60)} timer på å gå ut – blir dere lenger, må dere gjøre en avtale.`); lagre(); } }
+        if (!inne.length) continue; }
       const id = by.e.id, blå = inne.some(s => s.side === 'blå'); if (T.vern[id] === undefined) { T.vern[id] = K.vernMenn(by.e.folk);
         // (R2-løkka) avtalen gjøres i Krig (tettstedets boks og scenariets by) – Leir → Mål hadde den ikke; ett tall for styrken (Strategi.anbefalt)
         if (blå) { const anb = window.Strategi && Strategi.anbefalt ? Strategi.anbefalt(Garnison.minstFor ? Garnison.minstFor(by.e.folk) : 0, T.vern[id]) : T.vern[id] + 1;
-          logg(`Bygdevernet i ${by.e.navn} (${T.vern[id]} mann) vil ikke slippe dere inn. Gjør en avtale i Krig (${kr(K.vernPris(by.e.folk))}), eller ta stedet med minst ${anb} mann.`); } lagre(); }
+          logg(`Bygdevernet i ${by.e.navn} (${T.vern[id]} mann) vil ikke slippe dere inn. Gjør en avtale (Krig → velg ${by.e.navn} → «Avtale med bygdevernet», ${kr(K.vernPris(by.e.folk))}), eller ta stedet med minst ${anb} mann.`); } lagre(); }
       // en avtale gjelder bare dine lag; har vernet gitt opp eller gjort avtale, slipper alle inn
       if (T.vern[id] > 0) vernAktive.push({ by, inne }); }
     vernAkk += min; if (vernAkk < Terreng.KAMPRUNDE_MIN) return; vernAkk = 0;

@@ -22,7 +22,7 @@
     bonde: { navn: 'Bonde', tekst: 'Mat 25 % billigere', bonus: { mat: .75 } },
     // (R18, balansen – Claudes forslag) 10 → 5 mill.: med 40 mill. i start var 10 mill. en firedel av kassa – langt sterkere enn bondens
     // billigere mat (sparer ca. 8 000 kr i døgnet). 5 mill. er en åttendedel, omtrent som før da starten var 100 mill. og bonusen 10.
-    forretningsmann: { navn: 'Forretningsmann', tekst: '+5 millioner kr ved start', bonus: { penger: 5e6 } },
+    forretningsmann: { navn: 'Forretningsmann', kvinne: 'Forretningskvinne', tekst: '+5 millioner kr ved start', bonus: { penger: 5e6 } },
     politi: { navn: 'Politi', tekst: '+15 % sikt for lagene dine', bonus: { sikt: 1.15 } },
   };
   // Utseendet er et portrett fra portrettmotoren i Karakterstudio v3 (spill/portrett-motor.js, brukerens egen, 11. nov):
@@ -245,7 +245,9 @@
     }
     g.restore();
   }
-  const api = { STARTPENGER, BAKGRUNNER, PORTRETT, portrett, P, KJØNN, byttKjønn, tilfeldigPortrett, rettKjønn, FARGER, MØNSTER, SYMBOL, standard, feil, gyldigLeir, LEIR_FRA_BY, startplasser, fullfør, bonus, kroner, tilJSON, fraJSON, nyanse, hovedfarge, tegnFlagg, tegnSymbol };
+  // (10. des, spilltesten) navnet på bakgrunnen etter kjønnet («Forretningskvinne», ikke «Forretningsmann» på en kvinne)
+  const bakgrunnNavn = (id, k) => { const B = BAKGRUNNER[id]; if (!B) return ''; return (k && k.portrett && k.portrett.gender === 'kvinne' && B.kvinne) || B.navn; };
+  const api = { bakgrunnNavn, STARTPENGER, BAKGRUNNER, PORTRETT, portrett, P, KJØNN, byttKjønn, tilfeldigPortrett, rettKjønn, FARGER, MØNSTER, SYMBOL, standard, feil, gyldigLeir, LEIR_FRA_BY, startplasser, fullfør, bonus, kroner, tilJSON, fraJSON, nyanse, hovedfarge, tegnFlagg, tegnSymbol };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else rot.Oppstart = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

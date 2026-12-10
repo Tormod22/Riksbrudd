@@ -107,7 +107,7 @@
     const fl = LS.flyttede ? LS.flyttede().length : 0;
     if (fl) return { tilstand: 'ok', kort: s.ok ? 'lagret ' + kl(s.ok) : 'lagret', tekst: `Nettleserens enkle lager er fullt, så ${fl === 1 ? 'en del' : fl + ' deler'} av spillet ligger i nettleserens database i stedet. Ingenting er mistet. Last gjerne ned spillet som fil.`, ms: s.ok };
     if (!s.ok) return { tilstand: 'venter', kort: 'snart', tekst: 'Spillet lagres av seg selv i denne nettleseren.' };
-    return { tilstand: 'ok', kort: 'lagret ' + kl(s.ok), tekst: `Spillet lagres av seg selv i denne nettleseren. Lagret ${kl(s.ok)}.`, ms: s.ok };
+    return { tilstand: 'ok', kort: 'lagret ' + kl(s.ok), tekst: `Spillet lagres av seg selv i denne nettleseren. Lagret ${kl(s.ok)} (klokka på maskinen din, ikke i spillet).`, ms: s.ok };
   }
 
   // ---------- panelet ----------
@@ -188,7 +188,7 @@
   function tegn(tving) {
     if (!åpen || (!tving && rot.pekerNede && pekerNede(ark))) return;
     const st = status(), S = spill();
-    statusEl.classList.toggle('feil', !['ok', 'venter', 'tom'].includes(st.tilstand)); bytt(statusEl, esc(st.tekst).replace(/Lagret (\d\d:\d\d)\./, 'Lagret <b>$1</b>.'));
+    statusEl.classList.toggle('feil', !['ok', 'venter', 'tom'].includes(st.tilstand)); bytt(statusEl, esc(st.tekst).replace(/Lagret (\d\d:\d\d)/, 'Lagret <b>$1</b>'));
     if (harSpill()) {
       const dagTid = typeof tid !== 'undefined' ? P.info({ 'riksbrudd-verden': JSON.stringify({ tid }) }) : { dag: 1, klokke: '06:00' };
       const linje = [`Dag ${dagTid.dag} kl. ${dagTid.klokke}`, S.karakter && S.karakter.navn, Number.isFinite(S.penger) ? kroner(S.penger) : ''].filter(Boolean).join(' · ');

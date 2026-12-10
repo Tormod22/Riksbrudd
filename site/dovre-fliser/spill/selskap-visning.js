@@ -629,6 +629,7 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
 #nestelapp span.gå{ flex:none; min-width:30px; height:28px; line-height:28px; text-align:center; border-radius:5px; background:#3b3220; border:1px solid #d9a441; color:#f2d68a; font-size:16px; }
 #nestelapp:hover{ border-color:#d9a441; } body.kort #nestelapp{ font-size:12.5px; max-width:calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)); }
 body.kort #nestelapp small{ display:none; }
+body.kort.nesteløft #skala, body.kort.nesteløft #nordpil, body.kort.nesteløft #kilde{ transform:translateY(calc(-1 * var(--nesteloft, 0px))); }
 .traadpek{ outline:2px solid #e8d48a !important; outline-offset:2px; animation:traadpek 1.4s ease-in-out infinite; }
 @keyframes traadpek{ 50%{ outline-color:rgba(232,212,138,.25); } }`;
   document.head.appendChild(lappCss);
@@ -654,12 +655,17 @@ body.kort #nestelapp small{ display:none; }
     let l = l0; try { if (window.NesteSpill && NesteSpill.velg) l = NesteSpill.velg(l0); } catch (e) { l = l0; } vistLapp = l;
     const bar = [document.getElementById('kommando'), document.getElementById('mkom')].find(e => e && e.classList.contains('på') && synligEl(e));
     const vis = !!(l && bar && !b.classList.contains('gaar') && !b.classList.contains('foto'));
-    lappEl.classList.toggle('på', vis); pekPå(vis || åpen ? l : null); if (!vis) return;
+    lappEl.classList.toggle('på', vis); pekPå(vis || åpen ? l : null); if (!vis) { løftVenstre(0); return; }
     const t = lappEl.querySelector('b'); if (t.textContent !== l.tekst) { t.textContent = l.tekst; lappEl.title = l.hjelp || l.tekst; }
     { const så = l.så || ''; let i = lappEl.querySelector('i.saa'); if (så && !i) { i = document.createElement('i'); i.className = 'saa'; t.after(i); } if (i && i.textContent !== så) { i.textContent = så; i.hidden = !så; } }
     let topp = bar.getBoundingClientRect().top; for (const id of ['opplaering', 'kommer', 'mkommer']) { const e = document.getElementById(id); if (e && e.classList.contains('på') && synligEl(e)) topp = Math.min(topp, e.getBoundingClientRect().top); }
     const bunn = Math.round(window.innerHeight - topp + 6) + 'px'; if (lappEl.style.bottom !== bunn) lappEl.style.bottom = bunn;
+    løftVenstre(b.classList.contains('kort') ? Math.round(lappEl.getBoundingClientRect().height + 6) : 0);
   }
+  // (playtest 10. des, telefon: lappen lå oppå målestokken og kildeteksten, og nordpila sto på målestokken) – på smal skjerm løftes
+  // nordpila, målestokken og kildeteksten over lappen mens den vises (transform, så reglene for bottom i de andre filene står)
+  let løftNå = -1;
+  function løftVenstre(px) { if (px === løftNå) return; løftNå = px; const b = document.body; b.classList.toggle('nesteløft', px > 0); b.style.setProperty('--nesteloft', px + 'px'); }
   // tråden sjekkes også her (steget i KROKER.sim går bare hvert spillminutt – ett minutt ekte tid på 1×), så lappen svarer straks
   Takt.intervall(() => { try { if (klar && !gjest() && !document.hidden) tråd(); plasserLapp(); } catch (e) { /* neste runde */ } }, 500);
 

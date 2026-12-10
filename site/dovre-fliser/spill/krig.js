@@ -36,8 +36,8 @@
     // våpenhvile: prisen i kroner, hvor lenge (spillminutter), prisen øker for hver avtale og dobles etter et brudd
     fred: { pris: 5e6, varer: 1440, økning: 1.5, brudd: 2 },
     // bygdevern i tettsteder ingen eier: én mann per «perFolk» innbyggere (mellom «minst» og «høyst»), treffsjanse per mann og
-    // runde; en avtale koster «kr» per innbygger (mellom «krMinst» og «krHøyst»). Å knuse vernet koster «moral» i leiren.
-    vern: { perFolk: 150, minst: 3, høyst: 14, treff: .04, motTreff: .06, kr: 2000, krMinst: 5e5, krHøyst: 8e6, moral: 5 },
+    // runde; en avtale koster «kr» per innbygger (mellom «krMinst» og «krHøyst»). Å knuse vernet koster «moral» i leiren. etterOppdrag: spillminutter egne lag får på å gå ut etter en levert kontrakt (Claudes forslag, 3 t).
+    vern: { perFolk: 150, minst: 3, høyst: 14, treff: .04, motTreff: .06, kr: 2000, krMinst: 5e5, krHøyst: 8e6, moral: 5, etterOppdrag: 180 },
     // helikopterfrakt: fart i km/t, lengste tur i meter, pris per tur i kroner
     heli: { fart: 200, radius: 60000, pris: 50000, plasser: 12 },
     // drone i kameravakta: varsler om samme lag høyst hvert «varsel» minutt

@@ -20,4 +20,10 @@ a.ok(!K.måBekreftes('Emisjon 10 % (4,5 mill. kr)') && !K.måBekreftes('Noter 20
 a.ok(K.måBekreftes('Kjøp tilbake 2 % (1,8 mill. kr)'), 'tilbakekjøp er et kjøp');
 a.strictEqual(K.hva('Tilby våpenhvile (2,7 mill. kr)'), 'Tilby våpenhvile');
 a.strictEqual(K.hva('Foreslå allianse (bidrag 1,2 mill. kr)'), 'Foreslå allianse');
+// (10. des, spilltesten) bakgrunnen «Forretningsmann» gir penger inn; en literpris er ikke summen; summen på dieselknappen bekreftes
+a.ok(!K.måBekreftes('Forretningsmann+5 millioner kr ved start'), 'pluss-beløp er penger inn');
+a.strictEqual(K.pris('Kjøp 500 l (3 000 kr/l)'), 0, 'literpris teller ikke');
+a.strictEqual(K.pris('Lønn 21 000 kr per døgn'), 0, 'per døgn teller ikke');
+a.ok(K.måBekreftes('Kjøp 500 l diesel (1,5 mill. kr)'), 'summen på dieselknappen bekreftes');
+a.ok(K.måBekreftes('Kjøp 2 lastebiler (1,2 mill. kr + 4 mill. kr)'), 'pluss mellom to priser er fortsatt et kjøp');
 console.log('ok   storkjøp: pris i teksten, hva som må bekreftes');

@@ -72,6 +72,13 @@
     return ut; }
   // Prisen for våpnene (liste med våpen-id-er) og utstyret (liste med utstyr-id-er).
   function pris(våpen, utstyr) { return (våpen || []).reduce((s, v) => s + ((VÅPEN[v] && VÅPEN[v].pris) || 0), 0) + (utstyr || []).reduce((s, u) => s + ((UTSTYR[u] && UTSTYR[u].pris) || 0), 0); }
+  // (playtest 10. des: «Speidertropp (4)» tok med den eneste på «hogst», og hogsten stoppet uten beskjed) – oppgavene som blir uten
+  // folk når de valgte går, med det som stopper: [{ oppgave, tekst }]. Myke beskjeder (knappen blir ikke «likevel»).
+  const STOPPER = { hogst: 'hogsten stopper', frakt: 'materialene blir liggende ute', riving: 'rivingen stopper', vakt: 'ingen holder vakt',
+    overvåking: 'ingen ser gjennom kameraene', stell: 'ingen steller de syke', verksted: 'verkstedet står' };
+  function stopper(personer, valgte) { const V = new Set(valgte || []), P = (personer || []).filter(p => p && p.navn), rest = P.filter(p => !V.has(p.id)), på = (L, k) => L.some(p => p.oppgave === k);
+    if (!rest.length) return [];
+    return Object.keys(STOPPER).filter(k => på(P, k) && !på(rest, k)).map(k => ({ oppgave: k, tekst: STOPPER[k] })); }
   // Hva leiren mister: { oppgave: antall } for dem som tas ut.
   function mister(personer) { const ut = {}; for (const p of personer || []) if (p.oppgave && p.oppgave !== 'fri') ut[p.oppgave] = (ut[p.oppgave] || 0) + 1; return ut; }
   // Setter de valgte våpnene på mennene: valg = { personens id: våpen }. Rifle = rollens vanlige våpen for dem uten egen rolle.
@@ -97,7 +104,7 @@
     if (ta && lager) { lager.våpen = igjen.våpen; lager.utstyr = igjen.utstyr; } return { sum, fra }; }
   function lagerTekst(L) { const d = []; for (const [v, n] of Object.entries((L && L.våpen) || {})) if (n > 0) d.push(`${n} ${VÅPEN[v] ? VÅPEN[v].navn.toLowerCase() : v}`);
     for (const [u, n] of Object.entries((L && L.utstyr) || {})) if (n > 0) d.push(`${n > 1 ? n + ' × ' : ''}${UTSTYR[u] ? UTSTYR[u].navn.toLowerCase() : u}`); return d.join(', '); }
-  const api = { VÅPEN, UTSTYR, MALER, tomtLager, tilLager, prisMedLager, lagerTekst, foreslå, behold, leirEtter, advarsler, malTekst, tallOrd, pris, mister, utrust, pleie, egnet, R, ROLLER, opprett, oppløs, plass, friske, ombordFeil };
+  const api = { VÅPEN, UTSTYR, MALER, tomtLager, tilLager, prisMedLager, lagerTekst, foreslå, behold, leirEtter, advarsler, stopper, STOPPER, malTekst, tallOrd, pris, mister, utrust, pleie, egnet, R, ROLLER, opprett, oppløs, plass, friske, ombordFeil };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else rot.Tropper = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

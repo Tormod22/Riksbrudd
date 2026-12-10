@@ -86,10 +86,14 @@
   }
   // Retning og avstand som i en radiomelding: «ca. 800 m nordøst»
   const RETNINGER = ['nord', 'nordøst', 'øst', 'sørøst', 'sør', 'sørvest', 'vest', 'nordvest'];
-  function retning(fra, til) {
+  // (10. des, spilltesten: «Posisjon ca. 0 m sørøst for leiren») under NÆR meter står det «ved leiren» / «like ved» – ingen retning.
+  // hva (valgfri): stedet det regnes fra, «leiren» -> «ca. 800 m nordøst for leiren» / «ved leiren».
+  const NÆR = 75;
+  function retning(fra, til, hva) {
     const dx = til.x - fra.x, dy = til.y - fra.y, a = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360, d = Math.hypot(dx, dy);
+    if (d < NÆR) return hva ? `ved ${hva}` : 'like ved';
     const m = d >= 2000 ? (Math.round(d / 500) * 500 / 1000).toLocaleString('nb-NO') + ' km' : Math.round(d / 50) * 50 + ' m';
-    return `ca. ${m} ${RETNINGER[Math.round(a / 45) % 8]}`;
+    return `ca. ${m} ${RETNINGER[Math.round(a / 45) % 8]}` + (hva ? ` for ${hva}` : '');
   }
   // Rutinemeldingen (hvert 15. spillminutt per lag): står i radiolista i kontrollrommet, men ikke i loggen på kartet, der den
   // skjøv ut alle viktige meldinger (feiljakt 12. nov: 352 av 364 linjer)

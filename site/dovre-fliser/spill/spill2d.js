@@ -111,6 +111,11 @@
     // runde bygg har ingen innside (som i gange.js)
     let O = 0; for (let a = 0, j = h.P.length - 1; a < h.P.length; j = a++) O += Math.hypot(h.P[a][0] - h.P[j][0], h.P[a][1] - h.P[j][1]); if (O > 0 && 4 * Math.PI * h.A / (O * O) > .85) return;
     const rad = document.createElement('div'), nær = ved(h, k), G = rot.Gaavalg, d = Math.hypot(h.X - k.x, h.Y - k.y), tur = G && !nær ? ` (${G.tidTekst(G.valg(d).min || G.reiseMin(d))} til fots)` : '';
+    // (playtest 10. des, telefon: panelet tilbød «Let gjennom huset (… til fots)» for et hus 6 km unna, og trykket sa «for langt å gå»)
+    // – for langt i ett strekk: ingen gåknapper, bare beskjeden om hvordan du kommer dit
+    if (G && !nær && G.valg(d).type === 'forLangt') { rad.id = 'hus2d'; const l = document.createElement('small');
+      l.textContent = `Huset ligger ${(d / 1000).toFixed(1).replace('.', ',')} km fra karakteren din – for langt å gå i ett strekk. Velg karakteren i kartet og gi en marsjordre nærmere først.`;
+      rad.append(l); H.append(rad); return; }
     rad.id = 'hus2d'; const lett = LeteSpill.lett().has(h.i), P = h.P, tf = rot.OverlevSpill && OverlevSpill.tilflukt ? OverlevSpill.tilflukt(h.i) : null;
     if (!lett) rad.append(kn('Let gjennom huset' + tur, () => gåTil(h, () => let2d(h), 'Du går til huset for å lete …'), 'let2dknapp'));
     else if (LeteSpill.plassTil(LeteSpill.restAv(P))) rad.append(kn('Hent det som ligger igjen' + tur, () => gåTil(h, () => LeteSpill.hent(P, { i2d: true })), 'hent2dknapp'));
