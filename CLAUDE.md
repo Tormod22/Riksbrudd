@@ -1826,6 +1826,19 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   Langt trykk på fartsknappen på telefon går ett steg ned (kompakt.js). IKKE RETTET: ☰ setter ikke spillet på pause, kartnavn som ligger oppå hverandre, «1 bygg
   uten strøm» rett etter lasting, gåmodus på telefon (boks i synsfeltet, «Lag» uklart). NB: nye spill starter med 40 mill. kr (100 mill.
   bare når navigator.webdriver – testene).
+  BYGNINGSTYPER FRA MATRIKKELEN OG NORGE PÅ NYTT (10.–11. des, brukeren: «hva sier kartdataen?», så «bygge ut Norge på nytt»; notat
+  docs/kartdata-bygg.md): WFS-en for bygningspunktene er nede – pipeline/fliser/matrikkel.py bestiller hele landet fra Geonorge
+  (nedlasting.geonorge.no/api/order, landsdekkende GML, 600 MB zip, 4,26 mill. bygg, ca. 1 min ned + 45 s lesing) og skriver matrikkel.npz
+  (x, y, t = bygningstype NS 3457, f = 1 SEFRAK / 2 kulturminne; sortert etter x, utsnitt()). blokk.py (Bygg Norge) leser byggpunktene fra
+  den (MATRIKKEL, jobben «matrikkel» i norge.yml lager den én gang). bygninger.py (hus.yml) kobler hvert OSM-omriss til punktet inni
+  (matrikkel.koble: STRtree per 20 km-rute; flest/mest spesielle vinner – prio; t etter ny_type: matrikkelen bestemmer når OSM sier noe
+  generelt (0 1 2 3 5 10) og matrikkelen noe spesielt; høyde etter etasjene for store boligbygg) og skriver mt (koden) og sf i flisene;
+  kilden blir «bygningstyper © Kartverket (CC BY 4.0)». Spillet: spill/bygningstype.js (regler uten DOM, test_bygningstype.js) – NAVN
+  for alle 126 kodene (panelet viser «Politistasjon»), merknad (gammelt bygg/kulturminne), husk(i, e)/av(i) (bygg-nummer -> koden, settes
+  av hus3d og spill2d, så lut.js og leting.js som bare har nummeret kan bruke den), lut(mt) (faktorer på skapenes kategorier: politi
+  våpen/ammo, lege medisin, kafé mat …), leting(mt, sf) (bank penger, bensinstasjon diesel, kjølelager mat; slag huset ellers ikke har
+  kommer med grunnmengde GRUNN i leting.js når faktoren er ≥ 2; SEFRAK tre ×1,3). kartflis.js MTMERKE: takmerke for politi, brann,
+  tilfluktsrom, vannverk og kraft. Data uten mt (gamle releaser) gir alt som før. Tallene er Claudes forslag.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
