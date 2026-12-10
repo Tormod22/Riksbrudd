@@ -72,17 +72,19 @@ def les(strøm):
 
 
 def lag(ut, zipsti=None):
+    os.makedirs(os.path.dirname(ut) or '.', exist_ok=True)
     if not zipsti:
         url = bestill(); zipsti = ut + '.zip'
         print('laster ned', url, flush=True)
         for forsøk in range(4):
             try: urllib.request.urlretrieve(url, zipsti); break
             except Exception as e: print('nedlasting feilet', e, flush=True); time.sleep(30)
+        else: raise SystemExit('fikk ikke lastet ned matrikkelen')
     z = zipfile.ZipFile(zipsti)
     navn = [n for n in z.namelist() if n.lower().endswith('.gml')][0]
     with z.open(navn) as s: x, y, t, f = les(s)
+    if len(x) < 1000000: raise SystemExit(f'for få bygg i matrikkelen ({len(x)}) – noe er galt med fila')
     o = np.argsort(x, kind='stable')
-    os.makedirs(os.path.dirname(ut) or '.', exist_ok=True)
     np.savez_compressed(ut, x=x[o], y=y[o], t=t[o], f=f[o])
     print('skrev', ut, os.path.getsize(ut), 'byte', flush=True)
 
