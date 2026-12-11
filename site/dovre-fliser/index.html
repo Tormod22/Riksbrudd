@@ -147,7 +147,7 @@ const HUS_TAG = 'kart-hus-14fb5f366b15';
 const OMLAND_TAG = 'kart-omland-e1becd1b04bf';   // Sverige, Finland, Danmark, Kola, Svalbard og havet (pipeline/fliser/omland.py), settes av bruk_omland.py
 const UTVEG_TAG = 'kart-utveg-87430d7c8d6b';   // jernbane og veger i nabolandene (pipeline/fliser/utveg.py, OpenStreetMap), settes av bruk_utveg.py
 const INFRA_TAG = 'kart-infra-2023-7bd50584c2a7';   // bruer, tunneler, ferjer, kraft, olje, tettsteder (pipeline/fliser/infra.py), settes av bruk_infra.py     // byggomriss for hele Norge (OpenStreetMap), settes av pipeline/fliser/bruk_hus.py
-const NORGE_TAG = 'kart-norge-2023-382cb2836015';   // settes av pipeline/fliser/bruk_norge.py når en ny Norge-versjon er bygget
+const NORGE_TAG = 'kart-norge-2023-531a10ecb301';   // settes av pipeline/fliser/bruk_norge.py når en ny Norge-versjon er bygget
 const PÅ_NORGE = /^\/(norge|rogaland)\/?$/.test(location.pathname);
 if (PÅ_NORGE && !NORGE_TAG) location.replace('/kommuner-1986');   // til Norge-kartet er bygget: det gamle kommunekartet
 const ER_NORGE = PÅ_NORGE && !!NORGE_TAG;

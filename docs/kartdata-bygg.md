@@ -95,3 +95,13 @@ eller bedre funn ved leting.
 3. Spillet: velg hvilke av typene over som får egen fasade, interiør og lut (først de som betyr noe i spillet: politi, brann,
    apotek, legekontor, sykehjem, hotell, restaurant, bensinstasjon, lagerhall, kjølelager, kraftstasjon, vannverk, tilfluktsrom).
 4. Kildeteksten: «Bygningstyper © Kartverket (CC BY 4.0)».
+
+## Gjort 10.–11. des 2026
+
+- `pipeline/fliser/matrikkel.py` henter Matrikkelen for hele landet (4,26 mill. bygg) fra Geonorge – WFS-en er nede.
+- Byggomrissene (release `kart-hus-14fb5f366b15`): 3,92 mill. av 4,19 mill. OSM-bygg fikk matrikkeltypen (93 %), 133 000 fikk ny
+  type i spillet, helsebygg 187 → 8 535, 308 000 gamle bygg (SEFRAK). Felt i flisene: `mt` (koden) og `sf` (1 SEFRAK, 2 kulturminne).
+- Norgeskartet (release `kart-norge-2023-531a10ecb301`, 137 blokker): vegtype i vektorflisene (gang- og sykkelveger, kanalisert veg,
+  ramper, rundkjøringer, ferjer), byggpunkter 3,59 → 4,26 mill.
+- Spillet: `spill/bygningstype.js` – navnet i panelet og plantegningen (126 koder), merknad for gamle bygg, merker på taket for politi,
+  brann, tilfluktsrom, vannverk og kraft, og lut/leting etter typen. Faktorene er Claudes forslag.
