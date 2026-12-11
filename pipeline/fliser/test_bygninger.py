@@ -145,4 +145,19 @@ st = M.koble(R, t, h, hk, u, d)
 ok = t == [15, 10, 10, 1] and u[0] == {'mt': 721, 'sf': 1} and u[1] == {'mt': 143} and h[1] == 19 and u[2] == {'mt': 181} and u[3] == {'sf': 2} and st['med matrikkeltype'] == 4
 feil += not ok; print(('ok   ' if ok else 'FEIL ') + f'koble: t {t}, u {u}, h {h}, {st}')
 
+# ---------- SPESIALPUNKTER (11. des): master, turbiner, bunkere, hytter … i laget «punkt» ----------
+import bygninger as BG
+for tags, ventet in [({'man_made': 'mast'}, 2), ({'man_made': 'tower', 'tower:type': 'communication'}, 2), ({'man_made': 'tower', 'tower:type': 'observation'}, 0),
+                     ({'power': 'generator', 'generator:source': 'wind'}, 3), ({'power': 'generator', 'generator:source': 'solar'}, 0), ({'military': 'bunker'}, 4),
+                     ({'man_made': 'water_tower'}, 5), ({'tourism': 'wilderness_hut', 'name': 'Bua'}, 6), ({'tourism': 'camp_site'}, 7), ({'leisure': 'shooting_ground'}, 8),
+                     ({'man_made': 'adit'}, 9), ({'shop': 'bakery'}, 0)]:
+    v = BG.spesialpunkt(tags); ok = v == ventet; feil += not ok; print(('ok   ' if ok else 'FEIL ') + f'spesialpunkt {tags} -> {v}')
+ok = BG.spesial_egenskaper(2, {'height': '120'}) == {'h': 120} and BG.spesial_egenskaper(6, {'name': 'Fjellstua'}) == {'n': 'Fjellstua'} and BG.spesial_egenskaper(4, {'name': 'X'}) == {}
+feil += not ok; print(('ok   ' if ok else 'FEIL ') + 'egenskapene: høyde for master, navn for hytter')
+fl = BG.lag_fliser([], [], [], None, (), (), (), [(500.0 + BG.X0, BG.Y0 - 500.0, 3)], None, None, [(600.0 + BG.X0, BG.Y0 - 600.0, 2, {'h': 90}), (700.0 + BG.X0, BG.Y0 - 700.0, 6, {'n': 'Bua'})])
+import gzip as _gz, mapbox_vector_tile as _mvt
+pt = [f['properties'] for d in fl.values() for l in [_mvt.decode(_gz.decompress(d), default_options={'y_coord_down': True})] if 'punkt' in l for f in l['punkt']['features']]
+ok = sorted(q['p'] for q in pt) == [1, 2, 6] and any(q.get('h') == 90 for q in pt) and any(q.get('n') == 'Bua' for q in pt) and any(q.get('k') == 3 for q in pt)
+feil += not ok; print(('ok   ' if ok else 'FEIL ') + f'punktene i flisa: {pt}')
+
 sys.exit(1 if feil else 0)

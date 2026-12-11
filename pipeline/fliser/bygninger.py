@@ -15,6 +15,8 @@ eller fra et butikkpunkt (node med shop/amenity) som ligger inne i bygget. Spill
 Anlegg (lag «anlegg», bare z13): a = 1 fotballbane, 2 tennis, 3 annen ballbane, 4 løpebane, 5 lekeplass, 6 parkeringsplass,
 7 rullebane (linjen gjort til flate med bredden, r = banenummer som «01/19»), 8 taksebane, 9 oppstillingsplass (apron).
 Punkter (lag «punkt», bare z13): p = 1 bensinstasjon (amenity=fuel, node eller midten av området), k = kjede.
+  (11. des, «mer ting i kartet»: spesialpunkt()) 2 radio-/telemast eller tårn, 3 vindturbin, 4 bunker, 5 vanntårn, 6 fjellhytte
+  (turisthytte, ubetjent hytte), 7 campingplass, 8 skytebane, 9 gruve eller stoll; h = høyden (master, turbiner), n = navnet (hytter, camping).
 Industritype (28. nov, ut8-industri, brukeren: «korrekt innredning» per industri): ind = nummeret i IND (1 tømmer/sagbruk … 14 kjemi/plast),
 fra merkene på bygget (industrial/craft/man_made/power/amenity/navnet), ellers fra et punkt inne i bygget (node med industrial/craft …),
 ellers fra det minste industriområdet bygget står i (landuse=industrial/quarry/port/harbour + industrial=*, man_made=works + product,
@@ -252,6 +254,30 @@ def er_industriområde(tags):
 IND_FRA_OMRÅDE = {1, 2, 5, 6, 12}
 IND_MIN_AREAL = 60.0
 
+# (11. des) ting som ikke er bygg, men betyr noe i spillet (laget «punkt»): nummeret p, ellers 0
+def spesialpunkt(tags):
+    g = tags.get; mm = g('man_made')
+    if mm in ('mast', 'communications_tower') or (mm == 'tower' and g('tower:type') in ('communication', 'radio', 'antenna', 'transmitter', 'broadcast')): return 2
+    if g('power') == 'generator' and (g('generator:source') == 'wind' or g('generator:method') == 'wind_turbine'): return 3
+    if g('military') == 'bunker' or g('building') == 'bunker': return 4
+    if mm == 'water_tower': return 5
+    if g('tourism') in ('alpine_hut', 'wilderness_hut'): return 6
+    if g('tourism') == 'camp_site': return 7
+    if g('leisure') == 'shooting_ground' or (g('sport') == 'shooting' and g('leisure') in ('pitch', 'sports_centre')): return 8
+    if mm in ('mineshaft', 'adit'): return 9
+    return 0
+
+
+def spesial_egenskaper(p, tags):
+    """h (høyden) for master og turbiner, n (navnet, høyst 40 tegn) for hytter og campingplasser"""
+    e = {}
+    if p in (2, 3):
+        h = tall(tags.get('height'))
+        if h: e['h'] = round(min(max(h, 5), 400))
+    if p in (6, 7) and tags.get('name'): e['n'] = tags.get('name')[:40]
+    return e
+
+
 def tall(s):
     try: return float(str(s).replace(',', '.').split()[0].rstrip('m'))
     except Exception: return None
@@ -268,9 +294,15 @@ class Samler(osmium.SimpleHandler):
         s.anlegg, s.anlegg_t, s.anlegg_r = [], [], []   # ringer, type og banenummer
         s.punkt = []                    # butikkpunkter: (x, y, kjede)
         s.fuel = []                     # bensinstasjoner: (x, y, kjede)
+        s.spes = []                     # (11. des) spesialpunkter: (x, y, p, egenskaper)
         s.punkter = True                # False: hopp over nodene (byggfila har millioner av noder uten merker)
     def node(s, n):
         if not s.punkter: return
+        sp = spesialpunkt(n.tags)
+        if sp:
+            x, y = s.tr.transform(n.location.lon, n.location.lat); s.spes.append((x, y, sp, spesial_egenskaper(sp, n.tags)))
+            # master, turbiner, bunkere, tårn og hytter er ikke bedrifter: industritypen og kjedene hoppes over (gruver beholdes)
+            if sp != 9: return
         if n.tags.get('industrial') or n.tags.get('craft') or n.tags.get('man_made') or n.tags.get('power') or n.tags.get('office'):
             t = industri_type(n.tags, 'yes'); sv = 0
             if not t: t = svak_type(n.tags); sv = 1
@@ -297,6 +329,12 @@ class Samler(osmium.SimpleHandler):
         except Exception: pass
     def area(s, a):
         b = a.tags.get('building')
+        sp = spesialpunkt(a.tags)
+        if sp and (not b or b == 'no' or sp in (4, 6)):
+            try:
+                for ytre in a.outer_rings():
+                    xs, ys = s.tr.transform([n.lon for n in ytre], [n.lat for n in ytre]); s.spes.append((float(np.mean(xs)), float(np.mean(ys)), sp, spesial_egenskaper(sp, a.tags))); break
+            except Exception: pass
         if (not b or b == 'no') and a.tags.get('amenity') == 'fuel':
             try:
                 for ytre in a.outer_rings():
@@ -440,7 +478,7 @@ def koble_industri(ringer, t, ind, indpunkt=(), område=()):
     return n_p, n_o, n_t
 
 
-def lag_fliser(ringer, h, t, k=None, anlegg=(), anlegg_t=(), anlegg_r=(), fuel=(), u=None, ind=None):
+def lag_fliser(ringer, h, t, k=None, anlegg=(), anlegg_t=(), anlegg_r=(), fuel=(), u=None, ind=None, spes=()):
     """Fordeler byggene på z12- og z13-fliser etter omrissets ramme (med margin) og koder MVT."""
     ut = {}
     for z, min_areal, tol in ((12, 30.0, 1.0), (13, 0.0, 0.0)):
@@ -454,6 +492,7 @@ def lag_fliser(ringer, h, t, k=None, anlegg=(), anlegg_t=(), anlegg_r=(), fuel=(
         anl, pkt = {}, {}
         if z == 13:
             for j, (x, y, kj) in enumerate(fuel): pkt.setdefault((int((x - X0) // s), int((Y0 - y) // s)), []).append(j)
+            for j, (x, y, p, e) in enumerate(spes): pkt.setdefault((int((x - X0) // s), int((Y0 - y) // s)), []).append(-1 - j)
             for i, r in enumerate(anlegg):
                 x0, y0 = r.min(axis=0); x1, y1 = r.max(axis=0)
                 for tx in range(int((x0 - X0) // s), int((x1 - X0) // s) + 1):
@@ -489,8 +528,10 @@ def lag_fliser(ringer, h, t, k=None, anlegg=(), anlegg_t=(), anlegg_r=(), fuel=(
             if z == 13 and (tx, ty) in pkt:
                 fp = []
                 for j in pkt[(tx, ty)]:
-                    x, y, kj = fuel[j]; e = {'p': 1}
-                    if kj: e['k'] = kj
+                    if j < 0: x, y, p, e0 = spes[-1 - j]; e = {'p': p, **e0}
+                    else:
+                        x, y, kj = fuel[j]; e = {'p': 1}
+                        if kj: e['k'] = kj
                     fp.append({'geometry': Point(round((x - minx) * k4), round((maxy - y) * k4)), 'properties': e})
                 lag.append({'name': 'punkt', 'features': fp})
             if lag:
@@ -514,12 +555,19 @@ def main(inn, utmappe, punktfil=None, matrikkelfil=None):
         if nær is None: fuel.append((x, y, kj))
         elif kj and not fuel[nær][2]: fuel[nær] = (fuel[nær][0], fuel[nær][1], kj)
     logg('bensinstasjoner:', len(fuel))
+    # spesialpunktene: samme slag innen 30 m er samme ting (node og område, flere noder på samme mast)
+    spes, rute = [], {}
+    for x, y, p, e in s.spes:
+        i, j = int(x // 30), int(y // 30)
+        if any(abs(q[0] - x) < 30 and abs(q[1] - y) < 30 for a in (-1, 0, 1) for b in (-1, 0, 1) for q in rute.get((p, i + a, j + b), ())): continue
+        q = (x, y, p, e); spes.append(q); rute.setdefault((p, i, j), []).append(q)
+    spes_tall = {str(p): sum(1 for q in spes if q[2] == p) for p in range(2, 10)}; logg('spesialpunkter:', spes_tall)
     mstat = None
     if matrikkelfil and os.path.exists(matrikkelfil):
         import matrikkel
         s.u = [dict(e) if e else {} for e in s.u]
         mstat = matrikkel.koble(s.ringer, s.t, s.h, s.hk, s.u, matrikkel.last(matrikkelfil)); logg('matrikkelen:', mstat)
-    fl = lag_fliser(s.ringer, s.h, s.t, s.k, s.anlegg, s.anlegg_t, s.anlegg_r, fuel, s.u, s.ind)
+    fl = lag_fliser(s.ringer, s.h, s.t, s.k, s.anlegg, s.anlegg_t, s.anlegg_r, fuel, s.u, s.ind, spes)
     fil = os.path.join(utmappe, 'hus-0.pmtiles'); l = sorted(fl.items(), key=lambda kv: zxy_to_tileid(*kv[0]))
     with open(fil, 'wb') as f:
         w = Writer(f)
@@ -529,7 +577,7 @@ def main(inn, utmappe, punktfil=None, matrikkelfil=None):
                    {'description': 'Byggomriss fra OpenStreetMap (© OpenStreetMap-bidragsytere, ODbL)', 'crs': CRS})
     b = os.path.getsize(fil); tag = 'kart-hus-' + hashlib.sha256(open(fil, 'rb').read()).hexdigest()[:12]
     man = {'versjon': tag, 'kilde': '© OpenStreetMap-bidragsytere (ODbL)' + (', bygningstyper © Kartverket (CC BY 4.0)' if mstat else ''), 'filer': {'hus': [{'fil': 'hus-0.pmtiles', 'zmin': 12, 'zmax': 13, 'x6': None, 'byte': b, 'fliser': len(l)}]},
-           'statistikk': {'bensinstasjoner': len(fuel), 'bygg': len(s.ringer), 'kjedebygg': sum(1 for v in s.k if v), 'anlegg': len(s.anlegg), 'med_hoyde_eller_etasjer': None, 'med_takform': sum(1 for e in s.u if 'r' in e), 'med_etasjer': sum(1 for e in s.u if 'l' in e), 'med_farge': sum(1 for e in s.u if 'tf' in e or 'vf' in e), 'helse': sum(1 for v in s.t if v in (15, 16)),
+           'statistikk': {'bensinstasjoner': len(fuel), 'spesialpunkter': spes_tall, 'bygg': len(s.ringer), 'kjedebygg': sum(1 for v in s.k if v), 'anlegg': len(s.anlegg), 'med_hoyde_eller_etasjer': None, 'med_takform': sum(1 for e in s.u if 'r' in e), 'med_etasjer': sum(1 for e in s.u if 'l' in e), 'med_farge': sum(1 for e in s.u if 'tf' in e or 'vf' in e), 'helse': sum(1 for v in s.t if v in (15, 16)),
                           'industritype': {IND[n]: sum(1 for v in s.ind if v == n) for n in IND if n}, 'industriområder': len(s.område), 'matrikkelen': mstat,
                           'typer': {str(v): s.t.count(v) for v in sorted(set(s.t))}, 'sefrak': sum(1 for e in s.u if e and e.get('sf', 0) & 1)}}
     json.dump(man, open(os.path.join(utmappe, 'manifest.json'), 'w'), ensure_ascii=False, indent=1)
