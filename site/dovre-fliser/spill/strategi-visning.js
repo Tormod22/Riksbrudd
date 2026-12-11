@@ -35,6 +35,9 @@
   // (kritikerløkka r2) lag og fiender med ugyldig plass (NaN) er ikke med i krigsbildet
   const gyldig = e => Number.isFinite(e.x) && Number.isFinite(e.y);
   const egneLag = () => ENHETER.filter(e => e.side === 'blå' && !e.karakter && levende(e) && gyldig(e));
+  // (11. des, Ingrid r3 #9: «Send 2 lag» var alle lagene, og leiren sto tom uten at knappen sa det) sender trekket alle lagene ved leiren?
+  const tomLeir = t => { const L = leir(); if (!L || !t || !t.lag) return false; const sendt = new Set((t.flere && t.flere.length ? t.flere : [t.lag]).map(q => q.lag || q));
+    const hjemme = egneLag().filter(e => !e.leirvakt && Math.hypot(e.x - L.x, e.y - L.y) < 3000); return hjemme.length > 0 && hjemme.every(e => sendt.has(e)); };
   const fiender = () => ENHETER.filter(e => e.side !== 'blå' && levende(e) && gyldig(e) && synlig(e)).map(e => ({ x: e.x, y: e.y, navn: e.navn, side: e.side, styrke: window.Fraksjoner ? Fraksjoner.styrke(e) : 8 }));
   const garnison = id => { const b = byer.find(q => q.id === id); return b ? G.lagI(b.ref, egneLag()).length : 0; };
   const iBy = s => byer.find(b => G.inni(b.ref, s.x, s.y));
@@ -568,7 +571,7 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
       t.lag && t.lag.kontakt === false ? el('small', { klasse: 'ingenkontakt' }, 'ingen radiokontakt med ' + t.lag.navn) : '',
       ...tillegg('trekk', t.by.ref, t.eier)),
       t.lag && t.lag.kontakt === false ? knapp('Ingen kontakt', () => logg(hvorforIkke(t.lag.lag)), { 'data-send': t.by.id, disabled: '', title: hvorforIkke(t.lag.lag) }) :
-      knapp(t.lag && t.innen && t.nok === false ? `For få (${t.har} av ${t.minst})` : t.lag && t.innen ? (t.flere && t.flere.length > 1 ? `Send ${t.flere.length} lag` : 'Send') : t.lag ? 'For langt' : 'Ingen lag', () => send(t.by), Object.assign({ 'data-send': t.by.id }, t.lag && t.innen && t.nok !== false ? { klasse: forSvak(t) ? 'rød' : 'hoved', ...(forSvak(t) ? { title: 'Forsvaret er større enn laget' } : {}) } : { disabled: '' })))));
+      knapp(t.lag && t.innen && t.nok === false ? `For få (${t.har} av ${t.minst})` : t.lag && t.innen ? (t.flere && t.flere.length > 1 ? `Send ${t.flere.length} lag` : 'Send') + (tomLeir(t) ? ' – leiren står tom' : '') : t.lag ? 'For langt' : 'Ingen lag', () => send(t.by), Object.assign({ 'data-send': t.by.id }, t.lag && t.innen && t.nok !== false ? { klasse: forSvak(t) ? 'rød' : 'hoved', ...(forSvak(t) ? { title: 'Forsvaret er større enn laget' } : tomLeir(t) ? { title: 'Alle lagene ved leiren går – ingen blir igjen til å forsvare den' } : {}) } : { disabled: '' })))));
     // trusler
     if (T.trusler.length) { f.append(el('h3', {}, 'Trusler'));
       for (const t of T.trusler.slice(0, 4)) f.append(el('div', { klasse: 'rad fare' }, el('div', {}, el('b', {}, t.by.navn), el('small', {}, (t.fiende ? `${t.fiende.navn} ${km(t.km)} unna` : '') + (t.fiende && !t.garnison ? ' · ' : '') + (t.garnison ? '' : 'ingen garnison'))),

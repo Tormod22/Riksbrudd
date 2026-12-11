@@ -49,7 +49,7 @@
       ut.push({ id: 'oppdrag', tekst: `Oppdrag: ${O.length} venter (fanen Mål). Nærmeste: ${nær.navn.toLowerCase()} ${km(nær.meter)} mot ${nær.retning}, gir ${kr(nær.kr)}` + (best !== nær ? `; best betalt: ${kr(best.kr)}` : '') + '. Send et lag dit.' }); }
     else ut.push({ id: 'oppdrag', tekst: 'Oppdrag: ingen akkurat nå – nye kommer snart (fanen Mål).' });
     const H = T.hogst || {};
-    if (H.felt) ut.push({ id: 'hogst', tekst: `Hogst: ${H.folk || 0} på hogst, feltet ${km(H.felt.avst)} fra leiren er ${Math.round(H.felt.fram * 100)} % hogd (${tall(H.felt.tre)} m³ tre i alt). Tre trengs til byggene, og det du ikke trenger, kan selges for ca. ${kr(H.trePris)} per m³.` });
+    if (H.felt) ut.push({ id: 'hogst', tekst: `Hogst: ${H.folk || 0} på hogst, feltet ${km(H.felt.avst)} fra leiren er ${Math.round(H.felt.fram * 100)} % hogd (${tall(H.felt.tre)} m³ ${H.felt.tømmer ? 'tømmer' : 'tre'} i alt). ${H.felt.tømmer ? 'Tømmeret sages til tre (planker) på et sagbruk; tre' : 'Tre'} trengs til byggene, og det du ikke trenger, kan selges for ca. ${kr(H.trePris)} per m³.` });
     else ut.push({ id: 'hogst', tekst: H.folk ? `Hogst: ${H.folk} på hogst leter etter skog nær leiren.` : 'Hogst: ingen på hogst. Sett noen på «Hogst» under Folk – da hogger de skog nær leiren, gratis tre til byggene eller for salg.' });
     const L = T.lager || {}, har = ['tre', 'betong', 'stål'].filter(k => (L[k] || 0) >= 10);
     const K = T.kjøper, tak = K ? ` Markedet kjøper høyst ${K.tre} m³ tre, ${K.betong} m³ betong og ${K.stål} t stål per døgn.` : '';
@@ -192,7 +192,7 @@
     const oppdrag = O.filter(o => !o.tatt).map(o => ({ id: o.id, navn: rot.Spillet ? Spillet.Oppdrag.TYPER[o.type].navn : o.type, meter: o.meter, retning: o.retning, kr: (o.gir && o.gir.penger) || 0, tatt: o.tatt }));
     const F = rot.FolkSpill && FolkSpill.tilstand(), folk = F && rot.FolkRegler ? FolkRegler.arbeidere(F, 'hogst') : 0;
     const R = rot.RessursSpill && RessursSpill.tilstand(), s = Sp(), j = R && R.jobber ? R.jobber.find(q => q.type === 'hogst' && !q.stoppet && q.gjort < q.arbeid) : null;
-    const felt = j && s && s.leir ? { fram: Ressurser.fram(j), tre: j.mat.tre, avst: Math.hypot(j.x - s.leir.x, j.y - s.leir.y) } : null;
+    const felt = j && s && s.leir ? { fram: Ressurser.fram(j), tre: (j.mat.tre || 0) + (j.mat.tømmer || 0), tømmer: !!(j.mat.tømmer > 0), avst: Math.hypot(j.x - s.leir.x, j.y - s.leir.y) } : null;
     const trePris = rot.Leir ? Leir.MATERIALER.tre.pris * Leir.REGLER.salg : 0;
     let tettsteder = { antall: 0, kr: 0 }; try { if (rot.RegionSpill && RegionSpill.status) { const st = RegionSpill.status(); tettsteder = { antall: st.size, kr: st.size ? (RegionSpill.sum().penger || 0) : 0, siste: døgnNå() > 1 ? (P.døgnSum(S && S.B, døgnNå() - 1).p.skatt || 0) : null }; } } catch (e) { /* regionen er ikke klar */ }
     const L = rot.LeirSpill && LeirSpill.tilstand();
