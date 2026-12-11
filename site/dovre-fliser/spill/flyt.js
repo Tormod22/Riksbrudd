@@ -243,10 +243,11 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
     const kr = kort.classList.contains('på') ? kort.getBoundingClientRect() : null, under = kr && kr.width > 0 && kr.left < left + w && kr.right > left && kr.bottom > bunn;
     grunnLapp.style.top = Math.round((under ? kr.bottom : bunn) + 4) + 'px'; grunnLapp.style.left = Math.round(left) + 'px';
   }
-  function visGrunn(tekst) {
+  // sek: hvor lenge lappen står (Jonas r4 #2: «Spolingen stoppet …» sto i timer på 600× og dekket leirens navn – den står kort, stoppkortet sier resten)
+  function visGrunn(tekst, sek = GRUNN_SEK) {
     grunnLapp.textContent = '⚠ ' + tekst; grunnLapp.classList.add('på'); plasserGrunn();
     for (const id of FARTER) { const b = document.getElementById(id); if (b) b.title = tekst; }
-    clearTimeout(grunnTid); grunnTid = setTimeout(skjulGrunn, GRUNN_SEK * 1000);
+    clearTimeout(grunnTid); grunnTid = setTimeout(skjulGrunn, sek * 1000);
   }
   function skjulGrunn() { grunnLapp.classList.remove('på'); clearTimeout(grunnTid); for (const id of FARTER) { const b = document.getElementById(id); if (b && /^Farten ble senket/.test(b.title)) b.removeAttribute('title'); } }
   grunnLapp.onclick = skjulGrunn;
@@ -264,7 +265,7 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
     // (kritikerløkka r3, Jonas: meldingen om 1× kom to ganger – «⏭ Senket farten …» og «⚠ Farten ble senket …») – ved automatisk
     // nedbremsing står bare lappen ved fartsknappene (visGrunn); kortet med «Vis»/«Spol videre» er for ⏭
     // (11. des, Jonas r3 #6: «⏭ stoppet uten synlig grunn – grunnen sto bare i loggen») – grunnen står også i lappen ved fartsknappene
-    if (hva === 'spol') { visKort('Stoppet: ' + t + '.', true, sted ? { x: sted.x, y: sted.y } : null); visGrunn(`Spolingen stoppet: ${tekst}.`); }
+    if (hva === 'spol') { visKort('Stoppet: ' + t + '.', true, sted ? { x: sted.x, y: sted.y } : null); visGrunn(`Spolingen stoppet: ${tekst}.`, 12); }
     else visGrunn(`Farten ble senket til ${NAVN[mål]}: ${tekst}. Du kan sette den opp igjen.`);
     // (runde 8) står grunnen alt øverst i loggen («Røverne er snart framme (ca. 9 min).»), skrives den ikke en gang til
     const nyLinje = !(typeof loggLinjer !== 'undefined' && liste.every(h => loggLinjer.slice(0, 3).some(l => l.toLowerCase().includes(h.tekst.toLowerCase()))));
