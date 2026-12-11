@@ -104,6 +104,8 @@ body.kort #alarm{ width:max-content; max-width:min(560px, calc(100vw - 16px)); b
         const tb = document.querySelector('.top'), ttop = tb && document.body.classList.contains('kort') ? tb.getBoundingClientRect().bottom : 0, under = r.bottom + h + 6 < H - 70;
         if (!under && r.top - h - 4 < ttop) merke.classList.remove('på'); else merke.style.top = (under ? r.bottom + 4 : Math.max(4, r.top - h - 4)) + 'px'; } else merke.classList.remove('på'); }
     else { if (pauset && fart() === 0 && p) { p.click();
+        // (Jonas r7 #17: etter et kort sa lappen ved farten «fienden er i sikte» uten fiende) – grunnen fra før kortet gjelder ikke lenger
+        if (window.FlytSpill && FlytSpill.skjulFartGrunn) FlytSpill.skjulFartGrunn();
         // samme fart som før kortet (▶ gir farten på knappen; en fart satt på annen måte, f.eks. av spolingen, settes tilbake her)
         // (11. des, Jonas #14: «farten sto på 10× etter Ta kontrakten») – ▶ går til den sist trykte fartsknappen; var farten satt på
         // annen måte, trykkes knappen for den farten (før ble bare tempo satt, og knappen viste en annen fart enn spillet gikk i)
