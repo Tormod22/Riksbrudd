@@ -175,11 +175,15 @@
     const gl = document.getElementById('etasjer2d'); if (gl) gl.remove();
     const r = document.createElement('div'); r.id = 'etasjer2d'; r.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%;margin:4px 0 0;align-items:center';
     const sm = document.createElement('small'); sm.style.color = '#b9ab8a'; sm.textContent = 'Etasjer:'; r.append(sm);
-    for (const v of Plantegning.etasjeValg(m)) { if (v.n === 1) continue; const kn = document.createElement('button'); kn.type = 'button'; kn.textContent = v.kort; kn.dataset.n = v.n;
+    for (const v of Plantegning.etasjeValg(m)) { const kn = document.createElement('button'); kn.type = 'button'; kn.textContent = v.kort; kn.dataset.n = v.n;
       kn.title = v.stengt ? 'Trapperommet er sperret' : `Karakteren går til ${v.navn.toLowerCase()} – opp eller ned trappa`; if (v.stengt) kn.disabled = true;
       kn.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); const P = PT(); if (P.S) P.S.etasje = v.n; if (P.åpneIgjen) P.åpneIgjen(); gåTil(P.hus(h0.i), v.n); };
       r.append(kn); }
     H.append(r);
+    // (11. des, Ingrid r3 #17) «ca. 3 etasjer» i panelet regnes av høyden; modellen vet hvor mange det er – og om det er kjeller og loft
+    const vanlige = m.etasjer.filter(e => !e.kjeller && !e.loft).length, mer = [m.etasjer.some(e => e.kjeller) ? 'kjeller' : null, m.etasjer.some(e => e.loft) ? 'loft' : null].filter(Boolean);
+    const tekst = vanlige + (vanlige === 1 ? ' etasje' : ' etasjer') + (mer.length ? ' + ' + mer.join(' og ') : '');
+    const pn = document.getElementById('panel'); if (pn) for (const el of pn.querySelectorAll('span, small, div')) if (!el.children.length && /^ca\. \d+ etasjer?$/.test(el.textContent.trim())) { el.textContent = tekst; el.title = 'Etasjene i bygget (1. etasje er gateplanet)'; }
   }
   const vb0 = typeof window.visByggVed === 'function' ? window.visByggVed : null;
   if (vb0) window.visByggVed = async function (X, Y) { const ok = await vb0.apply(this, arguments); if (ok) { try { await husKnapper(X, Y); } catch (e) { console.warn('etasjer:', e); } } return ok; };

@@ -147,8 +147,10 @@
     const m = kam.m, sx = x => (x - vx0) / m, sy = y => (vy1 - y) / m;
     // hva som ble tegnet i dette bildet (vakta leser det)
     S.tegnet = [];
+    // (11. des, Ingrid r3 #15) har du åpnet ett hus («Se inn»), tegnes bare det – de andre blir vanlige tak igjen, og huset får en lys kant
+    const fk = S.fokus ? S.nær.find(h => h.i === S.fokus.i && h.klar && h.m && påSkjerm(h)) : null;
     for (const h of S.nær) {
-      if (!h.klar || !h.m) continue; const md = h.m, [ox, oy] = h.o, X = p => sx(ox + p[0]), Y = p => sy(oy + p[1]);
+      if (!h.klar || !h.m) continue; if (fk && h !== fk) continue; const md = h.m, [ox, oy] = h.o, X = p => sx(ox + p[0]), Y = p => sy(oy + p[1]);
       const str = Math.max(h.bb[2] - h.bb[0], h.bb[3] - h.bb[1]) / m; if (str < R.minPunkter * .8) continue;
       const detalj = str >= R.detaljPunkter, n = etasjeFor(h), Fg = PT.figur(md, n);
       S.tegnet.push({ i: h.i, n, vegger: Fg.vegger.length, dører: Fg.åpninger.filter(o => o.type !== 'vindu').length, vinduer: Fg.åpninger.filter(o => o.type === 'vindu').length,
@@ -201,6 +203,8 @@
         if (loft) { g.font = '10px "Cormorant Garamond", Georgia, serif'; g.fillStyle = F.loftNavn;
           for (const q of Fg.møbler) { const xs = q.P.map(X), w = Math.max(...xs) - Math.min(...xs), t = TING[q.type] || ''; if (!t || g.measureText(t).width > w + 4) continue;
             let cx = 0, cy = 0; for (const p of q.P) { cx += X(p); cy += Y(p); } g.fillText(t, cx / q.P.length, cy / q.P.length); } } }
+      // det valgte huset får en lys kant, så du ser hvilket hus panelet gjelder
+      if (h === fk) { sti(md.P); g.strokeStyle = 'rgba(236,204,128,.9)'; g.lineWidth = 2.5; g.setLineDash([]); g.stroke(); }
       g.restore();
     }
   }

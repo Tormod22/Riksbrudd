@@ -538,7 +538,9 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
       const fl = forslag.flytt; if (fl) { const [fx, fy] = tilSkjerm(fl.x, fl.y, vx0, vy1);
         g.save(); g.strokeStyle = 'rgba(191,230,180,.8)'; g.lineWidth = 1.5; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(x, y); g.lineTo(fx, fy); g.stroke(); g.setLineDash([]);
         g.strokeStyle = '#e7dcc3'; g.lineWidth = 2; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - 30); g.stroke(); g.fillStyle = '#6fc46a'; g.fillRect(fx + 1, fy - 30, 20, 13);
-        g.font = '600 14px "Cormorant Garamond", serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText('Plass her', fx, fy + 15); g.fillStyle = '#d9f2cf'; g.fillText('Plass her', fx, fy + 15); g.restore(); } }
+        g.font = '600 14px "Cormorant Garamond", serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; // (11. des, Ingrid r3 #16) står flaggene tett, kommer «Plass her» over det grønne flagget, ikke oppå «Leiren her?»
+        const ty = Math.hypot(fx - x, fy - y) < 90 ? fy - 36 : fy + 15;
+        g.strokeText('Plass her', fx, ty); g.fillStyle = '#d9f2cf'; g.fillText('Plass her', fx, ty); g.restore(); } }
     else if (S && S.leir) { const [x, y] = tilSkjerm(S.leir.x, S.leir.y, vx0, vy1); if (x > -60 && y > -60 && x < VW + 60 && y < VH + 60) tegnLeir(g, x, y, true, S.fraksjon.navn + (typeof leirTillegg === 'function' && !krigÅpen() ? leirTillegg() : '')); }
   });
   KROKER.tegn3d.push((g, proj3) => {
