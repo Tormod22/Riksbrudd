@@ -336,6 +336,9 @@
     pl.innganger = [pl.inngang, ...ekstra];
     pl.naboer = [...naboer].map(([r, s]) => [rom.indexOf(r), [...s].map(o => rom.indexOf(o))]);
     pl.senger = info.senger;   // brakka i leiren: så mange sengeplasser bygget har (to per køyeseng)
+    // (11. des, kritikken: hotellet på 1700 m² hadde bare «Kontor») overnattingssteder fra Matrikkelen (511–529): rommene langs korridoren
+    // er hotellrom med seng, ikke kontorer; stua ved døra er resepsjonen
+    if (+info.mt >= 511 && +info.mt <= 529 && kl === 'leil') for (const r of rom) { if (r.rolle === 'kontor') r.rolle = 'soverom'; else if (r.rolle === 'stue' && r === innRom) r.rolle = 'resepsjon'; }
     yield 'rom';
     yield* møblerG(pl, tilXY, åpninger, tilf);
     for (const r of rom) delete r.veier;
