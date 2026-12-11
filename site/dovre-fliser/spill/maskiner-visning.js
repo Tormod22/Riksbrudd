@@ -148,7 +148,8 @@
   Takt.intervall(() => { if (LS.nivå > 0 && (typeof på3d === 'undefined' || !på3d || document.hidden || performance.now() / 1000 - (T.sistRamme || 0) > 4)) { LS.nivå = 0; sett(0, 0); } }, 500);
   if (typeof KROKER !== 'undefined') {
     KROKER.ramme3d.push(R => { try { ramme(R); } catch (e) { console.warn('maskinliv:', e.message); } });
-    KROKER.ramme3d.push(R => { try { const nå = performance.now(); if (nå - LS.sist > 250) { LS.sist = nå; lyd(R, T.kilder); } } catch (e) { console.warn('maskinlyd:', e.message); } });
+    // (11. des) lyden regnes hvert 250. ms – også når klokka har hoppet bakover (en vakt kan ha flyttet den)
+    KROKER.ramme3d.push(R => { try { const nå = performance.now(); if (nå - LS.sist > 250 || nå < LS.sist) { LS.sist = nå; lyd(R, T.kilder); } } catch (e) { console.warn('maskinlyd:', e.message); } });
     // et nytt utsnitt bygger scenen på nytt: lag nettene igjen der
     KROKER.sett3d.push(() => { T.sist = 0; });
   }

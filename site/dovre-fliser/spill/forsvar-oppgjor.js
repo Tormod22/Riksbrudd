@@ -46,6 +46,9 @@
     // eller forlot gjengen (lav moral når folk.js telte dem i F.borte); uten navn (gamle bilder) som før
     if (Array.isArray(før.navn) && Array.isArray(nå.navn)) deler.push(...folkTekst(før, nå, o));
     else { const folk = (nå.folk || 0) - (før.folk || 0); if (folk) deler.push(folk > 0 ? `${folk} ${folk === 1 ? 'ny' : 'nye'} i gjengen` : `${-folk} har forlatt leiren`); }
+    // (Ingrid r2 #12: «Et rolig døgn» etter et døgn der vi tok Vikeså) – tettsteder dere tok eller mistet
+    if (Array.isArray(før.byer) && Array.isArray(nå.byer)) { const tatt = nå.byer.filter(b => !før.byer.includes(b)), mistet = før.byer.filter(b => !nå.byer.includes(b));
+      if (tatt.length) deler.push(`dere tok ${tatt.join(' og ')}`); if (mistet.length) deler.push(`dere mistet ${mistet.join(' og ')}`); }
     const hendte = deler.length;
     const stor = s => s.charAt(0).toUpperCase() + s.slice(1);
     let t = hendte ? 'Siste døgn: ' + deler.map(stor).join('. ') + '.' : 'Siste døgn: Et rolig døgn.';
@@ -85,6 +88,9 @@
   const leirId = () => { const S = spill(); return S && S.leir ? Math.round(S.leir.x) + ',' + Math.round(S.leir.y) : null; };
   const dag = t => Math.floor(t / 1440) + 1;
   let S = null, klar = false;
+  // navnene på tettstedene dere eier nå
+  const egneByer = () => { try { if (typeof TETTSTEDER === 'undefined' || typeof INFRA === 'undefined' || !INFRA || !INFRA.tettsted) return []; const ut = [];
+    for (const by of INFRA.tettsted) { const t = by.e && TETTSTEDER.get(by.e.id); if (t && t.eier === 'blå' && by.e.navn) ut.push(by.e.navn); } return ut.slice(0, 40); } catch (e) { return []; } };
   // matDøgn bare når dagboka ikke finnes (ellers står maten i rapporten dens)
   function bilde() {
     const L = rot.LeirSpill && LeirSpill.tilstand(), F = rot.FolkSpill && FolkSpill.tilstand(), T = rot.SpilletSpill && SpilletSpill.klar && SpilletSpill.klar() ? SpilletSpill.T() : {};
@@ -95,7 +101,7 @@
     return { bølge: T.bølge || 0, aktiv: T.aktiv || 0, herjet: (T.herjet || 0) + slapp, friske: menn.filter(m => m.hp >= 1).length, såret: menn.filter(m => m.hp > 0 && m.hp < 1).length, falne: menn.filter(m => m.hp <= 0).length,
       slåttUt: egne.filter(e => !levende(e) || (rot.Terreng && Terreng.slattUt(e.menn))).length,
       bygg: L ? L.bygg.filter(b => !b.del && !(b.igjen > 0)).map(b => ({ id: b.id, navn: Leir.BYGG[b.type] ? Leir.BYGG[b.type].navn : b.type, hp: Math.round((b.hp === undefined ? 1 : b.hp) * 100) / 100 })) : [],
-      hus: rot.LeteSpill && LeteSpill.antall ? LeteSpill.antall() : 0, tid, kamper: kamper(), folk: F ? F.personer.length : 0, slapp, ...hvem(F), mat: F ? F.mat : 0, matDøgn: rot.DagbokSpill ? null : matDøgn };
+      hus: rot.LeteSpill && LeteSpill.antall ? LeteSpill.antall() : 0, tid, byer: egneByer(), kamper: kamper(), folk: F ? F.personer.length : 0, slapp, ...hvem(F), mat: F ? F.mat : 0, matDøgn: rot.DagbokSpill ? null : matDøgn };
   }
   // (runde 13) kampene til lagene dine (spill/forsvar-kamp.js), uten kampen om leiren (den står i bølgene)
   const kamper = () => (rot.KampSpill ? [...KampSpill.ferdige(), ...KampSpill.kamper().map(k => ({ ...k, slått: false }))].filter(k => !k.leir)

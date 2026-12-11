@@ -30,7 +30,7 @@
   // kan et lag lete her? { ok } eller { ok: false, feil }; avstand = nærmeste egne lag (meter), lett = punktet er gjennomsøkt
   function kanLete(q, avstand, lett) { const T = TYPER[q && q.p]; if (!T || !T.let) return { ok: false, feil: 'Her er det ingenting å lete i.' };
     if (lett) return { ok: false, feil: 'Dere har alt lett gjennom stedet.' };
-    if (!(avstand <= REGLER.letR)) return { ok: false, feil: `Et eget lag må stå innen ${REGLER.letR} m (nærmeste ${Number.isFinite(avstand) ? Math.round(avstand) + ' m' : 'langt unna'}).` };
+    if (!(avstand <= REGLER.letR)) return { ok: false, feil: `Et eget lag må stå innen ${REGLER.letR} m (nærmeste er ${Number.isFinite(avstand) ? (avstand < 1000 ? Math.round(avstand) + ' m' : (avstand / 1000).toFixed(1).replace('.', ',') + ' km') + ' unna' : 'langt unna'}).` };
     return { ok: true }; }
   function kanTaIBruk(q, avstand, brukt) {
     const T = TYPER[q && q.p]; if (!T || !T.funksjon) return { ok: false, feil: 'Dette kan ikke tas i bruk.' };

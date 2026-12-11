@@ -141,7 +141,7 @@ body.kort #ressursvalg{ bottom:calc(6px + env(safe-area-inset-bottom,0px)); padd
     for (const k of window.KJORETOY || []) if (k.oppdrag && k.oppdrag.type === 'ressurs') hend.push(...RS.bilSteg(R, k, window.VEGNETT, dt * 3600 / TIME, Kjoretoy, lx, leggInn).map(h => ({ ...h, bil: k })));
     let endret = false;
     for (const h of hend) {
-      if (h.hva === 'ferdig') { endret = true; logg(h.jobb.type === 'hogst' ? `Hogstfeltet er hogd (felt nr. ${R.hogd.length}): ${matTekst(h.jobb.mat)}.` : `${husNavn(h.jobb.hus)[0].toUpperCase() + husNavn(h.jobb.hus).slice(1)} er revet: ${matTekst(h.jobb.mat)}.`);
+      if (h.hva === 'ferdig') { endret = true; logg(h.jobb.type === 'hogst' ? `Hogstfeltet er hogd (felt nr. ${R.hogd.length}): ${matTekst(h.jobb.mat)}.` + (h.jobb.avst > 150 && RS.iHaug && RS.iHaug(h.jobb) > .05 ? ` Det ligger i haugen ved feltet (${Math.round(h.jobb.avst)} m fra leiren) til folk på «frakt» eller en lastebil har brakt det hjem – først da står det i lageret.` : '') : `${husNavn(h.jobb.hus)[0].toUpperCase() + husNavn(h.jobb.hus).slice(1)} er revet: ${matTekst(h.jobb.mat)}.`);
         if (h.jobb.type === 'riving') { oppdaterBort(); husPåNytt(); } }
       // (ut8-kr-saga, kritikeren: «Lageret i leiren er fullt» ×10) – høyst én melding per FULLT_HVERT spillminutter, med antallet ganger siden sist
       if (h.hva === 'fullt' && !h.jobb.meldtFullt) { h.jobb.meldtFullt = true; fulltN++; const nå = typeof tid !== 'undefined' ? tid : 0;

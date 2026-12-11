@@ -122,7 +122,7 @@
       // meldinger når ruta eller strømmen skifter
       const fr = meldtRute.get(q.by.e.id), rs = q.rute.status;
       if (fr !== undefined && fr !== rs && rs === 'stengt' && q.rute.brutt && q.rute.brutt.length) logg(`Handelsruta fra ${navn} er STENGT: ${q.rute.brutt[0]}. Ingenting kommer fram landevegen før det er reparert.`);
-      else if (fr !== undefined && fr !== rs) logg(rs === 'åpen' ? `Handelsruta fra ${navn} er åpen igjen.` : rs === 'truet' ? `Handelsruta fra ${navn} er truet: fiender i nærheten. Bare halvparten kommer fram – sett et lag til å vokte ruta.` : `Handelsruta fra ${navn} er STENGT av fiender. Ingenting kommer fram før de er borte eller et lag vokter ruta.`);
+      else if (fr !== undefined && fr !== rs) logg(rs === 'åpen' ? `Handelsruta fra ${navn} er åpen igjen – ${fr === 'truet' ? 'fiendene nær ruta er borte, og alt kommer fram' : 'varene kommer fram landevegen igjen'}.` : rs === 'truet' ? `Handelsruta fra ${navn} er truet: fiender i nærheten. Bare halvparten kommer fram – sett et lag til å vokte ruta.` : `Handelsruta fra ${navn} er STENGT av fiender. Ingenting kommer fram før de er borte eller et lag vokter ruta.`);
       meldtRute.set(q.by.e.id, rs);
       const fs = meldtStrøm.get(q.by.e.id); if (fs !== undefined && fs !== q.strøm) logg(q.strøm ? `${navn} har fått strømmen tilbake.` : `${navn} har mistet strømmen: tettstedet gir mindre og blir misfornøyd til et kraftverk i nærheten virker igjen.`);
       meldtStrøm.set(q.by.e.id, q.strøm);

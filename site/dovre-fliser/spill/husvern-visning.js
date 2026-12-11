@@ -326,7 +326,7 @@
     radHus = h; if (!h || !h.m) return ''; const I = HV.inngang(h.m), o = OL.hus[h.i], l = leirXY(), c = PT.ramme(h.Pv), avst = l ? Math.hypot(c[0] - l.x, c[1] - l.y) : Infinity;
     const vis = S.visVern || harLag(h.i) || !!o;
     let html = `<div class="rad valg"><small>${vis ? `Vern: <span style="color:${FV.sterk}">■</span> sterk <span style="color:${FV.middels}">■</span> middels <span style="color:${FV.svak}">■</span> svak · ` : ''}`
-      + `inngang: ${I.åpne ? I.åpne + ' åpen' + (I.åpne > 1 ? 'e' : '') : I.svake ? 'vinduer uten planker' : `alt sperret – holder fienden ute ca. ${Math.round(I.forsinkelse)} min`}</small>`
+      + `inngang: ${I.åpne ? I.åpne + (I.åpne > 1 ? ' åpne' : ' åpen') : I.svake ? 'vinduer uten planker' : `alt sperret – holder fienden ute ca. ${Math.round(I.forsinkelse)} min`}</small>`
       + `<button type="button" data-et="hv:vis" id="hvvis">${S.visVern ? 'Skjul vern' : 'Vis vern'}</button></div>`;
     // (ut8-kr-penger) prisen for istandsettingen står på knappen
     const pris = b => { const I = istandFor(h.i, b); return I && I.kr > 0 ? ` · ${(I.kr / 1e6).toFixed(1).replace('.', ',')} mill. kr` : ''; };
