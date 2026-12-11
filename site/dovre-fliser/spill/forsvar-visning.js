@@ -224,9 +224,10 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
       if (best > 1.22 && FO.retning(a0) !== FO.retning(b0)) kanter = `${FO.retning(a0)} og ${FO.retning(b0)}`; }
     // (11. des, Ingrid r3 #6: «retningen skiftet hele tiden: sørøst, sør og vest, øst, sørøst igjen») – kanten huskes per angrep; den byttes
     // bare når lagene deler seg i to kanter (ikke fordi de går rundt et hus eller en ås på vei inn)
-    // to kanter som noen ser samle seg til én, gir én kant igjen (ikke «to kanter» resten av angrepet)
+    // to kanter som noen ser samle seg til én, gir én kant igjen (ikke «to kanter» resten av angrepet); første gang noen ser røverne, regnes
+    // kanten på nytt fra det de ser (Jonas r4 #12: banneret «fra nord», stopplappen «sett 600 m nordøst»)
     const samlet = kj.length >= 2 && kandL.length >= 2 && !/ og /.test(kanter);
-    if (!kantLås || kantLås.id !== A.id || (/ og /.test(kanter) && !/ og /.test(kantLås.tekst)) || (samlet && / og /.test(kantLås.tekst)) || kantLås.tekst === 'ukjent kant') kantLås = { id: A.id, tekst: kanter }; kanter = kantLås.tekst;
+    if (!kantLås || kantLås.id !== A.id || (/ og /.test(kanter) && !/ og /.test(kantLås.tekst)) || (samlet && / og /.test(kantLås.tekst)) || kantLås.tekst === 'ukjent kant' || (kj.length && !kantLås.sett)) kantLås = { id: A.id, tekst: kanter, sett: kj.length > 0 }; kanter = kantLås.tekst;
     const overskrift = A.røvere ? `Angrep: ${n === 1 ? 'ett røverlag' : n + ' røverlag'} fra ${kanter}` : `Angrep: ${A.navn} med ${n === 1 ? 'ett lag' : n + ' lag'} fra ${kanter}`;
     let tekst, kort;
     if (iLeiren) { tekst = 'i leiren' + (strid ? ` · i ildkamp med ${strid.navn}` : iKampUsett ? ' · ildkamp (ikke sett ennå)' : ''); kort = strid || iKampUsett ? 'i leiren · ildkamp' : 'i leiren'; }

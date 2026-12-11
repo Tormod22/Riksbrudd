@@ -538,7 +538,7 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     if (forslag) { const [x, y] = tilSkjerm(forslag.x, forslag.y, vx0, vy1);
       // (11. des, Ingrid r3 #19) de nyttige byggene og punktene innen 3 km (faktalinja nevner dem) som merker i kartet, og ringen på 3 km
       if (forslag.nyttige && forslag.nyttige.length) { g.save(); const R3k = 3000 / kam.m;
-        if (R3k > 40) { g.strokeStyle = 'rgba(217,164,65,.35)'; g.lineWidth = 1; g.setLineDash([4, 6]); g.beginPath(); g.arc(x, y, R3k, 0, 6.283); g.stroke(); g.setLineDash([]); }
+        if (R3k > 12) { g.strokeStyle = 'rgba(217,164,65,.35)'; g.lineWidth = 1; g.setLineDash([4, 6]); g.beginPath(); g.arc(x, y, R3k, 0, 6.283); g.stroke(); g.setLineDash([]); }
         g.font = '600 12px "Cormorant Garamond", serif'; g.textAlign = 'center';
         for (const q of forslag.nyttige) { const [qx, qy] = tilSkjerm(q.x, q.y, vx0, vy1); if (qx < -20 || qy < -20 || qx > VW + 20 || qy > VH + 20) continue;
           g.fillStyle = 'rgba(28,22,13,.9)'; g.beginPath(); g.arc(qx, qy, 5, 0, 6.283); g.fill(); g.strokeStyle = '#d9a441'; g.lineWidth = 1.5; g.stroke();
