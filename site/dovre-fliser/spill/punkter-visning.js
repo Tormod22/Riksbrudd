@@ -113,6 +113,8 @@
     if (typeof valgt !== 'undefined') valgt = null; $('panel').classList.add('på'); valgtPunkt = q; if (typeof skitten !== 'undefined') skitten = true;
   }
   KROKER.trykk.push((X, Y) => { if (typeof kam === 'undefined' || kam.m > 6 || (typeof på3d !== 'undefined' && på3d)) return false; const q = nærmeste(X, Y, 12 * kam.m); if (!q) return false; visPanel(q); return true; });
+  // i 3D: trykk innen 25 m fra en mast, turbin, bunker … (punktene står i 3D, spill/punkter3d.js)
+  if (KROKER.trykk3d) KROKER.trykk3d.push((X, Y) => { if (!Number.isFinite(X) || !Number.isFinite(Y)) return false; const q = nærmeste(X, Y, 25); if (!q) return false; visPanel(q); return true; });
 
   // ---------- hvert spillminutt: trening på skytebanen og melding når noe er klart ----------
   const meldt = new Set(); let akk = 0, første = true;
