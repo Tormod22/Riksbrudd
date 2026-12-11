@@ -30,4 +30,7 @@ sjekk(OT.lager(m, 'lager') === 300 && OT.lager(m, 'lager', HF.maks(321)) === 700
   const b = I.plan(P, { i: 4711, kl: 'lager', h: 8, mt: 822, dør }), l = I.plan(P, { i: 4711, kl: 'lager', h: 8, dør });
   const nb = b.møbler.filter(m => m.type === 'utrykningsbil').length, nl = l.møbler.filter(m => m.type === 'utrykningsbil').length;
   sjekk(nb >= 2 && !nl && b.rom.some(r => r.rolle === 'vognhall'), `brannstasjonen har vognhall med ${nb} utrykningskjøretøy (lageret ${nl})`); }
+// krigskartet: viktige bygg i et tettsted, det viktigste først
+{ const V = require(S + 'viktigebygg.js'), o = V.oppsummer([111, 721, 822, 721, 719, 181]);
+  sjekk(o.antall === 4 && o.tekst === 'Sykehus, Sykehjem ×2, Brannstasjon' && V.oppsummer([111]).antall === 0, `viktige bygg: «${o.tekst}»`); }
 process.exit(feil ? 1 : 0);

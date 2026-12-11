@@ -9,6 +9,7 @@
  */
 (function () {
   'use strict';
+  let spillLastet = performance.now(); window.addEventListener('riksbrudd-spill', () => { spillLastet = performance.now(); });
   const r3 = () => (typeof R3 !== 'undefined' ? R3 : null), $ = id => document.getElementById(id);
   const el = (tag, eg = {}, ...barn) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(eg)) { if (k === 'klasse') e.className = v; else e.setAttribute(k, v); } e.append(...barn); return e; };
   const css = document.createElement('style');
@@ -238,7 +239,9 @@ body.kort.tlfligg.gaar:not(.kjorer) #nhud .vapen b{ font-size:16px; } body.kort.
         ut.push({ i: 'varsel', k: 'fare', t: `Angrep: ${lag.length} røverlag`, s: ds !== null ? `${meter(ds)} fra leiren` : 'ikke sett ennå', f: () => gåTil(nær.x, nær.y, 4) || logg(ds !== null ? `Røverne er ${meter(ds)} fra leiren.` : 'Ingen ser røverne ennå – bygg vakttårn eller send et lag ut.') }); } }
     if (SS && SS.O()) for (const o of SS.O().liste) if (o.tatt) ut.push({ i: 'oppdrag', k: '', t: Spillet.Oppdrag.TYPER[o.type].navn, s: `${meter(o.meter)} mot ${o.retning}`, f: () => gåTil(o.x, o.y, 4) || logg(`Oppdraget ligger ${meter(o.meter)} mot ${o.retning} for leiren.`) });
     const L = window.LeirSpill && LeirSpill.tilstand(), s = window.LeirSpill && LeirSpill.siste(), uten = s && s.mangler ? s.mangler.size - (s.avslått || 0) : 0, åpneLeir = fane => { if (window.LeirSpill) { const m = $('leirmeny'); if (m && !m.classList.contains('på')) $('leirknapp').click(); LeirSpill.fane(fane); } };
-    if (L && uten > 0) ut.push({ i: 'strom', k: 'fare', t: `${uten} bygg uten strøm`, s: 'se strømmen', f: () => åpneLeir('bygg') });
+    // (11. des, spilltesten 10. des: «1 bygg uten strøm» rett etter lasting) – strømmen regnes først når strømnettet og maskinene er
+    // koblet på igjen; brikken venter derfor noen sekunder etter at spillet er lastet
+    if (L && uten > 0 && performance.now() - spillLastet > 8000) ut.push({ i: 'strom', k: 'fare', t: `${uten} bygg uten strøm`, s: 'se strømmen', f: () => åpneLeir('bygg') });
     // karakteren din: tørst, sulten eller trøtt (spill/karakter.js)
     if (window.KarakterSpill && KarakterSpill.klar()) for (const v of KarakterSpill.varsler()) ut.push({ i: v.id === 'søvn' ? 'seng' : v.id === 'sult' ? 'mat' : 'vann', k: 'fare', t: 'Du er ' + v.tekst, s: v.råd.toLowerCase().replace(/\.$/, ''), f: () => KarakterSpill.åpne(), knapp: v.knapp || null });
     // tom eller snart tom for diesel (bare når du har aggregat som trenger den)
