@@ -72,7 +72,7 @@
     lukk(); pause(); const panel = b.closest('[id]'), q = { b, tekst: m.tekst, panel: panel ? panel.id : null, nøkkel: nøkkel(b) }; sist = q;
     const penger = rot.OppstartSpill && OppstartSpill.tilstand() ? OppstartSpill.tilstand().penger : Infinity;
     boks = document.createElement('div'); boks.id = 'stortkjop'; boks.setAttribute('role', 'alertdialog'); boks.setAttribute('aria-label', 'Bekreft kjøpet');
-    const t = document.createElement('b'); t.textContent = `${hva(m.tekst) || 'Kjøpe'} for ${kroner(m.kr)}?`;
+    const t = document.createElement('b'); t.textContent = `${hva(m.tittel || m.tekst) || 'Kjøpe'} for ${kroner(m.kr)}?`;
     const s = document.createElement('small'); s.textContent = 'Store kjøp må bekreftes: pengene trekkes først når du trykker «Ja».' + (penger < m.kr ? ` Dere har bare ${kroner(penger)}.` : '');
     const kn = document.createElement('div'); kn.className = 'kn';
     const ja = document.createElement('button'); ja.id = 'stortkjop-ja'; ja.className = 'hoved'; ja.textContent = `Ja, betal ${kroner(m.kr)}`;
@@ -80,11 +80,15 @@
     const nei = document.createElement('button'); nei.id = 'stortkjop-nei'; nei.textContent = 'Nei, tilbake'; nei.onclick = lukk;
     kn.append(ja, nei); boks.append(t, s, kn); document.body.appendChild(boks); }
   // fanges før knappens egen handling (fangstfasen på vinduet)
+  // (Ingrid r7 #15: «Kjøp leiesoldaterEt ferdig lag på 4 …» – knappen har tittel og forklaring i egne elementer) – spørsmålet bruker tittelen
+  // (det første <b>/<strong>) når knappen har en; ellers teksten med mellomrom mellom delene
+  const tittel = b => { const h = b.querySelector('b, strong'); if (h && h.textContent.trim()) return h.textContent.replace(/\s+/g, ' ').trim();
+    const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), d = []; let n; while ((n = w.nextNode())) d.push(n.textContent); return d.join(' ').replace(/\s+/g, ' ').trim(); };
   rot.addEventListener('click', e => { if (!auto()) return; const b = e.target && e.target.closest ? e.target.closest('button') : null; if (!b || b.disabled) return;
     if (b === slipp) return; if (b.closest(EGEN)) return;
-    const m = måBekreftes(b.textContent); if (!m) return;
+    const m = måBekreftes(b.textContent); if (!m) return; m.tittel = tittel(b);
     e.preventDefault(); e.stopImmediatePropagation(); spør(b, m); }, true);
   // Esc lukker boksen
   rot.addEventListener('keydown', e => { if (boks && e.key === 'Escape') { e.preventDefault(); lukk(); } }, true);
-  Object.assign(api, { lukk, åpen: () => !!boks, spør: (b) => { const m = måBekreftes(b.textContent); if (m) spør(b, m); return !!m; } });
+  Object.assign(api, { lukk, åpen: () => !!boks, spør: (b) => { const m = måBekreftes(b.textContent); if (m) { m.tittel = tittel(b); spør(b, m); } return !!m; } });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

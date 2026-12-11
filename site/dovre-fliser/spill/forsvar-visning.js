@@ -459,7 +459,9 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     if (omSatt.n >= SNU.maks || tid - omSatt.t < SNU.vent || A.lag.some(e => e.planlegger)) return false;
     const v = retningMotFienden(); if (!Number.isFinite(v) || !FO.ulik(v, settV, SNU.grense)) return false;
     if (A.lag.some(e => iStrid(e)) || A.lag.some(e => kjent(e) && Math.hypot(e.x - L.x, e.y - L.y) < SNU.nær)) return false;
-    omSatt.n++; omSatt.t = tid; logg(`${A.røvere ? 'Røverne' : A.navn} kommer fra ${FO.retning(v)} – lagene flytter stillingene dit.`); sett(false); return true; }
+    // (Ingrid r7 #8, Jonas r7 #8: banneret sa «fra sørøst», loggen «fra sørvest» om samme bølge) – loggen bruker kanten banneret viser
+    const kt = kantLås && kantLås.id === A.id && kantLås.tekst && kantLås.tekst !== 'ukjent kant' ? kantLås.tekst : FO.retning(v);
+    omSatt.n++; omSatt.t = tid; logg(`${A.røvere ? 'Røverne' : A.navn} kommer fra ${kt} – lagene flytter stillingene dit.`); sett(false); return true; }
   // ---------- (runde 12) LEIREN FORSVARES AV SEG SELV NÅR DU SPOLER ----------
   // PC-kritiker F: «Den andre bølgen tapte jeg fordi den kom mens jeg spolte, og "Forsvar leiren" må trykkes manuelt» (67-krig-dag3.png).
   // Står farten på 60× eller mer (også ⏭) mens et angrep på leiren er i gang – eller er angriperne nærmere enn AUTO.nær – setter lagene
