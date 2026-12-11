@@ -134,7 +134,7 @@ function skjulMelding(type) {
   window.addEventListener('unhandledrejection', e => vis(e.reason && e.reason.message || String(e.reason))); })();
 </script>
 <script src="/dovre-fliser/lib/pmtiles-4.3.0.js"></script>
-<script src="/dovre-fliser/kartflis.js?v=2a7cdfdc14"></script>
+<script src="/dovre-fliser/kartflis.js?v=c1c9608eea"></script>
 <script src="/dovre-fliser/terreng.js?v=0c83ac7342"></script>
 <script src="/dovre-fliser/spill/simulering.js?v=dc4a0c87ec"></script>
 <script src="/dovre-fliser/spill/riksgrense.js?v=7a24da0c27"></script>
@@ -266,7 +266,7 @@ let ARB = null, arbId = 0; const ARB_VENT = new Map();
 function startArbeider(filer, release, riksgrense = null) {
   if (!HAR_OFFSCREEN || typeof Worker === 'undefined') return;
   try {
-    const w = new Worker('/dovre-fliser/kartflis-arbeider.js?v=4b27ecc5fd');
+    const w = new Worker('/dovre-fliser/kartflis-arbeider.js?v=c5b9a835e0');
     w.onmessage = ({ data: m }) => {
       if (m.type === 'bytes') { STAT.byte += m.n; STAT.req += m.req; if (m.kilde) STAT.kilde = m.kilde; tegnHud(); nettOk(); return; }
       if (m.type === 'feil') { visFeil(new Error(m.melding)); return; }

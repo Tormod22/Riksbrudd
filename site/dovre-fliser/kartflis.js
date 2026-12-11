@@ -201,10 +201,17 @@ function hentFlis(lag, z, x, y) {
     FLIS_VENTER[lag] = (FLIS_VENTER[lag] || 0) + 1; const ferdigFlis = () => { FLIS_VENTER[lag]--; };
     RÅ.set(k, KF.klar.then(() => { const f = filFor(lag, z, x); return f ? f.pm.getZxy(z, x, y) : null; })
       .then(r => r ? DEKOD[lag](r.data, z) : null).catch(e => { console.error(e); RÅ.delete(k); KF.feil++; rensLager(lag, z, x); KF.vedFeil(e); return null; }));
-    RÅ.get(k).then(ferdigFlis, ferdigFlis);
-    if (RÅ.size > 900) RÅ.delete(RÅ.keys().next().value);
+    const pr = RÅ.get(k); RÅ_LEST.delete(k); pr.then(ferdigFlis, ferdigFlis).then(() => { if (RÅ.get(k) === pr) RÅ_LEST.add(k); });
+    if (RÅ.size > RÅ_MAKS) rensRå();
   }
   return RÅ.get(k);
+}
+// (11. des, kritikken: «vektor 5843 · 5819 i kø» i fremdriftskortet for 3D) før ble den eldste flisen kastet når lageret passerte 900 – også
+// fliser som ennå ikke var kommet. Ble mange ruter regnet på en gang (krigskartet, kontraktene, marsjer), ble de samme flisene bestilt
+// igjen og igjen mens de første fortsatt sto i kø, og køen vokste til tusenvis. Nå kastes bare fliser som er ferdig lest (de eldste først).
+const RÅ_MAKS = 900, RÅ_LEST = new Set();
+function rensRå() {
+  for (const k of RÅ_LEST) { if (RÅ.size <= RÅ_MAKS) break; RÅ_LEST.delete(k); RÅ.delete(k); }
 }
 // pmtiles husker også hentinger som feilet (innholdsfortegnelsene), så et kort nettbrudd kunne gjøre et kartlag tomt til siden ble
 // lastet på nytt. Etter en feil tas de mislykkede oppslagene ut av lageret, så neste forsøk henter på nytt.

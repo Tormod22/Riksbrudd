@@ -36,4 +36,6 @@ sjekk(OT.lager(m, 'lager') === 300 && OT.lager(m, 'lager', HF.maks(321)) === 700
 // krigskartet: viktige bygg i et tettsted, det viktigste først
 { const V = require(S + 'viktigebygg.js'), o = V.oppsummer([111, 721, 822, 721, 719, 181]);
   sjekk(o.antall === 4 && o.tekst === 'Sykehus, Sykehjem ×2, Brannstasjon' && V.oppsummer([111]).antall === 0, `viktige bygg: «${o.tekst}»`); }
+// bygg uten Matrikkel-kode: koden fra OpenStreetMap-typen (13 sykehus, 15 sykehjem, 16 legevakt)
+sjekk(HF.av(HF.fraType(13)) === 'sykehus' && HF.av(HF.fraType(16)) === 'helse' && HF.av(HF.fraType(15)) === 'helse' && HF.fraType(0) === 0, 'koden fra OSM-typen');
 process.exit(feil ? 1 : 0);
