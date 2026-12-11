@@ -1436,6 +1436,8 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       { const Tq = SS.T(); Tq.nesteSpill = Tq.nesteEkte = Infinity; } SS.test = true; tempo = 1;
       SS.markedNå(); ut.marked = Leir.REGLER.salg === .8 && Leir.MATERIALER.tre.pris % 100 === 0 && SS.M().dag >= 1;
       // (11. des) under last (flere nettlesere) tar påLand tid: vent til oppdragene er lagt inn (høyst 8 s), ikke et fast øyeblikk
+      // (11. des) et tidligere oppdrag i økta kan ha satt neste oppdrag langt fram (O.nesteSpill/nesteEkte) – vakta ber om dem nå
+      { const O0 = SS.O(); O0.nesteSpill = 0; O0.nesteEkte = 0; }
       await SS.fyllOppdrag(); for (let n = 0; n < 40 && !SS.O().liste.length; n++) { await vent(200); if (n % 10 === 9) await SS.fyllOppdrag(); } ut.oppdrag = SS.O().liste.length; const o = SS.O().liste[0];
       if (o) { SS.ta(o.id); ut.post = o.type !== 'post' || ENHETER.some(e => e.post === o.id); const lag = ENHETER.find(e => e.side === 'blå' && levende(e)), x0 = lag.x, y0 = lag.y, pf = S.penger; if (o.type === 'post') ENHETER.filter(q => q.post === o.id).forEach(e => e.menn.forEach(m => { m.hp = 0; })); else { lag.x = o.x + 10; lag.y = o.y; } SS.oppdragSteg(); lag.x = x0; lag.y = y0; ut.fullført = SS.O().gjort >= 1 && S.penger > pf && !ENHETER.some(e => e.post === o.id); }
       ut.angrep = await SS.angrep(); await vent(300); const rø = ENHETER.filter(e => e.raid); ut.røvere = rø.length; ut.unna = rø.every(e => Math.hypot(e.x - leir.x, e.y - leir.y) > 1300); const pa = S.penger, nrA = SS.T().aktiv; rø.forEach(e => e.menn.forEach(m => { m.hp = 0; })); SS.angrepSteg(); ut.seier = S.penger > pa && !SS.T().aktiv && !ENHETER.some(e => e.raid);
