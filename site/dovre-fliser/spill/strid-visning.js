@@ -57,7 +57,8 @@
     s.egetValg = { hva: t.hva === 'forsyn' ? 'gikk etter ammunisjon' : t.hva === 'støtte' ? 'kom ' + venn.e.navn + ' til hjelp' : 'flyttet seg til høyere terreng', grunn: t.grunn || '', t: tid };
     if (t.hva === 'forsyn') { ordre(s, sted.x, sted.y, true); logg(`${s.navn} går til ${sted.navn} etter ammunisjon: ${t.grunn}.`); }
     else if (t.hva === 'støtte') { const a = Math.atan2(s.y - venn.e.y, s.x - venn.e.x); ordre(s, venn.e.x + Math.cos(a) * 180, venn.e.y + Math.sin(a) * 180, true); logg(`${s.navn} kommer ${venn.e.navn} til hjelp.`); }
-    else { ordre(s, hø.x, hø.y, true); logg(`${s.navn} flytter seg til høyere terreng: ${t.grunn}.`); }
+    // (Jonas r7 #14: meldingen kom om og om igjen) – flyttet skjer som før, men meldes høyst hver tredje spilltime per lag
+    else { ordre(s, hø.x, hø.y, true); if (!(tid - (s.høyereMeldt ?? -1e9) < 180)) { s.høyereMeldt = tid; logg(`${s.navn} flytter seg til høyere terreng: ${t.grunn}.`); } }
     if (valgt === s) visPanel(); return t; }
   let akk = 0;
   KROKER.sim.push(dt => { akk += dt; if (akk < 1) return; akk = 0;   // hvert spillminutt

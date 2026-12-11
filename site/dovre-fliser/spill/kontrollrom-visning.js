@@ -121,6 +121,10 @@
     const hvile = f => !!(window.AI && AI.hvile && AI.hvile('blå', f.e.side));
     const nå = { marsj: !!s.sti, ute, underIld: SKUDD.some(k => k.b === s), fiender: fiender.filter(f => !hvile(f)), sted: K.retning(spill().leir, s, 'leiren') };
     const før = I.før || { marsj: nå.marsj, ute };
+    // (Jonas r7 #14: «Framme. Posisjon ca. 150 m …» når laget bare flyttet seg til dekning eller gikk om bord) – «Framme» bare etter en marsj
+    // på minst KORT_MARSJ meter, og ikke når laget gikk om bord. Claudes forslag: 300 m
+    if (nå.marsj && (!før.marsj || !I.marsjFra)) I.marsjFra = [s.x, s.y];
+    if (før.marsj && !nå.marsj) { const f0 = I.marsjFra; nå.kort = !!s.ombord || !f0 || Math.hypot(s.x - f0[0], s.y - f0[1]) < 300; I.marsjFra = null; }
     const tekster = K.meldinger(s, før, nå, I.sist, t); I.før = nå;
     for (const f of fiender) f.e.sett = { x: f.x, y: f.y, tid };   // det som meldes, står på kartet som «sist sett»
     if (tekster.length || !I.meldt) I.meldt = { x: s.x, y: s.y, tid };

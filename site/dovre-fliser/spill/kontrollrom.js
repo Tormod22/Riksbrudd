@@ -101,7 +101,7 @@
   // Meldingene fra et lag siden forrige gang (ren logikk): før/nå = { framme, ute (sårede+falne), underIld, fiender: [{ id, navn, x, y }] }
   function meldinger(lag, før, nå, sistMeldt, t) {
     const ut = [];
-    if (før.marsj && !nå.marsj) ut.push(`Framme. Posisjon ${nå.sted || 'meldt'}.`);
+    if (før.marsj && !nå.marsj && !nå.kort) ut.push(`Framme. Posisjon ${nå.sted || 'meldt'}.`);
     if (nå.ute > før.ute) ut.push(`${nå.ute - før.ute} ${nå.ute - før.ute === 1 ? 'mann' : 'menn'} såret eller falt. ${nå.ute} ute av kamp nå.`);
     if (nå.underIld && (t - (sistMeldt.ild || -1e9)) >= REGLER.underIld) { ut.push('Under ild!'); sistMeldt.ild = t; }
     for (const f of nå.fiender) { const k = 'f' + f.id; if (t - (sistMeldt[k] || -1e9) < REGLER.nyFiende) continue; sistMeldt[k] = t; ut.push(`Fiende sett: ${f.navn}, ${retning(lag, f)}.`); }

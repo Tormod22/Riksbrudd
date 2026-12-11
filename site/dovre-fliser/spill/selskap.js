@@ -397,7 +397,7 @@
   // gir { linje, advarsel } – linje = «marsj ca. 35 km, ca. 9,4 t, gjennom Moelv (…)», advarsel = tekst når fristen ikke kan holdes (eller '')
   function marsjVurdering(k, m) {
     if (!k || !m) return { linje: '', advarsel: '' };
-    if (m.ingen) return { linje: 'ingen rute dit til fots fra leiren', advarsel: 'Troppen finner ingen rute dit til fots fra leiren (vann eller stengt terreng)' };
+    if (m.ingen) return { linje: 'ingen rute dit til fots fra leiren', advarsel: 'Troppen finner ingen rute dit til fots fra leiren (vann eller stengt terreng). Med en speiderbil eller lastebil kan troppen kjøre langs vegen, ellers velg et annet tilbud' };   // (Jonas r7 #22)
     if (m.forLangt) return { linje: 'for langt for én marsj fra leiren', advarsel: 'Stedet er for langt unna for én marsj fra leiren' };
     const M = REGLER.marsj, t = tall(m.timer), gj = (m.gjennom || []).filter(Boolean);
     // (Ingrid r5 #19: «marsj 0,2 km, ca. 0 t») – under en time i minutter
