@@ -1978,6 +1978,18 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   redningsoppdrag tar med ledige seter i bilen; «Framme» over radio bare etter en marsj over 300 m; kontrakt i gang står foran opplæringen
   i Neste (iGang); troppens bil kjører hjem når troppen er hjemme/oppløses; nye oppdrag ikke innen 1 km fra et fullført av samme slag;
   morgenmøtet tar de falne ut først. VAKT vakter/kritikk-r7.js.
+  KRITIKKRUNDE 8, 11. DES (docs/kritikk/2026-12-11-*-r8.md, Ingrid PC 3, Jonas telefon 4) – rettet: «Forsvar leiren» tar ikke lag fra
+  stedet til en kontrakt som pågår (innen 700 m; påKontrakt i forsvar-visning.js); I FREDSTIDEN (de første 4–10 døgnene, AI.leirFred) skyter
+  motstandernes lag ikke på dine lag før dine har skutt på dem (KROKER.ild i fraksjoner-visning.js; røvere og poster som før) og velger dem
+  ikke som mål; en kamp mer enn 1500 m fra der den begynte, er en NY kamp (KampVarsel.steg – før ga kampen ved leiren ingen ny ⏭-stopp ved
+  vegsperra, og de falne ble meldt «ved leiren»); HJEM_STILLE går om bord i en ledig bil innen 60 m; Storlia-kortet og kortkøen venter mens
+  du velger marsjmål (modus); pausen ved byggebekreftelsen slipper når «Ja, bestill» ikke lenger synes (høyst 3 min); avisa tar ikke med
+  beskjeder om spolingen; troppbyggeren godtar en bil inntil 1500 m fra leiren (BIL_NÆR); bølgerapporten teller tap etter navn og bare
+  lag innen 3 km; Neste-lappen sier «X er på vei til …» (v.påVei); tida uten oppgave regnes fra en levert kontrakt ved stedet
+  (SelskapSpill.levertVed); ordreknappene i lagpanelet er grå uten radio (panelpynt.js); knappefeltet på telefon er 24vh (17vh med
+  angrepsbanneret – en senere regel på 46vh overstyrte rettingen fra runde 4); eskortens mål har flagg og «Mål: …» i kartet; «på oppdrag i»
+  bare mens kontrakten varer. IKKE RETTET: eskorten trenger ingen eskorte (bilen kan kjøres alene), retningene i bølge 2 spriker fortsatt,
+  «framme» 900 m fra redningsmerket, «Send» i Neste trekk velger laget selv, regn i 3D mens statuslinja sier klart.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
