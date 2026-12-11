@@ -48,7 +48,12 @@
   // Hvem bør med? De beste i strid først, men den som alt har en jobb i leiren, trekkes litt ned (fri og vakt først), og syke sist.
   const egnet = p => vakt(p) + (p.oppgave === 'fri' ? .25 : p.oppgave === 'vakt' ? .15 : 0) - (p.helse !== undefined && p.helse < .6 ? .5 : 0);
   // hold (valgfri): id-er som skal bli igjen i leiren (se behold)
-  function foreslå(personer, n, hold) { const H = new Set(hold || []); return (personer || []).filter(p => p && p.navn && !H.has(p.id)).slice().sort((a, b) => egnet(b) - egnet(a)).slice(0, Math.max(0, n)).map(p => p.id); }
+  // (Ingrid r2 #10: «Hentelag tok den eneste vakta uten å si det») – den eneste på en oppgave leiren trenger (vakt, stell, overvåking, kjøkken)
+  // tas sist, når andre kan gå
+  const ENESTE = ['vakt', 'stell', 'overvåking', 'kjøkken'];
+  function foreslå(personer, n, hold) { const H = new Set(hold || []), P = (personer || []).filter(p => p && p.navn), tall = {}; for (const p of P) tall[p.oppgave] = (tall[p.oppgave] || 0) + 1;
+    const straff = p => (ENESTE.includes(p.oppgave) && tall[p.oppgave] === 1 ? 10 : 0);
+    return P.filter(p => !H.has(p.id)).slice().sort((a, b) => (straff(a) - straff(b)) || (egnet(b) - egnet(a))).slice(0, Math.max(0, n)).map(p => p.id); }
   // (runde 8, kritiker D: forslaget «Vaktlag (6)» tok alle seks som var igjen, også byggerne – brakka sto «venter i kø» i to døgn.)
   // Forslagene og «Velg de best egnede» lar alltid R.behold personer bli igjen i leiren: helst dem som står på «bygg», ellers de
   // beste byggerne. Claudes forslag: to = ett byggelag. Svarer id-ene som skal bli igjen.

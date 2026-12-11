@@ -102,7 +102,7 @@
       const anb = anbefalt(minst, kjent), mål = Math.max(mann, anb);
       const flere = []; let har = 0; for (const s of nære) { if (mål && har >= mål) break; flere.push(s); har += mennI(s); }
       const nok = !minst || har >= minst, ettLag = !anb || (lag && mennI(lag) >= anb);
-      const poeng = Math.sqrt(1 + b.folk) / (4 + (km === Infinity ? 60 : km)) * (e ? .8 : 1.15) / (1 + forsvar / 8) * (nok ? 1 : .25) * (ettLag ? 1 : .7);
+      const poeng = Math.sqrt(1 + b.folk) / (4 + (km === Infinity ? 60 : km)) * (e ? .8 : 1.15) / (1 + forsvar / 8) * (nok ? 1 : har * 3 >= minst ? .25 : .04) * (ettLag ? 1 : .7);   // (Ingrid r2 #9) en storby dere ikke er i nærheten av å klare, havner langt bak
       const grunn = forsvar > 0 ? 'forsvart' : e ? 'fiendens, uten kjent forsvar' : 'nøytralt', tapt = nyligTapt(b, tap, R);
       // alle lagene innen marsjavstand (ikke bare dem som trengs for full fart) mot det kjente forsvaret
       let rute = null; if (ruteAv && lag) { try { rute = ruteAv(b, lag) || null; } catch (x) { rute = null; } }

@@ -17,7 +17,7 @@ assert.ok(/plass/.test(T.ombordFeil({ menn: t.menn }, bil, 10))); assert.strictE
 assert.ok(/kjører/.test(T.ombordFeil({ menn: t.menn.slice(0, 3) }, { ...bil, sti: [1] }, 10)));
 // FOLK OG UTSTYR (17. nov): forslag, priser, våpen mann for mann, utstyr
 { const P = [{ id: 1, navn: 'A', ferd: { vakt: 1.4 }, oppgave: 'bygg', helse: 1 }, { id: 2, navn: 'B', ferd: { vakt: 1.3 }, oppgave: 'fri', helse: 1 }, { id: 3, navn: 'C', ferd: { vakt: 1.45 }, oppgave: 'kjøkken', helse: .4 }, { id: 4, navn: 'D', ferd: { vakt: .8 }, oppgave: 'vakt', helse: 1 }, { id: 5, navn: 'E', ferd: { vakt: .8 }, oppgave: 'bygg', helse: 1 }];
-  assert.deepStrictEqual(T.foreslå(P, 3), [2, 1, 4], 'ledige og friske foran, syke sist: ' + T.foreslå(P, 3)); assert.deepStrictEqual(T.foreslå(P, 0), []); assert.strictEqual(T.foreslå(P, 9).length, 5);
+  assert.deepStrictEqual(T.foreslå(P, 3), [2, 1, 5], 'ledige og friske foran, den eneste på vakt og syke sist (Ingrid r2 #10): ' + T.foreslå(P, 3)); assert.deepStrictEqual(T.foreslå(P, 0), []); assert.strictEqual(T.foreslå(P, 9).length, 5);
   assert.strictEqual(T.pris(['rifle', 'maskingevær', 'presisjonsrifle', 'tull'], ['kikkert', 'ammo', 'tull']), 150000 + 80000 + 150000 + 100000, 'pris'); assert.strictEqual(T.pris([], []), 0);
   assert.deepStrictEqual(T.mister(P.slice(0, 5)), { bygg: 2, kjøkken: 1, vakt: 1 }, 'hva leiren mister');
   const lag = T.opprett(P.slice(0, 4), 'X'); T.utrust(lag, { 1: 'maskingevær', 2: 'hagle', 9: 'pistol' }); const v = Object.fromEntries(lag.menn.map(m => [m.person.id, m.valgt]));
