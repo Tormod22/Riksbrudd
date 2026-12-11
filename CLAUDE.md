@@ -1874,8 +1874,12 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   «Gå …» angres når 3D feiler, trykk ved leiren velger laget foran basen, storkjøp finner knappen igjen (id/data-felter), ingen tekstmarkering når
   kartet dras, ☰ setter spillet på pause (Meny.test), troppeforslaget «Hentelag» (3 mann, speiderbil), byggelagene forklart som jobber om gangen,
   fjernterrenget fyller manglende fliser med landfarge (ikke blå striper i lia), værbrikka viser været det går mot, innledningen uten årstall.
-  IKKE RETTET: plantegningen for store sykehus er et virvar, hele sykehusanlegget tas ikke over samlet, kartnavn oppå hverandre, kildeteksten over
-  «Leiren: …» liggende, speiderbilen blir stående når troppen går av (men «Til leiren»/«Hent» finnes), ⏭ og farten etter kontrakten.
+  SENERE SAMME NATT: troppeforslaget «Hentelag» (Tropper.MALER.hent), ☰ setter spillet på pause (meny.js, ikke i flerspiller), kjøretøyet
+  troppen gikk av kjører hjem (BIL_HJEM i tropper-visning.js), bygrensene vises mens du velger marsjmål, punktene i kartet kan trykkes i 3D,
+  Matrikkel 323 i et stort bygg heter «Butikk med bensinstasjon», leirvalget på stående telefon viser bare første setning (span.lang) og
+  knappene på én rad, kildeteksten er kort på liggende telefon (kompakt.js), og et valgt lag under lagpanelet flyttes fram (friAvPanel i
+  index.html). IKKE RETTET: plantegningen for store sykehus er et virvar, hele sykehusanlegget tas ikke over samlet, kartnavn oppå
+  hverandre, farten som sto på 10× etter «Ta kontrakten» (ikke gjenskapt).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
