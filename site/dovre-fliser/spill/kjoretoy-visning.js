@@ -168,6 +168,10 @@
     // tegnet i siste ramme (Etikett.tegnet(), skjermpunkter) – trykket gjøres om til skjermen (kartet er sentrert på kam)
     if (!best && window.Etikett && Etikett.tegnet && typeof VW !== 'undefined') { const sx = VW / 2 + (X - kam.x) / kam.m, sy = VH / 2 - (Y - kam.y) / kam.m;
       for (const L of Etikett.tegnet()) { const r = L.ramme; if (!r || sx < r[0] - 4 || sx > r[0] + r[2] + 4 || sy < r[1] - 4 || sy > r[1] + r[3] + 4) continue; const k = KJ.find(q => q.navn === L.t && ses(q)); if (k) { best = k; break; } } }
+    // (11. des, Jonas r3 #15: «trykket på Vaktlaget, fikk lastebilkolonnen som var parkert oppå laget») – står et lag nærmere trykket, går laget
+    // foran (trykk på kjøretøyet selv, eller på navnet, velger det fortsatt); trykker du igjen på samme sted, kommer kjøretøyet
+    if (best && bd < 22 && typeof ENHETER !== 'undefined') { let ld = Infinity, lb = null; for (const s of ENHETER) { if (s.spøkelse || (VIS.taake && typeof synlig === 'function' && !synlig(s))) continue; const d = Math.hypot(s.x - X, s.y - Y) / kam.m; if (d < ld) { ld = d; lb = s; } }
+      if (lb && ld <= bd + 4 && ld < 22 && typeof valgt !== 'undefined' && valgt !== lb) return false; }
     if (best) { velg(best); return true; }
     if (valgtKj) { valgtKj = null; kjørModus = false; skitten = true; }
     return false;
