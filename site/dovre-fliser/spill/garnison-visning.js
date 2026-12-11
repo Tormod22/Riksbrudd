@@ -171,9 +171,9 @@ body.kort #bykamp{ top:calc(var(--topp,58px) + 42px); font-size:13px; padding:4p
     let vF = 0, vS = 0, dF = 0, dS = 0; for (const [m, f] of k.menn) { const vår = f.side === 'blå'; if (m.hp <= 0 && f.hp > 0) { if (vår) vF++; else dF++; } else if (m.hp > 0 && m.hp < 1 && f.hp >= 1) { if (vår) vS++; else dS++; } }
     const tapT = (f, s2) => (f || s2 ? [f ? f + ' falt' : '', s2 ? s2 + ' såret' : ''].filter(Boolean).join(', ') : 'ingen tap');
     const tittel = vis.rolig ? `Kampen om ${by.e.navn} har stilnet` : `Angrep på ${by.e.navn}`;
-    const linje = vis.rolig ? `ingen fiender ved byen nå · hos oss: ${tapT(vF, vS)} · hos dem: ${tapT(dF, dS)}`
+    const linje = vis.rolig ? `ingen fiender ved byen nå · hos oss i byen: ${tapT(vF, vS)} · hos dem: ${tapT(dF, dS)}`
       : `${hvem(k.side)}: ${deres.length === 1 ? 'ett lag' : deres.length + ' lag'}, ${levMenn(deres)} mann · våre i byen: ${våre.length === 1 ? 'ett lag' : våre.length + ' lag'}, ${levMenn(våre)} mann`;
-    const tall = vis.rolig ? '' : `Tap siden kl. ${String(Math.floor(((6 + k.start / 60) % 24 + 24) % 24)).padStart(2, '0')}:${String(Math.floor((((k.start % 60) + 60) % 60))).padStart(2, '0')} – hos oss: ${tapT(vF, vS)} · hos dem: ${tapT(dF, dS)}`;
+    const tall = vis.rolig ? '' : `Tap siden kl. ${String(Math.floor(((6 + k.start / 60) % 24 + 24) % 24)).padStart(2, '0')}:${String(Math.floor((((k.start % 60) + 60) % 60))).padStart(2, '0')} – hos oss i byen: ${tapT(vF, vS)} · hos dem: ${tapT(dF, dS)}`;
     const nøkkel = [by.e.id, tittel, linje, tall].join('|'); if (bkLukket === by.e.id + '|' + k.start + (vis.rolig ? 'r' : '')) { bk.classList.remove('på'); return; }
     bk.classList.add('på'); plasserBk(); if (nøkkel === bkNøkkel || (window.pekerNede && pekerNede(bk))) return; bkNøkkel = nøkkel;
     const sp = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small'); b.textContent = tittel; sm.textContent = ' ' + linje; sp.append(b, sm);
