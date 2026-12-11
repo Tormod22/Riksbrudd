@@ -250,7 +250,10 @@
   function hjemStille(s) { const L = leir(); if (!L || !s) return false; const X = L.x + 20, Y = L.y + 20;
     // (Jonas r8 #3: bilen kjørte tom hjem mens laget gikk 3–4 km, bilen sto 6 m unna) – står en ledig bil innen R.bord, går laget om bord
     if (!s.ombord && Math.hypot(s.x - L.x, s.y - L.y) > 600) { let best = null, bd = R.bord; for (const k of biler()) { if (bærer(k) || k.oppdrag) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d <= bd && TR.friske(s) <= TR.plass(k)) { bd = d; best = k; } }
-      if (best) { const r = gåOmBordRett(s, best); if (r && r.feil) { /* går til fots */ } } }
+      if (best) { const r = gåOmBordRett(s, best); if (r && r.feil) { /* går til fots */ } }
+      // (Ingrid r9 #12: bilen sto 160 m unna, men laget gikk 1,1 km hjem) – en ledig bil innen 300 m: laget går til den og kjører hjem
+      else { let nær = null, nd = 300; for (const k of biler()) { if (bærer(k) || k.oppdrag) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d < nd && TR.friske(s) <= TR.plass(k)) { nd = d; nær = k; } }
+        if (nær && !s.hentBil) { s.hjemMedBil = true; s.hjemMedBilTid = tid; hentBil(s, nær).then(ok => { if (!ok) { delete s.hjemMedBil; const p = ordre(s, X, Y, true); if (p && p.catch) p.catch(() => {}); } }); return true; } } }
     if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y); if (s.avstigning) s.avstigning.navn = 'leiren'; return true; }
     try { const p = ordre(s, X, Y, true); if (p && p.catch) p.catch(() => {}); return true; } catch (e) { return false; } }
   window.HJEM_STILLE = hjemStille;
