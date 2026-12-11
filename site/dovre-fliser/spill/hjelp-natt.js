@@ -2413,7 +2413,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Brann",
-"I tørt vær kan skog og mark brenne. Brannen går med vinden og slokner i regn. Du kan tenne på selv med «Tenn på her» i lagpanelet – for eksempel for å stenge en dal for fienden. Lag som står i brannen blir skadet, og leiren kan brenne. Brent mark vises mørk i kartet.",
+"I tørt vær kan skog og mark brenne. Brannen går med vinden og slokner i regn. Du kan tenne på selv med «Sett fyr på skogen her» i lagpanelet – for eksempel for å stenge en dal for fienden. Lag som står i brannen blir skadet, og leiren kan brenne. Brent mark vises mørk i kartet.",
 "Vær, lyd og bilde"
 ],
 [
