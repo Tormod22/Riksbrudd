@@ -1915,6 +1915,20 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   for løftede varsler (body.nordvik). RADIOSJEKK UTEN BIVIRKNINGER: KROKER.kanOrdre-krokene kan skrive i loggen og AVBRYTE «Send hjem og
   oppløs» (s.hjemOppløs) – en knapp som bare skal SPØRRE om laget har kontakt, bruker window.kanOrdreStille(s) (index.html), aldri
   KROKER.kanOrdre.every direkte. IKKE RETTET: «Kjør dit» som lovet 5 min og brukte 73.
+  KRITIKKRUNDE 4, 11. DES (docs/kritikk/2026-12-11-*-r4.md, Ingrid PC 4, Jonas telefon 4) – rettet: en tapt kontrakt (et annet selskap
+  kom først) stopper ⏭, og lagene som var sendt dit går hjem (tilbakeFra i selskap-visning.js, også ved brudd); hent innen 200 m (før 80);
+  radioadvarselen på kontraktkortet nevner åsen også for feltradio; et lag uten radio får KONTAKT GJENNOM ET EGET LAG med kontakt innen
+  RELÉ = 300 m (kontrollrom-visning.js, I.relé); finner et lag ingen vei til fots fra der bilen stoppet, går det om bord igjen og kjører hjem
+  (strategi-visning.js avstigning); kjøretøyet troppen gikk av VENTER på troppen mens den er på vei til et mål innen 2,5 km og kjører hjem når
+  troppen går hjem (BIL_HJEM.vent, «venter på …» i bilpanelet); kjøremeldingen sier når vegen slutter før målet; morgenmøtet venter mens
+  røverne er innen 1,5 km eller kampen pågår (høyst til kl. 10); døgnoppgjøret nevner tapte kontrakter (sum.tapt); «Spolingen stoppet …»
+  står 12 s; levertkortet 40 s og stoppkortet 14 s; knappefeltet i lagpanelet ruller selv på telefon (max-height 24vh – det dekket tittelen);
+  opplæringslinja viker for en kontrakt som pågår på telefon (SelskapSpill.kontraktIGang); tallene 1–3 i krigskartet står foran bynavnet,
+  og kravet i lista tar med bygdevernet; «Røverne er sett» bruker bannerets kant; «Forsvar leiren» sender bare lag med radiokontakt;
+  kjøpsbekreftelsen (storkjop.js) står over kortene (z 75); patruljen i fredstid stopper ⏭ høyst én gang per spilldøgn i alt; kort om en person
+  som har dratt fra leiren, kastes; farten settes tilbake etter det første 3D-bildet (FART_FØR_3D); «Velkommen tilbake» uten grafikklinjer;
+  «Sett fyr på skogen her». IKKE RETTET: kampbanneret for en by som sier «ingen tap» mens loggen melder falne, «Leiren»-overskriften under
+  ressurslinja, retningen «nordvest og sørvest» når ruta kommer fra nord, pausen som slår inn sent på 600×.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
