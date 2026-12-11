@@ -148,7 +148,7 @@
     const u = Math.max(60, igjen * .3), a = klokke(ank - u), b = klokke(ank + u), m = klokke(ank), n = klokke(nå);
     const natt = c => c.time >= 22 || c.time < 5, nattDag = c => (c.time < 5 ? c.dag - 1 : c.dag);
     // klokkeslettene bare når det er under 12 timer igjen (ellers blir spennet for vidt til å si noe)
-    const spennTekst = igjen <= 720 ? ` (ca. kl. ${kl(a.time)}–${kl(Math.ceil(b.time) % 24)})` : '';
+    const spennTekst = igjen <= 720 ? ` (ca.\u00a0kl.\u00a0${kl(a.time)}–${kl(Math.ceil(b.time) % 24)})` : '';
     let ord;
     if (natt(m)) { const d = nattDag(m) - (natt(n) ? nattDag(n) : n.dag); ord = d <= 0 ? 'i natt' : d === 1 ? (natt(n) ? 'neste natt' : 'i natt') : `om ca. ${Math.max(2, Math.round(igjen / 1440))} døgn`; }
     else { const del = m.time < 10 ? 'tidlig' : m.time < 17 ? '' : 'kveld', d = m.dag - n.dag;
