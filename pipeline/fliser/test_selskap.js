@@ -194,7 +194,14 @@ console.log(`Alle ${n} testene for selskap.js er ok`);
 { const sd = S0.side(S0.ny({ x: 0, y: 0 }), 'blå'), k = { type: 'hold', nivå: 1 };
   const a = S0.kanTa(k, { størsteLag: 4, kjøretøy: 0, forsvar: 5, forsvarTekst: 'bygdevernet 5' }, sd); assert.ok(a.ok && a.advarsel.length === 1 && /For svakt: 4 mann mot et forsvar på ca\. 5/.test(a.advarsel[0]), JSON.stringify(a));
   const b = S0.kanTa(k, { størsteLag: 6, kjøretøy: 0, forsvar: 5 }, sd); assert.ok(b.ok && !b.advarsel.length, 'sterkere enn forsvaret: ingen advarsel');
-  console.log('ok   kravet bruker krigskartets vurdering (For svakt)'); }
+  // (11. des, Ingrid r9 #10) like mange heter «Jevnt», ikke «For svakt»
+  const c = S0.kanTa(k, { størsteLag: 4, kjøretøy: 0, forsvar: 4 }, sd); assert.ok(c.ok && c.advarsel.length === 1 && /^Jevnt: 4 mann/.test(c.advarsel[0]), JSON.stringify(c));
+  console.log('ok   kravet bruker krigskartets vurdering (For svakt / Jevnt)'); }
+// (11. des, Ingrid r9 #11) eskorten: tilbudet sier også kjøringen med bilen, ikke bare marsjen til bilen; bil i leiren: bare marsjen
+{ const e = S0.marsjVurdering({ type: 'eskorte', fra: { x: 0, y: 0 }, sted: { x: 20000, y: 0, navn: 'Brumunddal' }, timer: 20 }, { km: 7, timer: 1.9 });
+  assert.ok(/marsj ca\. 7 km.*så ca\. 20 km i luftlinje med bilen til Brumunddal/.test(e.linje), e.linje);
+  const l = S0.marsjVurdering({ type: 'eskorte', fra: { slag: 'leir', x: 0, y: 0 }, sted: { x: 20000, y: 0, navn: 'B' }, timer: 20 }, { km: 22, timer: 5 });
+  assert.ok(!/luftlinje/.test(l.linje), l.linje); console.log('ok   eskorten sier både marsjen og kjøringen'); }
 // (R2-løkka 26. nov, pakke «krig») ingen jobb i et tettsted et annet selskap holder når det finnes andre; ellers sier teksten det ærlig
 { const st = [{ navn: 'Løten', x: 205000, y: 6900000, slag: 'tettsted', id: 1, eier: 'grønn' }, { navn: 'Elverum', x: 200000, y: 6893000, slag: 'tettsted', id: 2 }];
   let iLøten = 0; for (let i = 0; i < 30; i++) { const T = S0.ny(leir); for (const k of S0.lagTilbud(T, 'blå', i * 1440, st, S0.lagRand(i + 7))) if (k.sted.navn === 'Løten' && k.type !== 'eskorte') iLøten++; }

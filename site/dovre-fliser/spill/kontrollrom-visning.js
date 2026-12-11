@@ -127,7 +127,9 @@
     if (før.marsj && !nå.marsj) { const f0 = I.marsjFra; nå.kort = !!s.ombord || (!!f0 && Math.hypot(s.x - f0[0], s.y - f0[1]) < 300); I.marsjFra = null; }
     const tekster = K.meldinger(s, før, nå, I.sist, t); I.før = nå;
     for (const f of fiender) f.e.sett = { x: f.x, y: f.y, tid };   // det som meldes, står på kartet som «sist sett»
-    if (tekster.length || !I.meldt) I.meldt = { x: s.x, y: s.y, tid };
+    // (11. des, Ingrid r9 #8: en tropp med feltradio kjørte flere km med kontakt og sto likevel som «sist meldt … 150 m vest for leiren»)
+    // – med kontakt melder laget posisjonen hele tida (rapport kalles bare når laget har kontakt), så siste melding er siste punkt med kontakt
+    I.meldt = { x: s.x, y: s.y, tid };
     for (const x of tekster) radio(s, x);
   }
   KROKER.sim.push(dt => {

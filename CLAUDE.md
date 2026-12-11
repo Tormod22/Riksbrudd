@@ -1999,6 +1999,14 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   tid for neste bølge, «sist meldt» som henger igjen, to kort samtidig (flyktninger oppå bølgerapporten), «For svakt» regner med bygdevernet
   for vegsperre/eskorte, eskortens avstand (tilbud 7 km, aktiv 25 km), lagpanelet på telefon (øverste rad under tittelen, personkortet over
   knappene), kort/stoppkort/lagpanel oppå hverandre ved levering.
+  SMÅFEIL ETTER RUNDE 9 (11. des ettermiddag, brukeren: «Fiks små feil»): budbærerens kort («Røverne vil ha betalt») regner tida når kortet
+  vises (vernTid i morgen-visning.js, ForsvarSpill.neste), ikke fra morgenens anslag; kontraktstilbudene teller aldri bygdevernet (oppdragFor
+  lar lag på en kontrakt være i fred) men teller vegsperra (sperreMann: de levende, ellers 6); like mange heter «Jevnt», ikke «For svakt»
+  (Selskap.kanTa); eskortetilbudet sier også kjøringen («så ca. 20 km i luftlinje med bilen til …», ikke når bilen står i leiren); «sist
+  meldt» oppdateres hele tida laget har kontakt (kontrollrom-visning.js rapport); kortkøen venter mens bølgerapporten står i banneret
+  (rapportStår), og morgenmøtet (haster) venter mens du plasserer eller velger marsjmål (hasteOk/hasteKø i samfunn-visning.js); på telefon
+  tones nederste kant av knappefeltet i lagpanelet bort og mannskapslista står under en strek. Tester: test_selskap.js. IKKE RETTET:
+  eskorten uten behov for eskorte, eskortelaget som ikke når bilen i en by, retningene i bølgene, lagpanelet som åpner seg selv ved levering.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

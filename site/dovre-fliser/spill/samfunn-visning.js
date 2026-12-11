@@ -101,7 +101,12 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
   // (Jonas r5 #12: kortet om Storlia-gården la seg oppå Selskapet) – mens Selskapet eller tropppanelet er åpent, venter kortene også
   // (Ingrid r5 #8: tre kort oppå hverandre – flyktningkortet kom over «Kontrakt levert») – står leverings- eller Storlia-kortet, venter køen
   const panelÅpent = () => !navigator.webdriver && !!document.querySelector('#selskapet.på, #tropppanel.på, #levertkort, #storliakort, #stortkjop');
-  const pauseOk = () => !bygger3d() && !plasserer() && !panelÅpent() && (navigator.webdriver || (performance.now() - sistÅpent) / 1000 >= KORT_PAUSE);
+  // (11. des, Ingrid r9 #9: «Flyktninger ved porten» lå oppå bølgerapporten, som ventet på svar øverst) – mens rapporten står, venter kortene
+  const rapportStår = () => !navigator.webdriver && !!document.querySelector('#alarm.på .rapport');
+  const pauseOk = () => !bygger3d() && !plasserer() && !panelÅpent() && !rapportStår() && (navigator.webdriver || (performance.now() - sistÅpent) / 1000 >= KORT_PAUSE);
+  // et kort som haster (morgenmøtet), venter bare mens du plasserer eller velger marsjmål – ikke på pausen mellom kortene
+  // (Ingrid r9 #9: «En handelskaravane» kom midt på skjermen mens Vaktlaget var i «Velg mål på kartet»)
+  const hasteOk = () => !bygger3d() && !plasserer(); const hasteKø = {};
   const Kortkø = {
     // kortet som står oppe nå (eieren først), ellers null
     åpent: () => (eier && kortSynlig(eier) ? eier : KORT_ID.find(kortSynlig) || null),
@@ -111,6 +116,7 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
     ta(id, haster, vis) { if (vis) visFor[id] = vis;
       if (KORT_ID.some(k => k !== id && kortSynlig(k))) { if (eier === id) { eier = null; Kortkø.be(id, null, { først: true }); } return false; }
       if (eier === id) return true;
+      if (haster && straks !== id && !hasteOk()) { hasteKø[id] = true; return false; }
       if (!haster && straks !== id && (!pauseOk() || (kø.length && kø[0].id !== id))) return false;
       eier = id; kø = kø.filter(q => q.id !== id); return true;
     },
@@ -132,7 +138,7 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
     if (eier && KORT_ID.some(k => k !== eier && kortSynlig(k))) { const id = eier; eier = null; document.getElementById(id).classList.remove('på'); Kortkø.be(id, null, { først: true }); }
     if (Kortkø.åpent()) { if (Kortkø.åpent() !== 'loggvelkommen') sistÅpent = performance.now(); return; }
     // plassen er ledig: neste i køen får vise seg
-    const q = kø[0]; if (q && q.vis && pauseOk()) { try { q.vis(); } catch (e) { kø.shift(); } }
+    const q = kø[0]; if (q && q.vis && (pauseOk() || (hasteKø[q.id] && hasteOk()))) { delete hasteKø[q.id]; try { q.vis(); } catch (e) { kø.shift(); } }
   }, 1000);
   window.Kortkø = Kortkø;
   (window.VARSEL_TILLEGG = window.VARSEL_TILLEGG || []).push(() => {

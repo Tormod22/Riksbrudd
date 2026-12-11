@@ -382,7 +382,8 @@
     // laget = for svakt. Det stopper ikke kontrakten (som «Send likevel» i Krig), men kortet viser det i stedet for ✓.
     const advarsel = [];
     if (har && (K.menn || k.type === 'hent' || k.type === 'eskorte') && tall(har.forsvar) > 0 && tall(har.størsteLag) <= tall(har.forsvar))
-      advarsel.push(`For svakt: ${tall(har.størsteLag)} mann mot et forsvar på ca. ${Math.round(tall(har.forsvar))}${har.forsvarTekst ? ' (' + har.forsvarTekst + ')' : ''}`);
+      // (11. des, Ingrid r9 #10: «4 mot 4» het også «For svakt») – like mange heter «Jevnt»; regelen er den samme som i Krig
+      advarsel.push(`${tall(har.størsteLag) < Math.round(tall(har.forsvar)) ? 'For svakt' : 'Jevnt'}: ${tall(har.størsteLag)} mann mot et forsvar på ca. ${Math.round(tall(har.forsvar))}${har.forsvarTekst ? ' (' + har.forsvarTekst + ')' : ''}`);
     return { ok: !m.length, mangler: m, advarsel };
   }
   // ---------- MARSJEN TIL STEDET (kritikerløkka r3, 26. nov) ----------
@@ -401,7 +402,11 @@
     if (m.forLangt) return { linje: 'for langt for én marsj fra leiren', advarsel: 'Stedet er for langt unna for én marsj fra leiren' };
     const M = REGLER.marsj, t = tall(m.timer), gj = (m.gjennom || []).filter(Boolean);
     // (Ingrid r5 #19: «marsj 0,2 km, ca. 0 t») – under en time i minutter
-    const linje = `marsj ca. ${tNum(tall(m.km))} km langs ruta, ca. ${t < .95 ? Math.max(5, Math.round(t * 60 / 5) * 5) + ' min' : tNum(t) + ' t'}` + (gj.length ? `, gjennom ${liste(gj)}` : m.omveg ? ', utenom fiendtlige tettsteder' : '');
+    const linje0 = `marsj ca. ${tNum(tall(m.km))} km langs ruta, ca. ${t < .95 ? Math.max(5, Math.round(t * 60 / 5) * 5) + ' min' : tNum(t) + ' t'}` + (gj.length ? `, gjennom ${liste(gj)}` : m.omveg ? ', utenom fiendtlige tettsteder' : '');
+    // (11. des, Ingrid r9 #11: tilbudet sa «marsj ca. 7 km», den aktive kontrakten «25,5 km igjen») – eskorten har to deler: marsjen til
+    // bilen og kjøringen med bilen; den andre står i luftlinje (langs vegen blir den lengre)
+    const kjør = k.type === 'eskorte' && k.fra && k.fra.slag !== 'leir' && k.sted && Number.isFinite(k.fra.x) && Number.isFinite(k.sted.x) ? Math.hypot(k.sted.x - k.fra.x, k.sted.y - k.fra.y) / 1000 : 0;
+    const linje = linje0 + (kjør >= .1 ? `, så ca. ${tNum(kjør)} km i luftlinje med bilen til ${k.sted.navn || 'målet'} (lengre langs vegen)` : '');
     const tur = k.type === 'hent' ? 2 * t : t, trengs = tur * M.slakk + (k.type === 'hold' ? tall(k.hold) : k.type === 'rydd' ? M.kamp : 0);
     let advarsel = '';
     // (Ingrid r7 #14: «marsjen tar ca. 10,5 t – fristen er 14 t» så ut som om fristen holdt) – advarselen sier hele tida som trengs:

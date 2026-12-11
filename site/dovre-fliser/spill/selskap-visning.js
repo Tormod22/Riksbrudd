@@ -113,6 +113,8 @@
   const fiender = () => ENHETER.filter(s => s.side !== ID && levende(s));
   const bilFor = k => (k.bil ? KJORETOY.find(q => q.navn === k.bil && q.side === ID) : null);
   const sperreFor = k => ENHETER.find(s => s.kontrakt === k.id && s.sperre);
+  // mann i vegsperra: de levende når laget står, ellers seks (laget settes ut når kontrakten tas)
+  const sperreMann = k => { const sp = sperreFor(k); if (sp) return sp.menn.filter(m => m.hp >= 1).length; return k.slått ? 0 : 6; };
   function lagSperre(k) {
     const p = k.sperre || k.sted, s = nyttLag(`Vegsperre ved ${k.sted.navn}`, p.x, p.y, 'rød');
     // (Claudes forslag) seks mann ved sperra, lett bevæpnet
@@ -186,10 +188,13 @@
       if (k.sted.slag === 'tettsted' && k.sted.id != null && SP && SP.kjentForsvar) {
         let by = SP.område ? SP.område().find(b => b.id === k.sted.id) : null;
         if (!by && typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted) { const o = INFRA.tettsted.find(q => q.e && q.e.id === k.sted.id); if (o) by = { id: o.e.id, navn: o.e.navn, x: k.sted.x, y: k.sted.y, folk: o.e.folk || 0, ref: o }; }
-        if (!by) return null; const kf = SP.kjentForsvar(by), egen = k.giver && k.giver.slag !== 'firma' && k.giver.by === k.sted.id;
-        const mann = Math.max(0, kf.mann - (egen ? kf.vern : 0)); if (!mann) return null; const d = [];
-        if (kf.vern && !egen) d.push(`bygdevernet ${kf.vern}`); if (kf.sett) d.push(`fiender sett ca. ${kf.sett}`); if (kf.anslag) d.push(`garnison ca. ${kf.anslag}`);
+        // (11. des, Ingrid r9 #10 og Jonas r9 #11: «For svakt: 4 mann mot … (bygdevernet 14)» på en eskorte og en vegsperre) – bygdevernet
+        // lar lag på en kontrakt i byen være i fred (oppdragFor), så det telles aldri; vegsperra er sitt eget lag på seks
+        if (!by) return null; const kf = SP.kjentForsvar(by), sp = k.type === 'rydd' ? sperreMann(k) : 0;
+        const mann = Math.max(0, kf.mann - (kf.vern || 0)) + sp; if (!mann) return null; const d = [];
+        if (sp) d.push(`vegsperra ${sp}`); if (kf.sett) d.push(`fiender sett ca. ${kf.sett}`); if (kf.anslag) d.push(`garnison ca. ${kf.anslag}`);
         return { mann, tekst: d.join(' + ') }; }
+      if (k.type === 'rydd') { const sp = sperreMann(k); if (sp) return { mann: sp, tekst: `vegsperra ${sp}` }; }
       // bruer og andre steder: fiender dere ser innen 2,5 km
       let m = 0; for (const f of fiender()) { let ser = false; try { ser = synlig(f); } catch (e) { ser = false; } if (ser && Math.hypot(f.x - k.sted.x, f.y - k.sted.y) <= 2500) m += window.Fraksjoner ? Fraksjoner.styrke(f) : 8; }
       return m ? { mann: Math.round(m), tekst: 'fiender sett' } : null;
@@ -509,7 +514,7 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
     { const r = radioAdvarsel(k); if (r) kt.advarsel = [...(kt.advarsel || []), r]; }
     const adv = kt.advarsel && kt.advarsel.length;
     const kravLinje = k.første ? `<div class="rad"><span class="krav ok">Din første kontrakt – vi viser deg hvert steg.</span></div>`
-      : `<div class="rad"><span class="krav${kt.ok && !adv ? ' ok' : ''}"${adv ? ' data-svak="1"' : ''}>${kt.ok && adv ? '⚠ ' + esc(kt.advarsel.join('. ')) + (kt.advarsel.some(t => /For svakt/.test(t)) ? ' – samme vurdering som i Krig. Send et sterkere lag.' : '.') : kt.ok ? '✓ Dere har det som trengs' : 'Krever ' + esc(kt.mangler.join(' og '))}${SK.kravKort(k) && kt.ok && !adv ? ' (' + esc(SK.kravKort(k)) + ')' : ''}</span></div>`;
+      : `<div class="rad"><span class="krav${kt.ok && !adv ? ' ok' : ''}"${adv ? ' data-svak="1"' : ''}>${kt.ok && adv ? '⚠ ' + esc(kt.advarsel.join('. ')) + (kt.advarsel.some(t => /For svakt/.test(t)) ? ' – samme vurdering som i Krig. Send et sterkere lag.' : kt.advarsel.some(t => /^Jevnt/.test(t)) ? ' – det kan gå begge veier. Send flere om dere kan.' : '.') : kt.ok ? '✓ Dere har det som trengs' : 'Krever ' + esc(kt.mangler.join(' og '))}${SK.kravKort(k) && kt.ok && !adv ? ' (' + esc(SK.kravKort(k)) + ')' : ''}</span></div>`;
     return `<div class="kort${låst ? ' låst' : ''}${k.første ? ' første' : ''}" data-kontrakt="${k.id}"><b>${låst ? '🔒 ' : ''}${esc(k.tittel)}</b><div class="fra">${esc(typeNavn(k))}${k.risiko === 'bakhold' ? ' · <span class="krav">⚠ meldt bakhold</span>' : k.risiko === 'rolig' ? ' · rolig rute' : ''} · ${esc(k.giver.navn)} · ${esc(avstand(k))}</div><p>${esc(SK.kravTekst(k))}</p>`
       + `<div class="rad"><span>Betaling <span class="kr tall">${kr(k.betaling)}</span></span><span>Bot ved brudd <span class="bot tall">${kr(k.bot)}</span></span><span>Frist <span class="tall">${k.timer} t</span> etter at dere tar den</span></div>`
       + (k.konkurrent ? `<div class="rad"><span>${esc(navnFor(k.konkurrent))} vil også ha den – vær raske.</span></div>` : '')

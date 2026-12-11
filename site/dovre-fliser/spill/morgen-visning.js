@@ -241,11 +241,18 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
   // (11. des, Ingrid r3 #4: «En handelsmann kommer kl. 14» ble vist kl. 15:54, og han kom i samme øyeblikk) – han kommer kl. 14, eller
   // to timer etter at du har sett kortet (hel time) når det er for sent; teksten på kortet følger
   const handelKl = () => { const fast = (dag(tid) - 1) * 1440 + R.handel.timer * 60; return fast >= tid + 60 ? fast : Math.ceil((tid + 120) / 60) * 60; };
-  const klTekst = m => 'kl. ' + String(Math.floor(((m / 60) % 24 + 6 + 24) % 24)).padStart(2, '0');
+  function vernTid() { const FS = rot.ForsvarSpill, n = FS && FS.neste ? FS.neste() : null, Tt = trussel();
+    if (Tt.timer === 0) return 'Røverne er alt på vei mot leiren.';
+    if (n && Number.isFinite(n.min)) return n.min < 90 ? `Neste bølge ventes om ca. ${Math.max(1, Math.round(n.min))} min.` : `Neste bølge ventes om ca. ${Math.round(n.min / 60)} timer.`;
+    return Tt.timer !== null ? `Neste bølge ventes om ca. ${Math.max(1, Math.round(Tt.timer))} timer.` : 'Ingen vet når neste bølge kommer.'; }
+  const klTekst = m =>'kl. ' + String(Math.floor(((m / 60) % 24 + 6 + 24) % 24)).padStart(2, '0');
   function vis() {
     const K = S && S.kort; if (!K || K.ferdig) { lukk(); return; }
     if (K.stor && K.stor.id === 'handel' && K.steg === 1) { const ny = klTekst(handelKl()), bytt = t => (typeof t === 'string' ? t.replace(/kl\. \d\d/g, ny) : t);
       K.stor.tittel = bytt(K.stor.tittel); K.stor.tekst = bytt(K.stor.tekst); for (const v of K.stor.valg || []) { v.t = bytt(v.t); v.følge = bytt(v.følge); } }
+    // (11. des, Ingrid r9 #7: budbæreren sa «om ca. 9 timer» halvannen time før angrepet) – tida tas når kortet vises, fra samme kilde som
+    // banneret (ForsvarSpill.neste: bølgen kommer etter spilltid ELLER ekte minutter), ikke fra morgenens anslag
+    if (K.stor && K.stor.id === 'vern' && K.steg === 1 && typeof K.stor.tekst === 'string') K.stor.tekst = K.stor.tekst.replace(/Neste bølge ventes[^.]*\.|Røverne er alt på vei[^.]*\./, vernTid());
     // én kortkø for alle kortene med valg: står et annet kort oppe, venter morgenmøtet (det haster: dagen er i gang)
     if (rot.Kortkø && Kortkø.ta && !Kortkø.ta('morgenkort', true, vis)) { kort.classList.remove('på'); vistNøkkel = ''; Kortkø.be('morgenkort', vis, { tittel: 'Morgenmøtet' }); return; }
     const nøkkel = JSON.stringify([K.dag, K.steg, K.valgt]); if (nøkkel === vistNøkkel && kort.classList.contains('på')) return; vistNøkkel = nøkkel;
