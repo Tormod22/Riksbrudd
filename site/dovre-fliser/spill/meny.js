@@ -81,5 +81,16 @@ body.kort #lagmeny.på{ width:min(360px, calc(100vw - 16px)); padding:8px 9px 9p
     if (ny) ordne(); }).observe(meny, { childList: true, subtree: true, characterData: true });
   window.addEventListener('keydown', e => { if (e.key === 'Escape') lukk(); });
   document.addEventListener('pointerdown', e => { if (meny.classList.contains('på') && !meny.contains(e.target) && e.target !== åpner) lukk(); }, true);
-  window.Meny = { ordne, lukk, GRUPPER };
+  // (11. des, spilltesten 10. des: «☰ setter ikke spillet på pause») mens menyen er åpen, står spillet; når den lukkes, går det videre i
+  // farten det hadde. Ikke når du spiller sammen med andre (felles klokke) eller alt sto på pause. I testene bare med Meny.test = true.
+  let pausetAvMeny = false, fartFør = 0;
+  const pauseAktiv = () => (!navigator.webdriver || window.Meny.test === true) && !(window.NETT && (NETT.gjest || NETT.vert || NETT.verden));
+  const tempoNå = () => (typeof tempo !== 'undefined' ? tempo : 0);
+  const pauseTakt = () => { const åpen = meny.classList.contains('på'), p = document.getElementById('sp0'); if (!p) return;
+    if (åpen && !pausetAvMeny && pauseAktiv() && tempoNå() > 0) { fartFør = tempoNå(); p.click(); pausetAvMeny = true;
+      const t = meny.querySelector('.mtopp b'); if (t && !t.dataset.pause) { t.dataset.pause = '1'; const sm = document.createElement('small'); sm.className = 'mpause'; sm.textContent = ' · spillet står på pause'; sm.style.cssText = 'font-size:12px;font-weight:400;letter-spacing:0;color:var(--ink-dim)'; t.appendChild(sm); } }
+    else if (!åpen && pausetAvMeny) { pausetAvMeny = false; if (tempoNå() === 0) { p.click(); if (fartFør > 0 && typeof tempo !== 'undefined' && tempo !== fartFør) tempo = fartFør; } }
+    const sm = meny.querySelector('.mtopp .mpause'); if (sm) sm.hidden = !pausetAvMeny; };
+  if (window.Takt && Takt.intervall) Takt.intervall(pauseTakt, 300); else setInterval(pauseTakt, 300);
+  window.Meny = { ordne, lukk, GRUPPER, test: false, pausetAvMeny: () => pausetAvMeny };
 })();
