@@ -193,7 +193,9 @@
     if (!start && O.nesteSpill !== undefined && tid < O.nesteSpill && ekte < (O.nesteEkte || 0)) return;
     lager = true; try { const leir = S().leir, mål = start ? T.start : O.liste.length + 1;
       // høyst én ledig røverpost om gangen – ellers kunne tre poster sperre for trygge oppdrag i tre døgn (gjennomspillingen 19. nov)
-      for (let k = 0; k < 12 && O.liste.length < mål; k++) { const o = Oppdrag.lag(leir, ++O.nr, tilfV, tid); if (o.type === 'post' && O.liste.some(q => q.type === 'post' && !q.tatt)) continue; if (await påLand(o.x, o.y)) O.liste.push(o); }
+      for (let k = 0; k < 12 && O.liste.length < mål; k++) { const o = Oppdrag.lag(leir, ++O.nr, tilfV, tid); if (o.type === 'post' && O.liste.some(q => q.type === 'post' && !q.tatt)) continue;
+        // (Ingrid r7 #13: «Hent forsyninger ble levert, men merket sto der dagen etter») – et nytt oppdrag av samme slag legges ikke innen 1 km fra et som nettopp er fullført
+        if ((O.ferdige || []).some(q => q.type === o.type && Math.hypot(q.x - o.x, q.y - o.y) < 1000)) continue; if (await påLand(o.x, o.y)) O.liste.push(o); }
       if (!start) { const v = Oppdrag.vent(tilfV); O.nesteSpill = tid + v.spill; O.nesteEkte = ekte + v.ekte; }
       skriv('riksbrudd-oppdrag', O); meny(); } finally { lager = false; } }
   function ta(id) { const o = O.liste.find(q => q.id === id); if (!o || o.tatt) return false; o.tatt = true; o.frist = Math.max(o.frist, tid + 2 * 1440);
@@ -204,7 +206,7 @@
       if (fikk < n) { g.penger = (g.penger || 0) + (n - fikk) * 2e5; ekstra = ` ${n - fikk} fikk ikke seng og dro videre (de la igjen litt som takk).`; } if (n < g.folk) ekstra += ` ${g.folk - n} måtte bli igjen – det var ikke plass${plasser > 1 ? ' i bilen' : ''} (med en lastebil eller et helikopter får du med flere).`; g.folk = fikk; }
     if (g.penger) OppstartSpill.gi(g.penger); if (g.mat && f) f.mat += g.mat; if (l && LB) { if (g.tre) LB.leggInn(l, 'tre', g.tre); if (g.stål) LB.leggInn(l, 'stål', g.stål); }
     for (const e of ENHETER.filter(q => q.post === o.id)) { const i = ENHETER.indexOf(e); if (i >= 0) ENHETER.splice(i, 1); }
-    O.liste.splice(O.liste.indexOf(o), 1); O.gjort = (O.gjort || 0) + 1; skriv('riksbrudd-oppdrag', O); if (window.LeirSpill && LeirSpill.lagre) LeirSpill.lagre();
+    O.liste.splice(O.liste.indexOf(o), 1); O.gjort = (O.gjort || 0) + 1; O.ferdige = [{ type: o.type, x: o.x, y: o.y }, ...(O.ferdige || [])].slice(0, 4); skriv('riksbrudd-oppdrag', O); if (window.LeirSpill && LeirSpill.lagre) LeirSpill.lagre();
     varsel(`Oppdrag fullført: ${Oppdrag.TYPER[o.type].navn.toLowerCase()}. Dere fikk ${Oppdrag.belønning(g) || 'ingenting'}.${ekstra}`, true);
     // (runde 4, pakke «folk») hendelsen «riksbrudd-oppdrag»: samfunn-visning.js gjør en av de reddede (eller en fange fra røverposten) til spesialist
     try { window.dispatchEvent(new CustomEvent('riksbrudd-oppdrag', { detail: { o, nye } })); } catch (e) { /* uten CustomEvent: ingen spesialist */ }

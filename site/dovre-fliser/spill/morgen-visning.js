@@ -316,6 +316,8 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
   // morgen(tving, o): gårsdagens planer kommer hjem og gir rapporten; så et nytt kort (o.stor = id tvinger en stor beslutning – vakta)
   // RUNDE 13 (kritiker H): aldri samme dag to ganger og aldri bakover (Morgen.nyDag) – klokka kan stå litt før møtet etter en omlasting
   function morgen(tving, o = {}) {
+    // (Ingrid r7 #11: «7 personer i leiren» like etter at Tone Lund falt) – de som har falt, går ut av folket før møtet teller
+    try { if (window.FolkSpill && FolkSpill.falne) FolkSpill.falne(); } catch (e) { /* uten folk */ }
     if (!klar || !S) return null; const d = dag(tid); if (!tving && !M.nyDag(d, S.dag)) return null;
     S.planer2 = []; S.effekter = [];
     const igår = hjem(); S.planer = S.planer2; delete S.planer2; S.dag = Number.isFinite(S.dag) ? Math.max(S.dag, d) : d;
