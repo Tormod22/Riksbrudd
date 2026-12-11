@@ -99,8 +99,9 @@ body.kort:has(#alarm.på) #panel #handl{ max-height:17vh; }
 /* (11. des, Jonas r9 #1: «personkortet dekker en rad med knapper, og to knapper uten tekst synes over det») – knappene som er rullet ut av
    knappefeltet, ble kuttet rett mot mannskapslista og så ut som tomme knapper under et kort. Nå tones den nederste kanten av feltet bort,
    og lista står med en strek og litt luft under feltet. */
-body.kort #panel #handl{ -webkit-mask-image:linear-gradient(#000 calc(100% - 18px), rgba(0,0,0,.25)); mask-image:linear-gradient(#000 calc(100% - 18px), rgba(0,0,0,.25)); border-bottom:1px solid #4a4030; }
-body.kort #panel #menn{ margin-top:10px; }
+body.kort #panel #handl{ -webkit-mask-image:linear-gradient(#000 calc(100% - 18px), rgba(0,0,0,.25)); mask-image:linear-gradient(#000 calc(100% - 18px), rgba(0,0,0,.25)); }
+body.kort #panel #handl:has(+ #menn:not(:empty)){ border-bottom:1px solid #4a4030; }
+body.kort #panel #menn:not(:empty){ margin-top:10px; }
 body.kort.tlfligg.smal #minikart{ width:80px; height:80px; }
 body.kort.tlfligg.smal #skytknapp{ right:calc(96px + ${Rt}); } body.kort.tlfligg.smal #byttvapen{ right:calc(180px + ${Rt}); }
 body.kort.tlfligg #panel{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + ${B}); right:auto; width:min(380px, 52vw); max-width:none; max-height:none; box-sizing:border-box; }
