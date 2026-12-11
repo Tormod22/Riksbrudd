@@ -227,7 +227,8 @@
     return true;
   }
   const kjør = k => { registrer(); const r = window.KOMMANDO ? KOMMANDO(k) : window.Kommando ? Kommando.utfør(k, { lag: alle() }) : { ok: false, feil: 'Kommandolaget mangler.' };
-    if (!window.KOMMANDO && typeof logg === 'function') logg(r.ok ? (typeof r.svar === 'string' ? r.svar : r.svar && r.svar.tekst) || 'OK.' : r.feil); return r; };
+    // (11. des, kritikken: å ta over et hus ga ingen melding i loggen) svaret skrives alltid i loggen; også en avvisning (lagkommandoene logger avvisningen selv)
+    if (typeof logg === 'function') { const t = r.ok ? (typeof r.svar === 'string' ? r.svar : r.svar && r.svar.tekst) : null; if (t) logg(t); else if (!r.ok && r.feil && !(k.lag != null && window.KOMMANDO)) logg(r.feil); } return r; };
   const SPRENG = 12;
   const nid = s => (window.KOMMANDO && KOMMANDO.nid ? KOMMANDO.nid(s) : window.Kommando && Kommando.nid ? Kommando.nid(s, alle()) : s.nid);
   // nærmeste punkt på husets omriss (kartets meter)
@@ -238,7 +239,8 @@
   const HF = () => window.Husfunksjon;
   function mtAv(H) { if (!H) return 0; const h = H.h || H; return +((h.info && h.info.mt) || (h.e && h.e.mt) || (window.Bygningstype && Bygningstype.av(H.i) && Bygningstype.av(H.i).mt) || (HF() && HF().fraType ? HF().fraType((h.info && h.info.t) || (h.e && h.e.t)) : 0) || 0); }
   const fNavn = o => { const F = o && o.fb && o.mt && HF() ? HF().FUNKSJON[HF().av(o.mt)] : null; return F ? F.navn : ''; };
-  function kap(H, bruk) { const tak = HF() ? HF().maks(mtAv(H)) : null; return { senger: OT.senger(H.m, bruk, tak), lager: OT.lager(H.m, bruk, tak) }; }
+  function kap(H, bruk) { const tak = HF() ? HF().maks(mtAv(H)) : null, s = OT.senger(H.m, bruk, tak);
+    return { senger: tak && tak.minst && bruk !== 'lager' ? Math.max(s, tak.minst) : s, lager: OT.lager(H.m, bruk, tak) }; }
   // (ut8-kr-penger) istandsettingen for en bruk (Overtak.istandsetting): det som alt er satt i stand, betales ikke igjen. Hus tatt over før
   // istandsettingen fantes, regnes som betalt.
   const betaltFor = o => (o ? o.betalt || { senger: o.senger || 0, lager: o.lager || 0 } : null);
@@ -327,7 +329,7 @@
       + `inngang: ${I.åpne ? I.åpne + ' åpen' + (I.åpne > 1 ? 'e' : '') : I.svake ? 'vinduer uten planker' : `alt sperret – holder fienden ute ca. ${Math.round(I.forsinkelse)} min`}</small>`
       + `<button type="button" data-et="hv:vis" id="hvvis">${S.visVern ? 'Skjul vern' : 'Vis vern'}</button></div>`;
     // (ut8-kr-penger) prisen for istandsettingen står på knappen
-    const pris = b => { const I = istandFor(h.i, b); return I && I.kr > 0 ? ` · ${(I.kr / 1e6).toFixed(1).replace('.', ',')} mill.` : ''; };
+    const pris = b => { const I = istandFor(h.i, b); return I && I.kr > 0 ? ` · ${(I.kr / 1e6).toFixed(1).replace('.', ',')} mill. kr` : ''; };
     const iArb = o && o.klar > nå() ? ` · settes i stand, klart om ${Math.max(1, Math.round((o.klar - nå()) / 60))} t` : '';
     const ft = HF() ? HF().tekst(mtAv(h)) : '';
     if (ft) html += `<div class="rad"><small id="husfunksjon" style="color:#c9bd96">${o && o.fb ? (o.klar > nå() ? 'Blir ' : 'Virker: ') : 'Tar dere over huset: '}${esc(ft)}.</small></div>`;

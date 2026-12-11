@@ -296,9 +296,9 @@
     if (s.ombord.oppdrag) { logg(`${s.ombord.navn} er på et oppdrag – la ${s.navn} gå av først.`); return false; }
     if (!kontakt(s)) { logg(hvorforIkke(s)); return false; } return typeof window.kjørTil === 'function'; }
   function gi(s, by) {
-    if (s.ombord && typeof window.kjørTil === 'function') { const k = s.ombord; s.sistMål = [by.x, by.y]; s.avstigning = { x: by.x, y: by.y, navn: by.navn, t: tid }; window.kjørTil(k, by.x, by.y);
+    if (s.ombord && typeof window.kjørTil === 'function') { const k = s.ombord; s.sistMål = [by.x, by.y]; s.sendtMot = by.id; s.avstigning = { x: by.x, y: by.y, navn: by.navn, t: tid }; window.kjørTil(k, by.x, by.y);
       logg(`${k.navn} kjører ${s.navn} mot ${by.navn}. Troppen går av når de er framme.`); return; }
-    ordre(s, by.x, by.y); }
+    s.sendtMot = by.id; ordre(s, by.x, by.y); }
   // troppen går av når kjøretøyet er framme, og går inn til midten av tettstedet (ordren er gitt på forhånd – den trenger ikke radio)
   KROKER.sim.push(() => { for (const s of ENHETER) { const a = s.avstigning; if (!a) continue; const k = s.ombord;
     if (!k || !levende(s)) { delete s.avstigning; continue; } if (k.sti) { a.kjørt = true; continue; }
@@ -723,5 +723,12 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
     if (a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) { panel.style.top = Math.round(a.bottom + 6) + 'px'; panel.style.bottom = 'auto'; flyttetNed = true; } else if (flyttetNed) { panel.style.bottom = ''; flyttetNed = false; } }, 250, { når: () => åpen || flyttetNed });
   Takt.intervall(takt, 2000); window.addEventListener('riksbrudd-spill', () => setTimeout(takt, 300));
   const api = { test: false, avtale: (id, etter) => { const by = område().find(b => b.id === id); return by ? avtale(by, etter) : false; }, boks, skjul, skjult: () => inne, passInn, friDel, nivå: () => meldt.nivå || 0, seire: () => meldt.seire || 0, størreRegion, sterkere, seierKort, område, åpne, lukk, erÅpen: () => åpen, bilde, send, advarsel: () => advarsel, kontakt, utenforRadio, terrengSjekk, terrengKjent, settTerreng: (p, blokk) => { if (blokk === null) TERRENG.delete(terrengNøkkel(p)); else TERRENG.set(terrengNøkkel(p), { blokk: !!blokk }); }, rekkeviddeTil, farer, vern, kjentForsvar, ruteSjekk, ruteKjent, ruteTest: false, glemRuter: () => RUTER.clear(), sjekkTap, tap: () => (meldt.tap || []), fredSlutt, hvorforIkkeTar, speid, speider, sendTil, varsel: () => flyt, mannTekst, scenarioBoks, velg: id => { valgtBy = område().find(b => b.id === id) || null; vis(true); skitten = true; return !!valgtBy; }, takt, tegn };
+  // (11. des, kritikken: «Marsjer» til et punkt inne i Stavanger/Sandnes ble et angrep uten varsel – fire mann prøvde å ta byen) en ordre
+  // med mål inne i et tettsted dere ikke holder: en linje om at laget vil prøve å ta stedet, og hva som står der (bygdevern, garnison)
+  api.målVarsel = (s, X, Y) => { if (!s || s.side !== 'blå' || s.karakter) return null; let by = null;
+    try { by = område().find(b => b.ref && G.inni(b.ref, X, Y)); } catch (e) { return null; } if (!by || eierAv(by.id) === 'blå' || s.sendtMot === by.id) return null;
+    const v = vern(by), e = eierAv(by.id), har = Math.floor(window.Fraksjoner ? Fraksjoner.styrke(s) : 4);
+    const imot = v && v.mann > 0 ? `bygdevernet (${v.mann} mann)` : e ? `${fraksjon(e).navn}, som holder stedet` : null;
+    return `${s.navn} går inn i ${by.navn} og vil prøve å ta stedet${imot ? ` – der står ${imot}, og laget har ${har} mann` : ''}. Vil du bare dit, gi et mål utenfor tettstedet.`; };
   window.StrategiSpill = api;
 })();

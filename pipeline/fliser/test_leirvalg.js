@@ -13,7 +13,7 @@ ok(vf.advarsler.length === 2 && /Høyfjell/.test(vf.advarsler[0]) && /ingen skog
 const dal = L.måle(vindu((i, j) => [i % 2 ? 1 : 5, 500, i === 110 ? 2 : 0]), 3200, 3200);
 ok(Math.abs(dal.skog - .5) < .02 && Math.abs(dal.vegM - 304) < 40, `dalen: halvparten skog (${dal.skog.toFixed(2)}), veg ${Math.round(dal.vegM)} m unna`);
 const vd = L.vurder(dal, { h: 500, tregrense: 1100, by: { navn: 'Dombås', m: 4000 } });
-ok(vd.advarsler.length === 0 && vd.fakta.join(' · ') === 'skog: mye · veg 340 m unna · Dombås 4,0 km', 'godt sted: ingen advarsler, fakta: ' + vd.fakta.join(' · '));
+ok(vd.advarsler.length === 0 && vd.fakta.join(' · ') === 'skog innen 2,5 km: mye · veg 340 m unna · Dombås 4,0 km', 'godt sted: ingen advarsler, fakta: ' + vd.fakta.join(' · '));
 // langt til veg og langt til folk, nesten ingen skog under tregrensen
 const myr = L.måle(vindu((i, j) => [6, 600, i === 199 && j === 100 ? 1 : 0]), 3200, 3200);
 const vm = L.vurder(myr, { h: 600, tregrense: 1100, by: { navn: 'Dombås', m: 26000 } });

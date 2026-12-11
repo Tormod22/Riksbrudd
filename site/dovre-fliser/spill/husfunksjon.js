@@ -62,8 +62,11 @@
   // større tak for hus som er laget for mange folk eller mye varer (overtak.js REGLER.maksSenger 24 / maksLager 300)
   function maks(mt) {
     const k = +mt || 0; if (!k) return null;
-    if (k >= 511 && k <= 529) return { senger: 48 };
-    if (k === 152 || k === 193) return { senger: 36 };
+    // (11. des, kritikken: hotellet ga 0 senger som utpost) hoteller og institusjoner er fulle av rom: minst så mange senger uansett bruk
+    // (ikke som lager); en bensinstasjon har bare et lite personalrom. Claudes forslag.
+    if (k >= 511 && k <= 529) return { senger: 48, minst: 24 };
+    if (k === 152 || k === 193) return { senger: 36, minst: 16 };
+    if (k === 323) return { senger: 4 };
     if (k === 321 || k === 231 || k === 239 || k === 415 || k === 416 || k === 431) return { lager: 700 };
     return null;
   }

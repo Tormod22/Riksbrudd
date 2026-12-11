@@ -38,7 +38,8 @@
     // (runde 13, kritikk G: «1207 moh., over tregrensen» og «skog: mye» om samme sted – skogen var nede i dalen innen 2,5 km) over
     // tregrensen sies det hvor skogen er, aldri «mye»; uten skog står det alt i advarselen
     if (m.land && høyt) { if (m.skog >= R.skogLite) fakta.push(`skog: bare nede i dalen (innen ${km(R.radius)})`); }
-    else if (m.land) fakta.push('skog: ' + (m.skog >= R.skogMye ? 'mye' : m.skog >= R.skogLite ? 'noe' : 'nesten ingen'));
+    // (11. des, kritikken: «skog: mye» midt på jordet) skogen er målt innen radiusen, så det står i teksten
+    else if (m.land) fakta.push(`skog innen ${km(R.radius)}: ` + (m.skog >= R.skogMye ? 'mye' : m.skog >= R.skogLite ? 'noe' : 'nesten ingen'));
     if (m.vegM < Infinity && m.vegM <= R.vegLangt) fakta.push('veg ' + km(m.vegM) + ' unna');
     if (o.by && o.by.m <= R.byLangt) fakta.push(`${o.by.navn} ${km(o.by.m)}`);
     return { advarsler: adv, fakta };

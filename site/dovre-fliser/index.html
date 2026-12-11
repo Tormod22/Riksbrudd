@@ -1069,6 +1069,7 @@ async function ordre(s, X, Y, stille) {
   if (d > MARSJ_MAKS) { if (!stille) logg(s.navn + ': for langt å gå i én marsj (over ' + MARSJ_MAKS / 1000 + ' km). Gi ordren i etapper.'); return; }
   // målet huskes (spill/strategi-visning.js: «tar det ikke herfra» bare om lag som er sendt mot tettstedet)
   s.sistMål = [X, Y];
+  if (!stille && window.StrategiSpill && StrategiSpill.målVarsel) { try { const t = StrategiSpill.målVarsel(s, X, Y); if (t) logg(t); } catch (e) { /* uten krigskart */ } }
   s.planlegger = true; if (!stille) logg(s.navn + ': planlegger rute …');
   try {
     const v = await lagVindu([Math.min(s.x, X) - pad, Math.min(s.y, Y) - pad, Math.max(s.x, X) + pad, Math.max(s.y, Y) + pad], true);
@@ -3728,7 +3729,7 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (modus) m
 window.addEventListener('resize', storrelse);
 storrelse(); passInn(DOVRE);
 // (/norge: motstanderne flytter til tettstedene rundt leiren din – AI.flytt i spill/fraksjoner-visning.js)
-logg((PÅ_OMRÅDE ? 'Rogaland, 2023. Riket har gått i oppløsning. Ravnsund (rød) og Mosevakt (grønn) rykker fram der du slår leir. Spillet holder seg innenfor fylket.' : ER_NORGE ? 'Norge, 2023. Riket har gått i oppløsning. Ravnsund (rød) og Mosevakt (grønn) rykker fram der du slår leir.' : 'Dovre, 2023. Riket har gått i oppløsning. Ravnsund (rød) og Mosevakt (grønn) rykker fram mot Dombås.') + ' Du ser bare det dine lag ser – resten ligger i tåke. Trykk på et lag for å gi ordre.');
+logg((PÅ_OMRÅDE ? 'Rogaland, 2020-tallet. Riket har gått i oppløsning. Ravnsund (rød) og Mosevakt (grønn) rykker fram der du slår leir. Spillet holder seg innenfor fylket.' : ER_NORGE ? 'Norge, 2020-tallet. Riket har gått i oppløsning. Ravnsund (rød) og Mosevakt (grønn) rykker fram der du slår leir.' : 'Dovre, 2020-tallet. Riket har gått i oppløsning. Ravnsund (rød) og Mosevakt (grønn) rykker fram mot Dombås.') + ' Du ser bare det dine lag ser – resten ligger i tåke. Trykk på et lag for å gi ordre.');
 let sist = performance.now(), rest = 0;
 // Ytelse (12. nov): står tida stille (pause) og kameraet har ikke rørt seg på et sekund, tegnes 3D bare fire ganger i sekundet
 // (vind, vann og lys går da tregere, men mobilen slipper å tegne det samme bildet 60 ganger i sekundet). Trykk og taster vekker den.
@@ -3827,7 +3828,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/leir.js?v=1669d7fdc0"></script>
 <script src="/dovre-fliser/spill/folk.js?v=976ea1698d"></script>
 <script src="/dovre-fliser/spill/oppstart-visning.js?v=5370c6b33a"></script>
-<script src="/dovre-fliser/spill/leirvalg.js?v=a4e95aa4c1"></script>
+<script src="/dovre-fliser/spill/leirvalg.js?v=e2bd8fe5c2"></script>
 <script src="/dovre-fliser/spill/helling.js?v=14983ad6c3"></script>
 <script src="/dovre-fliser/spill/helling-visning.js?v=55533490bc"></script>
 <script src="/dovre-fliser/spill/kontrollrom.js?v=22d0e59ae5"></script>
@@ -3886,15 +3887,15 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/bygning.js?v=db8c02ac3a"></script>
 <script src="/dovre-fliser/spill/vei.js?v=fcb4d16348"></script>
 <script src="/dovre-fliser/spill/plantegning.js?v=8d03c8b4c4"></script>
-<script src="/dovre-fliser/spill/plantegning-visning.js?v=ccbacb5b62"></script>
+<script src="/dovre-fliser/spill/plantegning-visning.js?v=8263589f8a"></script>
 <script src="/dovre-fliser/spill/folkgang.js?v=4d97e75c50"></script>
 <script src="/dovre-fliser/spill/folkgang-visning.js?v=f9770dc2aa"></script>
 <script src="/dovre-fliser/spill/husendring.js?v=32aec12c1c"></script>
 <script src="/dovre-fliser/spill/husendring-visning.js?v=46ccae37b3"></script>
 <script src="/dovre-fliser/spill/husvern.js?v=d39faaf097"></script>
 <script src="/dovre-fliser/spill/overtak.js?v=1c4c888edb"></script>
-<script src="/dovre-fliser/spill/husvern-visning.js?v=280a6e6a4a"></script>
-<script src="/dovre-fliser/spill/husfunksjon.js?v=a797d8a303"></script>
+<script src="/dovre-fliser/spill/husvern-visning.js?v=108024b321"></script>
+<script src="/dovre-fliser/spill/husfunksjon.js?v=57bd5d09f7"></script>
 <script src="/dovre-fliser/spill/husfunksjon-visning.js?v=62ff619704"></script>
 <script src="/dovre-fliser/spill/punkter.js?v=ef4700a081"></script>
 <script src="/dovre-fliser/spill/punkter-visning.js?v=ce5874bdcc"></script>
@@ -3968,9 +3969,9 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/karakter.js?v=9ae01b2b6c"></script>
 <script src="/dovre-fliser/spill/lager-visning.js?v=ff0b87de2f"></script>
 <script src="/dovre-fliser/spill/strategi.js?v=9e11e69af1"></script>
-<script src="/dovre-fliser/spill/strategi-visning.js?v=e80d90e6a5"></script>
+<script src="/dovre-fliser/spill/strategi-visning.js?v=1b5cd8edaf"></script>
 <script src="/dovre-fliser/spill/viktigebygg.js?v=17cf133bde"></script>
-<script src="/dovre-fliser/spill/storkjop.js?v=349692792d"></script>
+<script src="/dovre-fliser/spill/storkjop.js?v=b018150a4e"></script>
 <script src="/dovre-fliser/spill/seier.js?v=8e05d01784"></script>
 <script src="/dovre-fliser/spill/seier-visning.js?v=f25dfcfb31"></script>
 <script src="/dovre-fliser/spill/region.js?v=e1d88cf184"></script>
@@ -3988,7 +3989,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/eskalering.js?v=cbce68f054"></script>
 <script src="/dovre-fliser/spill/eskalering-visning.js?v=63ffbc77a9"></script>
 <script src="/dovre-fliser/spill/krig3d.js?v=a9a4afbe8e"></script>
-<script src="/dovre-fliser/spill/kaier.js?v=b271b56618"></script>
+<script src="/dovre-fliser/spill/kaier.js?v=40f1cac164"></script>
 <script src="/dovre-fliser/spill/verden.js?v=917c1a57a4"></script>
 <script src="/dovre-fliser/spill/verden-visning.js?v=db87d50105"></script>
 <script src="/dovre-fliser/spill/kameravakt.js?v=6bfaeabf6b"></script>

@@ -365,6 +365,11 @@
   // ---------- trykk i plantegningen ----------
   if (typeof KROKER !== 'undefined' && KROKER.trykk) KROKER.trykk.push((X, Y) => {
     if (!aktiv() || !BG()) return false;
+    // (11. des, kritikken: plantegningen fulgte huset midt på skjermen, ikke huset man trykket på) et trykk inne i et hus gjør det til
+    // husvinduets hus (S.fokus) – det minste huset som har punktet innenfor rammen
+    { let best = null, ba = Infinity; for (const h of S.nær) { if (!h.klar || !h.m || X < h.bb[0] || X > h.bb[2] || Y < h.bb[1] || Y > h.bb[3]) continue;
+        const a = (h.bb[2] - h.bb[0]) * (h.bb[3] - h.bb[1]); if (a < ba) { ba = a; best = h; } }
+      if (best && (!S.fokus || S.fokus.i !== best.i)) { S.fokus = { i: best.i }; S.sist = null; sistHtml = ''; if (S.lukket === best.i) S.lukket = null; setTimeout(() => { visVelger(); tegnPå(); }, 0); } }
     // (ut8-kr-hus) et trykk på huset du lukket vinduet for, åpner det igjen
     if (S.lukket !== null && S.lukket !== undefined) { const h = S.nær.find(q => q.i === S.lukket && q.klar);
       if (h && X >= h.bb[0] - 1 && X <= h.bb[2] + 1 && Y >= h.bb[1] - 1 && Y <= h.bb[3] + 1) { åpneIgjen(); visVelger(); tegnPå(); return true; } }

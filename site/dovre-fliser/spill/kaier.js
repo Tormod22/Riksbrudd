@@ -32,7 +32,7 @@
   const BÅTER = { liten: 'småbåt og sjark', middels: 'småbåt, sjark og lekter', stor: 'alle båter, også lekter og ferje' };
   function leirTekst(K, x, y) { if (!K || !K.n) return '';
     const f = nær(K, x, y, LEIRVALG.søk); if (!f) return 'Ingen kai innen 10 km – leiren får ingen båter.';
-    const st = størrelse(K.t[f.i], K.l[f.i]), n = navn(K, f.i), ut = [`Nærmeste kai: ${n ? n + ', ' : ''}${st} (${kmTekst(f.d)})${f.d <= LEIRVALG.leirKai ? ` – leirens egen kai: ${BÅTER[st]}` : ' – for langt til å være leirens kai (over 3 km)'}.`];
+    const st = størrelse(K.t[f.i], K.l[f.i]), n = navn(K, f.i), ut = [`Nærmeste kai: ${n ? n + ', ' : ''}${st} (${kmTekst(f.d)})${f.d <= LEIRVALG.leirKai ? ` – nær nok til å bli leirens kai (der kan ${BÅTER[st]} legge til)` : ' – for langt til å være leirens kai (over 3 km)'}.`];
     if (st !== 'stor') { const s = nær(K, x, y, LEIRVALG.søk, i => størrelse(K.t[i], K.l[i]) === 'stor'); if (s) ut.push(`Stor kai ${kmTekst(s.d)} unna.`); }
     return ut.join(' '); }
   const api = { NAVN, stedsnavn, les, fra, iBoks, nær, vises, navn, tekst, størrelse, leirTekst, LEIRVALG };

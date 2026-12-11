@@ -50,10 +50,15 @@
   let boks = null, slipp = null, sist = null;
   const lukk = () => { if (boks) { boks.remove(); boks = null; } sist = null; };
   // knappen å trykke etter «Ja»: den samme, eller (panelet er tegnet på nytt) en synlig knapp med samme tekst i samme panel
+  // (11. des, kritikken: «Ja, betal» for troppen ga «finnes ikke lenger» to ganger mens spillet gikk – tropppanelet tegnes på nytt og teksten
+  // endrer seg litt) også samme id eller samme data-felter, og til slutt samme tekst uten prisen (bare når én knapp passer)
+  const nøkkel = b => (b.id ? '#' + b.id : '') + [...b.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name + '=' + a.value).join('&');
   function finnIgjen(q) { if (q.b.isConnected) return q.b; const rot0 = (q.panel && document.getElementById(q.panel)) || document;
-    return [...rot0.querySelectorAll('button')].find(b => b.textContent.replace(/\s+/g, ' ').trim() === q.tekst && b.getClientRects().length > 0 && !b.disabled) || null; }
+    const synlig = b => b.getClientRects().length > 0 && !b.disabled, alle = [...rot0.querySelectorAll('button')].filter(synlig);
+    return alle.find(b => b.textContent.replace(/\s+/g, ' ').trim() === q.tekst) || (q.nøkkel ? alle.find(b => nøkkel(b) === q.nøkkel) : null)
+      || ((l) => (l.length === 1 ? l[0] : null))(alle.filter(b => hva(q.tekst) && hva(b.textContent) === hva(q.tekst))); }
   function spør(b, m) {
-    lukk(); const panel = b.closest('[id]'), q = { b, tekst: m.tekst, panel: panel ? panel.id : null }; sist = q;
+    lukk(); const panel = b.closest('[id]'), q = { b, tekst: m.tekst, panel: panel ? panel.id : null, nøkkel: nøkkel(b) }; sist = q;
     const penger = rot.OppstartSpill && OppstartSpill.tilstand() ? OppstartSpill.tilstand().penger : Infinity;
     boks = document.createElement('div'); boks.id = 'stortkjop'; boks.setAttribute('role', 'alertdialog'); boks.setAttribute('aria-label', 'Bekreft kjøpet');
     const t = document.createElement('b'); t.textContent = `${hva(m.tekst) || 'Kjøpe'} for ${kroner(m.kr)}?`;

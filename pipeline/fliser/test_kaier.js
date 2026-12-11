@@ -15,8 +15,8 @@ ok(K.tekst(S, 2) === 'Kaia (kai), 55 m kai' && K.tekst(S, 0) === 'Havn' && /ferj
 ok(K.størrelse(1, 20) === 'liten' && K.størrelse(1, 60) === 'middels' && K.størrelse(2, 0) === 'middels' && K.størrelse(1, 200) === 'stor' && K.størrelse(4, 0) === 'stor', 'størrelse');
 ok(K.les(null).n === 0 && K.les({}).n === 0, 'tåler tom fil');
 // (runde 4) teksten i leirvalget
-{ const t1 = K.leirTekst(S, 250300, 6600300); ok(/^Nærmeste kai: liten \(220 m\) – leirens egen kai: småbåt og sjark\.$/.test(t1), 'leirvalg: ' + t1);
-  const t3 = K.leirTekst(S, 250000, 6599600); ok(/^Nærmeste kai: Kaia, middels \(400 m\) – leirens egen kai: småbåt, sjark og lekter\.$/.test(t3), 'leirvalg middels: ' + t3);
+{ const t1 = K.leirTekst(S, 250300, 6600300); ok(/^Nærmeste kai: liten \(220 m\) – nær nok til å bli leirens kai \(der kan småbåt og sjark legge til\)\.$/.test(t1), 'leirvalg: ' + t1);
+  const t3 = K.leirTekst(S, 250000, 6599600); ok(/^Nærmeste kai: Kaia, middels \(400 m\) – nær nok til å bli leirens kai \(der kan småbåt, sjark og lekter legge til\)\.$/.test(t3), 'leirvalg middels: ' + t3);
   const t2 = K.leirTekst(S, 255000, 6600000); ok(/for langt til å være leirens kai/.test(t2), 'leirvalg langt unna: ' + t2);
   ok(/Ingen kai innen 10 km/.test(K.leirTekst(S, 500000, 7000000)) && K.leirTekst(null, 0, 0) === '', 'leirvalg uten kai'); }
 // (runde 14, kritikk J) kaier oppkalt etter et fartøy får stedsnavnet
