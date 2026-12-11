@@ -26,7 +26,7 @@
     rolig: { fra: 21, til: 5.5, bølge: 120, tempo: 3600 },
     // (G2, 28. nov) det som stopper «Spol til …» underveis (Claudes forslag)
     spolTilHaster: ['alarm', 'kontakt', 'tapt', 'kort', 'brann', 'tettsted', 'annet'],
-    visSek: 9,           // sekunder kortet «Stoppet: …» står
+    visSek: 14,          // sekunder kortet «Stoppet: …» står
     // RUNDE 8 (20. nov, kritikeren på telefon: «⏭ stopper omtrent hver spilltime på småting – 22 trykk for ett døgn»): ⏭ stopper bare for det
     // som krever spilleren. En fiende i sikte stopper bare når den er nærmere enn fiendeNær meter fra leiren eller et eget lag, og den samme
     // fienden stopper ikke igjen før det er gått huskSett spillminutter. Claudes forslag.

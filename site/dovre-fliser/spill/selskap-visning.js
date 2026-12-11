@@ -353,7 +353,8 @@ body.kort #levertkort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }`;
     b.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; b.remove(); clearTimeout(levertTid);
       if (t.dataset.l === 'neste') { if (k.første) { const lk = document.getElementById('leirknapp'); if (lk) lk.click(); if (window.LeirSpill && LeirSpill.fane) LeirSpill.fane('bygg'); } else vis(true); } });
     document.body.appendChild(b); const t0 = performance.now();
-    const se = () => { if (!b.isConnected) return; if (annetKort() || performance.now() - t0 > 14000) { b.remove(); return; } levertTid = setTimeout(se, 500); }; levertTid = setTimeout(se, 500);
+    // (11. des, Jonas r4 #7) kortet står i 40 s (før 14), så man rekker knappene
+    const se = () => { if (!b.isConnected) return; if (annetKort() || performance.now() - t0 > 40000) { b.remove(); return; } levertTid = setTimeout(se, 500); }; levertTid = setTimeout(se, 500);
   }
 
   // ---------- steget (KROKER.sim, dt i spillminutter) ----------
