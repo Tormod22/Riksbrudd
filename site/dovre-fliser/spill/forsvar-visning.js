@@ -399,6 +399,14 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   // hvert sekund: alarmen, graving i stillingene, og slutten på angrepet
   // (runde 8) angrepet identifiseres med en nøkkel (røverbølgen «r2», en motstanders angrepsgruppe «erød…»): når den skifter, er angrepet over –
   // da kommer rapporten (om spillet.js ikke alt har gitt den), og forsvaret oppheves uten den gamle «Etter angrepet»-linja (rapporten sier det)
+  // (11. des, Jonas r3 #2: «karakteren sto alene ved et hus 600 m fra leiren og ble målet for røverne – uten varsel») – er du ute av leiren
+  // og angriperne er innen ALENE_M av deg, sies det én gang per angrep (Claudes forslag: 700 m)
+  const ALENE_M = 700; let aleneMeldt = '';
+  Takt.intervall(() => { if (!auto()) return; const A = angrep(); if (!A) { aleneMeldt = ''; return; } if (aleneMeldt === A.id) return;
+    const k = ENHETER.find(e => e.karakter && e.side === 'blå' && levende(e)), S0 = window.OppstartSpill && OppstartSpill.tilstand(), L = S0 && S0.leir; if (!k || !L || Math.hypot(k.x - L.x, k.y - L.y) < 300) return;
+    let nd = Infinity; for (const r of A.lag) nd = Math.min(nd, Math.hypot(r.x - k.x, r.y - k.y)); if (nd > ALENE_M) return;
+    aleneMeldt = A.id; const t = `${A.navn} er ${Math.round(nd / 10) * 10} m fra deg, og du er alene ${Math.round(Math.hypot(k.x - L.x, k.y - L.y) / 10) * 10} m fra leiren – gå i dekning eller hjem.`;
+    logg(t); window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'kontakt', tekst: t, x: k.x, y: k.y } })); }, 1000);
   Takt.intervall(() => { const t = T(), A = angrep(), aktiv = A ? A.id : t && t.aktiv ? 'r' + t.aktiv : '';
     if (sistAktiv && sistAktiv !== aktiv) { if (!gitt.has(sistAktiv) && auto()) sluttAvSeg(sistAktiv); if (satt || snap || vakt) opphev(false); motFerdig(); if (auto()) etterAngrep(); }
     if (aktiv && aktiv !== sistAktiv) { sistV = NaN; startAngrep(A, aktiv);
