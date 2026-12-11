@@ -1952,6 +1952,15 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   åker og drivhus har virkningstekst (6 rasjoner). IKKE RETTET: «Redd overlevende» ga én av to «fordi det ikke var plass», diesel til
   kjøretøy (Lager sier nei, morgenmøtet ja), barnehage 3 122 m² gir 4 senger, første 3D med 4 000 vektorfliser i kø, retningene i
   bølge 2 spriker fortsatt mellom varsel/forsvar/radio.
+  KRITIKKRUNDE 6, 11. DES (docs/kritikk/2026-12-11-*-r6.md, Ingrid PC 3, Jonas telefon 4) – begge fant et lag som gikk AV OG PÅ BILEN I
+  RING ved leiren: avstigningen (strategi-visning.js) kjører aldri hjem igjen når målet alt er leiren; «hent bilen hjem» (s.hjemMedBil) bare
+  over 1500 m fra leiren og høyst hver tredje spilltime; «Til leiren» bruker ikke bil innen 600 m. Bekreftelsen av store kjøp setter
+  spillet på pause (storkjop.js – prisen i knappen endret seg mens spillet gikk); nødlageret leveres innen 500 m av leiren; leirforslaget
+  krever høyst 15 % vann innen 80 m; kontraktmerket (også hold med stor ring) står under bynavnet; «Jakt på …» spør først; dagboka sier
+  «N personer i leiren (+M i troppene)»; angrepsbanneret teller ikke røvere som flykter; Storlia-kortet og kortkøen venter på
+  kjøpsbekreftelsen; eskortebilen heter «Lastebilen/Tankbilen for <giver>»; «Vis i kartet» lukker panelene på telefon; lagertaket ved
+  overtakelse er 300 m³ bare for «Lager» (ellers maksLagerAnnet 100). IKKE RETTET: fart som gikk opp av seg selv (1× → 10×, ikke gjenskapt),
+  lagpanelet med mange tilstander samtidig, retningene i bølge 2, eskorte som ikke trenger eskorte.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
