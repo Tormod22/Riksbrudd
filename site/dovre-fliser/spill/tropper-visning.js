@@ -189,7 +189,10 @@
     if (!utenBil(s, () => KROKER.kanOrdre.every(f => f(s)))) { logg(`${s.navn} kan ikke få ordre nå – ingen radiokontakt.`); return; }
     // (Ingrid r6 #1, Jonas r6 #1: laget gikk av og på bilen i ring nær leiren) – innen 600 m fra leiren går laget, uten bil
     if (!s.ombord && Math.hypot(s.x - L.x, s.y - L.y) > 600) { let best = null, bd = R.bord; for (const k of biler()) { if (bærer(k)) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d <= bd && TR.friske(s) <= TR.plass(k)) { bd = d; best = k; } }
-      if (best) gåOmBord(s, best); }
+      if (best) gåOmBord(s, best);
+      // (Jonas r9 #3: laget sto ved Speiderbil 1, 835 m fra leiren, men gikk til fots) – en ledig bil innen 300 m: laget går til den og kjører hjem
+      else { let nær = null, nd = 300; for (const k of biler()) { if (bærer(k)) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d < nd && TR.friske(s) <= TR.plass(k)) { nd = d; nær = k; } }
+        if (nær) { s.hjemMedBil = true; s.hjemMedBilTid = tid; logg(`${s.navn} går til ${nær.navn} (${Math.round(nd)} m) og kjører hjem.`); hentBil(s, nær).then(ok => { if (!ok) delete s.hjemMedBil; }); if (typeof visPanel === 'function') visPanel(); return; } } }
     if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y); if (s.avstigning) s.avstigning.navn = 'leiren'; }
     else KOMMANDO({ type: 'ordre', lag: KOMMANDO.nid(s), x: X, y: Y });
     if (typeof visPanel === 'function') visPanel(); }

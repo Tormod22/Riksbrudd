@@ -234,12 +234,14 @@
     // (ut8-kr-penger, Jonas: lappen sto på «Ta en ny kontrakt i Selskapet» i fire døgn mens alle tilbudene var for tunge) det siste steget
     // i opplæringen peker på et tilbud dere klarer – eller på et lite oppdrag
     if (st && fk && st.id === 'neste' && !SK.bruttTekst(fk)) { const v = veienVidere(); if (v) return { ...v, steg: st.id, hjelp: st.tekst(fk, knappFor()) }; }
+    // (Jonas r9 #5: «Send troppen til låven» mens bilen alt kjørte dit)
+    if (st && fk && st.id === 'send') { const pv = påVeiMot(fk); if (pv) return { tekst: `${pv} er på vei til ${fk.sted.navn}`, pek: 'kart', k: fk, steg: st.id, hjelp: st.tekst(fk, knappFor()) }; }
     if (st && fk) return { tekst: st.lapp(fk), pek: st.id === 'send' || st.id === 'hjem' ? 'kart' : st.pek, k: fk, steg: st.id, hjelp: st.tekst(fk, knappFor()) };
     // (ut8-kr-ro, kritikken: lappen sto et døgn på «Kjøpsavtale: tømmer kommer hvert døgn (1 av 5)») en avtale som går av seg selv
     // (Neste.avSegSelv: kjøpsavtale, Gråfjell kjører) viker for en kontrakt som trenger dere, og for ledige tilbud
     const selv = window.Neste && Neste.avSegSelv ? Neste.avSegSelv : (k => k.type === 'kjøp'), akt = S.sider[ID].aktive.slice().sort((a, b) => a.frist - b.frist);
     // (Ingrid r8 #8: lappen ba om å sende et lag som alt var på vei) – v.påVei = navnet på et eget lag som går eller kjører mot stedet
-    const påVeiMot = ak => { const p = ak.sted; if (!p) return null; const q = egneLag().find(s => !s.karakter && s.sistMål && Math.hypot(s.sistMål[0] - p.x, s.sistMål[1] - p.y) <= 1500 && Math.hypot(s.x - p.x, s.y - p.y) > 400 && (s.sti || s.planlegger || (s.ombord && (s.ombord.sti || s.avstigning)))); return q ? q.navn : null; };
+    function påVeiMot(ak) { const p = ak.sted; if (!p) return null; const q = egneLag().find(s => !s.karakter && s.sistMål && Math.hypot(s.sistMål[0] - p.x, s.sistMål[1] - p.y) <= 1500 && Math.hypot(s.x - p.x, s.y - p.y) > 400 && (s.sti || s.planlegger || (s.ombord && (s.ombord.sti || s.avstigning)))); return q ? q.navn : null; };
     const lappK = ak => { const v = { ...vurder(ak), påVei: påVeiMot(ak) }; return { tekst: SK.lappFor(ak, v, tid) + ' · ' + SK.fristTekst(ak, tid), pek: klarTilLevering(ak) || erVare(ak) ? 'selskap' : 'kart', k: ak, hjelp: SK.kravTekst(ak) }; };
     const ak = akt.find(k => !selv(k)); if (ak) return lappK(ak);
     { const v = veienVidere(); if (v) return v; }
@@ -526,7 +528,7 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
     else if (k.type === 'rydd') { status = v.i ? 'Sperra er slått ut.' : 'Sperra står. Send et lag.'; andel = v.i ? 1 : 0; }
     // (R2-løkka, kritikken: «venter ved låven sørøst for leiren.» uten subjekt) den første kontrakten har ingen person – det er nødlageret som venter
     else if (k.type === 'forsyning') { status = k.hentet ? `${esc(k.bærer || 'Troppen')} bærer nødlageret – ta det med hjem til leiren.` : `Nødlageret venter i ${esc(k.sted.navn)}.`; andel = k.hentet ? (v.i ? 1 : .5) : 0; }
-    else { status = k.hentet ? `${esc(k.bærer || 'Laget')} har ${esc(k.person)} med seg – til leiren.` : `${esc(k.person)} venter ved ${esc(k.sted.navn)}.`; andel = k.hentet ? (v.i ? 1 : .5) : 0; }
+    else { status = k.hentet ? `${esc(k.bærer || 'Laget')} har ${esc(k.person)} med seg – til leiren.` : `${(t => t.charAt(0).toUpperCase() + t.slice(1))(esc(k.person))} venter ved ${esc(k.sted.navn)}.`; andel = k.hentet ? (v.i ? 1 : .5) : 0; }
     return `<div class="kort aktiv${klarNå ? ' klar' : ''}" data-kontrakt="${k.id}"><b>${esc(k.tittel)}</b><div class="fra">${esc(typeNavn(k))} · ${esc(k.giver.navn)} · <span class="tall">${esc(SK.fristTekst(k, tid))}</span></div>`
       + `<p>${status}</p><div class="fram"><i style="width:${Math.round(Math.max(0, Math.min(1, andel)) * 100)}%"></i></div>`
       + `<div class="rad"><span>Betaling <span class="kr tall">${kr(k.betaling)}</span></span><span>Bot <span class="bot tall">${kr(k.bot)}</span></span></div>`
