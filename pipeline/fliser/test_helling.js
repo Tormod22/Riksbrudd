@@ -101,6 +101,11 @@ console.log(feil ? `${feil} FEIL` : 'alt ok'); // (R17 funn 11) grunnen beskrive
   const halv = (x, y) => (x < 0 ? 100 : 100 + 1.5 * x), gh = H.grunnen(halv, tørt, 0, 0);
   ok(/blandet/.test(gh.tekst), 'flatt på den ene siden, bratt på den andre: ' + gh.tekst);
   const vått = (x, y) => x < 30, gv = H.grunnen(flatt, vått, 0, 0); ok(/vann/.test(gv.tekst) || /flat/.test(gv.tekst), 'vann regnes med: ' + gv.tekst);
+  // (Ingrid r4 #10) et nes: tørt bare i en smal stripe (|y| < 25 og x > 0) – med maksVann foreslås det tørre fastlandet lenger øst
+  const nes = (x, y) => x > 300 || (x > 0 && Math.abs(y) < 25), fn = H.finnPlass(flatt, nes, 0, 0, { maksVann: .35 }), fu = H.finnPlass(flatt, nes, 0, 0);
+  ok(fn && !fn.vått && H.grunnen(flatt, nes, fn.x, fn.y).andel.vann <= .35, 'maksVann: forslaget har tørt rundt seg (' + (fn && Math.round(fn.x)) + ', vann ' + (fn && fn.vann) + ')');
+  ok(fu && H.grunnen(flatt, nes, fu.x, fu.y).andel.vann > .35, 'uten maksVann blir det neset (som før)');
+  const bare = (x, y) => x > 0 && Math.abs(y) < 25, fr = H.finnPlass(flatt, bare, 0, 0, { maksVann: .35 }); ok(fr && fr.vått, 'bare neset finnes: reserven merkes vått');
   // samme regel som fargene: andelene er de samme som i hellingskartet over samme ruter
   const v = H.vurderer('brakke', 0, flekk, tørt); let b = 0, n = 0; for (const [dx, dy] of H.ringer(H.REGLER.nær, H.REGLER.celle)) { n++; if (v(dx, dy) === H.BRATT) b++; }
   ok(Math.abs(b / n - g.andel.bratt) < 1e-9, 'andelen rødt er den samme som fargeregelen gir'); }

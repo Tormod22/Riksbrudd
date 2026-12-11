@@ -55,7 +55,9 @@
   const lag = () => (typeof ENHETER !== 'undefined' ? ENHETER : []);
   const lever = s => (typeof levende === 'function' ? levende(s) : true);
   const friske = s => s.menn.reduce((a, m) => a + (m.hp >= 1 ? 1 : m.hp > 0 ? .5 : 0), 0);
-  function mannNær(by, radius) { let n = 0; for (const s of lag()) if (s.side === 'blå' && !s.karakter && lever(s) && Math.hypot(s.x - by.x, s.y - by.y) <= radius) n += friske(s); return n; }
+  // (11. des, Ingrid r4 #15) lag som står hjemme i leiren (innen 600 m), vokter ikke en by i nærheten – de teller ikke
+  const leirXY = () => { try { const o = window.OppstartSpill && OppstartSpill.tilstand(); return o && o.leir ? o.leir : null; } catch (e) { return null; } };
+  function mannNær(by, radius) { let n = 0; const L = leirXY(); for (const s of lag()) if (s.side === 'blå' && !s.karakter && lever(s) && Math.hypot(s.x - by.x, s.y - by.y) <= radius && !(L && Math.hypot(s.x - L.x, s.y - L.y) <= 600 && Math.hypot(by.x - L.x, by.y - L.y) > 900)) n += friske(s); return n; }
   function fienderNær(by, radius) { const ut = []; for (const s of lag()) if (s.side !== 'blå' && lever(s)) { const d = Math.hypot(s.x - by.x, s.y - by.y); if (d <= radius) ut.push({ s, d }); } return ut.sort((a, b) => a.d - b.d); }
   const retning = (by, p) => { const a = Math.atan2(p.x - by.x, p.y - by.y) * 180 / Math.PI, i = Math.round(((a + 360) % 360) / 45) % 8; return ['nord', 'nordøst', 'øst', 'sørøst', 'sør', 'sørvest', 'vest', 'nordvest'][i]; };
   function behovFor(by) {
@@ -121,8 +123,10 @@
   function døgnSteg() {
     const nå = nåMin(); let betalt = 0; const linjer = [];
     for (const by of område()) { const b = S.byer[by.id]; if (!b) continue; const l = BA.leder(by.id, by.folk);
-      synk(by.id); const før = b.tillit, d = BA.døgn(b, { holdning: l.holdning, vokter: (b.vakt || 0) >= R.vakt.timer }); b.vakt = 0;
-      if (!b.avtale && d.endring > 0) linjer.push(`${by.navn}: dere vokter byen (tillit ${Math.round(b.tillit)})`);
+      // (11. des, Ingrid r4 #15: «Førdesfjorden: dere vokter byen» – hun hadde aldri vært der) – linja kommer bare når egne lag faktisk
+      // har stått i byen nok timer i døgnet; tilliten kan stige av andre grunner
+      synk(by.id); const før = b.tillit, vokter = (b.vakt || 0) >= R.vakt.timer, d = BA.døgn(b, { holdning: l.holdning, vokter }); b.vakt = 0;
+      if (!b.avtale && vokter && d.endring > 0) linjer.push(`${by.navn}: dere vokter byen (tillit ${Math.round(b.tillit)})`);
       if (eier(by.id) === 'blå' && b.tillit !== før && RS() && RS().settLoj) RS().settLoj(by.id, b.tillit);
       const p = BA.betaling(b); if (p > 0 && !(b.avtale && b.avtale.oppsagt && nå >= b.avtale.oppsagt.slutt)) { betalt += p; }
       if (d.holdt === true) linjer.push(`${by.navn}: løftet holdt`); else if (d.holdt === false) linjer.push(`${by.navn}: løftet brutt (tilliten synker)`);

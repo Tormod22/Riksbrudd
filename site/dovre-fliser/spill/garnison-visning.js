@@ -153,14 +153,18 @@ body.kort #bykamp{ top:calc(var(--topp,58px) + 42px); font-size:13px; padding:4p
       kam.m = Math.max(1.5, Math.min(40, Math.max(x1 - x0, y1 - y0) * 1.25 / Math.max(200, Math.min(VW, VH)))); skitten = true; };
     if (typeof på3d !== 'undefined' && på3d && typeof slå3d === 'function' && !(typeof R3 !== 'undefined' && R3 && R3.fot)) Promise.resolve(slå3d(false)).then(gå, gå); else gå(); }
   const levMenn = L => L.reduce((a, s) => a + s.menn.filter(m => m.hp > 0).length, 0);
-  function bykampSteg() { if (!gAuto()) { bk.classList.remove('på'); return; } let vis = null;
+  const HP_FØR = new WeakMap();
+  function bykampSteg() { try { bykampSteg0(); } finally { for (const s of ENHETER) if (s && s.menn) for (const m of s.menn) HP_FØR.set(m, m.hp); } }
+  function bykampSteg0() { if (!gAuto()) { bk.classList.remove('på'); return; } let vis = null;
     for (const id of [...KAMPER.keys()]) if (!byer().some(b => b.e.id === id)) KAMPER.delete(id);
     for (const by of byer()) { const t = S.get(by.e.id); if (!t || t.eier !== 'blå') { KAMPER.delete(by.e.id); continue; }
       const k0 = KAMPER.get(by.e.id), på = kampOm(by, 'blå');
       if (!på) { if (k0 && tid - k0.sist > BYKAMP.slutt) KAMPER.delete(by.e.id); else if (k0) vis = vis || { by, k: k0, rolig: true }; continue; }
       const våre = G.lagI(by, ENHETER.filter(s => s.side === 'blå' && levende(s) && !s.karakter)), deres = fienderVed(by, 'blå');
       const k = k0 || { start: tid, sist: tid, menn: new Map(), lag: new Set(), skudd: false, side: (gruppeMot(by) || {}).side || (deres[0] && deres[0].side) };
-      k.sist = tid; for (const s of [...våre, ...deres]) { k.lag.add(s); for (const m of s.menn) if (!k.menn.has(m)) k.menn.set(m, { side: s.side, hp: m.hp }); }
+      // (11. des, Ingrid r4 #8: «ingen tap» mens loggen meldte en falt) – en mann som falt i samme øyeblikk som kampen ble kjent, telles
+      // med helsa han hadde før (HP_FØR, lest hvert steg)
+      k.sist = tid; for (const s of [...våre, ...deres]) { k.lag.add(s); for (const m of s.menn) if (!k.menn.has(m)) k.menn.set(m, { side: s.side, hp: HP_FØR.has(m) ? HP_FØR.get(m) : m.hp }); }
       // første skudd i byen: én stopp/nedbremsing med «Vis»
       if (!k.skudd && [...våre, ...deres].some(s => s.skyterPå && s.skyterPå.size)) { k.skudd = true; const c = midt(by);
         logg(`Kampen om ${by.e.navn} har begynt: ${hvem(k.side)} mot ${våre.length ? liste(våre) : 'garnisonen'}.`);

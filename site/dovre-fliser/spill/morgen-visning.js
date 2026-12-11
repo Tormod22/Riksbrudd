@@ -338,7 +338,7 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
     // døgnoppgjøret ser ikke alltid tapene ute (det sa «Et rolig døgn» samme døgn som en falt): da tas «rolig» bort, og tapene står med navn
     // og tallene på sårede/falne står ikke to ganger (navnene står i linja over)
     if ((tap || taptTekst) && oppgjør) oppgjør = oppgjør.replace(/^Siste døgn: Et rolig døgn\.\s*/, '').replace(/(\d+ (ny såret|nye sårede)(, \d+ falt)?|\d+ falt)\.\s*/, '').replace(/^Siste døgn:\s*$/, '').trim() || null;
-    if (taptTekst) rapport.push(taptTekst); if (db) rapport.push(db); if (tap) rapport.push(tap); if (oppgjør) rapport.push(oppgjør); for (const t of igår) rapport.push('I går: ' + t);
+    if (taptTekst) rapport.push(taptTekst); if (db) rapport.push(db); if (tap) rapport.push(tap); if (oppgjør) rapport.push(oppgjør); for (const t of igår) rapport.push((/^(Speiderne|Tankbilen|De leide)/.test(t) ? 'I morges: ' : 'I går: ') + t);
     // (28. nov, rekruttering) andre moduler kan legge til én linje i rapporten: window.MORGEN_LINJER = [d => tekst | null]
     for (const f of rot.MORGEN_LINJER || []) { try { const t = f(d); if (t) rapport.push(t); } catch (e) { /* modulen er ikke klar */ } }
     S.storHist = S.storHist || {};

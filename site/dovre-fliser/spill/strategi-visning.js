@@ -376,7 +376,7 @@
       const hånd = a.ute.filter(q => (q.radio || 'hånd') !== 'felt'), feltR = rekkeviddeTil(første, a.by, 'felt'), pris = (window.Kontrollrom && Kontrollrom.RADIO.felt.pris) || 1e6;
       if (hånd.length && feltR.r >= d) kn2.append(knapp(`Gi feltradio (${kroner(pris * hånd.length)}) og send`, () => {
         if (!(window.OppstartSpill && OppstartSpill.betal(pris * hånd.length))) { logg('Ikke nok penger til feltradio.'); return; }
-        for (const q of hånd) { if (k.girRadio) k.girRadio(q, 'felt'); else q.radio = 'felt'; } logg(`${hånd.map(q => q.navn).join(' og ')} har fått feltradio (når ${km(feltR.r / 1000)}).`); send2(); }, { klasse: 'hoved', 'data-advarsel': 'feltradio' }));
+        for (const q of hånd) { if (k.girRadio) k.girRadio(q, 'felt'); else q.radio = 'felt'; } logg(`${hånd.map(q => q.navn).join(' og ')} har fått feltradio (${feltR.terreng ? `når ${km(feltR.full / 1000)}, men med åsen imellom ${km(feltR.r / 1000)} hit` : `når ${km(feltR.full / 1000)}`}).`); send2(); }, { klasse: 'hoved', 'data-advarsel': 'feltradio' }));
       // et annet ledig lag med feltradio som rekker – MED terrenget (runde 13); de som heller ikke når fram, nevnes med tallet
       const felt = T.ledige.filter(q => q.kontakt && !q.holder && !a.ute.includes(q.lag) && (q.lag.radio || 'hånd') === 'felt' && Math.hypot(q.x - a.by.x, q.y - a.by.y) <= S.REGLER.marsj)
         .sort((p, q) => Math.hypot(p.x - a.by.x, p.y - a.by.y) - Math.hypot(q.x - a.by.x, q.y - a.by.y));
@@ -406,7 +406,7 @@
     for (const f of fa) kids.push(el('div', { klasse: 'fare alvor', 'data-fare': f.id }, '⚠ ' + f.tekst));
     kn3.append(knapp('Send likevel', () => { lukk2(); gå(s); }, { 'data-advarsel': 'likevel' }));
     if (ute && (s.radio || 'hånd') !== 'felt') { const fR = rekkeviddeTil(s, mål, 'felt'), pris = (window.Kontrollrom && Kontrollrom.RADIO.felt.pris) || 1e6;
-      if (fR.r >= d) kn3.append(knapp(`Gi feltradio (${kroner(pris)}) og send`, () => { if (!(window.OppstartSpill && OppstartSpill.betal(pris))) { logg('Ikke nok penger til feltradio.'); return; } if (k.girRadio) k.girRadio(s, 'felt'); else s.radio = 'felt'; logg(`${s.navn} har fått feltradio (når ${km(fR.r / 1000)}).`); lukk2(); gå(s); }, { klasse: 'hoved', 'data-advarsel': 'feltradio' })); }
+      if (fR.r >= d) kn3.append(knapp(`Gi feltradio (${kroner(pris)}) og send`, () => { if (!(window.OppstartSpill && OppstartSpill.betal(pris))) { logg('Ikke nok penger til feltradio.'); return; } if (k.girRadio) k.girRadio(s, 'felt'); else s.radio = 'felt'; logg(`${s.navn} har fått feltradio (${fR.terreng ? `når ${km(fR.full / 1000)}, men med åsen imellom ${km(fR.r / 1000)} hit` : `når ${km(fR.full / 1000)}`}).`); lukk2(); gå(s); }, { klasse: 'hoved', 'data-advarsel': 'feltradio' })); }
     if (ute) { const felt = ledige().filter(q => q.lag !== s && q.kontakt && (q.lag.radio || 'hånd') === 'felt').sort((p, q) => Math.hypot(p.x - mål.x, p.y - mål.y) - Math.hypot(q.x - mål.x, q.y - mål.y)), andre = felt.find(q => rekkeviddeTil(q.lag, mål).r >= d);
       if (andre) kn3.append(knapp(`Send ${andre.navn} i stedet (feltradio)`, () => { lukk2(); gå(andre.lag); }, { 'data-advarsel': 'annet' }));
       else for (const q of felt.slice(0, 2)) { const R2 = rekkeviddeTil(q.lag, mål); kids.push(el('small', { klasse: 'tillegg', 'data-naarikke': q.navn }, `${q.navn} (feltradio) når heller ikke fram (${R2.terreng ? 'terreng: ' + km(R2.r / 1000) : km(R2.r / 1000)}).`)); } }

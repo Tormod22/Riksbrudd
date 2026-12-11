@@ -94,13 +94,19 @@
   // ikke finnes flatt innen søket.
   function finnPlass(høyde, tørt, x, y, o = {}) {
     const R = REGLER, søk = o.søk || R.søk, celle = o.celle || R.celle, typer = o.typer || R.første, lovlig = o.lovlig || (() => true), maks = o.maksForsøk || R.maksForsøk;
-    let forsøk = 0; const v0 = vurderer(typer[0], 0, høyde, tørt);
+    let forsøk = 0, reserve = null; const v0 = vurderer(typer[0], 0, høyde, tørt);
     for (const lov of o.flatFørst ? [[FLATT], [FLATT, SKRÅTT]] : [[FLATT, SKRÅTT]]) {
       for (const [dx, dy, d] of ringer(søk, celle)) { const cx = x + dx, cy = y + dy, nv = v0(cx, cy);
         if (!lov.includes(nv)) continue; if (!lovlig(cx, cy)) continue;
         if (++forsøk > maks) break;
-        if (førsteBygg(høyde, tørt, cx, cy, o).ok) return { x: cx, y: cy, m: d, retning: retning(dx, dy), forsøk, flat: nv === FLATT }; } }
-    return null;
+        if (!førsteBygg(høyde, tørt, cx, cy, o).ok) continue;
+        const f = { x: cx, y: cy, m: d, retning: retning(dx, dy), forsøk, flat: nv === FLATT };
+        // (11. des, Ingrid r4 #10: «nærmeste tørre sted» var et nes med 63 % vann innen 80 m) – med o.maksVann må området rundt
+        // (grunnen) være tørt nok; ellers huskes stedet som reserve (f.vått) og brukes bare når ingenting tørrere finnes
+        if (o.maksVann != null) { const g = grunnen(høyde, tørt, cx, cy); f.vann = g.andel ? g.andel.vann : 0;
+          if (f.vann > o.maksVann) { if (!reserve || f.vann < reserve.vann) reserve = { ...f, vått: true }; continue; } }
+        return f; } }
+    return reserve;
   }
   // kompassretningen fra et punkt til et annet (y er nord)
   const RETNING = ['øst', 'nordøst', 'nord', 'nordvest', 'vest', 'sørvest', 'sør', 'sørøst'];

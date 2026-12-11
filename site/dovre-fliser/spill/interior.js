@@ -313,8 +313,9 @@
       if (A && B && A !== B) { naboer.get(A).add(B); naboer.get(B).add(A); } }
     for (const r of rom) if (r.åpenMot) for (const o of r.åpenMot) { naboer.get(r).add(o); naboer.get(o).add(r); }
     if (form !== 'korridor') roller(kl, rom, innRom, info, w, RS, naboer, stil);
-    // TILGANG: et soverom, bad, sykerom … uten dør til gang/korridor/stue blir et rom man kan gå gjennom (kontor, bod)
-    for (const r of rom) { const T2 = TILGANG[r.rolle]; if (!T2 || r.andel < .5) continue; if (![...naboer.get(r)].some(o => T2.includes(o.rolle))) r.rolle = /hus|leil|hytte/.test(kl) && (r.areal < 8 || kl === 'hytte') ? 'bod' : 'kontor'; }
+    // TILGANG: et soverom, bad, sykerom … uten dør til gang/korridor/stue blir et rom man kan gå gjennom (kontor, bod; i sykehus vaktrom –
+    // Ingrid r4 #14: sykehuset hadde bare «Kontor»)
+    for (const r of rom) { const T2 = TILGANG[r.rolle]; if (!T2 || r.andel < .5) continue; if (![...naboer.get(r)].some(o => T2.includes(o.rolle))) r.rolle = /hus|leil|hytte/.test(kl) && (r.areal < 8 || kl === 'hytte') ? 'bod' : kl === 'sykehus' ? (r.areal < 9 ? 'bod' : ['behandlingsrom', 'bod', 'behandlingsrom', 'vaktrom', 'lager'][rom.indexOf(r) % 5]) : 'kontor'; }
     // FLERE INNGANGER (brukeren: store bygg får hovedinngang, bakdør/vareinngang og nødutgang; butikker vareinngang bak)
     const pl0 = { P, rom, vegger, akse: { ux, uy, vx, vy }, tilUV, tilXY, iUV, romVed };
     const ekstra = T ? flereInnganger(pl0, T, areal, d, w, tilf) : [];

@@ -530,7 +530,10 @@
     { id: 'hjem', tittel: 'Kom tilbake', pek: 'kart', lapp: () => 'Ta nødlageret med hjem til leiren',
       tekst: () => 'Troppen bærer nødlageret. Gi den ordre tilbake til leiren – da betaler bygdelaget.', ferdig: b => b.levert },
     { id: 'bygg', tittel: 'Bygg noe for pengene', pek: 'leir', lapp: () => 'Bygg noe for pengene (Leir → Bygg)',
-      tekst: k => `Bygdelaget betalte ${kroner(k.betaling)}. Åpne Leir og bygg noe – en brakke eller et vakttårn er et godt valg.`, ferdig: b => b.byggVed !== null && b.bygg > b.byggVed },
+      tekst: k => `Bygdelaget betalte ${kroner(k.betaling)}. Åpne Leir og bygg noe – en brakke eller et vakttårn er et godt valg.`,
+      // (11. des, Ingrid r4 #13: fire bygg bestilt før betalingen, likevel «Bygg noe for pengene») – har spilleren bygget siden tråden
+      // begynte (bygg0), er steget gjort
+      ferdig: b => b.byggVed !== null && (b.bygg > b.byggVed || (Number.isFinite(b.bygg0) && b.bygg > b.bygg0)) },
     // (R1-løkka, kritikken: «Kontrakt brutt», så «Ryktet ditt har vokst», så «Første kontrakt er fullført») etter et brudd sier
     // steget hva som skjedde og hva du gjør nå – ingen ros
     { id: 'neste', tittel: 'Neste kontrakt', pek: 'selskap', lapp: k => (bruttTekst(k) ? 'Prøv en ny kontrakt i Selskapet' : 'Ta en ny kontrakt i Selskapet'),
@@ -551,9 +554,9 @@
   // går gjennom bildet og merker stegene som er gjort (ett om gangen, så lenge de holder). Svarer id-ene som ble gjort nå.
   // Brytes den første kontrakten (frist, troppen slått ut, avbrutt), hoppes stegene fram til «neste».
   function oppdaterTråd(S, b) {
-    const T = S && S.tråd; if (!T || T.slutt) return []; const nye = [];
+    const T = S && S.tråd; if (!T || T.slutt) return []; const nye = []; if (!Number.isFinite(T.bygg0) && Number.isFinite(b.bygg)) T.bygg0 = b.bygg;
     if (b.brutt) { T.brutt = true; for (const s of TRÅD) if (s.id !== 'neste' && !T.gjort.includes(s.id)) { T.gjort.push(s.id); nye.push(s.id); } }
-    for (const s of TRÅD) { if (T.gjort.includes(s.id)) continue; let f = false; try { f = !!s.ferdig({ ...b, byggVed: T.byggVed }); } catch (e) { f = false; } if (!f) break;
+    for (const s of TRÅD) { if (T.gjort.includes(s.id)) continue; let f = false; try { f = !!s.ferdig({ ...b, byggVed: T.byggVed, bygg0: T.bygg0 }); } catch (e) { f = false; } if (!f) break;
       T.gjort.push(s.id); nye.push(s.id); if (s.id === 'hjem') T.byggVed = tall(b.bygg, 0); }
     if (TRÅD.every(s => T.gjort.includes(s.id))) T.slutt = true;
     return nye;
@@ -583,7 +586,7 @@
       const d = typeof t === 'string' ? JSON.parse(t) : t; if (!d || d.versjon !== REGLER.versjon || !d.sider) return null;
       if (leir && (!d.leir || Math.round(leir.x) !== d.leir.x || Math.round(leir.y) !== d.leir.y)) return null;
       const S = ny(d.leir, {}); S.nr = tall(d.nr, 0);
-      if (d.tråd && typeof d.tråd === 'object') S.tråd = { k: String(d.tråd.k || ''), gjort: (Array.isArray(d.tråd.gjort) ? d.tråd.gjort : []).filter(x => TRÅD.some(s => s.id === x)), byggVed: Number.isFinite(d.tråd.byggVed) ? d.tråd.byggVed : null, slutt: !!d.tråd.slutt, brutt: !!d.tråd.brutt }; S.dag = tall(d.dag, -1); S.rivalDag = tall(d.rivalDag, -1); if (Number.isFinite(d.påfylt)) S.påfylt = d.påfylt;
+      if (d.tråd && typeof d.tråd === 'object') S.tråd = { k: String(d.tråd.k || ''), gjort: (Array.isArray(d.tråd.gjort) ? d.tråd.gjort : []).filter(x => TRÅD.some(s => s.id === x)), byggVed: Number.isFinite(d.tråd.byggVed) ? d.tråd.byggVed : null, slutt: !!d.tråd.slutt, brutt: !!d.tråd.brutt, ...(Number.isFinite(d.tråd.bygg0) ? { bygg0: d.tråd.bygg0 } : {}) }; S.dag = tall(d.dag, -1); S.rivalDag = tall(d.rivalDag, -1); if (Number.isFinite(d.påfylt)) S.påfylt = d.påfylt;
       // (ut3-varekontrakt) det spill/vare.js husker (Storlias første kontrakt, sagbruket kjent)
       if (d.vare && typeof d.vare === 'object') S.vare = { storlia: !!d.vare.storlia, sagKjent: !!d.vare.sagKjent };
       S.tilbud = (Array.isArray(d.tilbud) ? d.tilbud : []).filter(k => k && k.id && REGLER.TYPER[k.type] && k.sted && Number.isFinite(k.sted.x));

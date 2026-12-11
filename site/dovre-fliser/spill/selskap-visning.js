@@ -345,9 +345,12 @@ body.kort #levertkort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }`;
     const s = Sp(), gml = document.getElementById('levertkort'); if (gml) gml.remove(); clearTimeout(levertTid);
     const b = document.createElement('div'); b.id = 'levertkort'; b.setAttribute('role', 'status');
     const kasse = s ? ` Kassa: ${kr(s.penger)}.` : '';
-    const hva = k.første ? `Dette er selskapets første inntekt – og første rykte: «${egetNavn()}» holder ord. Pengene rekker til en brakke (flere senger) eller et vakttårn (ser røverne før de kommer).`
+    // (11. des, Ingrid r4 #13) rådet nevner bare bygg leiren ikke har fra før
+    const harT = t => { try { const L0 = window.LeirSpill && LeirSpill.tilstand && LeirSpill.tilstand(); return !!(L0 && L0.bygg && L0.bygg.some(x => x.type === t)); } catch (e) { return false; } };
+    const råd = [!harT('brakke') && 'en brakke (flere senger)', !harT('vakttaarn') && !harT('vakttårn') && 'et vakttårn (ser røverne før de kommer)'].filter(Boolean);
+    const hva = k.første ? `Dette er selskapets første inntekt – og første rykte: «${egetNavn()}» holder ord.` + (råd.length ? ` Pengene rekker til ${råd.join(' eller ')}.` : ' Pengene rekker til mer i leiren – se Leir → Bygg.')
       : `Ryktet for å holde ord vokste. Husk de faste utgiftene: lønn og vedlikehold trekkes hver time.`;
-    const neste = k.første ? 'Neste steg: åpne Leir og bygg noe for pengene. Etterpå venter nye kontrakter i Selskapet.' : 'Neste: en ny kontrakt i Selskapet, eller bygg ut leiren.';
+    const neste = k.første && !råd.length ? 'Neste: nye kontrakter venter i Selskapet.' : k.første ? 'Neste steg: åpne Leir og bygg noe for pengene. Etterpå venter nye kontrakter i Selskapet.' : 'Neste: en ny kontrakt i Selskapet, eller bygg ut leiren.';
     b.innerHTML = `<small>Kontrakt levert</small><b>${esc(k.giver.navn)} betalte ${esc(kr(beløp))}</b><p>${esc(hva)}${esc(kasse)}</p><p>${esc(neste)}</p>`
       + `<div class="knapper"><button type="button" class="hoved" data-l="neste">${k.første ? 'Åpne Leir' : 'Åpne Selskapet'}</button><button type="button" data-l="ok">OK</button></div>`;
     b.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; b.remove(); clearTimeout(levertTid);

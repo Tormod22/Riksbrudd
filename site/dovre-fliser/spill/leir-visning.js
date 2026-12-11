@@ -406,7 +406,9 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
     if (window.Ikoner && Ikoner.merk) try { Ikoner.merk(); } catch (e) { /* uten ikoner */ }
     menyEl.scrollTop = rulle;
     // (andre deler pynter menyen like etter – fanelinja på telefon, spill/telefon.js – så kortet rettes også i neste bilde og litt etter)
-    if (anker) { const rett = () => { const ny = menyEl.querySelectorAll(`.bygg.kort[data-type="${anker.type}"]`)[anker.nr]; if (ny && ny.getClientRects().length) { const d = ny.getBoundingClientRect().top - anker.top; if (Math.abs(d) >= 1) menyEl.scrollTop += d; } };
+    // (11. des, Ingrid r4 #18: overskriften «Leiren» halvt skjult) – står menyen øverst, blir den stående øverst; kortet holdes bare på
+    // plass når spilleren har rullet ned
+    if (anker && rulle > 0) { const rett = () => { const ny = menyEl.querySelectorAll(`.bygg.kort[data-type="${anker.type}"]`)[anker.nr]; if (ny && ny.getClientRects().length) { const d = ny.getBoundingClientRect().top - anker.top; if (Math.abs(d) >= 1) menyEl.scrollTop += d; } };
       rett(); requestAnimationFrame(rett); setTimeout(rett, 160); }
   }
   function ankerKort() { if (!menyEl.firstChild) return null; const mr = menyEl.getBoundingClientRect(), kort = [...menyEl.querySelectorAll('.bygg.kort[data-type]')].filter(k => k.getClientRects().length);
