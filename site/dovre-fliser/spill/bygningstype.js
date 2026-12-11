@@ -95,8 +95,21 @@
   sett('kirke', 672, 673, 675, 679);
   sett('terminal', 411, 412, 419);
   function klasse(mt, A) { const kl = KLASSE[+mt || 0]; return kl && !(A < 40) ? kl : null; }
+  // Skiltet over døra i 3D for bygg folk kjenner igjen (index.html skilt3d): [tekst, bakgrunn, skrift]. Claudes forslag.
+  const SKILT = {
+    mt821: ['POLITI', '#f3f3f1', '#1d3a8a'], mt822: ['BRANNSTASJON', '#b3121b', '#ffffff'], mt719: ['SYKEHUS', '#ffffff', '#b3121b'],
+    mt731: ['LEGEVAKT', '#ffffff', '#1f6a3a'], mt732: ['HELSESTASJON', '#ffffff', '#1f6a3a'], mt721: ['SYKEHJEM', '#efeadf', '#3c4a3a'],
+    mt511: ['HOTELL', '#1c2b40', '#e8d9a8'], mt521: ['PENSJONAT', '#2b2420', '#e8d9a8'], mt522: ['TURISTHYTTE', '#7a1f1a', '#ffffff'],
+    mt531: ['KAFÉ', '#2e2a26', '#f0e2c0'], mt533: ['GATEKJØKKEN', '#c8901c', '#1a1a1a'], mt312: ['BANK', '#16324f', '#ffffff'],
+    mt412: ['STASJON', '#1d2b3a', '#ffffff'], mt641: ['MUSEUM', '#e9e4d8', '#2a2a2a'], mt642: ['BIBLIOTEK', '#e9e4d8', '#2a2a2a'],
+    mt651: ['IDRETTSHALL', '#1f3d6b', '#ffffff'], mt652: ['ISHALL', '#1f3d6b', '#ffffff'], mt653: ['SVØMMEHALL', '#13607a', '#ffffff'],
+    mt612: ['BARNEHAGE', '#f2d24b', '#2a2a2a'], mt613: ['SKOLE', '#e9e4d8', '#2a2a2a'], mt825: ['TILFLUKTSROM', '#f28c00', '#1a2a6c'],
+    mt662: ['SAMFUNNSHUS', '#e9e4d8', '#2a2a2a'], mt819: ['FENGSEL', '#3a3a3a', '#f3f3f1'],
+  };
+  const SKILT_AV = { 729: 721, 722: 721, 723: 719, 739: 731, 512: 511, 519: 511, 529: 511, 532: 531, 539: 531, 614: 613, 615: 613, 616: 613, 619: 613, 659: 651, 829: 825 };
+  function skilt(mt) { const k = +mt || 0; if (!k) return null; const n = 'mt' + (SKILT_AV[k] || k); return SKILT[n] ? n : null; }
   const KILDE = 'Bygningstype: © Kartverket, Matrikkelen (CC BY 4.0)';
-  const api = { NAVN, KLASSE, navn, merknad, lut, leting, husk, av, klasse, KILDE };
+  const api = { NAVN, KLASSE, SKILT, navn, merknad, lut, leting, husk, av, klasse, skilt, KILDE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   rot.Bygningstype = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

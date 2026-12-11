@@ -2073,7 +2073,7 @@ async function hus3d(u) {
       // takhøyden følger omrisset (bakHus: navn og merker bak huset skjules)
       P.topp = (hoyde3d(mx + u.cx, my + u.cy, u) - u.h0) * R3.EX + h;
       // kjedebutikk (k, BUTIKKER i kartflis.js): veggene i kjedens farge og et skilt med navnet over døra
-      const kj = o.e.k ? BUTIKKER[o.e.k] : null;
+      const kj = o.e.k ? BUTIKKER[o.e.k] : null, sk = kj ? o.e.k : (window.Bygningstype && Bygningstype.skilt(o.e.mt));   // sk: kjeden, ellers skiltet etter bygningstypen (POLITI, BRANNSTASJON …)
       const bunn = (hoyde3d(mx + u.cx, my + u.cy, u) - u.h0) * R3.EX - 1; let topp = bunn + 1 + h;
       const rundt = rund(P, f), enkel = f.rekt > .82 && P.length <= 10;
       let fall0 = !rundt && f.lv > 3 && harFall(t, f.areal, h, i, TETT.get(i) || 0);
@@ -2113,7 +2113,7 @@ async function hus3d(u) {
         for (let j = 0; j < P.length; j++) { const a = P[j], b = P[(j + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > lengst) { lengst = l; lj = j; }
           grunnmur(a, b, bunn); veggX(a, b, bunn + 1.5, raft, veggF.map(v => v * (j % 2 ? .93 : 1))); }
         dør(kl, P[lj], P[(lj + 1) % P.length], bunn + 1, .5);
-        if (kj) skilt.push([P[lj], P[(lj + 1) % P.length], bunn + 4.4, o.e.k, raft - .15]);
+        if (sk) skilt.push([P[lj], P[(lj + 1) % P.length], bunn + 4.4, sk, raft - .15]);
         if (bs.gesims) gesims(P, raft, veggF);
         cur = B.mur; if (!lokk(P, raft - .03, rt.map(v => v * .7))) stat.utenTak++;
         const e = .3, hu = f.lu / 2 + e, hv = f.lv / 2 + e, p = (du, dv, zz) => [f.sx + f.ux * du + f.vx * dv, f.sy + f.uy * du + f.vy * dv, zz];
@@ -2167,7 +2167,7 @@ async function hus3d(u) {
         for (let j = 0; j < P.length; j++) { const a = P[j], b = P[(j + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > lengst) { lengst = l; lj = j; }
           grunnmur(a, b, bunn); veggX(a, b, bunn + 1.5, raft, veggF.map(v => v * (j % 2 ? .92 : 1))); }
         dør(kl, P[lj], P[(lj + 1) % P.length], bunn + 1, .5);
-        if (kj) skilt.push([P[lj], P[(lj + 1) % P.length], bunn + 4.2, o.e.k, raft - .3]);
+        if (sk) skilt.push([P[lj], P[(lj + 1) % P.length], bunn + 4.2, sk, raft - .3]);
         cur = B.mur; lokk(P, raft, tak.map(v => v * .7)); stat.tak.deler = (stat.tak.deler || 0) + 1;
         if (d.rekt) for (const q of d.rekt) {
           const hu = q.lu / 2, hv = q.lv / 2, m = Math.min(møne, kl === 'kirke' ? mønFor('kirke', q.lv, h * 1.6) : mønFor(kl, q.lv, h)), p = (du, dv, zz) => [q.sx + q.ux * du + q.vx * dv, q.sy + q.uy * du + q.vy * dv, zz];
@@ -2199,7 +2199,7 @@ async function hus3d(u) {
         const st = stein ? STIL.stein : STIL[kl] || STIL.hus; stat.tak.sal = (stat.tak.sal || 0) + 1;
         for (let j = 0; j < 4; j++) { grunnmur(A[j], A[(j + 1) % 4], bunn); veggX(A[j], A[(j + 1) % 4], bunn + 1.5, raft, veggF.map(v => v * (j % 2 ? .92 : 1))); }
         dør(kl, A[0], A[1], bunn + 1, kl === 'låve' ? .5 : .38);
-        if (kj) skilt.push([A[0], A[1], bunn + 4.2, o.e.k, raft - møne * .45 / hv - .1]);
+        if (sk) skilt.push([A[0], A[1], bunn + 4.2, sk, raft - møne * .45 / hv - .1]);
         cur = B[st[0]];
         const M0 = p(-hu, 0, topp), M1 = p(hu, 0, topp), nv = Math.max(1, Math.round(f.lv / 3.2)), g0 = (raft - bunn - 1.5) / 3 - .2, g1 = (topp - bunn - 1.5) / 3 - .2;
         // gavlene, med kledning og loftsvindu
@@ -2251,7 +2251,7 @@ async function hus3d(u) {
           grunnmur([ax, ay], [bx, by], bunn); veggX([ax, ay], [bx, by], bunn + 1.5, topp, veggF.map(v => v * (j % 2 ? .92 : 1)));
         }
         dør(kl, P[lj], P[(lj + 1) % P.length], bunn + 1, .5);
-        if (kj) skilt.push([P[lj], P[(lj + 1) % P.length], bunn + 4.4, o.e.k, topp - .15]);
+        if (sk) skilt.push([P[lj], P[(lj + 1) % P.length], bunn + 4.4, sk, topp - .15]);
         if ((kl === 'industri' || kl === 'lager') && lengst > 30) for (let f2 = .2; f2 < .95; f2 += Math.max(.15, 14 / lengst)) dør(kl, P[lj], P[(lj + 1) % P.length], bunn + 1, f2);
         if (kl === 'sykehus') {
           // rødt kors høyt på veggen og helikopterplass på taket
@@ -2367,7 +2367,7 @@ async function finnBygg(X, Y) {
 const SKILT_TEKSTUR = {};
 function skiltTekstur(k) {
   if (SKILT_TEKSTUR[k]) return SKILT_TEKSTUR[k];
-  const [navn, bak, tekst] = BUTIKKER[k], c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+  const [navn, bak, tekst] = skiltData(k), c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
   g.fillStyle = bak; g.fillRect(0, 0, 512, 128); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 6; g.strokeRect(3, 3, 506, 122);
   g.fillStyle = tekst; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 84; g.font = `bold ${fs}px sans-serif`;
   while (g.measureText(navn).width > 470 && fs > 30) { fs -= 4; g.font = `bold ${fs}px sans-serif`; }
@@ -2381,11 +2381,13 @@ function skiltMål(L, tegn, zc0, zTak) {
   const plass = Math.max(.45, zTak - .05 - (zc0 - 1)); if (hh > plass) { hh = plass; w = hh * 4; }
   return { w, hh, zc: Math.min(zc0, zTak - .05 - hh / 2) };
 }
+// kjedens skilt (BUTIKKER, nummer) eller skiltet etter bygningstypen (Bygningstype.SKILT, 'mt822')
+const skiltData = k => BUTIKKER[k] || (window.Bygningstype && Bygningstype.SKILT[k]) || null;
 function skilt3d(liste) {
   const per = {};
-  for (const [a, b, zc0, k, zTak] of liste) { if (!BUTIKKER[k]) continue;
+  for (const [a, b, zc0, k, zTak] of liste) { if (!skiltData(k)) continue;
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 3) continue;
-    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = uy * .12, ny = -ux * .12, { w, hh, zc } = skiltMål(L, BUTIKKER[k][0].length, zc0, zTak == null ? zc0 + 9 : zTak);
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = uy * .12, ny = -ux * .12, { w, hh, zc } = skiltMål(L, skiltData(k)[0].length, zc0, zTak == null ? zc0 + 9 : zTak);
     const cx = (a[0] + b[0]) / 2 + nx, cy = (a[1] + b[1]) / 2 + ny, p1 = [cx - ux * w / 2, cy - uy * w / 2], p2 = [cx + ux * w / 2, cy + uy * w / 2];
     const q = per[k] || (per[k] = { pos: [], uv: [] });
     q.pos.push(p1[0], p1[1], zc - hh / 2, p2[0], p2[1], zc - hh / 2, p2[0], p2[1], zc + hh / 2, p1[0], p1[1], zc - hh / 2, p2[0], p2[1], zc + hh / 2, p1[0], p1[1], zc + hh / 2);
@@ -3863,7 +3865,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/dyr3d.js?v=5d58ce1732"></script>
 <script src="/dovre-fliser/spill/gard3d.js?v=61b5c2338f"></script>
 <script src="/dovre-fliser/spill/vakt3d.js?v=9818cd6e22"></script>
-<script src="/dovre-fliser/spill/bygningstype.js?v=5ba9acffe4"></script>
+<script src="/dovre-fliser/spill/bygningstype.js?v=6711b294d9"></script>
 <script src="/dovre-fliser/spill/interior.js?v=d36ab2fa27"></script>
 <script src="/dovre-fliser/spill/maskiner.js?v=7344127800"></script>
 <script src="/dovre-fliser/spill/industri.js?v=dd15bdd61b"></script>
