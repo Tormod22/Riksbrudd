@@ -372,9 +372,10 @@
           if (!F0.meldt) { F0.meldt = true; logg(`Jobben for ${F0.giver} er gjort. Bygdevernet i ${by.e.navn} gir ${fredet.map(s => s.navn).join(' og ')} ${Math.round((F0.til - tid) / 60)} timer på å gå ut – blir dere lenger, må dere gjøre en avtale.`); lagre(); }
           // (11. des, Jonas r2 #1: laget mistet radiokontakten, kunne ikke få ordre og ble slått ut da fristen gikk ut – uten varsel) – den
           // siste timen: lag uten radiokontakt går ut av seg selv (de vet om fristen), og lag du kan nå, får et varsel med navnet
-          if (F0.til - tid <= 60) for (const q of fredet) { if (q.sti || q.planlegger) continue; const S = window.OppstartSpill && OppstartSpill.tilstand && OppstartSpill.tilstand(), L = S && S.leir;
-            const utenKontakt = KROKER.skjul && KROKER.skjul.some(f => { try { return f(q); } catch (e) { return false; } });
-            if (utenKontakt && L && typeof ordre === 'function') { ordre(q, L.x, L.y, true); logg(`${q.navn} går ut av ${by.e.navn} av seg selv og hjem til leiren – fristen fra bygdevernet går ut om under en time.`); }
+          // (Ingrid r2 #1: «Vaktlaget tok Vikeså på egen hånd etter holdekontrakten») – det gjelder alle ledige lag, ikke bare dem uten radio;
+          // et lag du selv har sendt inn i stedet etter oppdraget (s.sendtMot), blir der – da er det et forsøk på å ta det
+          if (F0.til - tid <= 60) for (const q of fredet) { if (q.sti || q.planlegger || q.sendtMot === by.e.id || (q.ordreTid || -1) > F0.til - R.vern.etterOppdrag) continue; const S = window.OppstartSpill && OppstartSpill.tilstand && OppstartSpill.tilstand(), L = S && S.leir;
+            if (L && typeof ordre === 'function') { ordre(q, L.x, L.y, true); logg(`${q.navn} går ut av ${by.e.navn} og hjem til leiren – jobben er gjort, og fristen fra bygdevernet går ut om under en time. Vil du ta stedet, send laget inn igjen.`); }
             else if (!(F0.varslet || (F0.varslet = {}))[q.navn]) { F0.varslet[q.navn] = true; logg(`${q.navn} må ut av ${by.e.navn} innen ${Math.max(1, Math.round(F0.til - tid))} min – ellers angriper bygdevernet.`); hend('kontakt', `${q.navn} må ut av ${by.e.navn} snart`); } } }
         if (!inne.length) continue; }
       const id = by.e.id, blå = inne.some(s => s.side === 'blå'); if (T.vern[id] === undefined) { T.vern[id] = K.vernMenn(by.e.folk);

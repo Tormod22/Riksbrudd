@@ -1073,6 +1073,7 @@ async function ordre(s, X, Y, stille) {
   if (d > MARSJ_MAKS) { if (!stille) logg(s.navn + ': for langt å gå i én marsj (over ' + MARSJ_MAKS / 1000 + ' km). Gi ordren i etapper.'); return; }
   // målet huskes (spill/strategi-visning.js: «tar det ikke herfra» bare om lag som er sendt mot tettstedet)
   s.sistMål = [X, Y];
+  if (!stille && s) s.ordreTid = tid;   // (Ingrid r2 #1) din egen ordre: krig-visning.js sender ikke laget hjem fra en by du har sendt det inn i
   if (!stille && window.StrategiSpill && StrategiSpill.målVarsel) { try { const t = StrategiSpill.målVarsel(s, X, Y); if (t) logg(t); } catch (e) { /* uten krigskart */ } }
   s.planlegger = true; if (!stille) logg(s.navn + ': planlegger rute …');
   try {
@@ -3977,7 +3978,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/strid.js?v=76235e3a9c"></script>
 <script src="/dovre-fliser/spill/strid-visning.js?v=034f137c8d"></script>
 <script src="/dovre-fliser/spill/forsvar.js?v=e30e308e79"></script>
-<script src="/dovre-fliser/spill/forsvar-visning.js?v=d8222314f4"></script>
+<script src="/dovre-fliser/spill/forsvar-visning.js?v=945895cca9"></script>
 <script src="/dovre-fliser/spill/forsvar-kamp.js?v=5328dbb33c"></script>
 <script src="/dovre-fliser/spill/trussel-lagring.js?v=094e646fc5"></script>
 <script src="/dovre-fliser/spill/forsvar-oppgjor.js?v=f38c0523f2"></script>
@@ -4005,7 +4006,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/formasjon.js?v=2efb6ba6b7"></script>
 <script src="/dovre-fliser/spill/formasjon-visning.js?v=0139de1651"></script>
 <script src="/dovre-fliser/spill/krig.js?v=28489e3a4d"></script>
-<script src="/dovre-fliser/spill/krig-visning.js?v=ec902cd401"></script>
+<script src="/dovre-fliser/spill/krig-visning.js?v=ab2c775172"></script>
 <script src="/dovre-fliser/spill/eskalering.js?v=cbce68f054"></script>
 <script src="/dovre-fliser/spill/eskalering-visning.js?v=63ffbc77a9"></script>
 <script src="/dovre-fliser/spill/krig3d.js?v=a9a4afbe8e"></script>

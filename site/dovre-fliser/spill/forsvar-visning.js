@@ -103,7 +103,13 @@
   function leirvakt(plass) { const F = folk(), L = leir(); if (!F || vakt || !window.FolkRegler) return null; const vakter = F.personer.filter(p => p.oppgave === 'vakt' && FolkRegler.arbeidsfør(p)), n = FO.vaktStørrelse(vakter.length); if (!n) return null;
     const s = nyttLag('Leirvakta', plass ? plass.x : L.x + 12, plass ? plass.y : L.y, 'blå'); s.menn = vakter.slice(0, n).map((p, i) => ({ navn: p.navn, rolle: i === 0 ? 'lagfører' : 'rifle', hp: 1, loy: p.lojal || .7, person: p.id })); s.leder = 0; s.leirvakt = true; s.strid = { ...HOLD, bev: 'standard' }; s.forsvar = plass || { x: s.x, y: s.y, voll: false };
     ENHETER.push(s); vakt = s; return s; }
-  function sett(øvelse) { const L = leir(); if (!L) return { feil: 'Ingen leir.' }; const v = retningMotFienden(), f = fsv(), lag = egne().filter(s => Math.hypot(s.x - L.x, s.y - L.y) <= R.hent && !s.planlegger);
+  // laget står inne i et tettsted dere eier (garnison)
+  function garnisonI(s) { try { if (typeof INFRA === 'undefined' || !INFRA || !INFRA.tettsted || !window.Garnison || typeof TETTSTEDER === 'undefined') return false;
+    for (const by of INFRA.tettsted) { const b = by.bb, t = TETTSTEDER.get(by.e && by.e.id); if (!t || t.eier !== 'blå' || !b || s.x < b[0] || s.x > b[2] || s.y < b[1] || s.y > b[3]) continue; if (Garnison.inni(by, s.x, s.y)) return true; } } catch (e) { /* uten tettsteder */ } return false; }
+  function sett(øvelse) { const L = leir(); if (!L) return { feil: 'Ingen leir.' }; const v = retningMotFienden(), f = fsv(), lag = egne().filter(s => Math.hypot(s.x - L.x, s.y - L.y) <= R.hent && !s.planlegger && !garnisonI(s));
+    // (Ingrid r2 #2: «Forsvar leiren nå» tok garnisonen ut av Vikeså, og byen sto uten forsvar) – lag som holder et tettsted dere eier, blir der
+    const holdt = egne().filter(s => Math.hypot(s.x - L.x, s.y - L.y) <= R.hent && garnisonI(s)).length;
+    if (holdt && !satt) logg(`${holdt === 1 ? 'Ett lag' : holdt + ' lag'} som holder et tettsted, blir der – flytt ${holdt === 1 ? 'det' : 'dem'} selv om leiren trenger ${holdt === 1 ? 'det' : 'dem'} mer.`);
     const fx = L.x + Math.cos(v) * 2000, fy = L.y + Math.sin(v) * 2000; if (Number.isFinite(v)) lag.sort((a, b) => Math.hypot(a.x - fx, a.y - fy) - Math.hypot(b.x - fx, b.y - fy));
     const F = folk(), nVakt = F && window.FolkRegler && !vakt ? FO.vaktStørrelse(F.personer.filter(p => p.oppgave === 'vakt' && FolkRegler.arbeidsfør(p)).length) : 0, vaktStår = !!(vakt && levende(vakt)), plasser = FO.stillinger(L, v, lag.length + (nVakt || vaktStår ? 1 : 0), f.sekker.map(b => ({ x: b.x, y: b.y })));
     const fordelt = FO.fordel(lag, plasser), brukt = new Set(fordelt.map(q => q.plass)); let sendt = 0;
