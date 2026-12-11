@@ -89,6 +89,7 @@
   // Er de inne i leiren eller sist sett der, står den forrige retningen.
   const kommerFra = e => { const L = leir(); return e.innfart || (FO.innfart && L && FO.innfart(e.sti, L, e.seg || 0)) || e.fra || e; };
   const retn = v => (Number.isFinite(v) ? FO.retning(v) : 'ukjent kant');
+  let kantLås = null;
   // den siste egne observasjonen av angriperne i dette angrepet (kartet, radioen, etterretningen, eller det banneret selv så): { x, y, tid }
   function sisteObs(r) { let s = null; const t0 = fra && Number.isFinite(fra.t) ? fra.t - 1 : -Infinity;
     for (const e of r) { const q = sistSettAv(e); if (q && q.tid >= t0 && q.tid <= tid && (!s || q.tid > s.tid)) s = q; }
@@ -206,6 +207,9 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     let kanter = retn(v); if (n > 1) { const vs = r.map(e => Math.atan2(e.y - L.y, e.x - L.x)); let best = 0, a0 = null, b0 = null;
       for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) { const dv = Math.abs(Math.atan2(Math.sin(vs[i] - vs[j]), Math.cos(vs[i] - vs[j]))); if (dv > best) { best = dv; a0 = vs[i]; b0 = vs[j]; } }
       if (best > 1.22 && FO.retning(a0) !== FO.retning(b0)) kanter = `${FO.retning(a0)} og ${FO.retning(b0)}`; }
+    // (11. des, Ingrid r3 #6: «retningen skiftet hele tiden: sørøst, sør og vest, øst, sørøst igjen») – kanten huskes per angrep; den byttes
+    // bare når lagene deler seg i to kanter (ikke fordi de går rundt et hus eller en ås på vei inn)
+    if (!kantLås || kantLås.id !== A.id || (/ og /.test(kanter) && !/ og /.test(kantLås.tekst)) || kantLås.tekst === 'ukjent kant') kantLås = { id: A.id, tekst: kanter }; kanter = kantLås.tekst;
     const overskrift = A.røvere ? `Angrep: ${n === 1 ? 'ett røverlag' : n + ' røverlag'} fra ${kanter}` : `Angrep: ${A.navn} med ${n === 1 ? 'ett lag' : n + ' lag'} fra ${kanter}`;
     let tekst, kort;
     if (iLeiren) { tekst = 'i leiren' + (strid ? ` · i ildkamp med ${strid.navn}` : iKampUsett ? ' · ildkamp (ikke sett ennå)' : ''); kort = strid || iKampUsett ? 'i leiren · ildkamp' : 'i leiren'; }

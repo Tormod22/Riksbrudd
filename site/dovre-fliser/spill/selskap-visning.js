@@ -207,7 +207,8 @@
   function trådBilde() {
     const k = førsteK(), sd = S.sider[ID], Lr = window.LeirSpill && LeirSpill.tilstand();
     return { tatt: !!k && k.status !== 'tilbud', tropper: egneLag().filter(q => q.fraFolk).length, framme: !!(k && k.hentet), levert: !!(k && k.status === 'levert'),
-      brutt: !!(k && (k.status === 'brutt' || k.status === 'tapt')) || (!k && !!S.tråd), bygg: Lr && Lr.bygg ? Lr.bygg.length : 0,
+      // (11. des, Ingrid r3 #5: tråden hang på «Bygg noe for pengene» – byggene var bestilt før betalingen) bygg teller både nye og ferdige
+      brutt: !!(k && (k.status === 'brutt' || k.status === 'tapt')) || (!k && !!S.tråd), bygg: Lr && Lr.bygg ? Lr.bygg.length + Lr.bygg.filter(b => !(b.igjen > 0)).length : 0,
       nyKontrakt: sd.aktive.some(q => !q.første) || sd.ferdige.some(q => !q.første) };
   }
   function tråd() {
