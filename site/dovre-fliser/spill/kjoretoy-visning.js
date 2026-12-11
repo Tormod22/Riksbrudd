@@ -111,6 +111,10 @@
   // (k, r, X, Y) – tropper-visning.js bruker det for en tropp om bord: går av ved målet, eller får «Gå av og marsjer dit» når bilen ikke
   // kommer fram. Svarer en av dem true, har den sagt fra selv, og den vanlige linja i loggen droppes.
   window.KJ_UTFALL = window.KJ_UTFALL || [];
+  // (11. des, Jonas r3 #8: «2,9 km, ca. 5 min», men bilen sto 559 m unna og laget kom fram en time senere) vegen slutter før målet:
+  // si hvor langt det er igjen fra vegenden, og at det må gås
+  function restTekst(kj, X, Y) { const s = kj.sti; if (!s || !s.P || s.P.length < 2) return ''; const ex = s.P[s.P.length - 2], ey = s.P[s.P.length - 1], d = Math.hypot(X - ex, Y - ey);
+    return d >= 150 ? ` – vegen slutter ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : nf.format(d / 1000) + ' km'} før målet, resten må gås (ca. ${tidTekst(d / 1.1)} til fots)` : ''; }
   async function kjørTil(kj, X, Y) {
     let r;
     try {
@@ -126,7 +130,7 @@
     let meldt = false;
     for (const f of window.KJ_UTFALL) { try { if (f(kj, r, X, Y)) meldt = true; } catch (e) { console.error(e); } }
     if (!meldt && !r.nett) logg(r.feil ? kj.navn + ': ' + r.feil : r.framme ? kj.navn + ' står alt ved målet.'
-      : `${kj.navn}: ${nf.format(r.meter / 1000)} km, ca. ${tidTekst(r.sekunder)}${r.ferjer ? ', ' + r.ferjer + ' ferje' + (r.ferjer > 1 ? 'r' : '') : ''}.`);
+      : `${kj.navn}: ${nf.format(r.meter / 1000)} km, ca. ${tidTekst(r.sekunder)}${r.ferjer ? ', ' + r.ferjer + ' ferje' + (r.ferjer > 1 ? 'r' : '') : ''}${restTekst(kj, X, Y)}.`);
     if (valgtKj === kj) visKj(kj); skitten = true;
     return r;
   }
