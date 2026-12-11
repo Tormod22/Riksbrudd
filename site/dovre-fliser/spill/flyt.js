@@ -211,7 +211,10 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
   function plasserKort() { const a = document.getElementById('alarm'), liten = alarmOppe() && (!navigator.webdriver || api2.test === true);
     // (runde 13) i gåmodus kan banneret stå nederst (forsvar-visning.js flytter det bort fra husknappene) – da står kortet på vanlig plass øverst
     const ar = liten ? a.getBoundingClientRect() : null, nede = !!ar && ar.top > innerHeight / 2;
-    kort.classList.toggle('liten', liten); kort.style.top = liten && !nede ? Math.round(ar.bottom + 4) + 'px' : ''; }
+    kort.classList.toggle('liten', liten); kort.style.top = liten && !nede ? Math.round(ar.bottom + 4) + 'px' : '';
+    // (11. des, Jonas r2 #8: «Stoppet: Hentelag 1 er framme» lå over kortet om levert kontrakt) – står et kort øverst, kommer stoppkortet under det
+    if (!kort.style.top) { const o = ['levertkort', 'hendelse', 'samfunnkort'].map(id => document.getElementById(id)).find(e => e && e.getClientRects().length && getComputedStyle(e).display !== 'none' && (e.id === 'levertkort' || e.classList.contains('på')));
+      if (o) { const r = o.getBoundingClientRect(); if (r.top < innerHeight * .4 && r.bottom + 60 < innerHeight) kort.style.top = Math.round(r.bottom + 6) + 'px'; } } }
   // (runde 13, kritiker G og H: «banneret hadde ingen Vis-knapp») – har hendelsen et sted (x, y i kartets meter), får kortet «Vis»:
   // kartet går til 2D og flytter seg dit
   function visSted(p) { if (!p) return; const gå = () => { kam.x = p.x; kam.y = p.y; kam.m = Math.min(Math.max(kam.m, 1.5), 6); skitten = true; };
