@@ -82,7 +82,7 @@
     return { r: b ? full * ((K && K.REGLER.terreng) || .35) : full, full, terreng: b }; }
   // når ordrene ikke når laget ute ved målet: { d (meter fra leiren), r (rekkevidden med terrenget), full, terreng }, ellers null
   function utenforRadio(s, by) { const k = KR(), L = leir(); if (!k || !L || !k.rekkevidde) return null; const d = Math.hypot(by.x - L.x, by.y - L.y), R = rekkeviddeTil(s, by); return d > R.r ? { d, ...R } : null; }
-  const radioTekst = (s, R) => `${radioNavn(s)} ${km(R.full / 1000)}` + (R.terreng ? `, men terrenget står i veien: ${km(R.r / 1000)}` : '');
+  const radioTekst = (s, R) => `${radioNavn(s)} ${km(R.full / 1000)}` + (R.terreng ? ` – med en ås imellom rekker den bare ${km(R.r / 1000)}` : '');
   const hvorforIkke = s => { const k = KR(); let t = ''; try { t = k && k.hvorfor ? k.hvorfor(s) : ''; } catch (e) { t = ''; } return `Ingen radiokontakt med ${s.navn}` + (t ? ` (${t})` : '') + ' – ordren når ikke fram.'; };
 
   // ---------- forsvaret der laget skal (runde 13, kritiker G og H) ----------

@@ -380,7 +380,7 @@ module.exports = { navn: 'krig', kjør: async (pg, profil) => {
       // 9: samme radiovarsel utenfor krigskartet (tankbilen): laget går ikke, boksen står, Avbryt lukker
       StrategiSpill.lukk(); const tb = { x: L.x + 3300, y: L.y - 400, navn: 'tankbilen' }; StrategiSpill.settTerreng(tb, true); let gikk = null;
       const straks = StrategiSpill.sendTil(hå, tb, l => { gikk = l.navn; }); await vent(40); const kv = document.getElementById('krigvarsel');
-      ut.tankbil = !straks && !gikk && !!kv && kv.classList.contains('på') && /terrenget står i veien/.test(kv.textContent); if (kv) { const k = kv.querySelector('[data-advarsel=avbryt]'); if (k) k.click(); } ut.tankbilLukket = !(kv && kv.classList.contains('på'));
+      ut.tankbil = !straks && !gikk && !!kv && kv.classList.contains('på') && /terrenget står i veien|med en ås imellom/.test(kv.textContent); if (kv) { const k = kv.querySelector('[data-advarsel=avbryt]'); if (k) k.click(); } ut.tankbilLukket = !(kv && kv.classList.contains('på'));
       StrategiSpill.settTerreng(tb, null);
       // 10: scenariets mål står øverst i Krig (når et scenario er valgt)
       if (window.SPILLREGLER && window.ScenarioSpill && ScenarioSpill.scenario) { const sc0 = SPILLREGLER.scenario; SPILLREGLER.scenario = 'overlev'; let sc = null; try { sc = ScenarioSpill.scenario(); } catch (e) { sc = null; }
