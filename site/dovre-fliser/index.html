@@ -165,6 +165,10 @@ const ZMIN = 0, ZMAX = 17;
 // bygg3d: async (u, { px, TW, skog }) mens 3D-utsnittet bygges; sett3d: (u, R3) når det vises; ramme3d: (R3, dt) hver ramme i 3D
 const KROKER = { siktlys: [], sikt: [], trykk3d: [], innsyn: [], skjul: [], kanOrdre: [], tegn: [], sim: [], trykk: [], tegn3d: [], ild: [], lagTekst: [], lagKnapper: [], info: [], ser: [], tåke: [], ødelagt: [], bygg3d: [], forbered3d: [], sett3d: [], ramme3d: [], bilde3d: [], lys3d: [], bakke: [] };   // ødelagt: (objekt, 'ødelegg'|'reparer') når ingeniørene er ferdige (S5)   // ser: fiende => true når noe annet enn lagene ser den (S6 drone/radar); tåke: (g) tegner hull i tåka (meter: X, Y -> skjerm via vx0, vy1)   // lagKnapper: (lag, H) => knapper i lagpanelet; info: (objekt, H) => knapper i infrastrukturpanelet (S5)   // ild: (skytter, mål) => faktor 0–1 (S4 ammunisjon); lagTekst: lag => tekst i panelet   // tegn3d: (g, proj3, mPer3) i 3D-overlegget
 // Spør om et lag kan få ordre uten å gjøre noe: krokene kan skrive i loggen og avbryte «send hjem og oppløs» (hjemOppløs), så det settes tilbake
+// (Ingrid r7 #6, Jonas r7 #13: «ordren når ikke fram» og «sitter i bilen: trykk «Kjør dit»» uten at spilleren hadde gitt noen ordre) –
+// meldinger om en avvist ORDRE skrives bare like etter et trykk eller en tast fra spilleren; ellers var det spillet selv som spurte
+let SIST_TRYKK = -1e9; for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { SIST_TRYKK = performance.now(); }, true);
+window.NYLIG_TRYKK = () => performance.now() - SIST_TRYKK < 2500;
 window.kanOrdreStille = s => { const h = s && s.hjemOppløs, l = window.logg; window.logg = () => {}; try { return KROKER.kanOrdre.every(f => { try { return f(s); } catch (e) { return true; } }); } finally { window.logg = l; if (h) s.hjemOppløs = h; } };
 
 // ---------- henting med telling av byte ----------

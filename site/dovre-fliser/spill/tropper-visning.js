@@ -59,6 +59,7 @@
     logg(`${r.navn} er satt opp: ${r.menn.length} fra leiren, ${r.menn[0].navn} leder` + (k ? `, om bord i ${k.navn}` : '') + (fraLager ? `. Fra lageret: ${fraLager}` : '') + '.'); return { lag: s }; }
   function oppløs(s) { return kom({ type: 'troppOppløs', lag: KOMMANDO.nid(s), stille: true }); }
   function oppløsRett(s) { const F = folk(); if (!F) return { feil: 'Leiren har ingen folk-liste.' }; if (!vedLeir(s)) return { feil: `${s.navn} må stå innen ${R.nær} m fra leiren for å oppløses.` };
+    (window.LAG_OPPLØST || (window.LAG_OPPLØST = new Set())).add(s.navn);
     // (kritikerløkka r3, Ingrid: «å oppløse troppen kostet utstyret») kjøpte våpen og utstyr legges på lager i leiren
     let påLager = ''; if (TR.tilLager) { const r0 = TR.tilLager(lesLager(), s); påLager = TR.lagerTekst(r0.inn); if (påLager) lagreLager(r0.lager); }
     const hjem = TR.oppløs(s, window.FolkRegler ? FolkRegler.OPPGAVER : []); for (const p of hjem) { p.id = F.neste++; F.personer.push(p); } const i = ENHETER.indexOf(s); if (i >= 0) ENHETER.splice(i, 1); if (valgt === s) { valgt = null; if (window.lukkPanel) lukkPanel(); }
@@ -107,7 +108,7 @@
       if (r && r.ok !== false) logg(`${k.navn} kjører hjem til leiren – ${s.navn} ${hjemover ? 'går hjem' : 'er langt unna'}.`); } });
   // (11. des, Ingrid r5 #5: meldingen kom 10–25 ganger mens bilen kjørte – andre deler av spillet spør også) – høyst én gang i minuttet per tropp
   const ombordSagt = new WeakMap();
-  const ombordKrok = s => { if (!s.ombord) return true; const n = performance.now(); if (!(n - (ombordSagt.get(s) || -1e9) < 60000)) { ombordSagt.set(s, n); logg(`${s.navn} sitter i ${s.ombord.navn}: trykk «Kjør dit», eller la troppen gå av først.`); } return false; };
+  const ombordKrok = s => { if (!s.ombord) return true; const n = performance.now(); if (!(n - (ombordSagt.get(s) || -1e9) < 60000) && (!window.NYLIG_TRYKK || NYLIG_TRYKK())) { ombordSagt.set(s, n); logg(`${s.navn} sitter i ${s.ombord.navn}: trykk «Kjør dit», eller la troppen gå av først.`); } return false; };
   KROKER.kanOrdre.push(ombordKrok);
   // (R17 funn 15) «Marsjer» heter «Kjør dit» når troppen sitter på (index.html), og ordren går til kjøretøyet: det kjører langs vegene
   // så nær målet som det kommer, og troppen går av der (s.avstigning – strategi-visning.js lar den gå av når kjøretøyet står).
@@ -200,7 +201,8 @@
   KROKER.lagTekst.push(s => (s.hentBil && !s.ombord ? `går for å hente ${s.hentBil}` : null));
   // Claudes forslag: et eget kjøretøy innen 3 km kan hentes til fots
   const HENT_BIL = 3000;
-  async function hentBil(s, k) { if (!KROKER.kanOrdre.every(f => f(s))) return false; s.hentBil = k.navn; s.hentBilTid = tid;
+  async function hentBil(s, k) { if (!utenBil(s, () => kanOrdreStille(s))) return false;   // (Ingrid r7 #6) spillet spør selv: ingen «ordren når ikke fram» i loggen
+ s.hentBil = k.navn; s.hentBilTid = tid;
     try { await ordre(s, k.x, k.y); } catch (e) { /* ordren feilet */ }
     if (!s.sti && Math.hypot(s.x - k.x, s.y - k.y) > R.bord) { delete s.hentBil; logg(`${s.navn} finner ingen rute til ${k.navn}.`); if (valgt === s) visPanel(); return false; }
     s.hentBil = k.navn; s.hentBilSti = s.sti; logg(`${s.navn} går for å hente ${k.navn} og går om bord når de er framme.`); if (valgt === s) visPanel(); return true; }

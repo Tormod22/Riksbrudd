@@ -74,7 +74,9 @@
     // (runde 14, kritiker I: patruljen stoppet ⏭ fire ganger i fredstid uten at noe skjedde) – en motstanders lag i fredstid stopper høyst én
     // gang per spilldøgn (bilde(): nå.fred), med en tekst som sier at det ikke angriper
     else if ((nå.fred || 0) > (før.fred || 0)) ut.push({ type: 'kontakt', tekst: 'fiendens patrulje – fredstid, angriper ikke' });
-    if ((nå.lag || 0) < (før.lag || 0)) ut.push({ type: 'tapt', tekst: 'et lag er slått ut' });
+    // (Ingrid r7 #10: «Farten ble senket til 1×: et lag er slått ut» da en tropp ble oppløst i leiren) – lag som er oppløst
+    // (rot.LAG_OPPLØST, tropper-visning.js), teller ikke
+    if ((før.lag || 0) - (nå.lag || 0) > (før.navn || []).filter(n => !(nå.navn || []).includes(n) && rot.LAG_OPPLØST && rot.LAG_OPPLØST.has(n)).length) ut.push({ type: 'tapt', tekst: 'et lag er slått ut' });
     // leiren raseres: et bygg er borte, eller enda et bygg er under halv helse (bare mens leiren angripes – ikke når du river selv)
     if (nå.alarm || før.alarm) {
       if ((nå.byggTall || 0) < (før.byggTall || 0)) ut.push({ type: 'alarm', tekst: 'et bygg i leiren er ødelagt' });

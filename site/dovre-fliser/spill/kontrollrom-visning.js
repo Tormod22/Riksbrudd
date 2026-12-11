@@ -61,7 +61,7 @@
   const radioSagt = new WeakMap();
   KROKER.kanOrdre.push(s => { if (!aktiv() || s.karakter || nær(s) || lagInfo(s).kontakt || garnisonI(s)) return true;
     // (Ingrid r4 #1: «ingen radiokontakt» opptil ×100 – flere deler av spillet spør) – høyst én melding per lag hvert 8. sekund
-    { const n = performance.now(); if (!(n - (radioSagt.get(s) || -1e9) < 8000)) { radioSagt.set(s, n); logg(`${s.navn}: ingen radiokontakt – ordren når ikke fram. ${stor(hvorfor(s))}.`); } } return false; });
+    { const n = performance.now(); if (!(n - (radioSagt.get(s) || -1e9) < 8000) && (!window.NYLIG_TRYKK || NYLIG_TRYKK())) { radioSagt.set(s, n); logg(`${s.navn}: ingen radiokontakt – ordren når ikke fram. ${stor(hvorfor(s))}.`); } } return false; });
 
   // ---------- radioen ----------
   // rekkevidden til den beste radiomasten med strøm (0 uten)
@@ -180,11 +180,14 @@
       if (!T.nettbrett.har) H.appendChild(knapp(`Kjøp nettbrett (${Oppstart.kroner(R.nettbrett.pris)})`, false, () => { if (!OppstartSpill.betal(R.nettbrett.pris)) { logg('Ikke nok penger.'); return; } T.nettbrett = { har: true, batteri: R.nettbrett.timer }; lagre(); logg('Du har kjøpt et nettbrett: lagene med radiokontakt vises der de er, også når du er ute.'); visPanel(); visStatus(); }));
       return; }
     // (11. des, Jonas r3 #10) knappen er dempet når radioen ikke kan bringes ut (laget er uten kontakt og langt fra leiren)
-    const radioFram = () => { const L0 = window.OppstartSpill && OppstartSpill.tilstand() && OppstartSpill.tilstand().leir; return (L0 && Math.hypot(s.x - L0.x, s.y - L0.y) <= 300) || KROKER.kanOrdre.every(f => f(s)); };
+    const radioStille = q => { const o = q.ombord; q.ombord = null; try { return kanOrdreStille(q); } finally { q.ombord = o; } };
+    const radioFram = () => { const L0 = window.OppstartSpill && OppstartSpill.tilstand() && OppstartSpill.tilstand().leir; return (L0 && Math.hypot(s.x - L0.x, s.y - L0.y) <= 600) || radioStille(s); };
     if ((s.radio || 'hånd') === 'hånd') { const kb = H.appendChild(knapp(`Kjøp feltradio (${Oppstart.kroner(K.RADIO.felt.pris)})`, false, () => {
       // (Ingrid r2 #3) radioen må fram til laget: det må ha kontakt (så noen kan bringe den) eller stå innen 300 m fra leiren
-      { const L = window.OppstartSpill && OppstartSpill.tilstand() && OppstartSpill.tilstand().leir, nær = L && Math.hypot(s.x - L.x, s.y - L.y) <= 300;
-        if (!nær && !KROKER.kanOrdre.every(f => f(s))) { logg(`${s.navn} har ikke radiokontakt, og ingen kan bringe radioen ut. Få laget hjem til leiren først.`); return; } }
+      { const L = window.OppstartSpill && OppstartSpill.tilstand() && OppstartSpill.tilstand().leir, nær = L && Math.hypot(s.x - L.x, s.y - L.y) <= 600;
+        // (Ingrid r7 #6: «Hentelag 2 har ikke radiokontakt» om et lag ved leiren med radiokontakt i panelet) – samme spørsmål som panelet,
+        // uten bilen (et lag om bord får ellers «nei» fra troppene) og uten melding i loggen; ved leiren er 600 m
+        if (!nær && !radioStille(s)) { logg(`${s.navn} har ikke radiokontakt, og ingen kan bringe radioen ut. Få laget hjem til leiren først.`); return; } }
       if (!OppstartSpill.betal(K.RADIO.felt.pris)) { logg('Ikke nok penger.'); return; } s.radio = 'felt'; T.radio[s.navn] = 'felt'; lagre(); kontaktAkk = 99;
       logg(`${s.navn} har fått feltradio: den når ${K.km(K.rekkevidde('felt', mast()))} nå. ${K.forklaring()}`); visPanel(); })); kb.title = K.forklaring();
       if (!radioFram()) { kb.style.opacity = '.55'; kb.title = `${s.navn} har ikke radiokontakt, og ingen kan bringe radioen ut – få laget hjem til leiren først`; } }

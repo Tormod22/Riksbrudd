@@ -117,7 +117,7 @@
     const fx = L.x + Math.cos(v) * 2000, fy = L.y + Math.sin(v) * 2000; if (Number.isFinite(v)) lag.sort((a, b) => Math.hypot(a.x - fx, a.y - fy) - Math.hypot(b.x - fx, b.y - fy));
     const F = folk(), nVakt = F && window.FolkRegler && !vakt ? FO.vaktStørrelse(F.personer.filter(p => p.oppgave === 'vakt' && FolkRegler.arbeidsfør(p)).length) : 0, vaktStår = !!(vakt && levende(vakt)), plasser = FO.stillinger(L, v, lag.length + (nVakt || vaktStår ? 1 : 0), f.sekker.map(b => ({ x: b.x, y: b.y })));
     const fordelt = FO.fordel(lag, plasser), brukt = new Set(fordelt.map(q => q.plass)); let sendt = 0;
-    for (const q of fordelt) { const s = q.lag; if (!s.stridFør && window.StridSpill) { s.stridFør = { ...StridSpill.regel(s) }; s.strid = { ...s.stridFør, ...HOLD }; } s.forsvar = q.plass; if (q.meter > 12 && KROKER.kanOrdre.every(h => h(s))) { ordre(s, q.plass.x, q.plass.y, true); sendt++; } }
+    for (const q of fordelt) { const s = q.lag; if (!s.stridFør && window.StridSpill) { s.stridFør = { ...StridSpill.regel(s) }; s.strid = { ...s.stridFør, ...HOLD }; } s.forsvar = q.plass; if (q.meter > 12 && kanOrdreStille(s)) { ordre(s, q.plass.x, q.plass.y, true); sendt++; } }
     const lv = nVakt ? leirvakt(plasser.find(p => !brukt.has(p))) : null; satt = true; settV = v;
     // (kritikerløkka r2) Leirvakta som alt står, flytter også når kanten skifter
     if (vaktStår) { const p = plasser.find(q => !brukt.has(q)); if (p) { vakt.forsvar = p; if (Math.hypot(vakt.x - p.x, vakt.y - p.y) > 12) ordre(vakt, p.x, p.y, true); } } øv = !!øvelse && !røvere().length; settFør = !øv && !røvere().length;
