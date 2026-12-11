@@ -288,6 +288,11 @@
   }
 
   // ---------- hendelsene fra reglene: penger, logg, ting som ryddes ----------
+  // lagene som var sendt til en kontrakt som er over: hjem til leiren (laget som bar en person, og lag inne i stedet)
+  function tilbakeFra(k) { try { const L = Sp() && Sp().leir; if (!L || !k || !k.sted || typeof ordre !== 'function') return; const r = Math.max(SK.REGLER.nær.fram, 400);
+      for (const s of egneLag()) { if (s.karakter || s.leirvakt || !(s.fraFolk || s.navn === k.bærer)) continue; if (Math.hypot(s.x - k.sted.x, s.y - k.sted.y) > r && !(s.sti && s.sistMål && Math.hypot(s.sistMål.x - k.sted.x, s.sistMål.y - k.sted.y) < r)) continue;
+        const v = (window.Tilfeldig ? Tilfeldig.verden() : .5) * 6.283; try { const p = ordre(s, L.x + Math.cos(v) * 30, L.y + Math.sin(v) * 30, true); if (p && p.catch) p.catch(() => {}); } catch (e) { /* laget står */ } }
+    } catch (e) { /* uten lag */ } }
   function hendelser(ut) {
     for (const h of ut) {
       const k = h.k;
@@ -298,10 +303,12 @@
         // (R1-løkka, kritikken: tre motstridende meldinger etter et brudd) den første kontrakten: ingen bot, og nye tilbud straks
         if (k.første) { logg(h.grunn === 'avbrutt' ? `Dere ga opp den første kontrakten: ${k.tittel}. Det koster ingenting – ingen bot og ingen ripe i ryktet.` : `Kontrakt brutt (${grunn}): ${k.tittel}. Ingen bot for den første jobben, men ryktet fikk en ripe.`); rydd(k); const n = nyeTilbud();
           logg(n.length ? `${n.length} nye kontrakter står i Selskapet. Velg en dere har det som trengs til, og send et lag som er sterkt nok.` : 'Nye kontrakter kommer i morgen tidlig. Bygg opp leiren og troppene imens.'); }
-        else { logg(`Kontrakt brutt (${grunn}): ${k.tittel}. Bot ${kr(bot)}.`); rydd(k);
+        else { logg(`Kontrakt brutt (${grunn}): ${k.tittel}. Bot ${kr(bot)}.${h.grunn !== 'avbrutt' ? ' Lag dere hadde sendt dit, går hjem.' : ''}`); rydd(k); if (h.grunn !== 'avbrutt') tilbakeFra(k);
           // (11. des, Jonas r3 #1: «kontrakten ble brutt med 410 000 kr i bot, uten noen melding») – et brudd stopper ⏭ med teksten
           if (h.grunn !== 'avbrutt') window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'annet', tekst: `kontrakten «${k.tittel}» er brutt (${grunn}) – bot ${kr(bot)}` } })); } }
-      else if (h.type === 'rivalFørst') { logg(`${navnFor(h.rival)} kom først: ${k.tittel}. Kontrakten er tapt, men uten bot.`); rydd(k); }
+      else if (h.type === 'rivalFørst') { logg(`${navnFor(h.rival)} kom først: ${k.tittel}. Kontrakten er tapt, men uten bot – lag dere hadde sendt dit, går hjem.`); rydd(k);
+        // (11. des, Jonas r4 #1) en tapt kontrakt stopper ⏭ som et brudd, og lagene som var der for den, går hjem (én fortelling, ikke tre)
+        tilbakeFra(k); try { window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'annet', tekst: `kontrakten «${k.tittel}» er tapt – ${navnFor(h.rival)} kom først` } })); } catch (e) { /* gammel nettleser */ } }
       else if (h.type === 'angrep') { const b = bilFor(k); if (b) {
         // (R2-løkka 26. nov, kritikken: «bilen ble meldt angrepet, men kontrakten ble levert uten at noe skjedde – ordet eskorte betyr
         // ingenting») bakholdet ligger FORAN bilen langs ruta (Claudes forslag: 60 % av det som er igjen, høyst 900 m, 90 m til siden), seks
@@ -473,7 +480,7 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
     try { const Kr = window.Kontrollrom, L = Sp() && Sp().leir; if (!Kr || !Kr.rekkevidde || !k.sted || !L || !(window.KontrollromSpill && KontrollromSpill.på && KontrollromSpill.på())) return null;
       const d = Math.hypot(k.sted.x - L.x, k.sted.y - L.y), m = KontrollromSpill.mast(), felt = Kr.rekkevidde('felt', m), hånd = Kr.rekkevidde('hånd', m);
       if (d > felt) return `Utenfor radioen fra leiren (${Kr.km(d)} – feltradioen når ${Kr.km(felt)}): der får laget ingen nye ordre, så det må klare seg og gå hjem selv`;
-      if (d > hånd) return `Lenger enn håndradioen når (${Kr.km(d)}) – gi troppen feltradio, ellers får den ingen nye ordre der`;
+      if (d > hånd) return `Lenger enn håndradioen når (${Kr.km(d)}) – gi troppen feltradio, ellers får den ingen nye ordre der${d > felt * Kr.REGLER.terreng ? `. Også feltradioen kan miste kontakten: står en ås imellom, rekker den bare ${Kr.km(felt * Kr.REGLER.terreng)}` : ''}`;
     } catch (e) { /* uten radio */ } return null; }
   function tilbudKort(k) {
     if (erVare(k)) return VS().kort(k, false, { marsj: k.type === 'lever' ? marsj(k) : null, låst: SK.kravFor(k).nivå > nivåNå().nr });

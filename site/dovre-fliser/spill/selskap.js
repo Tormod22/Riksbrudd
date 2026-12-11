@@ -60,7 +60,7 @@
     meterPer: 40000,
     // meter: eskorten er framme innen fram av B; et lag holder et sted innen hold (uten fiender der); personen hentes innen hent;
     // med personen hjem når laget er innen leir av leiren
-    nær: { fram: 200, hold: 350, hent: 80, leir: 300 },
+    nær: { fram: 200, hold: 350, hent: 200, leir: 300 },   // (11. des, Jonas r4 #1: laget sto i byen uten å ta med legen) hent 80 -> 200 m, Claudes forslag
     // de andre selskapene: sjansen per døgn for at de tar et åpent tilbud; andelen tilbud med en konkurrent; når konkurrenten er
     // ferdig (andel av fristen); sjansen for at konkurrenten angriper eskorten din
     rival: { tarPerDag: .35, konkurrent: .35, førstEtter: .55, angrep: .45, angrepVed: .35 },
