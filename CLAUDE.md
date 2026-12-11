@@ -1961,6 +1961,23 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   kjøpsbekreftelsen; eskortebilen heter «Lastebilen/Tankbilen for <giver>»; «Vis i kartet» lukker panelene på telefon; lagertaket ved
   overtakelse er 300 m³ bare for «Lager» (ellers maksLagerAnnet 100). IKKE RETTET: fart som gikk opp av seg selv (1× → 10×, ikke gjenskapt),
   lagpanelet med mange tilstander samtidig, retningene i bølge 2, eskorte som ikke trenger eskorte.
+  KRITIKKRUNDE 7, 11. DES (docs/kritikk/2026-12-11-*-r7.md, Ingrid PC 3, Jonas telefon 3) – begge fant LAG SOM BLE STÅENDE UTE UTEN RADIO
+  etter en jobb. Nå: et eget lag uten radiokontakt og uten oppgave i SELVHJEM.vent = 60 spillminutter, over 600 m fra leiren, går (eller
+  kjører) hjem selv, sier det i loggen og stopper ⏭ (TropperSpill.selvHjemSteg i tropper-visning.js; ikke lag i forsvar, garnison, nedgravd,
+  i kamp siste 30 min, ved et sted med holdekontrakt eller ved en eskortebil; nytt forsøk høyst hver tredje time; ikke i testene før
+  TropperSpill.selvHjemTest). window.HJEM_STILLE(s) er den felles hjemordren fra spillet selv: et lag OM BORD kjører bilen (OMBORD_ORDRE) –
+  en vanlig marsjordre slettes for lag om bord, derfor kom hjemordren etter en kontrakt aldri fram (brukt i krig-visning vernFrist,
+  selskap-visning hent og tilbakeFra). «Send hjem og oppløs» avbrytes nå av en ny ordre fra spilleren (ordre() uten «stille», i index.html)
+  eller Stopp – ikke av radiosjekkene (KROKER.kanOrdre-kroken er tatt bort) – og krever radiokontakt som «Til leiren». Meldinger om en
+  AVVIST ordre («ordren når ikke fram», «sitter i bilen: trykk «Kjør dit»») skrives bare innen 2,5 s etter et trykk/tast (window.NYLIG_TRYKK);
+  spillet selv spør med kanOrdreStille. Ellers: eskorte inne i tettstedet er framme; hold 400 m (før 350); bygdevernet lar eskortelaget
+  være i byen bilen står i (oppdragFor tar k.fra/k.sted for eskorte); et sted med en kontrakt levert siste 6 t teller som oppdrag
+  (SelskapSpill.nyligLevert); banneret sier «ingen lag forsvarer leiren» når ingen står i stilling; Leirvakta sine falne står i bølgerapporten
+  (fra.borte); byggebekreftelsen i Leir-menyen setter spillet på pause (StortKjøp.pauseMens); patruljens rute går ikke forbi leiren
+  (patruljeMål sjekker linja); fristadvarselen sier hele tida som trengs; «et lag er slått ut» ikke for en oppløst tropp (window.LAG_OPPLØST);
+  redningsoppdrag tar med ledige seter i bilen; «Framme» over radio bare etter en marsj over 300 m; kontrakt i gang står foran opplæringen
+  i Neste (iGang); troppens bil kjører hjem når troppen er hjemme/oppløses; nye oppdrag ikke innen 1 km fra et fullført av samme slag;
+  morgenmøtet tar de falne ut først. VAKT vakter/kritikk-r7.js.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
