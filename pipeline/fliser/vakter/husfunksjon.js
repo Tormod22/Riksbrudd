@@ -4,7 +4,7 @@
 // vann fra vannverket – og at et hus uten betalt funksjon (o.fb) eller som ennå settes i stand, ikke gjør noe. Selvtest: med
 // funksjonene slått av (tom liste) skal målingene ikke slå ut. Setter alt tilbake.
 module.exports = { navn: 'husfunksjon: overtatte hus virker etter bygningstypen', kjør: async (pg) => {
-  const d = await pg.evaluate(() => {
+  const d = await pg.evaluate(async () => {
     const ut = { feil: [], målt: {} }, krev = (ok, tekst) => { if (!ok) ut.feil.push(tekst); };
     const HS = window.HusfunksjonSpill, HV = window.HusvernSpill, L = window.LeirSpill && LeirSpill.tilstand(), S = window.OppstartSpill && OppstartSpill.tilstand();
     if (!HS || !HV || !HV.overtatt || !L || !S || !S.leir) { krev(false, 'HusfunksjonSpill/HusvernSpill/leiren mangler'); return ut; }
@@ -39,6 +39,15 @@ module.exports = { navn: 'husfunksjon: overtatte hus virker etter bygningstypen'
       // slokking: ei brannrute ved brannstasjonen
       if (V && V.brann && V.brann.celler && window.Verden) { const r = Verden.REGLER.brann.rute, k = Math.floor(X / r) + ',' + Math.floor(Y / r); V.brann.celler[k] = { fra: 0, til: 1e9 };
         for (let n = 0; n < 40 && V.brann.celler[k]; n++) HS.steg(10); if (!V.brann.celler[k]) ut.målt.brann = true; else krev(false, 'brannstasjonen slokket ikke brannruta på 400 min'); }
+      // et tettsted dere holder, med sykehus (spill/viktigebygg.js): lokal leging der, men ingen strøm eller moral
+      if (window.ViktigebyggSpill && typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted && INFRA.tettsted.length && window.TETTSTEDER) {
+        const by = INFRA.tettsted[0], hadde = TETTSTEDER.has(by.e.id), tFør = TETTSTEDER.get(by.e.id), nk = 'id' + by.e.id, bufFør = ViktigebyggSpill.buffer().get(nk);
+        try { for (const k of Object.keys(OL.hus)) delete OL.hus[k];
+          ViktigebyggSpill.buffer().set(nk, { antall: 1, tekst: 'Sykehus', bygg: [{ mt: 719, x: X + 900, y: Y, i: 990077 }] }); TETTSTEDER.set(by.e.id, { ...(tFør || { inntar: null }), eier: 'blå' });
+          await new Promise(r => setTimeout(r, 3100)); HS.oppdater(); const lok = HS.aktive().filter(q => q.lokal), m = måling();
+          if (lok.some(q => q.f === 'sykehus') && m.kw === før.kw && m.moral === før.moral) ut.målt.tettsted = true; else krev(false, `tettstedet med sykehus: ${JSON.stringify(lok)} kw ${m.kw} moral ${m.moral}`);
+        } finally { if (hadde) TETTSTEDER.set(by.e.id, tFør); else TETTSTEDER.delete(by.e.id); if (bufFør) ViktigebyggSpill.buffer().set(nk, bufFør); else ViktigebyggSpill.buffer().delete(nk); }
+      }
       // selvtest: uten husene er alt som før
       for (const k of Object.keys(OL.hus)) delete OL.hus[k];
       const tom = måling(); krev(tom.kw === før.kw && tom.tank === før.tank && tom.ser === før.ser, 'selvtest: uten husene er målingene ikke som før');

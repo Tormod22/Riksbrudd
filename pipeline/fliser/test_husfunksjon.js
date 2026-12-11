@@ -17,6 +17,9 @@ sjekk(u.moral === 3 && u.kw === 40 && u.diesel === 8000 && u.vann === true, `sum
 const u2 = HF.samlet([{ f: 'helse', x: 1, y: 2 }, { f: 'brann', x: 3, y: 4 }, { f: 'radar', x: 5, y: 6 }, { f: 'tilflukt', x: 7, y: 8 }, { f: 'kjøl', x: 0, y: 0 }, { f: 'arrest', x: 0, y: 0 }]);
 sjekk(u2.leging.length === 1 && u2.slokk.length === 1 && u2.ser.length === 1 && u2.vern.length === 1 && u2.mat < 1 && u2.fangevakt > 0 && u2.moral === 5, 'leging, slokking, radar, vern, kjøl og arrest');
 sjekk(HF.samlet([]).kw === 0 && HF.samlet([]).mat === 1 && !HF.samlet([]).vann, 'uten hus: ingenting');
+// et bygg i et tettsted dere holder (lokal): bare virkningen på stedet
+{ const u3 = HF.samlet([{ f: 'kraft', lokal: true, x: 0, y: 0 }, { f: 'sykehus', lokal: true, x: 5, y: 5 }, { f: 'tilflukt', lokal: true, x: 0, y: 0 }]);
+  sjekk(u3.kw === 0 && u3.helse === 0 && u3.moral === 0 && u3.leging.length === 1 && u3.vern.length === 1, 'tettsted dere holder: leging og vern på stedet, ikke strøm, helse eller moral'); }
 // leging og slokking over tid
 sjekk(Math.abs(HF.leg(.5, .3, 60) - .8) < 1e-9 && HF.leg(.95, .3, 60) === 1, 'legingen per time og taket på full helse');
 sjekk(Math.abs(HF.slokkSjanse(.45, 10) - .45) < 1e-9 && HF.slokkSjanse(.45, 20) > .45 && HF.slokkSjanse(.45, 0) === 0, 'sjansen for å slokke');

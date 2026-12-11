@@ -6,7 +6,7 @@
  *
  *   FUNKSJON[navn]  { navn, tekst, koder, ... virkningen }
  *   av(mt)          funksjonen til matrikkelkoden (navnet i FUNKSJON) eller null
- *   samlet(liste)   summen av funksjonene som virker: liste = [{ f, x, y, mt }] -> { kw, vann, fangevakt, moral, helse, mat, diesel,
+ *   samlet(liste)   summen av funksjonene som virker: liste = [{ f, x, y, mt, lokal }] (lokal = bare virkningen på stedet) -> { kw, vann, fangevakt, moral, helse, mat, diesel,
  *                   leging: [{ x, y, r, hp }], slokk: [{ x, y, r, p }], ser: [{ x, y, r }], vern: [{ x, y, r, f }] }
  *   maks(mt)        { senger, lager } – større tak for hotell (senger) og lagerbygg (lager); null = vanlig tak
  *   tillegg(mt)     ekstra kroner og timer for å sette i stand funksjonen
@@ -69,11 +69,13 @@
     const u = { kw: 0, vann: false, fangevakt: 0, moral: 0, helse: 0, mat: 1, diesel: 0, leging: [], slokk: [], ser: [], vern: [] };
     const brukt = new Set();
     for (const q of liste || []) { const F = FUNKSJON[q.f]; if (!F) continue;
-      if (F.kw) u.kw += F.kw;
-      if (F.vann) u.vann = true;
-      if (F.diesel) u.diesel += F.diesel;
+      // lokal: et bygg i et tettsted dere holder (spill/viktigebygg.js) – bare virkningen på stedet (leging, slokking, syn, vern),
+      // ikke strøm, vann, diesel eller det som gjelder hele gjengen
+      if (F.kw && !q.lokal) u.kw += F.kw;
+      if (F.vann && !q.lokal) u.vann = true;
+      if (F.diesel && !q.lokal) u.diesel += F.diesel;
       // det som gjelder hele gjengen, teller én gang per slag (to samlingssteder gir ikke dobbel moral)
-      if (!brukt.has(q.f)) { brukt.add(q.f); if (F.fangevakt) u.fangevakt += F.fangevakt; if (F.moral) u.moral += F.moral; if (F.helse) u.helse += F.helse; if (F.mat) u.mat *= F.mat; }
+      if (!brukt.has(q.f) && !q.lokal) { brukt.add(q.f); if (F.fangevakt) u.fangevakt += F.fangevakt; if (F.moral) u.moral += F.moral; if (F.helse) u.helse += F.helse; if (F.mat) u.mat *= F.mat; }
       if (F.hp) u.leging.push({ x: q.x, y: q.y, r: F.r, hp: F.hp });
       if (F.p) u.slokk.push({ x: q.x, y: q.y, r: F.r, p: F.p });
       if (q.f === 'radar' || q.f === 'utkikk') u.ser.push({ x: q.x, y: q.y, r: F.r });

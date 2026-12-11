@@ -20,7 +20,7 @@
   rot.Viktigebygg = api;
 
   // ---------- visningen: tillegget i krigskartet ----------
-  const BUF = new Map(), I_GANG = new Set(), nøkkel = by => (by.id != null ? by.id : (by.e && by.e.navn) + ':' + Math.round(by.bb ? by.bb[0] : 0));
+  const BUF = new Map(), I_GANG = new Set(), nøkkel = by => (by.e && by.e.id != null ? 'id' + by.e.id : by.id != null ? by.id : (by.e && by.e.navn) + ':' + Math.round(by.bb ? by.bb[0] : 0));
   async function finn(by) {
     const id = nøkkel(by); if (I_GANG.has(id)) return; I_GANG.add(id);
     try {
@@ -30,13 +30,13 @@
       let sentrum = false; const M = 10;
       if (x1 - x0 + 1 > M || y1 - y0 + 1 > M) { sentrum = true; const cx = Math.floor((((by.x != null ? by.x : (by.bb[0] + by.bb[2]) / 2)) - G.x0) / sp), cy = Math.floor((G.y0 - (by.y != null ? by.y : (by.bb[1] + by.bb[3]) / 2)) / sp);
         x0 = Math.max(x0, cx - M / 2); x1 = Math.min(x1, x0 + M - 1); y0 = Math.max(y0, cy - M / 2); y1 = Math.min(y1, y0 + M - 1); }
-      const koder = [], sett = new Set();
+      const koder = [], sett = new Set(), bygg = [];
       for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
         const t = await hentFlis('hus', z, x, y); if (!t || !t.hus) continue; const minx = G.x0 + x * sp, maxy = G.y0 - y * sp, k = sp / 4096;
         for (const o of t.hus.obj) { const mt = o.e && o.e.mt; if (!mt || sett.has(o.e.i) || !rot.Husfunksjon || !Husfunksjon.av(mt)) continue; const d = o.deler[0]; if (!d || !d.length) continue;
           let cx = 0, cy = 0; for (const [a, b] of d) { cx += a; cy += b; } cx = minx + cx / d.length * k; cy = maxy - cy / d.length * k;
-          if (rot.Garnison && Garnison.inni && !Garnison.inni(by, cx, cy)) continue; sett.add(o.e.i); koder.push(mt); } }
-      BUF.set(id, Object.assign(oppsummer(koder), { sentrum }));
+          if (rot.Garnison && Garnison.inni && !Garnison.inni(by, cx, cy)) continue; sett.add(o.e.i); koder.push(mt); bygg.push({ mt, x: Math.round(cx), y: Math.round(cy), i: o.e.i }); } }
+      BUF.set(id, Object.assign(oppsummer(koder), { sentrum, bygg }));
     } catch (e) { /* prøv igjen neste gang */ } finally { I_GANG.delete(id); }
   }
   function tillegg(by, eier) {
@@ -46,5 +46,19 @@
     return `Viktige bygg ${q.sentrum ? 'i sentrum' : 'her'}: ${q.tekst}.`;
   }
   const KT = rot.KRIG_TILLEGG = rot.KRIG_TILLEGG || {}; (KT.by = KT.by || []).push(tillegg);
-  rot.ViktigebyggSpill = { tillegg, finn, buffer: () => BUF };
+  // byggene i tettstedene dere holder (Garnison: TETTSTEDER) – husfunksjon-visning.js gir dem virkningen på stedet (lokal)
+  const LOKAL = new Set(['helse', 'sykehus', 'brann', 'tilflukt', 'radar', 'utkikk']);
+  let eideSist = 0, eideListe = [];
+  function eide() {
+    const nå = Date.now(); if (nå - eideSist < 3000) return eideListe; eideSist = nå; const ut = [];
+    try {
+      const byer = (typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted) || [];
+      if (!rot.Garnison || !rot.TETTSTEDER || !rot.Husfunksjon) return (eideListe = ut);
+      for (const by of byer) { if (!by || !by.e || Garnison.tilstand(TETTSTEDER, by.e.id).eier !== 'blå') continue;
+        const q = BUF.get(nøkkel(by)); if (!q) { if (I_GANG.size < 2) finn(by); continue; }
+        for (const b of q.bygg || []) { const f = Husfunksjon.av(b.mt); if (f && LOKAL.has(f)) ut.push({ f, x: b.x, y: b.y, mt: b.mt, i: b.i, lokal: true, navn: by.e.navn }); } }
+    } catch (e) { /* neste gang */ }
+    return (eideListe = ut);
+  }
+  rot.ViktigebyggSpill = { tillegg, finn, eide, buffer: () => BUF };
 })(typeof window !== 'undefined' ? window : globalThis);
