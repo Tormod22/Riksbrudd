@@ -522,12 +522,14 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
 
   // ---------- kartet: leiren med flagget (og forslaget mens du velger) ----------
   const flaggBilde = () => flaggC || (S ? (flaggC = flaggLerret(S.fraksjon.flagg, 60, 40)) : null);
+  // (11. des, Jonas r2 #15: leirens navn «… · 2 lag, 2 kjøretøy» lå over tettstedsmerkene i krigskartet) – der står bare navnet, og det viker
+  const krigÅpen = () => { const e = document.getElementById('krig'); return !!(e && e.classList.contains('på')); };
   function tegnLeir(g, x, y, ok, navn) {
     g.save(); g.strokeStyle = '#e7dcc3'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 38); g.stroke();
     const f = flaggBilde(); if (f && ok !== false && !forslag) { g.drawImage(f, x + 1, y - 38, 30, 20); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1; g.strokeRect(x + 1, y - 38, 30, 20); }
     else { g.fillStyle = ok ? '#e0b53a' : '#c8102e'; g.fillRect(x + 1, y - 38, 24, 16); }
     g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 7, 3, 0, 0, 6.283); g.fill();
-    if (navn) { g.font = '600 15px "Cormorant Garamond", serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; const ny = window.Etikett && !forslag ? Etikett.tekst(g, navn, x, y + 16, 1) : y + 16; g.strokeText(navn, x, ny); g.fillStyle = '#f2ead6'; g.fillText(navn, x, ny); }
+    if (navn) { g.font = '600 15px "Cormorant Garamond", serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; const ny = window.Etikett && !forslag ? Etikett.tekst(g, navn, x, y + 16, 1, Etikett.REGLER && Etikett.REGLER.prio ? Etikett.REGLER.prio.leir : undefined) : y + 16; g.strokeText(navn, x, ny); g.fillStyle = '#f2ead6'; g.fillText(navn, x, ny); }
     g.restore();
   }
   KROKER.tegn.push((g, vx0, vy1) => {
@@ -537,7 +539,7 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
         g.save(); g.strokeStyle = 'rgba(191,230,180,.8)'; g.lineWidth = 1.5; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(x, y); g.lineTo(fx, fy); g.stroke(); g.setLineDash([]);
         g.strokeStyle = '#e7dcc3'; g.lineWidth = 2; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - 30); g.stroke(); g.fillStyle = '#6fc46a'; g.fillRect(fx + 1, fy - 30, 20, 13);
         g.font = '600 14px "Cormorant Garamond", serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText('Plass her', fx, fy + 15); g.fillStyle = '#d9f2cf'; g.fillText('Plass her', fx, fy + 15); g.restore(); } }
-    else if (S && S.leir) { const [x, y] = tilSkjerm(S.leir.x, S.leir.y, vx0, vy1); if (x > -60 && y > -60 && x < VW + 60 && y < VH + 60) tegnLeir(g, x, y, true, S.fraksjon.navn + (typeof leirTillegg === 'function' ? leirTillegg() : '')); }
+    else if (S && S.leir) { const [x, y] = tilSkjerm(S.leir.x, S.leir.y, vx0, vy1); if (x > -60 && y > -60 && x < VW + 60 && y < VH + 60) tegnLeir(g, x, y, true, S.fraksjon.navn + (typeof leirTillegg === 'function' && !krigÅpen() ? leirTillegg() : '')); }
   });
   KROKER.tegn3d.push((g, proj3) => {
     if (!S || !S.leir) return;
