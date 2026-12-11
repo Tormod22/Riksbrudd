@@ -267,7 +267,9 @@ body.kort.tlfligg.gaar:not(.kjorer) #nhud .vapen b{ font-size:16px; } body.kort.
   function blink(e) { e.classList.remove('kortblink'); void e.offsetWidth; e.classList.add('kortblink'); }
   { const st = document.createElement('style'); st.textContent = `.kortblink{ animation:kortblink2 .8s ease-out 2; } @keyframes kortblink2{ 40%{ box-shadow:0 0 0 3px #f0dc9a, 0 0 22px rgba(240,220,154,.8); } }
 #varsler button.flere{ border-left-color:#c9b26a; font-weight:600; } #varsler button.flere::after{ content:' ▾'; } #varsler.åpne button.flere::after{ content:' ▴'; }
-body.kort #varsler button{ max-width:62vw; } body.kort #varsler button small{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }`; document.head.appendChild(st); }
+body.kort #varsler button{ max-width:62vw; } body.kort #varsler button small{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* (11. des, Jonas r2 #8: «Røverne drar ut om 1 / t 52 min» brutt midt i tallet, og brikkene dekket leiren) – stående telefon: én linje uten undertekst */
+body.kort.smal #varsler button small{ display:none; } body.kort.smal #varsler button span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } body.kort.smal #varsler{ opacity:.92; }`; document.head.appendChild(st); }
   function samle(B) { if (!forSpiller() || !document.body.classList.contains('kort')) return B;
     const meg = B.filter(b => /^Du er /.test(b.t)), andre = B.filter(b => !/^Du er /.test(b.t));
     if (meg.length > 1) andre.push({ i: meg[0].i, k: 'fare', t: 'Du er ' + meg.map(b => b.t.slice(6)).join(', '), s: 'drikk, spis og hvil – trykk for Deg', f: meg[0].f });
