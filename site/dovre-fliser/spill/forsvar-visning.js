@@ -286,14 +286,16 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   // Ved starten tas et øyeblikksbilde (friske og falne hos oss, byggene, angriperne). Når angrepet er over, kommer én rapport (Forsvar.sluttRapport):
   // i loggen, og (ikke i testene) i banneret til du lukker den, også når det skjer under spoling – og ⏭ stopper («angrepet er over»).
   let fra = null, rapportNå = null; const gitt = new Set();
-  const blåTall = () => { const nå = ENHETER.filter(e => e.side === 'blå' && Array.isArray(e.menn)); return { friske: nå.reduce((a, s) => a + s.menn.filter(m => m.hp >= 1).length, 0), falne: nå.reduce((a, s) => a + s.menn.filter(m => m.hp <= 0).length, 0) }; };
+  // (11. des, Ingrid r3 #7: rapporten sa «Ingrid Sæther (deg) falt» mens loggen sa «du ligger nede i 6 timer») – du selv telles ikke blant
+  // de falne og sårede i lagene; rapporten har sin egen linje for deg («Du ble slått ut» / «Du ble truffet»)
+  const blåTall = () => { const nå = ENHETER.filter(e => e.side === 'blå' && !e.karakter && Array.isArray(e.menn)); return { friske: nå.reduce((a, s) => a + s.menn.filter(m => m.hp >= 1).length, 0), falne: nå.reduce((a, s) => a + s.menn.filter(m => m.hp <= 0).length, 0) }; };
   const byggNå = () => (window.LeirSpill && LeirSpill.tilstand() ? LeirSpill.tilstand().bygg.map(b => [b.id, b.hp]) : []);
   const hend = (type, tekst, x, y) => { if (!auto()) return; try { window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: Number.isFinite(x) && Number.isFinite(y) ? { type, tekst, x, y } : { type, tekst } })); } catch (e) { /* eldre nettlesere */ } };
   // (runde 12) helsa til hver mann når angrepet starter, så rapporten kan si HVEM som falt og ble såret (kritiker E)
   const mennNå = () => { const m = new Map(); for (const s of ENHETER) if (s.side === 'blå' && Array.isArray(s.menn)) for (const q of s.menn) m.set(q, q.hp); return m; };
   const mannNavn = (q, s) => (s && s.karakter ? s.navn : s ? `${q.navn} (${s.navn})` : q.navn);
   function navnTap(F0) { const falne = [], sår = []; if (!F0 || !F0.menn) return { falne, sår };
-    for (const s of ENHETER) { if (s.side !== 'blå' || !Array.isArray(s.menn)) continue; for (const q of s.menn) { const før = F0.menn.has(q) ? F0.menn.get(q) : 1;
+    for (const s of ENHETER) { if (s.side !== 'blå' || s.karakter || !Array.isArray(s.menn)) continue; for (const q of s.menn) { const før = F0.menn.has(q) ? F0.menn.get(q) : 1;
       if (q.hp <= 0 && før > 0) falne.push(mannNavn(q, s)); else if (q.hp > 0 && q.hp < 1 && før >= 1) sår.push(mannNavn(q, s)); } }
     return { falne, sår }; }
   const byggNavn = b => (window.Leir && Leir.BYGG[b.type] ? Leir.BYGG[b.type].navn : b.type);
