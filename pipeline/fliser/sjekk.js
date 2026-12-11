@@ -1317,7 +1317,8 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       const l0 = document.getElementById('logg').textContent; const tok = KROKER.trykk.filter(q => String(q).includes('valgtKai'))[0]; ut.trykk = tok(X, Y); await vent(80); ut.logg = /Prøvekaia \(havn\), 180 m kai/.test(document.getElementById('logg').textContent) && document.getElementById('logg').textContent !== l0; ut.bom = tok(X + 5000, Y + 5000);
       const b = document.getElementById('vis-kaier'); ut.knapp = !!b; if (b) { b.click(); ut.av = tell(2); b.click(); }
       KaierSpill.settData(før); KaierSpill.vis(v0); Object.assign(kam, k0); skitten = true; if (var3d) { await slå3d(true); for (let i = 0; i < 1200 && !(R3 && R3.ut && !R3.bygger); i++) await vent(100); } return ut; });
-    const kaiok = !kai.uten && kai.nær === 3 && kai.middels === 2 && kai.langt === 1 && kai.borte === 0 && kai.trykk === true && kai.logg && kai.bom === false && kai.knapp && kai.av === 0;
+    // (11. des) på 40 m/punkt står havna og småbåthavna 8 punkter fra hverandre: merket som ville ligget oppå havna, tegnes ikke
+    const kaiok = !kai.uten && kai.nær === 3 && kai.middels === 1 && kai.langt === 1 && kai.borte === 0 && kai.trykk === true && kai.logg && kai.bom === false && kai.knapp && kai.av === 0;
     if (!kaiok) { feil++; console.log(JSON.stringify(kai)); }
     console.log(`${kaiok ? 'ok  ' : 'FEIL'} ${navn} kaier: ${kai.nær} merker nær, ${kai.middels} på 40 m/punkt, ${kai.langt} langt ute, trykk gir navn og kailengde: ${kai.logg}, av i ☰: ${kai.av === 0}`);
     // VAKT bedre AI og troppebygger (brukeren 17. nov: «forbedre fiendens AI, spillerens egen AI for tropper og systemet for å lage
