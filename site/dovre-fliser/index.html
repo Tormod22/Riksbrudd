@@ -3633,7 +3633,11 @@ function visLag3d(vis) { document.getElementById('c3').hidden = document.getElem
 function framdrift(tekst, andel) {
   if (typeof R3 !== 'undefined' && R3) R3.steg = tekst || '';
   let k = document.getElementById('bygg3d');
-  if (tekst == null || !på3d || (R3 && R3.ut)) { if (k && k.classList.contains('på')) k.classList.remove('på'); return; }
+  if (tekst == null || !på3d || (R3 && R3.ut)) { if (k && k.classList.contains('på')) k.classList.remove('på');
+    // (11. des, Ingrid r4 #17: farten ble stående på 1× etter at 3D var bygget) – farten du hadde, settes tilbake (står den fortsatt på 1×)
+    if (window.FART_FØR_3D) { const id = window.FART_FØR_3D; window.FART_FØR_3D = null; const b = document.getElementById(id);
+      if (b && typeof tempo !== 'undefined' && tempo === 1 && på3d) { b.click(); logg('3D er klart – farten er satt tilbake til ' + (b.textContent || '').trim() + '.'); } }
+    return; }
   if (!k) { k = document.createElement('div'); k.id = 'bygg3d'; k.setAttribute('role', 'status');
     k.innerHTML = '<div class="rad"><span>Bygger 3D … <b class="pst">0 %</b> <span class="tid"></span></span><button type="button">Avbryt</button></div><div class="linje"><i></i></div><small class="hva"></small><br><small class="nett"></small>';
     // tidtakeren og hentingene (brukeren 15. nov: «legg en liten tidteller på denne skjermen» – så et skjermbilde sier hvor lenge det har lastet)
@@ -3644,7 +3648,7 @@ function framdrift(tekst, andel) {
     k.querySelector('button').onclick = () => { slå3d(false); logg('3D avbrutt.'); }; document.body.appendChild(k); }
   if (!k.classList.contains('på')) { k.start = performance.now(); k.classList.add('på');
     // (11. des, Jonas r3 #7: «spillet gikk på 600× mens 3D lastet, og fire spilltimer forsvant») – mens det første 3D-bildet bygges, går tida i 1×
-    if (!navigator.webdriver && typeof tempo !== 'undefined' && tempo >= 60) { const b1 = document.getElementById('sp1'); if (b1) b1.click(); else tempo = 1; logg('Farten er satt ned til 1× mens 3D bygges.'); } }
+    if (!navigator.webdriver && typeof tempo !== 'undefined' && tempo >= 60) { window.FART_FØR_3D = tempo >= 600 ? 'sp4' : 'sp3'; const b1 = document.getElementById('sp1'); if (b1) b1.click(); else tempo = 1; logg('Farten er satt ned til 1× mens 3D bygges.'); } }
   // (7. des) kalles hvert bilde mens det bygges: teksten og streken skrives bare når de endrer seg
   const p = Math.round(Math.max(0, Math.min(1, andel || 0)) * 100), hva = tekst[0].toUpperCase() + tekst.slice(1) + ' …';
   if (k.pst !== p) { k.pst = p; k.querySelector('.pst').textContent = p + ' %'; k.querySelector('i').style.width = p + '%'; }
