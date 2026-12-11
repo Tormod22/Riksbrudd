@@ -170,12 +170,15 @@
       const b = vedKontrollrom(); if (b) H.appendChild(knapp(inne ? 'Gå ut av kontrollrommet' : 'Gå inn i kontrollrommet', inne, () => (inne ? gåUt() : gåInn())));
       if (!T.nettbrett.har) H.appendChild(knapp(`Kjøp nettbrett (${Oppstart.kroner(R.nettbrett.pris)})`, false, () => { if (!OppstartSpill.betal(R.nettbrett.pris)) { logg('Ikke nok penger.'); return; } T.nettbrett = { har: true, batteri: R.nettbrett.timer }; lagre(); logg('Du har kjøpt et nettbrett: lagene med radiokontakt vises der de er, også når du er ute.'); visPanel(); visStatus(); }));
       return; }
-    if ((s.radio || 'hånd') === 'hånd') H.appendChild(knapp(`Kjøp feltradio (${Oppstart.kroner(K.RADIO.felt.pris)})`, false, () => {
+    // (11. des, Jonas r3 #10) knappen er dempet når radioen ikke kan bringes ut (laget er uten kontakt og langt fra leiren)
+    const radioFram = () => { const L0 = window.OppstartSpill && OppstartSpill.tilstand() && OppstartSpill.tilstand().leir; return (L0 && Math.hypot(s.x - L0.x, s.y - L0.y) <= 300) || KROKER.kanOrdre.every(f => f(s)); };
+    if ((s.radio || 'hånd') === 'hånd') { const kb = H.appendChild(knapp(`Kjøp feltradio (${Oppstart.kroner(K.RADIO.felt.pris)})`, false, () => {
       // (Ingrid r2 #3) radioen må fram til laget: det må ha kontakt (så noen kan bringe den) eller stå innen 300 m fra leiren
       { const L = window.OppstartSpill && OppstartSpill.tilstand() && OppstartSpill.tilstand().leir, nær = L && Math.hypot(s.x - L.x, s.y - L.y) <= 300;
         if (!nær && !KROKER.kanOrdre.every(f => f(s))) { logg(`${s.navn} har ikke radiokontakt, og ingen kan bringe radioen ut. Få laget hjem til leiren først.`); return; } }
       if (!OppstartSpill.betal(K.RADIO.felt.pris)) { logg('Ikke nok penger.'); return; } s.radio = 'felt'; T.radio[s.navn] = 'felt'; lagre(); kontaktAkk = 99;
-      logg(`${s.navn} har fått feltradio: den når ${K.km(K.rekkevidde('felt', mast()))} nå. ${K.forklaring()}`); visPanel(); })).title = K.forklaring();
+      logg(`${s.navn} har fått feltradio: den når ${K.km(K.rekkevidde('felt', mast()))} nå. ${K.forklaring()}`); visPanel(); })); kb.title = K.forklaring();
+      if (!radioFram()) { kb.style.opacity = '.55'; kb.title = `${s.navn} har ikke radiokontakt, og ingen kan bringe radioen ut – få laget hjem til leiren først`; } }
   });
 
   // ---------- kontrollrom-skjermen ----------

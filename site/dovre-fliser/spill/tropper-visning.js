@@ -171,7 +171,9 @@
     else KOMMANDO({ type: 'ordre', lag: KOMMANDO.nid(s), x: X, y: Y });
     if (typeof visPanel === 'function') visPanel(); }
   KROKER.lagKnapper.push((s, H) => { if (s.side !== 'blå' || s.karakter || s.leirvakt || !leir() || vedLeir(s) || s.spøkelse) return;
-    const b = knapp('Til leiren', false, () => tilLeiren(s)); b.id = 'tilleirknapp'; b.title = s.ombord ? `${s.ombord.navn} kjører ${s.navn} hjem til leiren` : `${s.navn} går hjem til leiren (med et ledig kjøretøy innen ${R.bord} m kjører de)`; H.appendChild(b); });
+    const b = knapp('Til leiren', false, () => tilLeiren(s)); b.id = 'tilleirknapp'; b.title = s.ombord ? `${s.ombord.navn} kjører ${s.navn} hjem til leiren` : `${s.navn} går hjem til leiren (med et ledig kjøretøy innen ${R.bord} m kjører de)`;
+    // (11. des, Jonas r3 #10) uten radiokontakt ser knappen dempet ut og sier hvorfor
+    if (!KROKER.kanOrdre.every(f => { try { return f(s); } catch (e) { return true; } })) { b.style.opacity = '.55'; b.title = `${s.navn} har ikke radiokontakt og kan ikke få ordre nå`; b.textContent = 'Til leiren (ingen radio)'; } H.appendChild(b); });
   KROKER.lagKnapper.push((s, H) => { if (s.side !== 'blå' || s.karakter) return; if (s.ombord) { if (s.kjørFeil) { const b = knapp('Gå av og marsjer dit', false, () => gåAvOgMarsjer(s)); b.id = 'gaaavmarsj'; H.appendChild(b); } H.appendChild(knapp('Gå av', false, () => gåAv(s))); return; }
     if (!s.leirvakt && vedLeir(s)) { const b = knapp('Våpen og utstyr', false, () => endre(s)); b.id = 'utstyrknapp'; H.appendChild(b); }
     let best = null, bd = R.bord; for (const k of biler()) { if (bærer(k)) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d <= bd && TR.friske(s) <= TR.plass(k)) { bd = d; best = k; } } if (best) { const b = knapp(`Gå om bord i ${best.navn}`, false, () => gåOmBord(s, best)); b.id = 'ombordknapp'; H.appendChild(b); return; }

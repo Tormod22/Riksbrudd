@@ -363,13 +363,15 @@
       const opp = window.SelskapSpill && SelskapSpill.oppdragFor ? SelskapSpill.oppdragFor(by.e.id) : null;
       if (opp) { const fredet = inne.filter(s => s.side === 'blå'); if (fredet.length) { inne = inne.filter(s => s.side !== 'blå'); const nøkkel = by.e.id + ':' + opp.id;
         // (10. des, spilltesten) så lenge oppdraget varer, og en stund etter: laget skal få gå ut i fred når jobben er levert
-        T.vernFrist[by.e.id] = { til: tid + R.vern.etterOppdrag, giver: opp.giver.navn, meldt: false };
+        T.vernFrist[by.e.id] = { til: tid + R.vern.etterOppdrag, giver: opp.giver.navn, kid: opp.id, meldt: false };
         if (!oppdragMeldt.has(nøkkel)) { oppdragMeldt.add(nøkkel); logg(`Bygdevernet i ${by.e.navn} slipper ${fredet[0].navn} inn – dere er her på oppdrag for ${opp.giver.navn}.`); } } if (!inne.length) continue; }
       // (10. des, spilltesten: «Hold Dombås» ble levert, og bygdevernet angrep troppen samme minutt mens kommunen betalte) – når kontrakten
       // er over, får egne lag som er der ETTER_OPPDRAG spilltimer på å gå ut før vernet behandler dem som fremmede. Ny kontrakt: som før.
       else if (T.vernFrist[by.e.id] && T.vernFrist[by.e.id].til > tid) { const F0 = T.vernFrist[by.e.id], fredet = inne.filter(s => s.side === 'blå');
         if (fredet.length) { inne = inne.filter(s => s.side !== 'blå');
-          if (!F0.meldt) { F0.meldt = true; logg(`Jobben for ${F0.giver} er gjort. Bygdevernet i ${by.e.navn} gir ${fredet.map(s => s.navn).join(' og ')} ${Math.round((F0.til - tid) / 60)} timer på å gå ut – blir dere lenger, må dere gjøre en avtale.`); lagre(); }
+          if (!F0.meldt) { F0.meldt = true; const kk = F0.kid !== undefined && window.SelskapSpill && SelskapSpill.kontrakt ? SelskapSpill.kontrakt(F0.kid) : null, brutt = !!(kk && kk.status && kk.status !== 'levert' && kk.status !== 'aktiv');
+            // (11. des, Jonas r3 #1: «Jobben … er gjort» sto i loggen etter at kontrakten var brutt)
+            logg(`${brutt ? `Kontrakten for ${F0.giver} er over (ikke levert)` : `Jobben for ${F0.giver} er gjort`}. Bygdevernet i ${by.e.navn} gir ${fredet.map(s => s.navn).join(' og ')} ${Math.round((F0.til - tid) / 60)} timer på å gå ut – blir dere lenger, må dere gjøre en avtale.`); lagre(); }
           // (11. des, Jonas r2 #1: laget mistet radiokontakten, kunne ikke få ordre og ble slått ut da fristen gikk ut – uten varsel) – den
           // siste timen: lag uten radiokontakt går ut av seg selv (de vet om fristen), og lag du kan nå, får et varsel med navnet
           // (Ingrid r2 #1: «Vaktlaget tok Vikeså på egen hånd etter holdekontrakten») – det gjelder alle ledige lag, ikke bare dem uten radio;

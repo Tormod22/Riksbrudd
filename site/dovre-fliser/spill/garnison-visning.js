@@ -14,7 +14,10 @@
   const spNavn = e => (typeof e === 'string' && e.slice(0, 3) === 'sp:' ? (window.NettSelskap && NettSelskap.sideNavn ? NettSelskap.sideNavn(e) : 'en annen spiller') : null);
   const eierTekst = e => e === 'blå' ? 'ditt' : spNavn(e) ? 'tilhører ' + spNavn(e) : e ? (window.Fraksjoner && Fraksjoner.FRAKSJONER[e] ? Fraksjoner.FRAKSJONER[e].eieform : 'fiendens') : 'nøytralt';
   // i en felles verden: nettlaget sier om siden får ta tettstedet nå (null = ja). Utenfor en verden finnes ingen sperre.
-  const sperre = (by, side, eier) => (window.NettSelskap && NettSelskap.på && NettSelskap.tettSperre ? NettSelskap.tettSperre(by, side, eier) : null);
+  // (11. des, Jonas r3 #1: laget som hentet ingeniøren i Mosjøen, fikk «tar Mosjøen (0 %)» og kontrakten ble brutt) – et sted dere har en
+  // kontrakt i (Selskapet, bygdevernet), tas ikke inn: laget er der på oppdrag (sperret med en tom grunn – ingen melding)
+  const sperre = (by, side, eier) => (side === 'blå' && !eier && window.PÅ_OPPDRAG_I && PÅ_OPPDRAG_I(by.e.id) ? 'oppdrag'
+    : window.NettSelskap && NettSelskap.på && NettSelskap.tettSperre ? NettSelskap.tettSperre(by, side, eier) : null);
   const nyMann = rolle => ({ navn: FORNAVN[Math.floor(tilfV() * FORNAVN.length)] + ' ' + ETTERNAVN[Math.floor(tilfV() * ETTERNAVN.length)], rolle, hp: 1, loy: .6 + tilfV() * .3 });
   const hvem = side => spNavn(side) || (window.Fraksjoner && Fraksjoner.FRAKSJONER[side] ? Fraksjoner.FRAKSJONER[side].navn : 'Fienden');
   const byFor = s => byer().find(by => G.inni(by, s.x, s.y));
@@ -72,7 +75,7 @@
       if (h.hva === 'inntatt') logg(blå ? `${navn} er vårt.` + ((g => g.length ? ` ${g.join(', ')} er garnison.` : ' Laget som tok det, er på vei videre – stedet har ingen garnison.')(G.lagI(h.by, ENHETER.filter(s => s.side === 'blå')).filter(s => !passerer(s, h.by)).map(s => s.navn))) : h.fra === 'blå' ? `Vi har mistet ${navn} – ${hvem(h.side)} har tatt det.` : `${hvem(h.side)} har tatt ${navn}${h.fra && h.fra !== h.side ? ' fra ' + hvem(h.fra) : ''}.`);
       if (h.hva === 'strid') stridMeld(h.by);
       // (flerspiller F2a) tettstedet tilhører en annen spiller, og du får ikke ta det nå: si hvorfor
-      if (h.hva === 'sperret' && blå && typeof h.grunn === 'string' && h.grunn.length > 4) logg(h.grunn);
+      if (h.hva === 'sperret' && blå && typeof h.grunn === 'string' && h.grunn !== 'oppdrag' && h.grunn.length > 4) logg(h.grunn);
       skitten = true;
     }
     forFåSteg();
@@ -186,7 +189,7 @@ body.kort #bykamp{ top:calc(var(--topp,58px) + 42px); font-size:13px; padding:4p
   // ---------- panelene ----------
   KROKER.lagTekst.push(s => { const by = byFor(s); if (!by) return null; const t = G.tilstand(S, by.e.id);
     if (s.side === 'blå' && passerer(s, by)) return `på vei gjennom ${by.e.navn}`;
-    return t.eier === s.side ? `garnison i ${by.e.navn}` + (s.side === 'blå' && s.garnisonHold === by.e.id && holder(s) ? ' · holder stillingen' : '') : t.inntar && t.inntar.side === s.side ? `tar ${by.e.navn} (${Math.round(100 * t.inntar.sek / R.innta)} %)` : `i ${by.e.navn}`; });
+    return t.eier === s.side ? `garnison i ${by.e.navn}` + (s.side === 'blå' && s.garnisonHold === by.e.id && holder(s) ? ' · holder stillingen' : '') : t.inntar && t.inntar.side === s.side ? `tar ${by.e.navn} (${Math.round(100 * t.inntar.sek / R.innta)} %)` : s.side === 'blå' && window.PÅ_OPPDRAG_I && PÅ_OPPDRAG_I(by.e.id) ? `på oppdrag i ${by.e.navn}` : `i ${by.e.navn}`; });
   KROKER.info.push((o) => {
     if (o.lag === 'kraft') { const t = window.INFRA_TILSTAND ? Odeleggelse.tilstand(INFRA_TILSTAND, 'kraft', o.e.id) : 'hel', x = o.deler[0][0], y = o.deler[0][1];
       const n = byer().filter(by => Math.hypot((by.bb[0] + by.bb[2]) / 2 - x, (by.bb[1] + by.bb[3]) / 2 - y) <= R.strøm.radius).length;

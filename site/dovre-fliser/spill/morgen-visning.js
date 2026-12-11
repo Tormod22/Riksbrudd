@@ -248,6 +248,10 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
     kort.replaceChildren(el('h3', {}, K.steg === 0 ? 'Morgenmøtet ' : 'Viktig beslutning ', el('small', {}, `· dag ${K.dag}`)));
     // RUNDE 14 (kritiker I): røverne står i første linje – med samme tid som varselet – og «Forsvar leiren nå» er første valg
     const rd = K.steg === 0 ? raidNå() : null; if (rd) kort.append(el('div', { klasse: 'mraid', id: 'morgenraid' }, '⚠ ' + rd.tekst));
+    // (11. des, Jonas r3 #3: møtet kom etter angrepet og tilbød fortsatt «Forsvar leiren nå» og «Dobbel vakt») – er røverne ikke ventet
+    // snart lenger (angrepet er over), tas de valgene bort; har lagene mistet folk siden møtet ble kalt inn, står det øverst
+    if (K.steg === 0 && !K.valgt && !(rd && (rd.aktiv || rd.min <= R.raid.forsvar))) K.valg = K.valg.filter(v => v.id !== 'forsvar' && !(v.id === 'vakt' && !rd));
+    if (K.steg === 0 && S.tap && S.tap.length) { const tt = M.tapTekst(S.tap); if (tt) kort.append(el('div', { klasse: 'mraid', id: 'morgentap' }, 'Siden møtet ble kalt inn: ' + tt)); }
     if (rd && !rd.satt && (rd.aktiv || rd.min <= R.raid.forsvar) && K.steg === 0 && !K.valg.some(v => v.id === 'forsvar'))
       { // (kritikerløkka r1) forhåndsvurderingen (ForsvarSpill.prognose) står i valget, og tida er når de drar ut – som brikka og banneret
         const P = rot.ForsvarSpill && ForsvarSpill.prognose ? ForsvarSpill.prognose() : null;

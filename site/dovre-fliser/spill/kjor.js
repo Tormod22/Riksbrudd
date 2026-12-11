@@ -261,9 +261,11 @@
     logg(k.type === 'bil' ? (VW < 900 ? 'Du kjører feltbilen: styrespaken styrer og gir gass. «Gass» og «Brems» nede til høyre (hold «Brems» når bilen står for å rygge).' : 'Du kjører feltbilen: W gass, S brems og rygg, A/D styrer, mellomrom håndbrekk. F går ut.')
       : (VW < 900 ? 'Du flyr helikopteret: vent til rotoren går, hold «Opp» for å lette. Styrespaken flyr fram og svinger, «Ned» lander. «Gå ut» når du står på bakken.' : 'Du flyr helikopteret: vent til rotoren går, mellomrom opp, C ned, W/S fram og bak, A/D svinger, Q/E sidelengs. F går ut når du står på bakken.'));
     return true; }
+  let utEtterBrems = false;
   function ut(tving) { const R = r3(), k = fører(); if (!k) return false;
     if (k.type === 'heli' && !tving && R && R.ut && k.alt !== null && k.over > .3) { if (performance.now() - melding > 2500) { melding = performance.now(); logg('Land helikopteret før du går ut.'); } return false; }
-    if (k.type === 'bil' && !tving && Math.abs(k.v) > 2) { if (performance.now() - melding > 2500) { melding = performance.now(); logg('Stopp bilen før du går ut.'); } return false; }
+    if (k.type === 'bil' && !tving && Math.abs(k.v) > 2) { if (!utEtterBrems) { utEtterBrems = true; logg('Bremser – du går ut når bilen står.'); } return false; }
+    utEtterBrems = false;
     k.motor = false; k.v = 0; k.vx = k.vy = 0; i = null; egen = null; lyd(null); Gange.settFører(null); document.body.classList.remove('kjorer', 'kjorbil'); pedal.gass = pedal.brems = false; lagre();
     if (R && R.fot && R.ut && !tving) { const u = R.ut, x = k.X - u.cx, y = k.Y - u.cy, [fx, fy] = fram(k.a), kr = Gange.kropp(); R.bane.avst = 1000;
       // ut på venstre side (eller der det er fritt)
@@ -277,7 +279,11 @@
     const k = fører(), u = R.ut; if (!k || !u) return false; const V = verdenFor(R, u, k), dt = I.dt, f = R.fot, b = R.bane;
     let x = k.X - u.cx, y = k.Y - u.cy; x = Math.max(-u.S * .97, Math.min(u.S * .97, x)); y = Math.max(-u.S * .97, Math.min(u.S * .97, y));
     // (runde 10) på telefonen: «Gass» gir full gass, «Brems» bremser – og rygger når bilen står. Styrespaken gir gass og styrer som før.
-    let gass = I.fram, brems = !!(I.opp || I.ned); if (pedal.gass) gass = Math.max(gass, 1); if (pedal.brems) { if (k.v > .4) brems = true; else gass = -1; }
+    // (11. des, Jonas r3 #12: «Brems går over i rygging») – «Brems» rygger bare når bilen sto stille da du trykket; holder du den fra fart, stopper bilen
+    if (pedal.brems && !pedal.bremsVar) pedal.ryggOk = k.v <= .4; pedal.bremsVar = pedal.brems;
+    let gass = I.fram, brems = !!(I.opp || I.ned); if (pedal.gass) gass = Math.max(gass, 1); if (pedal.brems) { if (k.v > .4 || !pedal.ryggOk) brems = true; else gass = -1; }
+    // «Gå ut» i fart: bilen bremser selv, og du går ut når den står
+    if (utEtterBrems && k.type === 'bil') { gass = 0; brems = true; if (Math.abs(k.v) <= 1.5) { utEtterBrems = false; setTimeout(() => ut(), 0); } }
     if (k.type === 'bil') { const s = { x, y, z: 0, a: k.a, v: k.v }, r = bilSteg(s, { gass, sving: I.side, brems }, dt, V); Object.assign(k, { a: s.a, v: s.v }); x = s.x; y = s.y; k.z = s.z; k.over = 0;
       if (r.krasj) { const far = Math.abs(k.v) * 5; skad(k, Math.min(.3, far * far * .0009 + .03)); if (performance.now() - melding > 1500) { melding = performance.now(); logg(k.kj ? 'Du traff noe.' : `Du traff noe. Feltbilen: ${Math.round(k.hp * 100)} %.`); } } }
     else { if (k.alt === null) k.alt = hoyde3d(k.X, k.Y); const s = { x, y, z: (k.alt - u.h0) * R.EX, a: k.a, vx: k.vx, vy: k.vy, vz: k.vz, rotor: k.rotor, motor: true };

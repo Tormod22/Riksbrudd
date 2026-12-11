@@ -155,7 +155,10 @@
     let bærer = k.bærer ? ENHETER.find(q => q.navn === k.bærer && q.side === ID) : null;
     if (k.hentet && (!bærer || !levende(bærer))) return { tapt: true };
     if (!k.hentet) { const her = egneLag().find(q => Math.hypot(q.x - k.sted.x, q.y - k.sted.y) <= N.hent); if (her) { k.bærer = her.navn; bærer = her; k.hentet = true; lagre();
-      logg(`${her.navn} har med seg ${k.person}. Ta vedkommende med til leiren.`); return { hentet: true }; } return {}; }
+      // (11. des, Jonas r3 #1: laget sto igjen i byen uten radiokontakt til fristen gikk ut) – laget går hjem med personen av seg selv
+      const Sp0 = window.OppstartSpill && OppstartSpill.tilstand && OppstartSpill.tilstand(), Lh = Sp0 && Sp0.leir, hjem = !!(Lh && typeof ordre === 'function' && !her.ombord);
+      if (hjem) ordre(her, Lh.x, Lh.y, true);
+      logg(`${her.navn} har med seg ${k.person}${hjem ? ' og går hjem til leiren – da betaler ' + k.giver.navn : '. Ta vedkommende med til leiren'}.`); return { hentet: true }; } return {}; }
     return { i: !!(L && bærer && Math.hypot(bærer.x - L.x, bærer.y - L.y) <= N.leir), hentet: true };
   }
   function klarTilLevering(k) { if (k.type === 'hold') return k.framdrift >= k.hold * 60; const v = vurder(k); return !!v.i; }
@@ -294,7 +297,9 @@
         // (R1-løkka, kritikken: tre motstridende meldinger etter et brudd) den første kontrakten: ingen bot, og nye tilbud straks
         if (k.første) { logg(h.grunn === 'avbrutt' ? `Dere ga opp den første kontrakten: ${k.tittel}. Det koster ingenting – ingen bot og ingen ripe i ryktet.` : `Kontrakt brutt (${grunn}): ${k.tittel}. Ingen bot for den første jobben, men ryktet fikk en ripe.`); rydd(k); const n = nyeTilbud();
           logg(n.length ? `${n.length} nye kontrakter står i Selskapet. Velg en dere har det som trengs til, og send et lag som er sterkt nok.` : 'Nye kontrakter kommer i morgen tidlig. Bygg opp leiren og troppene imens.'); }
-        else { logg(`Kontrakt brutt (${grunn}): ${k.tittel}. Bot ${kr(bot)}.`); rydd(k); } }
+        else { logg(`Kontrakt brutt (${grunn}): ${k.tittel}. Bot ${kr(bot)}.`); rydd(k);
+          // (11. des, Jonas r3 #1: «kontrakten ble brutt med 410 000 kr i bot, uten noen melding») – et brudd stopper ⏭ med teksten
+          if (h.grunn !== 'avbrutt') window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'annet', tekst: `kontrakten «${k.tittel}» er brutt (${grunn}) – bot ${kr(bot)}` } })); } }
       else if (h.type === 'rivalFørst') { logg(`${navnFor(h.rival)} kom først: ${k.tittel}. Kontrakten er tapt, men uten bot.`); rydd(k); }
       else if (h.type === 'angrep') { const b = bilFor(k); if (b) {
         // (R2-løkka 26. nov, kritikken: «bilen ble meldt angrepet, men kontrakten ble levert uten at noe skjedde – ordet eskorte betyr
@@ -803,7 +808,7 @@ body.kort.nesteløft #skala, body.kort.nesteløft #nordpil, body.kort.nesteløft
   Object.assign(api, { fargeord, levertØyeblikk, start, vis, erÅpen: () => åpen, tilstand: () => S, sett: d => { S = SK.fraJSON(d) || S; settNavn(); tegn(true); }, ta, avslå, lever, avbryt, pris, nyeTilbud, steder,
     vurder, klar: klarTilLevering, steg: dt => { akk = 0; steg(Math.max(1, dt)); }, lagre, NØKKEL,
     klarbare, småOppdrag, veienVidere, oppdragTekst: o => ({ navn: oppdragNavn(o), gir: oppdragGir(o) }),
-    førsteKontrakt, lagerPlass, landLager, marsj, marsjListe: () => MARSJ, oppdragFor, forsvarVed, fred: byId => !!oppdragFor(byId), knappFor, fargeNavn, tråd: () => (S ? SK.trådSteg(S) : null), trådAktiv, oppdaterTråd: tråd, lapp, følgLapp, har, nivå: nivåNå,
+    førsteKontrakt, lagerPlass, landLager, marsj, marsjListe: () => MARSJ, oppdragFor, forsvarVed, fred: byId => !!oppdragFor(byId), kontrakt: id => (S ? [...S.sider[ID].aktive, ...(S.sider[ID].ferdige || [])].find(k => k.id === id) || null : null), knappFor, fargeNavn, tråd: () => (S ? SK.trådSteg(S) : null), trådAktiv, oppdaterTråd: tråd, lapp, følgLapp, har, nivå: nivåNå,
     rett: { kontraktTa: ta, kontraktAvslå: avslå, kontraktLever: id => lever(id), kontraktAvbryt: avbryt, kontraktPris: pris }, RIVALER, merke: (side, px) => (side === ID ? egetMerke(px || 40) : rivalMerke(side, px || 40)) });
   window.SelskapSpill = api;
 })();
