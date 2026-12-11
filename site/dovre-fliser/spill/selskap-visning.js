@@ -290,7 +290,7 @@
   // ---------- hendelsene fra reglene: penger, logg, ting som ryddes ----------
   // lagene som var sendt til en kontrakt som er over: hjem til leiren (laget som bar en person, og lag inne i stedet)
   function tilbakeFra(k) { try { const L = Sp() && Sp().leir; if (!L || !k || !k.sted || typeof ordre !== 'function') return; const r = Math.max(SK.REGLER.nær.fram, 400);
-      for (const s of egneLag()) { if (s.karakter || s.leirvakt || !(s.fraFolk || s.navn === k.bærer)) continue; if (Math.hypot(s.x - k.sted.x, s.y - k.sted.y) > r && !(s.sti && s.sistMål && Math.hypot(s.sistMål.x - k.sted.x, s.sistMål.y - k.sted.y) < r)) continue;
+      for (const s of egneLag()) { if (s.karakter || s.leirvakt || !(s.fraFolk || s.navn === k.bærer)) continue; if (Math.hypot(s.x - k.sted.x, s.y - k.sted.y) > r && !(s.sti && s.sistMål && Math.hypot(s.sistMål[0] - k.sted.x, s.sistMål[1] - k.sted.y) < r)) continue;
         const v = (window.Tilfeldig ? Tilfeldig.verden() : .5) * 6.283; try { const p = ordre(s, L.x + Math.cos(v) * 30, L.y + Math.sin(v) * 30, true); if (p && p.catch) p.catch(() => {}); } catch (e) { /* laget står */ } }
     } catch (e) { /* uten lag */ } }
   function hendelser(ut) {

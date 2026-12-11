@@ -86,15 +86,20 @@
   // (11. des, kritikkene: «speiderbilen blir stående igjen ved nødlageret uten melding») går troppen mer enn BIL_HJEM.fra meter fra kjøretøyet
   // den gikk av, og står kjøretøyet ledig, kjører det hjem til leiren av seg selv – og loggen sier det. Claudes forslag. I testene bare med
   // TropperSpill.bilHjemTest = true.
-  const BIL_HJEM = { fra: 600, leir: 300 }; let bilAkk = 0;
+  const BIL_HJEM = { fra: 600, leir: 300, vent: 2500 }; let bilAkk = 0;
+  (window.KJ_TEKST = window.KJ_TEKST || []).push(k => (k.venterPå && !k.sti ? `venter på ${k.venterPå}` : null));
   KROKER.sim.push(dt => { bilAkk += dt; if (bilAkk < 1) return; bilAkk = 0; if (navigator.webdriver && !(window.TropperSpill && TropperSpill.bilHjemTest)) return;
     const L = leir(); if (!L || !window.KOMMANDO || !window.Kommando) return;
     for (const s of ENHETER) { if (!s.sistBil || s.ombord) { if (s.ombord) delete s.sistBil; continue; }
       const k = (window.KJORETOY || []).find(q => q.navn === s.sistBil && q.side === 'blå'); if (!k || !levende(s)) { delete s.sistBil; continue; }
-      if (k.sti || k.oppdrag || bærer(k) || ENHETER.some(e => e.hentBil === k.navn) || Math.hypot(s.x - k.x, s.y - k.y) <= BIL_HJEM.fra) continue;
-      delete s.sistBil; if (Math.hypot(k.x - L.x, k.y - L.y) <= BIL_HJEM.leir) continue;
+      if (k.sti || k.oppdrag || bærer(k) || ENHETER.some(e => e.hentBil === k.navn)) { delete k.venterPå; continue; }
+      // (11. des, Jonas r4 #5: «speiderbilen kjørte hjem uten troppen») – bilen venter på troppen så lenge den er på vei til et mål i nærheten
+      // (der vegen sluttet), og kjører hjem når troppen går hjem eller er langt unna. Bilpanelet sier hvem den venter på.
+      const d = Math.hypot(s.x - k.x, s.y - k.y), m = s.sistMål, hjemover = !!(m && Math.hypot(m[0] - L.x, m[1] - L.y) <= BIL_HJEM.leir);
+      if (d <= BIL_HJEM.fra || (!hjemover && d <= BIL_HJEM.vent)) { k.venterPå = s.navn; continue; }
+      delete k.venterPå; delete s.sistBil; if (Math.hypot(k.x - L.x, k.y - L.y) <= BIL_HJEM.leir) continue;
       const r = KOMMANDO({ type: 'kjør', kjøretøy: Kommando.nid(k, window.KJORETOY || []), x: L.x + 25, y: L.y - 15 });
-      if (r && r.ok !== false) logg(`${k.navn} kjører hjem til leiren – ${s.navn} gikk fra den.`); } });
+      if (r && r.ok !== false) logg(`${k.navn} kjører hjem til leiren – ${s.navn} ${hjemover ? 'går hjem' : 'er langt unna'}.`); } });
   const ombordKrok = s => { if (!s.ombord) return true; logg(`${s.navn} sitter i ${s.ombord.navn}: trykk «Kjør dit», eller la troppen gå av først.`); return false; };
   KROKER.kanOrdre.push(ombordKrok);
   // (R17 funn 15) «Marsjer» heter «Kjør dit» når troppen sitter på (index.html), og ordren går til kjøretøyet: det kjører langs vegene
