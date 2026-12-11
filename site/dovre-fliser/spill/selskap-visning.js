@@ -598,6 +598,9 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
       // (11. des, Jonas r3 #11: merket lå oppå bynavnet – «Mo◆gen») står et navn i kartet der, flyttes merket like under navnet med en strek til stedet
       let x = x0, y = y0;
       if (r <= 9 && window.Etikett && Etikett.hindringer) { const nv = Etikett.hindringer().find(q => x0 >= q[0] - 6 && x0 <= q[0] + q[2] + 6 && y0 >= q[1] - 6 && y0 <= q[1] + q[3] + 6 && q[2] > 20);
+        // navnene på tettstedene tegnes etter krokene (tegnEtiketter): finn bynavnets punkt selv (navnP i index.html)
+        let nv2 = nv; if (!nv2 && typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted && typeof navnP === 'function') { for (const o of INFRA.tettsted) { const q = navnP(o); if (q && Math.hypot(q[0] - k.sted.x, q[1] - k.sted.y) < 12 * m + 40) { const [nx, ny] = P(q[0], q[1]); nv2 = [nx - 30, ny - 9, 60, 14]; break; } } }
+        if (!nv && nv2) { y = nv2[1] + nv2[3] + r + 6; g.strokeStyle = 'rgba(217,164,65,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - r); g.stroke(); }
         if (nv) { y = nv[1] + nv[3] + r + 3; g.strokeStyle = 'rgba(217,164,65,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - r); g.stroke(); g.fillStyle = '#d9a441'; g.beginPath(); g.arc(x0, y0, 2, 0, 7); g.fill(); } }
       g.strokeStyle = '#d9a441'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]);
       g.fillStyle = 'rgba(18,20,23,.7)'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
