@@ -94,6 +94,8 @@
   sett('hangar', 651, 652, 653, 659);
   sett('kirke', 672, 673, 675, 679);
   sett('terminal', 411, 412, 419);
+  // (11. des, Ingrid r3 #12: sykehuset i Egersund hadde bare «Kontor» i plantegningen – OSM kalte det et vanlig stort bygg) helsebyggene
+  sett('sykehus', 719, 723); sett('sykehjem', 721, 722, 729); sett('legevakt', 731, 732, 739);
   function klasse(mt, A) { const kl = KLASSE[+mt || 0]; return kl && !(A < 40) ? kl : null; }
   // Skiltet over døra i 3D for bygg folk kjenner igjen (index.html skilt3d): [tekst, bakgrunn, skrift]. Claudes forslag.
   const SKILT = {
