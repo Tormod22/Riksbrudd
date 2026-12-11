@@ -93,7 +93,9 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
   // pausen mellom kortene: når den lukkes (Kortkø.slipp), kommer kortet som ventet med en gang.
   const KORT_PAUSE = 120, KORT_ID = ['hendelse', 'samfunnkort', 'formkort', 'krigkort', 'loggvelkommen']; let sistÅpent = -1e9, eier = null, kø = [], straks = null; const visFor = {}, tittelFor = {};
   const kortSynlig = id => { const e = document.getElementById(id); return !!(e && e.classList.contains('på')); };
-  const pauseOk = () => navigator.webdriver || (performance.now() - sistÅpent) / 1000 >= KORT_PAUSE;
+  // (11. des, kritikken: «Storlia Tømmer har hørt om dere» la seg over fremdriftskortet for 3D) mens 3D bygges for første gang, venter kortene
+  const bygger3d = () => kortSynlig('bygg3d');
+  const pauseOk = () => !bygger3d() && (navigator.webdriver || (performance.now() - sistÅpent) / 1000 >= KORT_PAUSE);
   const Kortkø = {
     // kortet som står oppe nå (eieren først), ellers null
     åpent: () => (eier && kortSynlig(eier) ? eier : KORT_ID.find(kortSynlig) || null),

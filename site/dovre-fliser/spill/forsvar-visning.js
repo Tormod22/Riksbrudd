@@ -145,7 +145,9 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   // av lagene dine, blir skutt på av dem, eller står inne i leiren
   const blåLag = () => ENHETER.filter(s => s.side === 'blå' && levende(s));
   const iStrid = e => (e.skyterPå && [...e.skyterPå].some(b => b && b.side === 'blå')) ? [...e.skyterPå].find(b => b && b.side === 'blå') : blåLag().find(s => s.skyterPå && s.skyterPå.has(e)) || null;
-  const kjent = e => { const L = leir(); return synlig(e) || !!iStrid(e) || (L && Math.hypot(e.x - L.x, e.y - L.y) <= R.mot.inne); };
+  // (11. des, kritikken: «ikke sett siden» mens røverne sto mellom byggene) røvere innen 80 m av et av leirens bygg ses av folket der
+  const vedBygg = e => { const T = window.LeirSpill && LeirSpill.tilstand && LeirSpill.tilstand(); if (!T || !T.bygg) return false; for (const b of T.bygg) if (Math.abs(b.x - e.x) < 80 && Math.abs(b.y - e.y) < 80 && Math.hypot(b.x - e.x, b.y - e.y) <= 80) return true; return false; };
+  const kjent = e => { const L = leir(); return synlig(e) || !!iStrid(e) || (L && Math.hypot(e.x - L.x, e.y - L.y) <= R.mot.inne) || vedBygg(e); };
   // anslaget fra varselet: minutter til den første er framme (startstedet og tida de har gått – ikke hvor de faktisk er)
   // (når ruta er lagt: tida som er igjen av marsjen, timerIgjen i timer)
   const anslag = r => { const L = leir(), TR = window.Spillet && Spillet.Trussel; if (!L || !TR || !TR.anslag) return null;

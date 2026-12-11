@@ -30,7 +30,8 @@
   // over alle kort og pauselappen (69). Den dekker hele skjermen, og bunnmenyen viker for den, så den er alltid øverst og kan brukes.
   const REGLER = { kort: 67, status: 21, pausemerke: 68, hjelp: 69, alarm: 24, selv: 30, selvMaks: 66, bunnmeny: 70, tips: 80, ring: 85, luft: 6 };
   // morgenmøtet venter også på svar (det setter selv spillet på pause, så det er ikke med i KORT, som styrer pausen her)
-  const ØVERST = ['morgenkort'];
+  // (11. des, kritikken: «Velkommen tilbake» lå under troppens panel, «Fortsett» halvt dekket) – velkomsten står som et kort
+  const ØVERST = ['morgenkort', 'loggvelkommen'];
   const KORT = ['hendelse', 'samfunnkort', 'formkort', 'krigkort'], STATUS = ['flytkort', 'varsel'], ALARM = ['alarm'];
   // (runde 8) kortene som venter til et angrep er over (krigskortet og spillformkortet – seier/tap – kommer straks som før)
   const VENTER = ['hendelse', 'samfunnkort'];

@@ -1382,6 +1382,16 @@ window.HJELP_TILLEGG = [
 "Lag og strid"
 ],
 [
+"Master, vindturbiner og andre punkter i kartet",
+"Kartet viser ting som ikke er vanlige bygg: radio- og telemaster, vindturbiner, bunkere, vanntårn, fjellhytter, campingplasser, skytebaner og gamle gruver (fra OpenStreetMap). Master og vindturbiner står også i 3D. Trykk på et merke når du er nær nok, så står det hva det er og hva det kan brukes til. En mast innen 3 km fra leiren kan tas i bruk så feltradioene når 10 km lenger, en vindturbin gir 20 kW strøm (høyst fire), et vanntårn gir vann når vannverket svikter. Det koster litt og tar noen timer å sette i stand. En bunker gir lag som står ved den, vern, og lag som står på en skytebane, trener og blir erfarne fortere.",
+"Leiren"
+],
+[
+"Hotell gir senger uansett bruk",
+"Et hotell eller pensjonat er fullt av rom: tar dere det over som utpost, verksted eller kaserne, får leiren minst 24 senger der (kaserne opptil 48). Som lager gir det ingen senger.",
+"Leiren"
+],
+[
 "Falne og døde",
 "Faller en i et av lagene dine (også Leirvakta), står det én linje i loggen, og personen er borte fra Folk med en gang – folketallet øverst går ned. De døde står i Samfunn-panelet til dere tar farvel (begravelse). Folk som går inn i en tropp, er ikke borte: de står i troppen og kommer tilbake til Folk når troppen oppløses ved leiren.",
 "Leiren"
