@@ -542,6 +542,8 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
         g.font = '600 12px "Cormorant Garamond", serif'; g.textAlign = 'center';
         for (const q of forslag.nyttige) { const [qx, qy] = tilSkjerm(q.x, q.y, vx0, vy1); if (qx < -20 || qy < -20 || qx > VW + 20 || qy > VH + 20) continue;
           g.fillStyle = 'rgba(28,22,13,.9)'; g.beginPath(); g.arc(qx, qy, 5, 0, 6.283); g.fill(); g.strokeStyle = '#d9a441'; g.lineWidth = 1.5; g.stroke();
+          // (Jonas r7 #19: «Rehabiliteringssenter +1» lå oppå «Plass her») – nær leirmerket eller «Flytt hit»-flagget står bare prikken
+          { const fl0 = forslag.flytt, fp = fl0 ? tilSkjerm(fl0.x, fl0.y, vx0, vy1) : null; if (Math.hypot(qx - x, qy - y) < 70 || (fp && Math.hypot(qx - fp[0], qy - fp[1]) < 70)) continue; }
           const ty = window.Etikett && Etikett.tekst ? Etikett.tekst(g, q.navn, qx, qy - 9, -1) : qy - 9; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(q.navn, qx, ty); g.fillStyle = '#f2d68a'; g.fillText(q.navn, qx, ty); }
         g.restore(); }
       tegnLeir(g, x, y, forslag.ok, forslag.ok ? 'Leiren her?' : null);
