@@ -1929,6 +1929,14 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   som har dratt fra leiren, kastes; farten settes tilbake etter det første 3D-bildet (FART_FØR_3D); «Velkommen tilbake» uten grafikklinjer;
   «Sett fyr på skogen her». IKKE RETTET: kampbanneret for en by som sier «ingen tap» mens loggen melder falne, «Leiren»-overskriften under
   ressurslinja, retningen «nordvest og sørvest» når ruta kommer fra nord, pausen som slår inn sent på 600×.
+  ETTER RUNDE 4 (samme morgen): angrepsbannerets kanter regnes av lagene noen ser, og etternølere (over 1,6 × det nærmeste eller 2,5 km)
+  teller ikke; første gang noen ser røverne regnes kanten på nytt, og to kanter som samler seg blir én; bykampbanneret teller falne fra
+  helsa før kampen (HP_FØR i garnison-visning.js); Helling.finnPlass(…, { maksVann: .35 }) – leirforslaget krever tørt rundt seg (ellers
+  reserve merket vått); feltradioens melding gir full rekkevidde og hva åsen gjør; Leir-menyen som står øverst, blir stående øverst;
+  tråden teller bygg siden den begynte (T.bygg0) og levertkortet foreslår bare bygg leiren mangler; «dere vokter byen» bare når lag har
+  stått der (lag hjemme i leiren teller ikke); sykehus uten korridorplan får behandlingsrom/vaktrom/lager, ikke «Kontor»; «I morges:» for
+  speidernes melding; «Gå» i marsjboksen virker også med mus etter et fingertrykk (sendOrdre(…, bekreftet)); «Sett fyr på skogen her»
+  spør først (TENN_SPØR); kortene venter mens et bygg plasseres (ikke i testene); 3 km-ringen i leirvalget også zoomet ut.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
