@@ -293,7 +293,10 @@
     const hjemme = f.personer.filter(q => q && q.navn && !q.borte); if (!hjemme.length) return false;
     const h = Hendelser.velg(tilfV, tilstand(), H.sist); if (!h || (h.to && hjemme.length < 2)) return false; const p = hjemme[Math.floor(tilfV() * hjemme.length)], andre = hjemme.filter(q => q !== p), p2 = h.to ? andre[Math.floor(tilfV() * andre.length)] : null;
     H.åpen = { id: h.id, navn: p.navn, kl: ((6 + tid / 60) % 24 + 24) % 24, ...(p2 ? { navn2: p2.navn } : {}) }; H.sist = h.id; skriv('riksbrudd-hendelser', H); visHendelse(); return true; }
-  function visHendelse() { kort.innerHTML = ''; const å = H && H.åpen, h = å && Hendelser.LISTE.find(q => q.id === å.id); if (!h) { kort.classList.remove('på'); if (window.Kortkø && Kortkø.ferdig) Kortkø.ferdig('hendelse'); return; }
+  // (11. des, Ingrid r4 #11: kortet «Liv Bakken har funnet hjemmebrent» kom etter at hun var gått inn i en tropp) – står personen på kortet
+  // ikke lenger i leiren, kastes kortet
+  const iLeiren = n => { if (!n) return true; try { const f = window.FolkSpill && FolkSpill.tilstand(); return !f || !Array.isArray(f.personer) || f.personer.some(q => q.navn === n); } catch (e) { return true; } };
+  function visHendelse() { kort.innerHTML = ''; if (H && H.åpen && (!iLeiren(H.åpen.navn) || !iLeiren(H.åpen.navn2))) H.åpen = null; const å = H && H.åpen, h = å && Hendelser.LISTE.find(q => q.id === å.id); if (!h) { kort.classList.remove('på'); if (window.Kortkø && Kortkø.ferdig) Kortkø.ferdig('hendelse'); return; }
     // én kortkø for alle kortene med valg (spill/samfunn-visning.js): vent på tur, så står aldri to kort oppå hverandre
     if (window.Kortkø && Kortkø.ta && !Kortkø.ta('hendelse', false, visHendelse)) { kort.classList.remove('på'); Kortkø.be('hendelse', visHendelse, { tittel: 'I leiren' }); return; }
     kort.append(el('h3', {}, 'I leiren'), el('p', {}, h.tekst(å.navn, å.navn2, Number.isFinite(å.kl) ? å.kl : ((6 + tid / 60) % 24 + 24) % 24))); const t = tilstand();

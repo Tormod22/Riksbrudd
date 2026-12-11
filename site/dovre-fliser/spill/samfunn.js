@@ -381,7 +381,7 @@
       { t: 'Vi har ikke råd til å hvile', f: { virkning: { navn: 'Slitne og misfornøyde', moral: -4, døgn: 2 }, tekst: 'Det ble stille rundt bålet.' } }] },
     { id: 'brennevin', tekst: a => `${a.navn} har funnet en kasse hjemmebrent i en kjeller.`, valg: [
       { t: 'Del den ut i kveld', f: { virkning: { navn: 'Dagen derpå', moral: 7, tempo: .8, døgn: 1 }, tekst: 'Det ble en lang kveld.' } },
-      { t: 'Lås den inn til sykestua', f: { virkning: { navn: 'Brennevinet ble låst inn', moral: -2, døgn: 1 }, tekst: 'Fornuftig, sa noen. Kjedelig, sa flere.' } },
+      { t: 'Lås den inn (til medisinsk bruk)', f: { virkning: { navn: 'Brennevinet ble låst inn', moral: -2, døgn: 1 }, tekst: 'Fornuftig, sa noen. Kjedelig, sa flere.' } },
       { t: 'Selg den (400 000 kr)', f: { penger: 4e5, lojal: { a: -.05 }, tekst: 'Handelsmannen betalte godt.' } }] },
     { id: 'skole', krav: k => k.S.avhengige.filter(a => a.type === 'barn').length >= 2, tekst: a => `${a.navn} vil holde skole for barna noen timer hver dag.`, valg: [
       { t: 'Ja, barna trenger det', f: { virkning: { navn: 'Skole for barna', moral: 4, tempo: .97, døgn: 7 }, lojal: { a: .1 }, tekst: 'Første time ble holdt i matteltet.' } },

@@ -165,6 +165,9 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
   function visKort() {
     const c = S && S.kort, f = F(), skjul = () => { if (kort.classList.contains('på')) { kort.classList.remove('på'); kort.innerHTML = ''; sistKort = ''; } };
     if (!c || !f) { skjul(); Kortkø.ferdig('samfunnkort'); return; }
+    // (11. des, Ingrid r4 #11: «Liv Bakken har funnet hjemmebrent» kom etter at hun var gått inn i en tropp) – er en av personene på kortet
+    // ikke lenger i leiren, kastes kortet
+    if (c.type === 'kort' && [c.a, c.b].some(id => id != null && !f.personer.some(p => p.id === id))) { S.kort = null; lagre(); skjul(); Kortkø.ferdig('samfunnkort'); return; }
     // vent på tur i kortkøen (forræderen haster)
     if (!Kortkø.ta('samfunnkort', c.type === 'spion', visKort)) { skjul(); Kortkø.be('samfunnkort', visKort, { tittel: kortTittel(c) }); return; }
     const nøkkel = JSON.stringify(c) + '|' + Math.round(f.mat); if (nøkkel === sistKort && kort.classList.contains('på')) return; sistKort = nøkkel; kort.innerHTML = '';
