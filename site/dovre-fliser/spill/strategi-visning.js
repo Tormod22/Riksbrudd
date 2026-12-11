@@ -276,7 +276,9 @@
     // for inntaket), lagene som står utenfor kanten, og ett tall for hva som trengs (Strategi.anbefalt: inntaket og mer enn bygdevernet)
     const L = samletVed(by), anb = S.anbefalt(G.minstFor(by.folk), v && v.mann > 0 ? v.mann : 0);
     const utenfor = L.ute.length ? ` ${liste(L.ute)} står utenfor tettstedet og teller ikke – gi ${L.ute.length > 1 ? 'dem' : 'laget'} ordre inn til midten.` : '';
-    if (v && v.mann > 0) return `${liste(L.alle)} ${L.alle.length > 1 ? 'er' : 'er'} ved ${by.navn}, men bygdevernet (${v.mann} mann) slipper ikke ${L.alle.length > 1 ? 'lagene' : 'laget'} inn. Gjør en avtale (${kroner(v.pris)}) i Krig, eller send minst ${anb} mann – dere har ${L.har} der.` + utenfor;
+    // (11. des, Ingrid r4 #6: «Speidertropp 2 er ved Skre … dere har 0 der» om lag 1,2 km unna) – står ingen inne, sies avstanden til kanten
+    const utenforAlle = !L.inne.length && L.alle.length ? ` (${km(Math.min(...L.alle.map(q => fraLeir(by, q))) / 1000)} fra kanten)` : '';
+    if (v && v.mann > 0) return `${liste(L.alle)} ${L.inne.length ? 'er ved' : 'står utenfor'} ${by.navn}${utenforAlle}, men bygdevernet (${v.mann} mann) slipper ikke ${L.alle.length > 1 ? 'lagene' : 'laget'} inn. Gjør en avtale (${kroner(v.pris)}) i Krig, eller send minst ${anb} mann – dere har ${L.har} inne i tettstedet.` + utenfor;
     if (t.forFå || (t.inntar === null && G.inni(by.ref, s.x, s.y) && !G.fart(L.har, by.folk))) return `${L.inne.length ? liste(L.inne) : s.navn} ${L.inne.length > 1 ? 'er' : 'er'} i ${by.navn}, men ${L.inne.length > 1 ? 'de er' : 'laget er'} for få til å ta det: ${L.inne.length > 1 ? 'til sammen ' : ''}${L.har} mann, og det trengs minst ${anb}.` + utenfor + ' Send flere lag.';
     if (!G.inni(by.ref, s.x, s.y)) return `${s.navn} står utenfor ${by.navn} og tar det ikke herfra – gi laget ordre inn til midten.`;
     return null; }
