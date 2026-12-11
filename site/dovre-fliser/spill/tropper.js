@@ -50,7 +50,8 @@
   // hold (valgfri): id-er som skal bli igjen i leiren (se behold)
   // (Ingrid r2 #10: «Hentelag tok den eneste vakta uten å si det») – den eneste på en oppgave leiren trenger (vakt, stell, overvåking, kjøkken)
   // tas sist, når andre kan gå
-  const ENESTE = ['vakt', 'stell', 'overvåking', 'kjøkken'];
+  // (11. des, Ingrid r3 #10: forslaget tok den eneste på frakt, og tømmeret ble liggende ute) også frakt
+  const ENESTE = ['vakt', 'stell', 'overvåking', 'kjøkken', 'frakt'];
   function foreslå(personer, n, hold) { const H = new Set(hold || []), P = (personer || []).filter(p => p && p.navn), tall = {}; for (const p of P) tall[p.oppgave] = (tall[p.oppgave] || 0) + 1;
     const straff = p => (ENESTE.includes(p.oppgave) && tall[p.oppgave] === 1 ? 10 : 0);
     return P.filter(p => !H.has(p.id)).slice().sort((a, b) => (straff(a) - straff(b)) || (egnet(b) - egnet(a))).slice(0, Math.max(0, n)).map(p => p.id); }
