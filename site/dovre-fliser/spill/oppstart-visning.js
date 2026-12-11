@@ -53,6 +53,12 @@
 #leirvalg .stopp{ color:#f0a090; text-align:left; margin-top:6px; font-size:16px; font-weight:600; }
 #leirvalg .flytt{ color:#bfe6b4; text-align:left; margin-top:4px; font-size:15px; }
 #leirvalg .venter{ font-style:italic; }
+/* (11. des, Jonas #18) stående telefon: når stedet ikke går, sier «✋ …» hvorfor – den lange teksten over tas bort, og knappene står på én rad */
+body.smal #leirvalg.harstopp > .tekst{ display:none; }
+body.smal #leirvalg .lang{ display:none; }
+body.smal #leirvalg.harstopp .stopp{ margin-top:0; }
+body.smal #leirvalg{ width:min(380px, 92vw); box-sizing:border-box; }
+body.smal #leirvalg button{ min-height:42px; padding:4px 12px; font-size:15px; }
 /* (runde 8) telefon: banneret tar mindre plass, så flagget synes over det */
 @media (max-width:700px){ #leirvalg{ padding:8px 10px; } #leirvalg .fakta, #leirvalg .kai{ font-size:13px; } #leirvalg .stopp{ font-size:15px; } #leirvalg .flytt, #leirvalg .adv{ font-size:14px; } #leirvalg button{ min-height:44px; margin:5px 3px 0; } }
 #oppstart .to>.flaggboks{ flex:0 0 auto; position:sticky; top:0; }
@@ -266,11 +272,14 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
   function startVelg() { bak.classList.remove('på'); if (window.visHjelp) visHjelp(false); velger = true; forslag = null; gjemStart(); visOmrådet(false);
     visBanner(`Trykk på kartet der leiren skal ligge – hvor som helst ${sted().hvor}. Velg et flatt sted, gjerne i en dalbunn. Zoom og flytt kartet som vanlig.`); }
   function visBanner(tekst, kanBekrefte, mer) {
-    banner.innerHTML = ''; banner.classList.add('på'); banner.append(el('div', {}, tekst));
+    banner.innerHTML = ''; banner.classList.add('på'); banner.classList.toggle('harstopp', !!(mer && mer.stopp)); const ts = el('div', { klasse: 'tekst' }), kutt = String(tekst).search(/[.!?] (?=[A-ZÆØÅ«])/);
+    // (11. des, Jonas #18) på stående telefon står bare første setning – resten (span.lang) vises på større skjermer
+    if (kutt > 0) { ts.append(String(tekst).slice(0, kutt + 1), el('span', { klasse: 'lang' }, String(tekst).slice(kutt + 1))); } else ts.textContent = tekst;
+    banner.append(ts);
     if (mer) {
       // (runde 8) hvorfor stedet ikke går (bratt, vann), og forslaget med «Flytt hit» – først, det er det viktigste
       if (mer.stopp) banner.append(el('div', { klasse: 'stopp' }, '✋ ' + mer.stopp));
-      if (mer.flytt) banner.append(el('div', { klasse: 'flytt' }, mer.flytt.tekst));
+      if (mer.flytt) { const d = el('div', { klasse: 'flytt' }); d.innerHTML = mer.flytt.tekst; banner.append(d); }   // teksten er laget her (meter og retning), med span.lang
       for (const a of mer.adv || []) banner.append(el('div', { klasse: 'adv' }, '⚠ ' + a));
       if (mer.fakta && mer.fakta.length) banner.append(el('div', { klasse: 'fakta' }, mer.fakta.join(' · ')));
       if (mer.kai) banner.append(el('div', { klasse: 'kai' }, mer.kai));
@@ -337,7 +346,7 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     const f = hs ? HL.finnPlass(HL.høydeFra(hs), tørt, x, y, { lovlig: lovligLeir, flatFørst: true }) : null;
     return { ok: false, r, f, søkt: true };
   }
-  const flyttTekst = (f, hva) => `${hva}: ${Helling.meter(f.m)} ${f.retning}${f.h != null ? ` (${Math.round(f.h)} moh.)` : ''}. Det grønne flagget («Plass her») viser stedet.`;
+  const flyttTekst = (f, hva) => `${hva}: ${Helling.meter(f.m)} ${f.retning}${f.h != null ? ` (${Math.round(f.h)} moh.)` : ''}.<span class="lang"> Det grønne flagget («Plass her») viser stedet.</span>`;
   // høyden på et forslag (fra kartet, ellers ingen)
   const høydeHer = (X, Y) => { try { return hoydeVed(X, Y); } catch (e) { return null; } };
   // vann eller tettsted: let etter nærmeste lovlige sted med plass til de første byggene
