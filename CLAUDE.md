@@ -1852,6 +1852,30 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   PT.info og interior3d sender mt videre. Bygningstype.skilt(mt)/SKILT: skilt over døra i 3D (skilt3d tar kjede-nummer eller 'mt822').
   spill/viktigebygg.js: krigskartet (KRIG_TILLEGG.by) viser «Viktige bygg her/i sentrum: Sykehus, Brannstasjon …» (hus-flisene z13 i
   tettstedet, høyst 10 × 10 fliser rundt midten). VAKT vakter/husfunksjon.js. Tallene er Claudes forslag.
+  PUNKTER I KARTET (11. des): byggjobben (bygninger.py spesialpunkt, hus.yml) legger p 2 mast, 3 vindturbin, 4 bunker, 5 vanntårn, 6 fjellhytte,
+  7 camping, 8 skytebane, 9 gruve i laget «punkt» (HUS_TAG kart-hus-6c541a6a65de, 8424 master, 1434 turbiner …). spill/punkter.js (regler,
+  test_punkter.js) + punkter-visning.js (PunkterSpill: buffer fra hus-flisene rundt kartet/lagene/leiren, panel ved trykk når kam.m ≤ 6,
+  kommandoene punktBruk og punktLet, «riksbrudd-punkter»): mast/turbin/vanntårn tas i bruk innen 3 km (funksjonene mast, vindturbin, vanntårn i
+  husfunksjon.js: radio +10 km, 20 kW (høyst 4), vann), bunker og gruveåpning gir lokalt vern, skytebanen trener lag (erfaring til 120),
+  campingplass og gruve kan gjennomsøkes én gang av et lag innen 80 m (Leting.funn + LeteSpill.ta). 2D: kartflis.js spesialPunkter (master og
+  turbiner fra z12). 3D: spill/punkter3d.js (fagverksmast, turbiner med rotor som går med vinden, bunker, vanntårn). VAKT vakter/punkter.js.
+  3D-KROKER FEILER TRYGT (11. des): bygg3d/sett3d/ramme3d-krokene kjøres i try/catch (krokFeil i index.html skriver feilen én gang i konsollen –
+  testene teller den fortsatt); før stoppet én feil i en modul hele 3D-utsnittet (kritikeren fikk «g.applyQuaternion is not a function»: three r128
+  har ikke BufferGeometry.applyQuaternion – bruk applyMatrix4 med makeRotationFromQuaternion).
+  FLISLAGERET (11. des): kartflis.js hentFlis kaster bare ferdig leste fliser (RÅ_LEST) når lageret passerer 900 – før ble ventende fliser kastet og
+  bestilt igjen, og køen vokste til tusenvis («vektor 5843 i kø»).
+  KRITIKKENE 11. DES (docs/kritikk/2026-12-11-*.md, Ingrid PC 4, Jonas telefon 3) – rettet: trykk på et bygg i et tettsted gir bygget (flater som
+  tettsted/magasin/felt viker når kam.m < 4), plantegningen følger huset du trykker på (S.fokus), Husfunksjon.fraType (OSM-type 13/15/16 når
+  Matrikkel-koden mangler), hoteller får hotellrom med senger og minst 24 senger (Husfunksjon.maks minst), bensinstasjon høyst 4 senger, hus-overtakelse
+  bekreftes (pris med «kr» – storkjop) og logges, StrategiSpill.målVarsel (marsj inn i et tettsted du ikke holder = forsøk på å ta det; s.sistMål,
+  s.sendtMot), «tar det ikke herfra» bare for lag inne i/sendt mot stedet, «Til leiren» i lagpanelet (kjører med ledig kjøretøy innen 60 m), avstand
+  til kanten av tettstedet i krigskartet og 3D (Garnison.avstand), kravet i krigskartet tar med forsvaret, leirvalget nevner nyttige bygg innen 3 km
+  (HusfunksjonSpill.nærHer) og «skog innen 2,5 km», kortene venter mens 3D bygges, «Velkommen tilbake» over panelene, marsjboksen ikke ett ord per linje,
+  «Gå …» angres når 3D feiler, trykk ved leiren velger laget foran basen, storkjøp finner knappen igjen (id/data-felter), ingen tekstmarkering når
+  kartet dras, ☰ setter spillet på pause (Meny.test), troppeforslaget «Hentelag» (3 mann, speiderbil), byggelagene forklart som jobber om gangen,
+  fjernterrenget fyller manglende fliser med landfarge (ikke blå striper i lia), værbrikka viser været det går mot, innledningen uten årstall.
+  IKKE RETTET: plantegningen for store sykehus er et virvar, hele sykehusanlegget tas ikke over samlet, kartnavn oppå hverandre, kildeteksten over
+  «Leiren: …» liggende, speiderbilen blir stående når troppen går av (men «Til leiren»/«Hent» finnes), ⏭ og farten etter kontrakten.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
