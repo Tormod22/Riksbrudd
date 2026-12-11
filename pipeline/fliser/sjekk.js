@@ -1426,6 +1426,8 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
     const sp = await pg.evaluate(async () => { const SS = window.SpilletSpill; if (!SS || !SS.klar()) return { uten: true }; await ventPåBygging();
       const ut = {}, vent = ms => new Promise(q => setTimeout(q, ms)), S = OppstartSpill.tilstand(), leir = S.leir, p0 = S.penger, t0 = tempo, F = FolkSpill.tilstand(), mor0 = F.moral, mat0 = F.mat, n0 = F.personer.length, tre0 = Leir.MATERIALER.tre.pris, salg0 = Leir.REGLER.salg, diesel0 = Leir.DRIVSTOFF.prisPerLiter, matpris0 = FolkRegler.R.matPris;
       ut.stille = !SS.T().aktiv && SS.O().liste.length === 0 && !SS.H().åpen && Leir.REGLER.salg === .5;
+      // (11. des) hva som ikke var stille – i hele kontrollen kan en tidligere vakt ha latt oppdrag eller et kort ligge igjen
+      if (!ut.stille) ut.ikkeStille = { angrep: !!SS.T().aktiv, oppdrag: SS.O().liste.map(o => o.type + (o.tatt ? ' (tatt)' : '')), kort: !!SS.H().åpen, salg: Leir.REGLER.salg, test: !!SS.test };
       // (7. des) spillet starter selv første angrep 28 ekte minutter etter at leiren ble slått (Trussel.vent). Kontrollen varer nå lenger enn
       // det, og med prøveflagget på startet bølge 1 av seg selv rett før angrepet under – «Røvere 1.1» sto igjen, og «seier» uteble.
       // Planen skyves bort; angrepet under ber selv om neste bølge når det er over (planlegg).
