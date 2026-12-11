@@ -73,7 +73,8 @@ module.exports = {
             // grensen er Claudes forslag: et hus har 9000 (sjekk.js), en hall på 680 m² med maskiner høyst 40 000
             ok(s.trekanter > 0 && s.trekanter < 40000, '3D: hallen har ' + s.trekanter + ' trekanter (grensen er 40 000)'); }
           // sagbladet som går
-          tempo = tempo0 > 0 ? tempo0 : 1; MS.prøve([{ id: 1, type: 'bs_sagbenk', X: u.cx + R.bane.x + 6, Y: u.cy + R.bane.y - 6, a: 0, n: 0, liv: M.LIV.bs_sagbenk }, { id: 2, type: 'transportbånd', X: u.cx + R.bane.x + 9, Y: u.cy + R.bane.y - 6, a: 0, n: 0, liv: M.LIV.transportbånd }]);
+          tempo = tempo0 > 0 ? tempo0 : 1; const uN = R.ut;   // (11. des) «Gå» kan ha bygget et nytt utsnitt rundt deg (mobil): maskinene plasseres i det som står nå
+          MS.prøve([{ id: 1, type: 'bs_sagbenk', X: uN.cx + R.bane.x + 6, Y: uN.cy + R.bane.y - 6, a: 0, n: 0, liv: M.LIV.bs_sagbenk }, { id: 2, type: 'transportbånd', X: uN.cx + R.bane.x + 9, Y: uN.cy + R.bane.y - 6, a: 0, n: 0, liv: M.LIV.transportbånd }]);
           await vent(900); const m1 = MS.matrise(0); await vent(500); const m2 = MS.matrise(0), T1 = MS.tall(); ut.liv = { blad: T1.blad, knast: T1.knast, endret: !!(m1 && m2 && m1.some((v, j) => Math.abs(v - m2[j]) > 1e-4)) };
           ok(T1.blad === 1 && T1.knast > 0 && ut.liv.endret, '3D: sagbladet/båndet går ikke: ' + JSON.stringify(ut.liv));
           // (ut9-maskiner2) maskinlyden: hørbar nær en maskin som går, borte når den står
