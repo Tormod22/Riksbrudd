@@ -136,10 +136,13 @@
       logg('Etter angrepet: ' + FO.rapport({ fiender: snap.fiender, fienderUte: snap.fiender, falne: Math.max(0, falne), sårede: Math.max(0, snap.egne - friske - Math.max(0, falne)), bygg })); }
     satt = false; øv = false; settFør = false; snap = null; vis(); skitten = true; }
 
+  // (Jonas r7 #11) body.panelaapen: lagpanelet står oppe (CSS-en under lar prognosen i banneret vike på telefon)
+  Takt.intervall(() => { const p = document.getElementById('panel'); Takt.klasse(document.body, 'panelaapen', !!(p && p.classList.contains('på'))); }, 400);
   // ---------- alarmen ----------
   const css = document.createElement('style');
   css.textContent = `#alarm{ position:fixed; left:50%; transform:translateX(-50%); top:calc(var(--topp,58px) + 54px); z-index:9; display:none; max-width:min(560px,94vw); padding:7px 10px; background:#2a120d; border:1px solid #e0714f; color:#f3e3d6; font-size:14.5px; box-shadow:0 4px 14px rgba(0,0,0,.5); }
 #alarm.på{ display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:center; } #alarm.satt.god{ background:#17200f; border-color:#8fb86a; } #alarm.god b{ color:#cfe8a8; } #alarm .rapport small{ color:#e7dcc3; } #alarm b{ color:#ffb49a; } #alarm small{ color:#d8b8a8; } #alarm button{ background:#4a1d14; border:1px solid #e0714f; color:#fff; min-height:36px; padding:2px 12px; font:inherit; font-size:14px; cursor:pointer; } #alarm button.rolig{ background:#2a2318; border-color:var(--rule,#4a4030); color:var(--ink,#e7dcc3); } #alarm.satt{ background:#1c170f; border-color:#c9b26a; }
+body.kort.panelaapen #alarm .alinje.sjanse{ display:none; }
 body:not(.gaar) #alarm.på > span:first-child{ white-space:normal; overflow:visible; text-overflow:clip; min-width:12em; }
 body:not(.gaar) #alarm.på > span:first-child small{ white-space:normal; }
 #alarm > .alinje{ flex:0 0 100%; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; justify-content:center; font-size:13px; border-top:1px solid rgba(224,113,79,.25); padding-top:4px; }
@@ -289,7 +292,9 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   function ekstra(P, U, SL) {
     if (P) { const [kort, lang] = P.tekst.split(' – '); alarm.append(linje('sjanse ' + P.ord, el('small', { style: `color:${P.ord === 'god' ? '#cfe8a8' : P.ord === 'usikker' ? '#f0d79a' : '#ffb49a'}` }, kort, lang ? el('span', { klasse: 'lang' }, ' – ' + lang) : ''))); }
     if (U) alarm.append(linje('ute', el('small', { style: 'color:#ffd2b8' }, U.tekst), U.kan ? kn('Gå hjem', gåHjem, { klasse: 'rolig', id: 'gahjem' }) : ''));
-    if (SL) { const v = SL.sted ? kn('Vis', () => { if (window.FlytSpill && FlytSpill.visSted) FlytSpill.visSted(SL.sted); }, { klasse: 'rolig' }) : '', sp = SL.medSpol ? kn('Spol videre', () => { stoppL = null; sistAlarm = ''; if (window.FlytSpill) FlytSpill.spol(); vis(); }, { klasse: 'rolig', id: 'alarmspol' }) : '';
+    // (Jonas r7 #11: to «Vis»-knapper i banneret) – står det alt en «Vis» i banneret, får ⏭-linja ingen egen
+    const harVis = [...alarm.querySelectorAll('button')].some(b => b.textContent === 'Vis');
+    if (SL) { const v = SL.sted && !harVis ? kn('Vis', () => { if (window.FlytSpill && FlytSpill.visSted) FlytSpill.visSted(SL.sted); }, { klasse: 'rolig' }) : '', sp = SL.medSpol ? kn('Spol videre', () => { stoppL = null; sistAlarm = ''; if (window.FlytSpill) FlytSpill.spol(); vis(); }, { klasse: 'rolig', id: 'alarmspol' }) : '';
       alarm.append(linje('stopp', el('small', {}, '⏭ ' + SL.tekst), v, sp)); } }
   // ⏭-linja: flyt.js gir den hit (ForsvarSpill.stoppLinje) i stedet for et eget kort når banneret står
   let stoppL = null;
