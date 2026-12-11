@@ -63,7 +63,7 @@
     // et tettsted dere tar, med et bygg med funksjon: én linje per slag og sted
     for (const q of A) { if (!q.lokal || meldt.has(q.i)) continue; meldt.add(q.i); const k = q.navn + ':' + q.f; if (førsteRunde || meldt.has(k)) continue; meldt.add(k);
       const F = HF.FUNKSJON[q.f], bn = window.Bygningstype && Bygningstype.NAVN[q.mt]; si(`${q.navn} er deres – ${(bn || F.navn).toLowerCase()} der: ${F.tekst}.`); }
-    for (const q of A) { if (meldt.has(q.i)) continue; meldt.add(q.i); if (!førsteRunde && !q.lokal && !String(q.i).startsWith('pk:')) { const F = HF.FUNKSJON[q.f]; si(`${F.navn} (${q.navn}) er satt i stand: ${F.tekst}.`); } }
+    for (const q of A) { if (meldt.has(q.i)) continue; meldt.add(q.i); if (!førsteRunde && !q.lokal && !String(q.i).startsWith('pk:')) { const F = HF.FUNKSJON[q.f]; si(`${F.navn}${q.navn && q.navn !== F.navn ? ` (${q.navn})` : ''} er satt i stand: ${F.tekst}.`); } }
     førsteRunde = false;
     if (!A.length) return;
     if (U.leging.length && typeof ENHETER !== 'undefined') for (const s of ENHETER) {
