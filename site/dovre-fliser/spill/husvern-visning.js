@@ -395,7 +395,7 @@
   (window.LEIR_MENY = window.LEIR_MENY || []).push((hode, { el, knapp: kn }) => {
     const ider = Object.keys(OL.hus); if (!ider.length) return; const S2 = sum();
     hode.appendChild(el('h3', { 'data-fane': 'bygg' }, 'Overtatte hus'));
-    hode.appendChild(el('div', { klasse: 'igang' }, `${ider.length} hus: ${S2.senger} senger, ${String(S2.lager).replace('.', ',')} m³ lager. Trykk på et hus i kartet for å bytte bruk eller gi det opp.`));
+    hode.appendChild(el('div', { klasse: 'igang' }, `${ider.length} hus: ${S2.senger} senger, ${String(S2.lager).replace('.', ',')} m³ lager${S2.iArbeid ? ` (${S2.iArbeid === ider.length && ider.length === 1 ? 'huset' : S2.iArbeid} settes i stand – sengene og lageret teller når det er ferdig)` : ''}. Trykk på et hus i kartet for å bytte bruk eller gi det opp.`));
     const rad = el('div', { klasse: 'mat' });
     for (const i of ider) { const o = OL.hus[i]; rad.appendChild(kn(`${OT.BRUK[o.bruk].navn}: ${o.navn || 'hus'}${fNavn(o) ? ' · ' + fNavn(o) : ''} (${o.senger || 0} senger)`, () => { if (o.c && typeof kam !== 'undefined') { if (typeof på3d !== 'undefined' && på3d && typeof slå3d === 'function') slå3d(false); kam.x = o.c[0]; kam.y = o.c[1]; kam.m = Math.min(kam.m, .8); tegnPå(); } }, { 'data-overtatt': i, title: 'Vis huset i kartet' })); }
     hode.appendChild(rad);

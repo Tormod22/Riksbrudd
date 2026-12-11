@@ -25,7 +25,9 @@ sjekk(Math.abs(HF.leg(.5, .3, 60) - .8) < 1e-9 && HF.leg(.95, .3, 60) === 1, 'le
 sjekk(Math.abs(HF.slokkSjanse(.45, 10) - .45) < 1e-9 && HF.slokkSjanse(.45, 20) > .45 && HF.slokkSjanse(.45, 0) === 0, 'sjansen for å slokke');
 // større tak: hotell gir flere senger, kjøpesenter mer lager
 const m = { etasjer: [{ møbler: Array.from({ length: 30 }, () => ({ tilstand: 'hel', type: 'køyeseng' })), rom: [{ id: 1, rolle: 'lager', areal: 2000, P: [[0, 0], [1, 0], [1, 1]] }] }] };
-sjekk(OT.senger(m, 'kaserne') === 24 && OT.senger(m, 'kaserne', HF.maks(511)) === 48, 'hotellet har plass til flere senger');
+sjekk(OT.senger(m, 'utpost') === 24 && OT.senger(m, 'utpost', HF.maks(511)) === 48, 'hotellet har plass til flere senger');
+// (11. des) som kaserne vokser taket med gulvarealet: 2000 m² / 40 = 50 senger
+sjekk(OT.senger(m, 'kaserne') === 50 && OT.senger(m, 'kaserne', HF.maks(511)) === 50, 'en stor kaserne har plass til flere enn 24: ' + OT.senger(m, 'kaserne'));
 sjekk(OT.lager(m, 'lager') === 300 && OT.lager(m, 'lager', HF.maks(321)) === 700 && OT.lager(m, 'lager', HF.maks(111)) === 300, 'kjøpesenteret har mer lagerplass');
 // brannstasjonen (lagerklassen med kode 822) har vognhall med utrykningskjøretøy, et vanlig lager har paller
 { const I = require(S + 'interior.js'), Ind = require(S + 'industri.js'); Ind.koble(I);

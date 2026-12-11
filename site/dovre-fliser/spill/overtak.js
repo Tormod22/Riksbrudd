@@ -23,6 +23,9 @@
     // høyst så mye per hus (et stort bygg skal ikke gi hele leirens lager)
     // (ut8-kr-penger) maksSenger 40 -> 24
     maksSenger: 24, maksLager: 300,
+    // (11. des, Ingrid r3 #12: et sykehus på 6 × 2 600 m² ga 24 senger som kaserne, like mye som et lite hus) som kaserne vokser taket med
+    // gulvarealet: én seng per så mange m² gulv i alt, høyst maksKaserne. Claudes forslag.
+    kaserneStor: 40, maksKaserne: 120,
     // ISTANDSETTING (ut8-kr-penger, Jonas Bakke: «"Ta over huset som: Kaserne" ga 25 senger og 99,6 m³ lager gratis, mens en brakke koster
     // 5 mill. for 8 senger»). Et overtatt hus må settes i stand: vinduer tettes, madrasser, ovner og hyller fraktes dit, og det må vaskes og
     // repareres. Prisen etter det huset gir: fast + per seng + per m³ lager; tiden likedan (spilltimer). Bytter dere bruk, betales bare
@@ -48,7 +51,10 @@
       for (const q of e.møbler || []) if (q.tilstand === 'hel' && REGLER.seng[q.type]) n += REGLER.seng[q.type];
       if (bruk === 'kaserne') for (const r of e.rom || []) { if (!dekkeHelt(e, r) || IKKE_SOVE.test(r.rolle || '')) continue;
         const harSeng = (e.møbler || []).some(q => q.tilstand === 'hel' && REGLER.seng[q.type] && inni(r.P, q.x, q.y)); if (!harSeng) madrass += Math.floor((r.areal || 0) / REGLER.kaserneM2); } }
-    return Math.min((tak && tak.senger) || REGLER.maksSenger, n + madrass);
+    let grense = (tak && tak.senger) || REGLER.maksSenger;
+    if (bruk === 'kaserne') { let A = 0; for (const e of m.etasjer) { if (!brukbar(e)) continue; for (const r of e.rom || []) if (dekkeHelt(e, r)) A += r.areal || 0; }
+      grense = Math.max(grense, Math.min(REGLER.maksKaserne, Math.floor(A / REGLER.kaserneStor))); }
+    return Math.min(grense, n + madrass);
   }
   // lagerplass (m³) i huset
   function lager(m, bruk, tak) {
