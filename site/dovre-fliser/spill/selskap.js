@@ -61,7 +61,7 @@
     // meter: eskorten er framme innen fram av B; et lag holder et sted innen hold (uten fiender der); personen hentes innen hent;
     // med personen hjem når laget er innen leir av leiren
     // (Ingrid r6 #1: troppen sto 400 m fra leirens midte på andre siden av vannet, og nødlageret kunne ikke leveres) leir 300 -> 500 m
-    nær: { fram: 200, hold: 350, hent: 200, leir: 500 },   // (11. des, Jonas r4 #1: laget sto i byen uten å ta med legen) hent 80 -> 200 m, Claudes forslag
+    nær: { fram: 200, hold: 400, hent: 200, leir: 500 },   // (Jonas r7 #2: laget stoppet 356 m fra punktet) hold 350 -> 400 m   // (11. des, Jonas r4 #1: laget sto i byen uten å ta med legen) hent 80 -> 200 m, Claudes forslag
     // de andre selskapene: sjansen per døgn for at de tar et åpent tilbud; andelen tilbud med en konkurrent; når konkurrenten er
     // ferdig (andel av fristen); sjansen for at konkurrenten angriper eskorten din
     rival: { tarPerDag: .35, konkurrent: .35, førstEtter: .55, angrep: .45, angrepVed: .35 },
@@ -404,7 +404,10 @@
     const linje = `marsj ca. ${tNum(tall(m.km))} km langs ruta, ca. ${t < .95 ? Math.max(5, Math.round(t * 60 / 5) * 5) + ' min' : tNum(t) + ' t'}` + (gj.length ? `, gjennom ${liste(gj)}` : m.omveg ? ', utenom fiendtlige tettsteder' : '');
     const tur = k.type === 'hent' ? 2 * t : t, trengs = tur * M.slakk + (k.type === 'hold' ? tall(k.hold) : k.type === 'rydd' ? M.kamp : 0);
     let advarsel = '';
-    if (k.type !== 'eskorte' && trengs > tall(k.timer)) advarsel = k.type === 'hold' ? `Fristen holder ikke: marsjen tar ca. ${tNum(t)} t og holdet ${k.hold} t – fristen er ${k.timer} t` : k.type === 'hent' ? `Fristen holder ikke: fram og tilbake tar ca. ${tNum(tur)} t – fristen er ${k.timer} t` : `Fristen holder ikke: marsjen tar ca. ${tNum(t)} t – fristen er ${k.timer} t`;
+    // (Ingrid r7 #14: «marsjen tar ca. 10,5 t – fristen er 14 t» så ut som om fristen holdt) – advarselen sier hele tida som trengs:
+    // marsjen med pauser og omveier (M.slakk), og kampen ved sperra eller tida laget skal holde
+    const iAlt = `regn med ca. ${tNum(trengs)} t i alt`;
+    if (k.type !== 'eskorte' && trengs > tall(k.timer)) advarsel = k.type === 'hold' ? `Fristen holder ikke: marsjen (ca. ${tNum(t)} t) med pauser og holdet ${k.hold} t – ${iAlt}, fristen er ${k.timer} t` : k.type === 'hent' ? `Fristen holder ikke: fram og tilbake (ca. ${tNum(tur)} t) med pauser – ${iAlt}, fristen er ${k.timer} t` : `Fristen holder ikke: marsjen (ca. ${tNum(t)} t) med pauser${k.type === 'rydd' ? ' og kampen ved sperra' : ''} – ${iAlt}, fristen er ${k.timer} t`;
     if (gj.length) advarsel = (advarsel ? advarsel + '. ' : '') + `Ruta går gjennom ${liste(gj)} – speidere stopper der, og andre lag må slåss seg gjennom`;
     return { linje, advarsel };
   }

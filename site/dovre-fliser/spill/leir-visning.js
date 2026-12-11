@@ -606,7 +606,7 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
     banner.innerHTML = ''; banner.classList.add('på');
     banner.append(el('div', {}, el('b', {}, `Bestille ${B.navn.toLowerCase()} for ${LB.kroner(q.tot)}?`)), el('small', {}, 'Store kjøp må bekreftes: pengene trekkes først når du trykker «Ja, bestill».'),
       knapp('Ja, bestill', () => { p.bekreftet = q.sig; gjør(); }, { id: 'byggja' }), knapp('Nei, tilbake', () => prøv(), { id: 'byggnei' }));
-    kortBanner(); }
+    kortBanner(); if (window.StortKjøp && StortKjøp.pauseMens) StortKjøp.pauseMens(() => document.getElementById('byggja')); }
   function bekreft() {
     const p = plassering; if (!p || p.feil) return;
     { const q = måSpørre(p, false); if (q) return spør(p, q, bekreft); }

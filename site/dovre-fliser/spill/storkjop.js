@@ -54,6 +54,11 @@
   let fartFør = null;
   const pause = () => { if (navigator.webdriver || typeof tempo === 'undefined' || !(tempo > 0) || fartFør) return; const b = document.querySelector('#sp1.på, #sp2.på, #sp3.på, #sp4.på'); fartFør = b ? b.id : null; const p0 = document.getElementById('sp0'); if (fartFør && p0) p0.click(); };
   const fortsett = () => { const id = fartFør; fartFør = null; if (id && typeof tempo !== 'undefined' && tempo === 0) { const b = document.getElementById(id); if (b) b.click(); } };
+  // (Jonas r7 #5: «Bestille brakke for 5 mill. kr?» i Leir-menyen stoppet ikke tida) – andre bekreftelser kan be om samme pause:
+  // StortKjøp.pauseMens(() => bekreftelsen står fortsatt) – farten kommer tilbake når den er borte
+  let venter = null;
+  api.pauseMens = f => { pause(); if (fartFør) venter = f; };
+  setInterval(() => { if (!venter) return; let står = false; try { står = !!venter(); } catch (e) { /* som borte */ } if (!står) { venter = null; if (!boks) fortsett(); } }, 250);
   const lukk = () => { if (boks) { boks.remove(); boks = null; fortsett(); } sist = null; };
   // knappen å trykke etter «Ja»: den samme, eller (panelet er tegnet på nytt) en synlig knapp med samme tekst i samme panel
   // (11. des, kritikken: «Ja, betal» for troppen ga «finnes ikke lenger» to ganger mens spillet gikk – tropppanelet tegnes på nytt og teksten

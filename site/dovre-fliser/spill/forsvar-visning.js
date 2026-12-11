@@ -127,6 +127,9 @@
   // angrepet er over (eller øvelsen oppheves): reglene tilbake, Leirvakta går hjem, rapport
   // (runde 12) de falne i Leirvakta går ut av folket før laget tas bort (FolkSpill.falne i folk-visning.js) – ellers sto de i Folk med helse 15 %
   function opphev(rapport) { if (window.FolkSpill && FolkSpill.falne) FolkSpill.falne(); for (const s of ENHETER) { if (s.stridFør) { s.strid = s.stridFør; delete s.stridFør; delete s.bevSatt; } delete s.forsvar; }
+    // (Ingrid r7 #9: «Ingen tap hos oss», men Tone Lund i Leirvakta falt) – Leirvakta tas bort her, før rapporten: tapene der huskes på angrepet
+    if (vakt && fra && fra.menn) { const B = fra.borte || (fra.borte = { falne: [], sår: [] }); for (const m of vakt.menn) { const før = fra.menn.has(m) ? fra.menn.get(m) : 1;
+      if (m.hp <= 0 && før > 0) B.falne.push(mannNavn(m, vakt)); else if (m.hp > 0 && m.hp < 1 && før >= 1) B.sår.push(mannNavn(m, vakt)); } }
     if (vakt) { const F = folk(); for (const m of vakt.menn) { const p = F && F.personer.find(q => q.id === m.person); if (p && m.hp < 1) p.helse = Math.min(p.helse, m.hp <= 0 ? .15 : .4); } const i = ENHETER.indexOf(vakt); if (i >= 0) ENHETER.splice(i, 1); if (valgt === vakt) { valgt = null; if (window.lukkPanel) lukkPanel(); } vakt = null; }
     if (rapport && snap) { const nå = ENHETER.filter(e => e.side === 'blå' && !e.karakter), friske = nå.reduce((a, s) => a + s.menn.filter(m => m.hp >= 1).length, 0), falne = nå.reduce((a, s) => a + s.menn.filter(m => m.hp <= 0).length, 0) - snap.falne, L = window.LeirSpill && LeirSpill.tilstand();
       const bygg = L ? snap.bygg.filter(([id, hp]) => { const b = L.bygg.find(q => q.id === id); return !b || b.hp < hp - .01; }).length : 0;
@@ -277,7 +280,7 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     // (ut8-kr-krig, Ingrid 28. nov: «forsvarsbanneret oppå morgenmøtet») «Forsvaret er satt» uten røvere i kartet viker for et pausekort
     alarm.classList.toggle('stille', !r.length);
     alarm.replaceChildren(el('span', {}, el('b', {}, tekst), ' ', el('small', {}, liten)));
-    if (!satt) alarm.append(kn('Forsvar leiren', () => sett(false), { id: 'forsvarknapp' })); else alarm.append(el('small', {}, 'lagene holder stillingen'), kn(r.length || !øv ? 'Opphev' : 'Avslutt øvelsen', () => opphev(false), { klasse: 'rolig', id: 'opphevknapp' }));
+    if (!satt) alarm.append(kn('Forsvar leiren', () => sett(false), { id: 'forsvarknapp' })); else alarm.append(el('small', {}, ENHETER.some(q => q.side === 'blå' && q.forsvar && levende(q)) ? 'lagene holder stillingen' : 'ingen lag forsvarer leiren'), kn(r.length || !øv ? 'Opphev' : 'Avslutt øvelsen', () => opphev(false), { klasse: 'rolig', id: 'opphevknapp' }));
     if (r.length && sett2.length) alarm.append(kn('Vis', () => { const e = sett2.slice().sort((a, b) => Math.hypot(a.x - L.x, a.y - L.y) - Math.hypot(b.x - L.x, b.y - L.y))[0]; if (typeof på3d !== 'undefined' && på3d) return; kam.x = (e.x + L.x) / 2; kam.y = (e.y + L.y) / 2; kam.m = Math.max(1.5, Math.hypot(e.x - L.x, e.y - L.y) * 1.6 / Math.min(VW, VH)); skitten = true; }, { klasse: 'rolig' }));
     else if (r.length) { const st = status(); if (st && st.sist) alarm.append(kn('Vis', () => { if (typeof på3d !== 'undefined' && på3d) return; const q = status(); if (!q || !q.sist) return; kam.x = (q.sist.x + L.x) / 2; kam.y = (q.sist.y + L.y) / 2; kam.m = Math.max(1.5, Math.hypot(q.sist.x - L.x, q.sist.y - L.y) * 1.6 / Math.min(VW, VH)); skitten = true; }, { klasse: 'rolig' })); }
     ekstra(P, U, SL); }
@@ -331,12 +334,12 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     nærMeldt = ''; uteMeldt = ''; uteNærMeldt = ''; kampStart.delete(id); ventRapport.delete(id); gitt.delete(id); autoGjort.delete(id); spolt.delete(id); }
   // tapene siden starten: falne, sårede, bygg skadet og ødelagt, og hvor mange av angriperne som er slått ut
   function tap(id) { const F0 = fra && fra.id === id ? fra : null, b = blåTall(); if (!F0) return { falne: 0, sårede: 0, skadet: 0, ødelagt: 0, fiender: 0, fienderUte: 0 };
-    const LS = window.LeirSpill && LeirSpill.tilstand(), falne = Math.max(0, b.falne - F0.falne);
+    const B0 = F0.borte || { falne: [], sår: [] }, LS = window.LeirSpill && LeirSpill.tilstand(), falne = Math.max(0, b.falne - F0.falne) + B0.falne.length;
     let skadet = 0, ødelagt = 0; const skadetNavn = [], ødelagtNavn = [], skadetBygg = [];
     if (LS) for (const [bid, hp] of F0.bygg) { const q = LS.bygg.find(x => x.id === bid); if (!q || q.hp <= 0) { if (hp > 0) { ødelagt++; ødelagtNavn.push(q ? byggNavn(q) : 'et bygg'); } } else if (q.hp < hp - .01) { skadet++; skadetNavn.push(byggNavn(q)); skadetBygg.push(q.id); } }
     // (kritikerløkka r3, Ingrid: «Ingen tap hos oss», men Mari Bakken ble såret – nye folk i lagene underveis veide opp for de sårede i
     // telleren) – hver mann som var frisk ved starten og nå er såret, teller (navnTap), også når det kom nye til
-    const ute = F0.lag.filter(e => !levende(e) || (Array.isArray(e.menn) && Terreng.slattUt(e.menn)) || (e.flykter && !e.lei) || (!ENHETER.includes(e) && !e.lei)).length, N = navnTap(F0), sårede = Math.max(0, F0.friske - b.friske - falne, N.sår.length);
+    const ute = F0.lag.filter(e => !levende(e) || (Array.isArray(e.menn) && Terreng.slattUt(e.menn)) || (e.flykter && !e.lei) || (!ENHETER.includes(e) && !e.lei)).length, N0 = navnTap(F0), N = { falne: N0.falne.concat(B0.falne), sår: N0.sår.concat(B0.sår) }, sårede = Math.max(0, F0.friske - b.friske - falne + B0.falne.length, N.sår.length);
     let deresFalne = 0, deresSåret = 0; for (const e of F0.lag) if (Array.isArray(e.menn)) for (const m of e.menn) { if (m.hp <= 0) deresFalne++; else if (m.hp < 1) deresSåret++; }
     // karakteren: truffet når helsa eller mannen i karakterlaget gikk ned underveis (selv om det er leget igjen)
     let karakter = null; if (F0.kar) { const k0 = F0.kar, k = karNå(), ned = (k0.hp !== null && (k0.minHp ?? k0.hp) < k0.hp - .5) || (k0.lag !== null && (k0.minLag ?? k0.lag) < k0.lag - .01);

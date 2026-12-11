@@ -262,7 +262,9 @@
   const FRAM = { nær: 600, vent: 20, ser: 1500 };
   // (11. des, Jonas r2 #5: «for få til å ta det … Send flere lag» mens laget holdt byen for en kontrakt) – lag som er der på oppdrag
   // (Selskapet), eller som har frist fra bygdevernet etter et oppdrag, skal ikke ta stedet: ingen melding
-  const påOppdrag = id => { try { if (window.SelskapSpill && SelskapSpill.oppdragFor && SelskapSpill.oppdragFor(id)) return true; const T = window.KrigSpill && KrigSpill.T && KrigSpill.T(); return !!(T && T.vernFrist && T.vernFrist[id] && T.vernFrist[id].til > tid); } catch (e) { return false; } };
+  // (Jonas r7 #4: «bygdevernet slipper ikke lagene inn» rett etter at «Hold Nordlia» var levert – laget sto like utenfor, så vernet hadde
+  // ingen frist) – et sted der en kontrakt er levert de siste 6 spilltimene, teller også som oppdrag. Claudes forslag: 360 min
+  const påOppdrag = id => { try { if (window.SelskapSpill && SelskapSpill.oppdragFor && SelskapSpill.oppdragFor(id)) return true; if (window.SelskapSpill && SelskapSpill.nyligLevert && SelskapSpill.nyligLevert(id, 360)) return true; const T = window.KrigSpill && KrigSpill.T && KrigSpill.T(); return !!(T && T.vernFrist && T.vernFrist[id] && T.vernFrist[id].til > tid); } catch (e) { return false; } };
   window.PÅ_OPPDRAG_I = påOppdrag;
   function hvorforIkkeTar(s, by) { const t = G.tilstand(TETTSTEDER, by.id), e = t.eier; if (e === 'blå' || påOppdrag(by.id)) return null;
     if (t.inntar && t.inntar.side === 'blå' && !t.forFå) return null;

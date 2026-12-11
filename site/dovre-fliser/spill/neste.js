@@ -50,7 +50,7 @@
     const ut = [];
     // angrep: røverne angriper leiren nå (banneret øverst har knappen)
     try { const T0 = rot.SpilletSpill && SpilletSpill.klar && SpilletSpill.klar() ? SpilletSpill.T() : null;
-      if (T0 && T0.aktiv) { const kn = $('forsvarknapp'), satt = !synlig(kn); ut.push({ id: 'angrep', slag: 'angrep', tekst: satt ? 'Røverne angriper – lagene holder stillingen' : 'Røverne angriper – trykk for å sette lagene i forsvar',
+      if (T0 && T0.aktiv) { const kn = $('forsvarknapp'), satt = !synlig(kn); ut.push({ id: 'angrep', slag: 'angrep', tekst: satt ? (ENHETER.some(q => q.side === 'blå' && q.forsvar && levende(q)) ? 'Røverne angriper – lagene holder stillingen' : 'Røverne angriper – ingen lag forsvarer leiren') : 'Røverne angriper – trykk for å sette lagene i forsvar',
         hjelp: 'Det røde banneret øverst viser angrepet.', trykk: () => { const b = $('forsvarknapp'); if (synlig(b)) b.click(); } }); } } catch (e) { /* uten angrep */ }
     // kontraktene: tråden (den første kontrakten), en aktiv kontrakt eller ledige tilbud – lappen selskap-visning.js lager
     if (l0 && l0.tekst) ut.push({ id: 'kontrakt', slag: l0.steg ? 'tråd' : l0.k ? 'kontrakt' : 'tilbud', tekst: l0.tekst, hjelp: l0.hjelp, igjen: l0.k && Number.isFinite(l0.k.frist) ? l0.k.frist - nå() : undefined, l0 });

@@ -234,6 +234,12 @@
       b.id = 'opplosknapp'; b.title = 'De som lever, går tilbake til arbeid i leiren'; if (klar) b.classList.add('oppløs-klar'); H.appendChild(b); return; }
     if (s.hjemOppløs) return; const b = knapp('Send hjem og oppløs', false, () => sendHjem(s)); b.id = 'opplosknapp'; b.title = `Troppen marsjerer hjem og oppløses innen ${R.nær} m fra leiren`; if (!nær && !utenBil(s, () => kanOrdreStille(s))) { b.style.opacity = '.55'; b.title = `${s.navn} har ikke radiokontakt og kan ikke få ordre nå`; } H.appendChild(b); });
   KROKER.lagTekst.push(s => (s.hjemOppløs ? 'på vei hjem for å oppløses' : null));
+  // (Jonas r7 #1: «den automatiske hjem-ordren kommer ikke fram») – en hjemordre fra spillet selv (ingen radiosjekk): et lag om bord
+  // kjører bilen hjem (en vanlig marsjordre slettes for lag om bord), ellers går det. Svarer false når det ikke gikk.
+  function hjemStille(s) { const L = leir(); if (!L || !s) return false; const X = L.x + 20, Y = L.y + 20;
+    if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y); if (s.avstigning) s.avstigning.navn = 'leiren'; return true; }
+    try { const p = ordre(s, X, Y, true); if (p && p.catch) p.catch(() => {}); return true; } catch (e) { return false; } }
+  window.HJEM_STILLE = hjemStille;
   // ---------- (11. des, kritikkrunde 7: Ingrid #2, #5, #20) LAG UTEN RADIO SOM ER FERDIGE, GÅR HJEM ----------
   // «Hentelaget sto 16 t i Tau med personen», «Hentelag 1 ble stående 20 t utenfor radio etter at det var framme». Et eget lag som står
   // uten oppgave og uten radiokontakt i SELVHJEM.vent spillminutter, går (eller kjører) hjem selv, sier det i loggen og stopper ⏭.
@@ -259,9 +265,7 @@
       if (s.selvHjemTid !== undefined && tid - s.selvHjemTid < 180) continue;
       if (s.roFra === undefined) { s.roFra = tid; continue; }
       if (tid - s.roFra < SELVHJEM.vent) continue;
-      delete s.roFra; s.selvHjemTid = tid; const X = L.x + 20, Y = L.y + 20;
-      if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y); if (s.avstigning) s.avstigning.navn = 'leiren'; }
-      else { try { const p = ordre(s, X, Y, true); if (p && p.catch) p.catch(() => {}); } catch (e) { continue; } }
+      delete s.roFra; s.selvHjemTid = tid; if (!hjemStille(s)) continue;
       const t = `${s.navn} har stått uten radiokontakt og uten oppgave i en time og går hjem til leiren`;
       logg(t + '.'); n++; try { window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'annet', tekst: t, x: s.x, y: s.y } })); } catch (e) { /* uten flyt */ } }
     return n; }
