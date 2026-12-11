@@ -34,6 +34,8 @@
   // Ferdige forslag: antall, våpen etter plass i troppen (resten rifle), utstyr og kjøretøy.
   // (runde 8, kritikken: «Stormtropp (6)» sto over «Åtte for kamp …») {N} i teksten er antallet forslaget faktisk gir – se malTekst.
   const MALER = {
+    // (11. des, kritikken: speidertroppen kostet 1,2 mill. kr til en kontrakt som betaler 1,5) et billig lag for å hente og frakte. Claudes forslag.
+    hent: { navn: 'Hentelag', n: 3, våpen: ['rifle', 'rifle', 'rifle'], utstyr: [], bil: 'speiderbil', tekst: '{N} med rifler i en speiderbil: billig lag til å hente og frakte – godt til de første kontraktene.' },
     speider: { navn: 'Speidertropp', n: 4, våpen: ['rifle', 'presisjonsrifle', 'rifle', 'rifle'], utstyr: ['kikkert', 'feltradio'], bil: 'speiderbil', tekst: '{N} med kikkert og feltradio i en speiderbil: finner fienden uten å slåss.' },
     storm: { navn: 'Stormtropp', n: 8, våpen: ['maskinpistol', 'maskinpistol', 'hagle', 'maskinpistol', 'maskingevær', 'maskinpistol', 'hagle', 'maskinpistol'], utstyr: ['ammo', 'sanitet'], bil: 'lastebil', tekst: '{N} for kamp på kort hold: tar tettsteder og stillinger.' },
     vakt: { navn: 'Vaktlag', n: 6, våpen: ['rifle', 'rifle', 'maskingevær', 'rifle', 'rifle', 'rifle'], utstyr: [], bil: null, tekst: '{N} med rifler og ett maskingevær: billig garnison.' },

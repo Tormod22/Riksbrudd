@@ -21,7 +21,7 @@ module.exports = {
         F.personer = ['frakt', 'kjøkken', 'bygg', 'bygg', 'hogst', 'vakt'].map((o, i) => ({ ...JSON.parse(JSON.stringify(mal)), id: 9000 + i, navn: 'Prøve ' + (i + 1), oppgave: o, helse: 1, ferd: { ...(mal.ferd || {}), bygg: o === 'bygg' ? 1.3 : .9, vakt: 1 } }));
         TropperSpill.åpne();
         const kort = [...document.querySelectorAll('#tropppanel [data-mal]')].map(b => b.innerText.replace(/\s+/g, ' '));
-        ut.forslag = kort.join(' | '); krev(kort.length === 4 && kort.every(t => /\((4)\)/.test(t) && /\bFire\b/.test(t)), 'forslagene sier ikke (4) og «Fire …» med seks igjen: ' + ut.forslag);
+        ut.forslag = kort.join(' | '); krev(kort.length === 5 && kort.filter(t => !/^Hentelag/.test(t)).every(t => /\((4)\)/.test(t) && /\bFire\b/.test(t)) && kort.some(t => /^Hentelag/.test(t) && /\((3)\)/.test(t)), 'forslagene sier ikke (4) og «Fire …» (Hentelag 3) med seks igjen: ' + ut.forslag);
         document.querySelector('#tropppanel [data-mal=vakt]').click(); const v = TropperSpill.valg().valgte;
         krev(v.length === 4 && !v.includes(9002) && !v.includes(9003), 'Vaktlag tar byggerne: ' + v.join(','));
         krev(!!$('troppbehold') && /Prøve 3/.test($('troppbehold').textContent), 'forslagene sier ikke hvem som blir igjen');
