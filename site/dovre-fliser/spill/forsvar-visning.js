@@ -146,6 +146,15 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
 #leirmeny .forsvar .sum{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; } #leirmeny .forsvar .strek{ height:11px; background:#2e281e; margin:3px 0 6px; } #leirmeny .forsvar .strek i{ display:block; height:100%; background:#8fc46a; } #leirmeny .forsvar.svak .strek i{ background:#e8a46a; } #leirmeny .forsvar.middels .strek i{ background:#c9b26a; }
 #leirmeny .forsvar .p{ display:grid; grid-template-columns:20px 1fr auto; gap:6px; padding:2px 0; font-size:14px; } #leirmeny .forsvar .p small{ color:var(--ink-dim,#a99); } #leirmeny .forsvar .p.ok .h{ color:#9fd08a; } #leirmeny .forsvar .p:not(.ok) .h{ color:#e8a46a; } #leirmeny .forsvar .raad{ margin:6px 0; font-size:13px; color:#e8d7a8; }`;
   document.head.appendChild(css);
+  // (11. des, Ingrid r3 #14: banneret begynte med «rlag fra vest» – starten lå bak Selskapet-panelet) står et panel til venstre ved siden
+  // av banneret, flytter banneret seg til høyre for panelet når det er plass (som Neste-lappen)
+  Takt.intervall(() => { const a = document.getElementById('alarm'); if (!a) return; let v = '';
+    if (a.classList.contains('på') && document.body.classList.contains('spill')) { const ar = a.getBoundingClientRect(); let kant = 0;
+      const ids = window.Paneler && Paneler.PLASS ? Paneler.PLASS.venstre : ['panel', 'selskap', 'leirmeny'];
+      for (const id of ids) { const e = document.getElementById(id); if (!e || !e.getClientRects().length) continue; const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || r.width < 40 || r.left > 80) continue; if (r.bottom > ar.top && r.top < ar.bottom) kant = Math.max(kant, r.right); }
+      const w = ar.width, midt = (window.innerWidth - w) / 2; if (kant > 0 && midt < kant + 8 && kant + 8 + w <= window.innerWidth - 8) v = Math.round(kant + 8 + w / 2) + 'px'; }
+    if (a.style.left !== v) a.style.left = v; }, 400);
   const alarm = el('div', { id: 'alarm', role: 'alert' }); document.body.appendChild(alarm);
   let sistAlarm = '';
   // (19. nov, kritikken: «banneret sier ikke sett ennå mens Vaktlaget er under ild») en røver er kjent når den er synlig, skyter på et
