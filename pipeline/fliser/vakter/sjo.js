@@ -72,7 +72,7 @@ module.exports = { navn: 'sjøen', kjør: async (pg, profil) => {
         finally { ved.forEach(([e, x]) => { e.x = x; }); andre.forEach(([b, x]) => { b.x = x; }); }
         SjoSpill.vis(false); valgt = v0;
         ok(Array.isArray(SjoSpill.tatteFerjer()), 'listen over tatte ferjer');
-        o.leirvalg = Kaier.leirTekst(KaierSpill.data(), L.x, L.y); ok(/Prøvehavn, stor \(500 m\) – leirens egen kai/.test(o.leirvalg), 'leirvalget viser nærmeste kai: ' + o.leirvalg);
+        o.leirvalg = Kaier.leirTekst(KaierSpill.data(), L.x, L.y); ok(/Prøvehavn, stor \(500 m\) – nær nok til å bli leirens kai/.test(o.leirvalg), 'leirvalget viser nærmeste kai: ' + o.leirvalg);
         // krigskartets tillegg og lojaliteten (Regionen)
         // et eget prøvetettsted 3 km sør for leiren (som vakten «økonomi»); uten infrastruktur lages en tom mens vakten går
         const utenInfra = typeof INFRA === 'undefined' || !INFRA; if (utenInfra) { const tom = {}; for (const k of INFRA_REKKE) tom[k] = []; INFRA = tom; } if (!INFRA.tettsted) INFRA.tettsted = [];

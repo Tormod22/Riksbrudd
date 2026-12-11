@@ -42,6 +42,8 @@ body.kort.smal .knapper button{ padding:0 6px; min-width:30px; }
 body.kort.smal.kompass3d #minikart{ top:calc(var(--topp,44px) + 62px); }
 body.kort.smal #logg{ width:calc(100% - 140px - ${L}); }
 body.kort.smal #kilde{ max-width:44vw; }
+/* (11. des, Jonas #15) liggende telefon: kildeteksten står over bunnmenyen og gikk tvers gjennom «Leiren: …» i kartet – bare under målestokken (trykk = alle kildene) */
+body.kort:not(.smal) #kilde:not(.åpen){ max-width:min(24vw, 230px); }
 body.kort #lagmeny{ right:calc(8px + ${Rt}); top:calc(var(--topp,44px) + 4px); max-height:calc(100% - var(--topp,44px) - 12px); overflow:auto; z-index:9; }
 body.kort #lagmeny button{ height:32px; font-size:14px; }
 body.kort #panel{ left:calc(8px + ${L}); bottom:calc(6px + ${B}); }
