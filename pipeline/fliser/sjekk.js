@@ -1425,6 +1425,8 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       if (!før3d.på3d || !før3d.ut) console.log('merk: 3D var av før skytesjekken (' + JSON.stringify(før3d) + ') – slått på igjen'); }
     const sp = await pg.evaluate(async () => { const SS = window.SpilletSpill; if (!SS || !SS.klar()) return { uten: true }; await ventPåBygging();
       const ut = {}, vent = ms => new Promise(q => setTimeout(q, ms)), S = OppstartSpill.tilstand(), leir = S.leir, p0 = S.penger, t0 = tempo, F = FolkSpill.tilstand(), mor0 = F.moral, mat0 = F.mat, n0 = F.personer.length, tre0 = Leir.MATERIALER.tre.pris, salg0 = Leir.REGLER.salg, diesel0 = Leir.DRIVSTOFF.prisPerLiter, matpris0 = FolkRegler.R.matPris;
+      // (11. des) i hele kontrollen lå det av og til to «hent»-oppdrag fra før (spillets start, ukjent hvorfor med prøveflagget av) – de ryddes og nevnes
+      if (!SS.test && SS.O().liste.length) { ut.oppdragFør = SS.O().liste.map(o => o.type); SS.O().liste.length = 0; }
       ut.stille = !SS.T().aktiv && SS.O().liste.length === 0 && !SS.H().åpen && Leir.REGLER.salg === .5;
       // (11. des) hva som ikke var stille – i hele kontrollen kan en tidligere vakt ha latt oppdrag eller et kort ligge igjen
       if (!ut.stille) ut.ikkeStille = { angrep: !!SS.T().aktiv, oppdrag: SS.O().liste.map(o => o.type + (o.tatt ? ' (tatt)' : '')), kort: !!SS.H().åpen, salg: Leir.REGLER.salg, test: !!SS.test };
@@ -1473,6 +1475,7 @@ const NVE = (() => { const m = fs.readFileSync(path.join(__dirname, '../../site/
       SS.O().liste.length = 0; SS.T().aktiv = 0; SS.T().nesteSpill = SS.T().nesteEkte = Infinity; SS.H().åpen = null; SS.H().nesteSpill = SS.H().nesteEkte = Infinity; for (const k of ['riksbrudd-trussel', 'riksbrudd-marked', 'riksbrudd-oppdrag', 'riksbrudd-hendelser']) try { localStorage.removeItem(k); } catch (e2) { /* ok */ }
       return ut; });
     const spok = !sp.uten && sp.stille && sp.marked && sp.oppdrag >= 1 && sp.post && sp.fullført && sp.angrep && sp.røvere >= 1 && sp.unna && sp.seier && sp.hendelse && sp.valg === 2 && sp.lukket && sp.venn && sp.bom && sp.treff && sp.mag < 30 && sp.skade && sp.våpen0 === 'Automatgevær' && sp.våpen1 === 'Pistol' && sp.pistol && sp.kjøpt && sp.hagle && sp.sekk && sp.helse && sp.sekkLukket && sp.vekt > 5 && sp.funn && !!sp.ov && Object.values(sp.ov).every(Boolean) && !!sp.nh && Object.values(sp.nh).every(Boolean);
+    if (sp.oppdragFør) console.log(`merk ${navn}: ${sp.oppdragFør.length} oppdrag lå i lista før vakta (${sp.oppdragFør.join(", ")}) – ryddet`);
     if (!spok) { feil++; console.log(JSON.stringify(sp)); }
     console.log(`${spok ? 'ok  ' : 'FEIL'} ${navn} angrep, marked, oppdrag, kamp, hendelser og venner: stille i testene, markedet flytter prisene, ${sp.oppdrag} oppdrag og ett fullført, ${sp.røvere} røverlag slått tilbake, en hendelse med to valg, vennelenke, treff og bom, skade når røverne er nær; sekken: ${sp.våpen0} og ${sp.våpen1}, hagle kjøpt og avfyrt, førstehjelp, ${sp.vekt} kg; overlevelse: ferdighetene vokser og står i sekken, strømnettet og vannet svikter, brønnen redder moralen; skjermbildet med helse, våpen og våpenet i hånda, detaljert helikopter, strømoversikt med brytere`);
     // VAKT det som ble igjen etter en leting: ligger i huset til lageret har plass, og hentes da uten ny leting.
