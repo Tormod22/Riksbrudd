@@ -25,7 +25,7 @@
   // (ut8-kr-ro) går kontrakten av seg selv? (kjøpsavtalen leveres hver morgen; en levering Gråfjell Frakt kjører) – da er den ikke et steg
   const avSegSelv = k => !!(k && (k.type === 'kjøp' || (k.type === 'lever' && k.frakt)));
   // kilde: { id, slag, tekst, hjelp, igjen (spillminutter til fristen), utsatt (opplæring), trykk }
-  function slagFor(k) { if (k.slag === 'kontrakt' && k.l0 && avSegSelv(k.l0.k)) return 'avtale'; if (k.slag === 'kontrakt' && Number.isFinite(k.igjen) && k.igjen <= REGLER.snart) return 'kontraktSnart'; if (k.slag === 'opplæring' && k.utsatt) return 'utsatt'; return k.slag; }
+  function slagFor(k) { if (k.slag === 'kontrakt' && k.l0 && avSegSelv(k.l0.k)) return 'avtale'; if (k.slag === 'kontrakt' && ((Number.isFinite(k.igjen) && k.igjen <= REGLER.snart) || k.iGang)) return 'kontraktSnart'; if (k.slag === 'opplæring' && k.utsatt) return 'utsatt'; return k.slag; }
   const prioritet = k => { const s = slagFor(k); return Number.isFinite(REGLER.prio[s]) ? REGLER.prio[s] : 10; };
   // like tekster (samme mål fra to systemer) står bare én gang – den viktigste
   function sorter(kilder) {
@@ -53,7 +53,10 @@
       if (T0 && T0.aktiv) { const kn = $('forsvarknapp'), satt = !synlig(kn); ut.push({ id: 'angrep', slag: 'angrep', tekst: satt ? (ENHETER.some(q => q.side === 'blå' && q.forsvar && levende(q)) ? 'Røverne angriper – lagene holder stillingen' : 'Røverne angriper – ingen lag forsvarer leiren') : 'Røverne angriper – trykk for å sette lagene i forsvar',
         hjelp: 'Det røde banneret øverst viser angrepet.', trykk: () => { const b = $('forsvarknapp'); if (synlig(b)) b.click(); } }); } } catch (e) { /* uten angrep */ }
     // kontraktene: tråden (den første kontrakten), en aktiv kontrakt eller ledige tilbud – lappen selskap-visning.js lager
-    if (l0 && l0.tekst) ut.push({ id: 'kontrakt', slag: l0.steg ? 'tråd' : l0.k ? 'kontrakt' : 'tilbud', tekst: l0.tekst, hjelp: l0.hjelp, igjen: l0.k && Number.isFinite(l0.k.frist) ? l0.k.frist - nå() : undefined, l0 });
+    // (Ingrid r7 #19: «Opplæring 5/9: Gå ut i verden | Så: Send et lag (3+) til Tau» mens holdekontrakten pågikk) – en kontrakt med et eget lag
+    // på vei eller på stedet (sendt mot det, eller innen 1,5 km) er i gang og står foran opplæringen (iGang)
+    const iGang = k => { try { const p = k && (k.sted || k.fra); if (!p || !rot.ENHETER) return false; return ENHETER.some(s => s.side === 'blå' && !s.karakter && levende(s) && (Math.hypot(s.x - p.x, s.y - p.y) <= 1500 || (s.sistMål && Math.hypot(s.sistMål[0] - p.x, s.sistMål[1] - p.y) <= 1500 && (s.sti || s.planlegger || s.ombord)))); } catch (e) { return false; } };
+    if (l0 && l0.tekst) ut.push({ id: 'kontrakt', slag: l0.steg ? 'tråd' : l0.k ? 'kontrakt' : 'tilbud', tekst: l0.tekst, hjelp: l0.hjelp, igjen: l0.k && Number.isFinite(l0.k.frist) ? l0.k.frist - nå() : undefined, iGang: !!(l0.k && !l0.steg && iGang(l0.k)), l0 });
     // opplæringen (spill/opplaering.js): steget som står for tur
     try { const o = rot.OpplaeringSpill && OpplaeringSpill.lappInfo ? OpplaeringSpill.lappInfo() : null;
       if (o && o.tekst) ut.push({ id: 'opplæring', slag: 'opplæring', tekst: o.tekst, hjelp: o.hjelp, utsatt: !!o.utsatt, trykk: () => OpplaeringSpill.utvid() }); } catch (e) { /* uten opplæring */ }

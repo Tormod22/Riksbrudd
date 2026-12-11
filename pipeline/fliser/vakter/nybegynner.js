@@ -42,7 +42,9 @@ module.exports = {
         if (s2) { s2.x = leir.x + 1800; s2.y = leir.y + 600; valgt = s2; visPanel(); const k = $('opplosknapp');
           krev(k && /Send hjem og oppløs/.test(k.textContent) && getComputedStyle(k).display !== 'none', 'ingen «Send hjem og oppløs» når troppen er ute');
           if (k) k.click(); krev(s2.hjemOppløs === true, 'troppen fikk ikke beskjed om å gå hjem');
-          KROKER.kanOrdre.forEach(f => f(s2)); krev(!s2.hjemOppløs, 'en ny ordre avbryter ikke oppløsingen'); s2.hjemOppløs = true;
+          // (kritikkrunde 7) en radiosjekk avbryter ikke lenger – bare en ny ordre fra spilleren (ordre() uten «stille»)
+          KROKER.kanOrdre.forEach(f => f(s2)); krev(s2.hjemOppløs === true, 'en radiosjekk avbrøt oppløsingen');
+          { const p = ordre(s2, s2.x + 30, s2.y); krev(!s2.hjemOppløs, 'en ny ordre avbryter ikke oppløsingen'); if (p && p.then) await p.catch(() => {}); } s2.hjemOppløs = true;
           s2.sti = null; s2.x = leir.x + 40; s2.y = leir.y + 10; const n = TropperSpill.hjemSteg(); krev(n === 1 && !ENHETER.includes(s2), 'troppen ble ikke oppløst da den kom hjem'); ut.hjem = n === 1; }
         merk('oppløs');
         // ---------- (3) ingen bygger ----------

@@ -10,6 +10,8 @@ const k = (slag, tekst, x) => ({ slag, tekst, ...(x || {}) });
   ok(L[0].slag === 'kontrakt' && L[0].navn === 'Kontrakt', 'en kontrakt med kort frist går foran opplæringen'); }
 { const L = N.sorter([k('opplæring', 'Ha mat til tre døgn'), k('kontrakt', 'Hold Kvam', { igjen: 2000 })]);
   ok(L[0].slag === 'opplæring', 'en kontrakt med lang frist står etter opplæringen'); }
+{ const L = N.sorter([k('opplæring', 'Gå ut i verden'), k('kontrakt', 'Hold Tau', { igjen: 2000, iGang: true })]);
+  ok(L[0].slag === 'kontrakt', 'en kontrakt som er i gang (lag sendt), står foran opplæringen (Ingrid r7 #19)'); }
 { const L = N.sorter([k('opplæring', 'Ha mat til tre døgn', { utsatt: true }), k('tilbud', 'Velg en kontrakt'), k('mål', 'Bygg kontrollrommet')]);
   ok(L.map(q => q.slag).join(',') === 'tilbud,opplæring,mål', 'et utsatt opplæringssteg synker under tilbudene'); }
 { const L = N.sorter([k('angrep', 'Røverne angriper'), k('tråd', 'Ta kontrakten')]); ok(L[0].slag === 'angrep', 'et angrep står alltid først'); }
