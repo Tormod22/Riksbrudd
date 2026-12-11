@@ -11,8 +11,21 @@
     // (7. des, funnet av hele mobilkontrollen da 3D ble satt ved leiren) «Kontrollrom» sto med hele ordet (79 px) i raden når du gikk ved
     // kontrollrommet: ti knapper ble 406 px på en 390 px bred telefon, og 3D-knappen havnet utenfor venstre kant. Nå et ikon (en skjerm).
     kontrollknapp: "<rect x='3' y='4' width='18' height='12' rx='1.5'/><path d='M8 20h8M12 16v4M7 9h4M7 12h7'/>" };
+  // (11. des, brukerens skjermbilde fra iPhone: «Ser du noe off med ikonene her») – ▶ og ⏭ ble tegnet som blå emoji-ruter av iOS, midt
+  // i en rad med rolige strekikoner. Pause/spill, spol og menyen tegnes nå som ikoner i knappens farge (fylte former). Tegnet står igjen
+  // i knappen (textContent: ❚❚ / ▶ / ⏭ / ☰ – for skjermlesere og testene), men vises ikke. Pauseknappen velger ikon etter aria-label.
+  const fylt = d => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'>${d}</svg>`)}")`;
+  const TEGN = { pause: "<rect x='6' y='5' width='4' height='14' rx='1'/><rect x='14' y='5' width='4' height='14' rx='1'/>", spill: "<path d='M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.3-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7z'/>",
+    spol: "<path d='M3.5 5.6v12.8a.7.7 0 0 0 1.1.6l8.4-6.4a.7.7 0 0 0 0-1.2L4.6 5a.7.7 0 0 0-1.1.6zM11.5 5.6v12.8a.7.7 0 0 0 1.1.6l8.4-6.4a.7.7 0 0 0 0-1.2L12.6 5a.7.7 0 0 0-1.1.6z'/><rect x='19.6' y='5' width='2.2' height='14' rx='.8'/>",
+    meny: "<rect x='4' y='5.5' width='16' height='2.2' rx='1.1'/><rect x='4' y='10.9' width='16' height='2.2' rx='1.1'/><rect x='4' y='16.3' width='16' height='2.2' rx='1.1'/>" };
   const css = document.createElement('style');
-  css.textContent = `.knapper button[data-kn]::before{ content:''; display:inline-block; width:1.15em; height:1.15em; margin-right:.35em; vertical-align:-.2em; background:currentColor; -webkit-mask:var(--kn) center/contain no-repeat; mask:var(--kn) center/contain no-repeat; }
+  css.textContent = `.knapper #sp0, .knapper #nesteh, .knapper #meny{ font-size:0; line-height:0; }
+.knapper #sp0::before, .knapper #nesteh::before, .knapper #meny::before{ content:''; display:inline-block; width:18px; height:18px; vertical-align:middle; background:currentColor; -webkit-mask:var(--kn) center/contain no-repeat; mask:var(--kn) center/contain no-repeat; }
+.knapper #sp0{ --kn:${fylt(TEGN.pause)}; } .knapper #sp0[aria-label="Fortsett"]{ --kn:${fylt(TEGN.spill)}; } .knapper #nesteh{ --kn:${fylt(TEGN.spol)}; } .knapper #meny{ --kn:${fylt(TEGN.meny)}; }
+.knapper #nesteh::before{ width:20px; }
+/* farten du hadde før pausen (klassen «sist») så ut som en avslått knapp – nå en vanlig knapp med stiplet kant */
+.knapper button.sist{ border-style:dashed; }
+.knapper button[data-kn]::before{ content:''; display:inline-block; width:1.15em; height:1.15em; margin-right:.35em; vertical-align:-.2em; background:currentColor; -webkit-mask:var(--kn) center/contain no-repeat; mask:var(--kn) center/contain no-repeat; }
 ${Object.entries(IKON).map(([id, d]) => `#${id}{ --kn:${svg(d)}; }`).join('\n')}
 body.kort .knapper button[data-kn]{ font-size:0; padding:0 6px; } body.kort .knapper button[data-kn]::before{ width:19px; height:19px; margin:0; vertical-align:middle; }
 .knapper #sekkknapp, .knapper #tredjeknapp{ display:none; }
