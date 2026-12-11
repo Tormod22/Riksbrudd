@@ -197,10 +197,18 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
       const m = FO.monoton(est.v === null ? null : { v: est.v, t: est.t }, rå, tid, est.v === null || (harRute && !est.rute && tidlig));
       est.v = m ? m.v : null; est.t = tid; if (harRute) est.rute = true; }
     const varInne = r.some(e => (e.inne || 0) > 0) || !!(sist && Math.hypot(sist.x - L.x, sist.y - L.y) <= R.mot.inne);
-    const min = est.v, iLeiren = kj.length > 0 && nær <= R.mot.inne, syn = kj.find(e => synlig(e)), hvem = syn ? settAv(syn) : '', v = retningMotFienden(), n = r.length;
-    const overskrift = A.røvere ? `Angrep: ${n === 1 ? 'ett røverlag' : n + ' røverlag'} fra ${retn(v)}` : `Angrep: ${A.navn} med ${n === 1 ? 'ett lag' : n + ' lag'} fra ${retn(v)}`;
+    // (Ingrid r2 #4: «sist sett 1,0 km N … kan være framme når som helst» mens røverne skjøt inne i leiren) – røvere ved leiren som er i
+    // ildkamp, er i leiren selv om ingen har sett dem ennå (skuddene høres)
+    const skyter = e => !!(e.skyterPå && e.skyterPå.size) || ENHETER.some(s => s.side === 'blå' && s.skyterPå && s.skyterPå.has && s.skyterPå.has(e));
+    const iKampUsett = !kj.length && r.some(e => d(e) <= R.mot.inne * 1.5 && skyter(e));
+    const min = est.v, iLeiren = (kj.length > 0 && nær <= R.mot.inne) || iKampUsett, syn = kj.find(e => synlig(e)), hvem = syn ? settAv(syn) : '', v = retningMotFienden(), n = r.length;
+    // (Ingrid r2 #5: loggen sa «fra to kanter», banneret én retning) – står lagene mer enn 70° fra hverandre sett fra leiren, nevnes begge kantene
+    let kanter = retn(v); if (n > 1) { const vs = r.map(e => Math.atan2(e.y - L.y, e.x - L.x)); let best = 0, a0 = null, b0 = null;
+      for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) { const dv = Math.abs(Math.atan2(Math.sin(vs[i] - vs[j]), Math.cos(vs[i] - vs[j]))); if (dv > best) { best = dv; a0 = vs[i]; b0 = vs[j]; } }
+      if (best > 1.22 && FO.retning(a0) !== FO.retning(b0)) kanter = `${FO.retning(a0)} og ${FO.retning(b0)}`; }
+    const overskrift = A.røvere ? `Angrep: ${n === 1 ? 'ett røverlag' : n + ' røverlag'} fra ${kanter}` : `Angrep: ${A.navn} med ${n === 1 ? 'ett lag' : n + ' lag'} fra ${kanter}`;
     let tekst, kort;
-    if (iLeiren) { tekst = 'i leiren' + (strid ? ` · i ildkamp med ${strid.navn}` : ''); kort = strid ? 'i leiren · ildkamp' : 'i leiren'; }
+    if (iLeiren) { tekst = 'i leiren' + (strid ? ` · i ildkamp med ${strid.navn}` : iKampUsett ? ' · ildkamp (ikke sett ennå)' : ''); kort = strid || iKampUsett ? 'i leiren · ildkamp' : 'i leiren'; }
     else if (kj.length) { tekst = FO.settTekst({ avstand: km(nær), strid: strid ? strid.navn : '', venter: kj.every(e => e.venterNatt), min, hvem }); kort = `${km(nær)} fra leiren` + (strid ? ' · ildkamp' : ''); }
     else if (sist) { const ds = Math.hypot(sist.x - L.x, sist.y - L.y), m2 = Math.max(1, Math.round(tid - sist.tid)), sp = FO.spenn(min), hvor = ds <= R.mot.inne ? 'i leiren' : `${km(ds)} ${FO.retning(Math.atan2(sist.y - L.y, sist.x - L.x))} for leiren`;
       // (runde 14) med klokkeslett: «sist sett 3,5 km N kl. 08:53»

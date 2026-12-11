@@ -40,7 +40,7 @@ module.exports = { navn: 'kontraktene etter kritikken (R3): nødlager man kan n�
       const kh = { id: 'vakt-r3', type: 'hold', hold: 4, timer: 14, nivå: 1, giver: { slag: 'firma', navn: 'Prøve' }, sted: { navn: 'Prøve', x: L.x + 1400, y: L.y + 1400, slag: 'tettsted', id: null }, utløper: tid + 999, betaling: 1, bot: 0, tittel: 'Hold Prøve' };
       let m = SS.marsj(kh); for (let i = 0; i < 100 && m && m.venter; i++) { await new Promise(r => setTimeout(r, 200)); m = SS.marsj(kh); }
       const mv = SK.marsjVurdering(kh, m), mv2 = SK.marsjVurdering({ ...kh, timer: 4 }, m);
-      krev(m && !m.venter && (m.ingen || (/marsj ca\. .* km, ca\. .* t/.test(mv.linje) && !/Fristen holder ikke/.test(mv.advarsel) && /Fristen holder ikke/.test(mv2.advarsel))), `marsjen: ${mv.linje} / kort frist: ${mv2.advarsel}`);
+      krev(m && !m.venter && (m.ingen || (/marsj ca\. .* km( langs ruta)?, ca\. .* t/.test(mv.linje) && !/Fristen holder ikke/.test(mv.advarsel) && /Fristen holder ikke/.test(mv2.advarsel))), `marsjen: ${mv.linje} / kort frist: ${mv2.advarsel}`);
       // 5) «Hent …»: et ledig eget kjøretøy 400 m unna
       F.personer.forEach(p => { p.helse = 1; }); const rt = TS.opprett(F.personer.slice(0, 3).map(p => p.id), 'Vakttropp R3', 'standard', null), s = rt && rt.lag; krev(s, 'troppen laget');
       if (s) { s.x = L.x + 10; s.y = L.y + 10; const bil = KJORETOY.find(q => q.side === 'blå' && Tropper.plass(q) >= 3 && !q.oppdrag && !ENHETER.some(e => e.ombord === q));

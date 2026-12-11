@@ -310,7 +310,7 @@
     if (!k || !levende(s)) { delete s.avstigning; continue; } if (k.sti) { a.kjørt = true; continue; }
     if (!a.kjørt) { if (tid - a.t > 30) { delete s.avstigning; logg(`${k.navn} kom ikke av gårde mot ${a.navn} (finner ingen veg dit). ${s.navn} sitter fortsatt på.`); } continue; }
     delete s.avstigning; if (window.TropperSpill && TropperSpill.gåAv) TropperSpill.gåAv(s); else s.ombord = null;
-    const inn = Math.hypot(s.x - a.x, s.y - a.y) > 60 && !(s.speid && /^utkanten/.test(a.navn)); if (inn) ordre(s, a.x, a.y, true); logg(`${s.navn} er framme ved ${a.navn}` + (inn ? (a.navn === 'målet' ? ' og går resten av vegen til fots.' : ' og går inn i tettstedet.') : '.')); } });
+    const inn = Math.hypot(s.x - a.x, s.y - a.y) > 60 && !(s.speid && /^utkanten/.test(a.navn)); if (inn) ordre(s, a.x, a.y, true); logg(`${s.navn} er framme ved ${a.navn}` + (inn ? (a.navn === 'målet' || a.navn === 'leiren' ? ' og går resten av vegen til fots.' : ' og går inn i tettstedet.') : '.')); } });
 
   // ---------- ordre ----------
   // o.likevel = sendt etter advarselen; o.sjekket = terrenget er sjekket (eller kunne ikke sjekkes)
@@ -546,7 +546,7 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
       { const fl = e !== 'blå' ? forsvarLinje({ eier: e, by: b }) : ''; if (fl) boks.append(el('small', { klasse: 'tillegg', 'data-forsvar': b.id }, fl + '.')); }
       boks.append(...tillegg('by', b.ref, e));
       const k = el('div', { klasse: 'kn' });
-      if (e !== 'blå' && t) { const uk = t.lag && t.lag.kontakt === false; k.append(knapp(t.lag ? `Send ${t.lag.navn} (${km(t.km)})` : 'Ingen ledige lag', () => send(b), Object.assign({ klasse: forSvak(t) ? 'rød' : 'hoved', 'data-send': b.id }, t.lag && t.innen && !uk ? {} : { disabled: '' }, uk ? { title: hvorforIkke(t.lag.lag) } : {})));
+      if (e !== 'blå' && t) { const uk = t.lag && t.lag.kontakt === false; k.append(knapp(t.lag ? `Send ${t.lag.navn} (${km(t.km)} å gå)` : 'Ingen ledige lag', () => send(b), Object.assign({ klasse: forSvak(t) ? 'rød' : 'hoved', 'data-send': b.id }, t.lag && t.innen && !uk ? {} : { disabled: '' }, uk ? { title: hvorforIkke(t.lag.lag) } : {})));
         if (uk) boks.append(el('small', { klasse: 'tillegg ingenkontakt' }, hvorforIkke(t.lag.lag))); }
       { const v = vern(b); if (v && v.mann > 0) k.append(knapp(`Avtale med bygdevernet (${kroner(v.pris)})`, () => { avtale(b, () => { sist = ''; vis(true); }); }, { 'data-avtale': b.id, title: 'De slipper dere inn uten kamp' })); }
       if (e === 'blå' && !g) { const l = T.ledige.filter(q => !q.holder).sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y))[0]; if (l) k.append(knapp(`Send ${l.navn} som garnison`, () => send(b, l.lag), { klasse: 'hoved' })); }

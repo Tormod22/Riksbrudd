@@ -64,7 +64,9 @@
         const F = HF.FUNKSJON[PK.TYPER[q.p].funksjon], sp = window.OppstartSpill && OppstartSpill.tilstand(); return sp && sp.penger < F.kr ? `Ikke nok penger (${kroner(F.kr)}).` : null; },
       utfør: k => taIBruk(k), beskriv: k => (k.slipp ? 'slutter å bruke noe i kartet' : 'tar i bruk noe i kartet') });
     K.registrer('punktLet', { leir: true,
-      sjekk: k => { const q = BUF.get(k.punkt); if (!q) return 'Finner ikke stedet i kartet.'; const v = PK.kanLete(q, nærLag(q).d, !!(D.lett || {})[k.punkt]); return v.ok ? null : v.feil; },
+      sjekk: k => { const q = BUF.get(k.punkt); if (!q) return 'Finner ikke stedet i kartet.'; const nl = nærLag(q), v = PK.kanLete(q, nl.d, !!(D.lett || {})[k.punkt]); if (!v.ok) return v.feil;
+        // (Ingrid r2 #3) letingen er en ordre til laget – den når ikke fram uten radiokontakt
+        if (nl.s && typeof KROKER !== 'undefined' && !KROKER.kanOrdre.every(f => f(nl.s))) return `${nl.s.navn} har ikke radiokontakt – ordren når ikke fram.`; return null; },
       utfør: k => letGjennom(k), beskriv: () => 'leter gjennom et sted i kartet' });
     return true;
   }

@@ -163,6 +163,8 @@
   // (11. des, kritikkene: «en knapp Til leiren i lagpanelet», og speiderbilen ble stående igjen når troppen gikk hjem) «Til leiren»:
   // sitter troppen på, kjører kjøretøyet hjem; står et ledig eget kjøretøy innen R.bord, går troppen om bord og kjører; ellers marsjerer de
   function tilLeiren(s) { const L = leir(); if (!L) return; const X = L.x + 20, Y = L.y + 20;
+    // (Ingrid r2 #3: «Til leiren» virket uten radiokontakt, mens forsvarsordren ikke nådde fram) – samme regel som annen ordre
+    if (!KROKER.kanOrdre.every(f => f(s))) { logg(`${s.navn} kan ikke få ordre nå – ingen radiokontakt.`); return; }
     if (!s.ombord) { let best = null, bd = R.bord; for (const k of biler()) { if (bærer(k)) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d <= bd && TR.friske(s) <= TR.plass(k)) { bd = d; best = k; } }
       if (best) gåOmBord(s, best); }
     if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y); if (s.avstigning) s.avstigning.navn = 'leiren'; }
