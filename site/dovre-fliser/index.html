@@ -164,6 +164,8 @@ const ZMIN = 0, ZMAX = 17;
 // Kroker for spillmodulene i spill/ (docs/plan-funksjoner.md): kartet og spillet kan utvikles hver for seg.
 // bygg3d: async (u, { px, TW, skog }) mens 3D-utsnittet bygges; sett3d: (u, R3) når det vises; ramme3d: (R3, dt) hver ramme i 3D
 const KROKER = { siktlys: [], sikt: [], trykk3d: [], innsyn: [], skjul: [], kanOrdre: [], tegn: [], sim: [], trykk: [], tegn3d: [], ild: [], lagTekst: [], lagKnapper: [], info: [], ser: [], tåke: [], ødelagt: [], bygg3d: [], forbered3d: [], sett3d: [], ramme3d: [], bilde3d: [], lys3d: [], bakke: [] };   // ødelagt: (objekt, 'ødelegg'|'reparer') når ingeniørene er ferdige (S5)   // ser: fiende => true når noe annet enn lagene ser den (S6 drone/radar); tåke: (g) tegner hull i tåka (meter: X, Y -> skjerm via vx0, vy1)   // lagKnapper: (lag, H) => knapper i lagpanelet; info: (objekt, H) => knapper i infrastrukturpanelet (S5)   // ild: (skytter, mål) => faktor 0–1 (S4 ammunisjon); lagTekst: lag => tekst i panelet   // tegn3d: (g, proj3, mPer3) i 3D-overlegget
+// Spør om et lag kan få ordre uten å gjøre noe: krokene kan skrive i loggen og avbryte «send hjem og oppløs» (hjemOppløs), så det settes tilbake
+window.kanOrdreStille = s => { const h = s && s.hjemOppløs, l = window.logg; window.logg = () => {}; try { return KROKER.kanOrdre.every(f => { try { return f(s); } catch (e) { return true; } }); } finally { window.logg = l; if (h) s.hjemOppløs = h; } };
 
 // ---------- henting med telling av byte ----------
 const STAT = { byte: 0, req: 0, kilde: '' };
@@ -3931,7 +3933,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/husfunksjon.js?v=57bd5d09f7"></script>
 <script src="/dovre-fliser/spill/husfunksjon-visning.js?v=395a62c18b"></script>
 <script src="/dovre-fliser/spill/punkter.js?v=00cda75a66"></script>
-<script src="/dovre-fliser/spill/punkter-visning.js?v=28a4837773"></script>
+<script src="/dovre-fliser/spill/punkter-visning.js?v=46d624efd6"></script>
 <script src="/dovre-fliser/spill/punkter3d.js?v=2a2deaac1a"></script>
 <script src="/dovre-fliser/spill/baering.js?v=47a28c666e"></script>
 <script src="/dovre-fliser/spill/baering-visning.js?v=5efe670cc7"></script>
@@ -3988,17 +3990,17 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/panelpynt.js?v=ba1be9574f"></script>
 <script src="/dovre-fliser/spill/foto.js?v=f0352506d3"></script>
 <script src="/dovre-fliser/spill/strid.js?v=76235e3a9c"></script>
-<script src="/dovre-fliser/spill/strid-visning.js?v=034f137c8d"></script>
+<script src="/dovre-fliser/spill/strid-visning.js?v=63b5e646ec"></script>
 <script src="/dovre-fliser/spill/forsvar.js?v=575ba473d9"></script>
-<script src="/dovre-fliser/spill/forsvar-visning.js?v=110112f184"></script>
+<script src="/dovre-fliser/spill/forsvar-visning.js?v=4f80c70fb5"></script>
 <script src="/dovre-fliser/spill/forsvar-kamp.js?v=5328dbb33c"></script>
 <script src="/dovre-fliser/spill/trussel-lagring.js?v=094e646fc5"></script>
 <script src="/dovre-fliser/spill/forsvar-oppgjor.js?v=da88cf4565"></script>
 <script src="/dovre-fliser/spill/morgen.js?v=9c94662ca9"></script>
 <script src="/dovre-fliser/spill/morgen-visning.js?v=5e7c2a71ac"></script>
-<script src="/dovre-fliser/spill/forsvar-hjemme.js?v=1d8131905f"></script>
+<script src="/dovre-fliser/spill/forsvar-hjemme.js?v=6d9ba7e55b"></script>
 <script src="/dovre-fliser/spill/tropper.js?v=4f0169d4b7"></script>
-<script src="/dovre-fliser/spill/tropper-visning.js?v=37e2ea6025"></script>
+<script src="/dovre-fliser/spill/tropper-visning.js?v=16116280c3"></script>
 <script src="/dovre-fliser/spill/karakter.js?v=9ae01b2b6c"></script>
 <script src="/dovre-fliser/spill/lager-visning.js?v=ff0b87de2f"></script>
 <script src="/dovre-fliser/spill/strategi.js?v=abd1cc3152"></script>

@@ -68,7 +68,7 @@
   }
   // lag som er hardt skadet eller tomme for ammunisjon og står i ro et stykke unna, går hjem (én gang per gang de har stoppet)
   const stilleFra = new WeakMap(), sendt = new WeakSet();
-  const kanStille = s => { const l = rot.logg; rot.logg = () => {}; try { return KROKER.kanOrdre.every(f => f(s)); } finally { rot.logg = l; } };
+  const kanStille = s => (rot.kanOrdreStille ? rot.kanOrdreStille(s) : true);
   function hjemSteg() { const S = spill(); if (!S || !S.leir || angrep()) return 0; let n = 0; const fiender = ENHETER.filter(e => e.side !== 'blå' && levende(e));
     for (const s of ENHETER) { if (s.side !== 'blå' || s.karakter || s.leirvakt || s.ombord || !Array.isArray(s.menn) || !levende(s)) continue;
       if (s.sti || s.planlegger) { stilleFra.delete(s); sendt.delete(s); continue; } if (!stilleFra.has(s)) stilleFra.set(s, tid);

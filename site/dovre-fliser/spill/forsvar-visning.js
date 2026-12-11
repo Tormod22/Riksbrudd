@@ -497,7 +497,7 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   // ---------- (runde 4) MOT RØVERNE I LEIREN: lagene hjemme og Leirvakta går mot dem av seg selv ----------
   // Lag innen 3 km (R.hent) som står stille, er i forsvarsstilling eller allerede går mot røverne – ikke lag på vei et annet sted
   // (en ordre fra deg), om bord eller slått ut. Folk på «vakt» blir Leirvakta som når du trykker «Forsvar leiren».
-  const kanStille = s => { const l = window.logg; window.logg = () => {}; try { return KROKER.kanOrdre.every(f => f(s)); } finally { window.logg = l; } };
+  const kanStille = s => (window.kanOrdreStille ? kanOrdreStille(s) : true);
   const stiSlutt = s => (s.sti && s.sti.length ? s.sti[s.sti.length - 1] : null);
   const motVår = s => { const e = stiSlutt(s); return !e || (s.motMål && Math.hypot(e[0] - s.motMål.x, e[1] - s.motMål.y) < 25) || (s.forsvar && Math.hypot(e[0] - s.forsvar.x, e[1] - s.forsvar.y) < 25); };
   let motMeldt = false;
