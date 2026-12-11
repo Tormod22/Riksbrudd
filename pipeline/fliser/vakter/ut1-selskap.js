@@ -37,7 +37,7 @@ module.exports = { navn: 'ut1-selskap: panelet Selskapet, trinnene og Storlia-ko
       krev(P.querySelectorAll('.by, .ba').length > 0 || /Ingen tettsteder/.test(P.textContent), 'Byer viser ingenting');
       SP.velgFane('produksjon'); await vent(60); krev(/Sagbruk og maskiner kommer her|Maskinene gjør tømmer om/.test(P.textContent), 'Produksjon sier ikke hva som kommer (eller viser maskinene, Ø1)');
       // ett panel om gangen: Leir lukker Selskapet
-      const lk = $('leirknapp'); if (lk) { lk.click(); await vent(700); krev(!SP.erÅpen(), 'Selskapet sto åpent sammen med Leir-menyen'); if ($('leirmeny') && $('leirmeny').classList.contains('på')) lk.click(); await vent(100); }
+      const lk = $('leirknapp'); if (lk) { lk.click(); await vent(200); for (let i = 0; i < 28 && SP.erÅpen(); i++) await vent(100); krev(!SP.erÅpen(), 'Selskapet sto åpent sammen med Leir-menyen'); if ($('leirmeny') && $('leirmeny').classList.contains('på')) lk.click(); await vent(100); }
       // tast S åpner og lukker
       SP.vis(false); window.dispatchEvent(new KeyboardEvent('keydown', { key: 's' })); await vent(80); const sÅpnet = SP.erÅpen();
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 's' })); await vent(80); krev(sÅpnet && !SP.erÅpen(), 'tast S åpner/lukker ikke Selskapet');

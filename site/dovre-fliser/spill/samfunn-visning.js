@@ -95,7 +95,9 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
   const kortSynlig = id => { const e = document.getElementById(id); return !!(e && e.classList.contains('på')); };
   // (11. des, kritikken: «Storlia Tømmer har hørt om dere» la seg over fremdriftskortet for 3D) mens 3D bygges for første gang, venter kortene
   const bygger3d = () => kortSynlig('bygg3d');
-  const pauseOk = () => !bygger3d() && (navigator.webdriver || (performance.now() - sistÅpent) / 1000 >= KORT_PAUSE);
+  // (11. des, Jonas r4 #15: «Storlia Tømmer har hørt om dere» kom mens brakka ble plassert) – mens et bygg plasseres, venter kortene (ikke i testene)
+  const plasserer = () => !navigator.webdriver && (document.body.classList.contains('bygger2d') || !!(window.LeirSpill && LeirSpill.plassering && LeirSpill.plassering()));
+  const pauseOk = () => !bygger3d() && !plasserer() && (navigator.webdriver || (performance.now() - sistÅpent) / 1000 >= KORT_PAUSE);
   const Kortkø = {
     // kortet som står oppe nå (eieren først), ellers null
     åpent: () => (eier && kortSynlig(eier) ? eier : KORT_ID.find(kortSynlig) || null),

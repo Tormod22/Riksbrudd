@@ -329,6 +329,7 @@
     if (!iLeir && leirBrannMeldt) { leirBrannMeldt = false; logg('Brannen i leiren er slukket.'); }
     return ute;
   }
+  const TENN_SPØR = { navn: '', t: 0 };
   // Tenn på ved (x, y). Gir { ok } eller { feil }. tving = også når det er for vått til at den sprer seg.
   async function tenn(x, y, hvem, tving) {
     const v = vær(), fare = v ? W.brannfare(V, v) : 0; if (!tving && fare <= 0) return { feil: 'Det er for vått til at det tar fyr.' };
@@ -541,7 +542,12 @@
     if (s.jakt) { const b = knapp('Avbryt jakta', true, () => { s.jakt = null; logg(`${s.navn} avbrøt jakta.`); visPanel(); }); b.id = 'jaktknapp'; H.appendChild(b); }
     else { const art = viltHer(s); if (art && !s.sti) { const hviler = W.jaktHviler(V, s.x, s.y, tid), b = knapp(hviler ? 'Viltet her er skremt' : `Jakt på ${art} (${R.jakt.timer} t)`, false, () => { const r = startJakt(s); if (r.feil) logg(s.navn + ': ' + r.feil); visPanel(); });
       b.id = 'jaktknapp'; b.title = `Laget jakter her i ${R.jakt.timer} timer. Kjøttet går til leiren. Gir de ordre imens, avbrytes jakta.`; H.appendChild(b); } }
-    const v = vær(); if (v && W.brannfare(V, v) > 0) { const b = knapp('Sett fyr på skogen her', false, () => { tenn(s.x, s.y, s.navn).then(r => { if (r.feil) logg(s.navn + ': ' + r.feil); }); }); b.id = 'tennknapp'; b.title = 'Setter fyr på skogen eller marka der laget står. Brannen går med vinden og slokner i regn. Flytt laget etterpå!'; H.appendChild(b); }
+    const v = vær(); if (v && W.brannfare(V, v) > 0) { // (11. des, Jonas r4 #16: knappen sa ikke hva den gjør) – første trykk forklarer, andre trykk tenner (innen 6 s)
+      // (huskes utenfor knappen: lagpanelet tegnes på nytt)
+      const spør = TENN_SPØR.navn === s.navn && Date.now() - TENN_SPØR.t < 6000;
+      const b = knapp(spør ? 'Trykk igjen: brannen går med vinden – flytt laget etterpå' : 'Sett fyr på skogen her', false, () => {
+        if (!(TENN_SPØR.navn === s.navn && Date.now() - TENN_SPØR.t < 6000)) { TENN_SPØR.navn = s.navn; TENN_SPØR.t = Date.now(); b.textContent = 'Trykk igjen: brannen går med vinden – flytt laget etterpå'; return; }
+        TENN_SPØR.navn = ''; tenn(s.x, s.y, s.navn).then(r => { if (r.feil) logg(s.navn + ': ' + r.feil); }); }); b.id = 'tennknapp'; b.title = 'Setter fyr på skogen eller marka der laget står. Brannen går med vinden og slokner i regn. Flytt laget etterpå!'; H.appendChild(b); }
   });
 
   // ---------- kartet ----------

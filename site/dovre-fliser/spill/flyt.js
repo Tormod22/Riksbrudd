@@ -432,7 +432,7 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
     try { if (typeof cv !== 'undefined' && !(typeof på3d !== 'undefined' && på3d)) { const r = mv.getBoundingClientRect(), cr = cv.getBoundingClientRect(), sy = cr.top + VH / 2 - (utkast.Y - kam.y) / kam.m, sx = cr.left + VW / 2 + (utkast.X - kam.x) / kam.m;
       if (sy > r.top - 10 && sy < r.bottom + 24 && sx > r.left - 10 && sx < r.right + 10) { kam.y += (r.bottom + 90 - sy) * kam.m; skitten = true; } } } catch (e) { /* uten kart */ }
   }
-  function utfør() { if (!utkast) return false; const u = utkast; utkast = null; køModus = u.kø; const ok = sendOrdre(u.X, u.Y); visUtkast(); return ok; }
+  function utfør() { if (!utkast) return false; const u = utkast; utkast = null; køModus = u.kø; const ok = sendOrdre(u.X, u.Y, true); visUtkast(); return ok; }
   const medBekreft = () => (!navigator.webdriver || api2.test === true) && (sistePeker !== 'mouse' || (typeof på3d !== 'undefined' && på3d));
   const trykk = (X, Y) => {
     if (modus !== 'marsj') return false;
@@ -442,12 +442,13 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
     return sendOrdre(X, Y);
   };
   // ordren går ut: gruppa (hvert lag sin plass rundt målet), ett lag i køen, eller ett lag rett fram (bare etter bekreftelse – ellers tar kartet seg av det)
-  const sendOrdre = (X, Y) => {
+  // bekreftet = fra «Gå» i boksen (Jonas r4 #14: «Gå» gjorde ingenting når den ble trykket med mus etter et fingertrykk i kartet)
+  const sendOrdre = (X, Y, bekreftet) => {
     if (modus !== 'marsj') return false;
     if (gruppe.length > 1) { const pl = F.plasser(gruppe.length, X, Y); let n = 0; gruppe.forEach((s, i) => { if (giOrdre(s, pl[i][0], pl[i][1], køModus)) n++; });
       logg(n + ' lag ' + (køModus ? 'har fått et punkt til i køen.' : 'har fått marsjordre.')); modus = null; køModus = false; gpSist = ''; visGruppe(); skitten = true; return true; }
     if (valgt && valgt.side === 'blå' && køModus) { if (giOrdre(valgt, X, Y, true) && valgt.kø) logg(valgt.navn + ': punkt ' + valgt.kø.length + ' lagt i køen.'); modus = null; køModus = false; visPanel(); skitten = true; return true; }
-    if (valgt && valgt.side === 'blå' && medBekreft()) { giOrdre(valgt, X, Y, false); modus = null; visPanel(); skitten = true; return true; }
+    if (valgt && valgt.side === 'blå' && (bekreftet || medBekreft())) { giOrdre(valgt, X, Y, false); modus = null; visPanel(); skitten = true; return true; }
     return false;
   };
   KROKER.trykk.push(trykk); if (KROKER.trykk3d) KROKER.trykk3d.push(trykk);
