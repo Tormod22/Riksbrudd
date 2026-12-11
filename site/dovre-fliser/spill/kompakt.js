@@ -130,13 +130,24 @@ body.kort.tlfaktiv.tlfpanel #nestelapp{ display:none; }
       const g = window.FlytSpill && FlytSpill.gruppe ? FlytSpill.gruppe() : []; if (g.length > 1) return `Trykk på kartet der de ${g.length} lagene skal gå.`;
       if (valgt && valgt.ombord) return `Trykk på kartet der ${valgt.ombord.navn} skal kjøre.`;
       return valgt ? `Trykk på kartet der ${valgt.navn} skal gå.` : 'Trykk på kartet for å velge mål.'; } catch (x) { return 'Trykk på kartet for å velge mål.'; } }
+  // (11. des, kritikken på telefon: «leiren havner under banneret når troppen skal hjem») når du begynner å velge mål, flyttes kartet så
+  // både laget og leiren synes under banneret (høyst 8 km mellom dem; kartet zoomer ut så langt som trengs)
+  function visLeirOgLag() { try {
+    const S = window.OppstartSpill && OppstartSpill.tilstand(), L = S && S.leir, s = typeof valgt !== 'undefined' ? valgt : null; if (!L || !s || typeof kam === 'undefined') return;
+    const d = Math.hypot(s.x - L.x, s.y - L.y); if (d > 8000 || d < 30) return;
+    const topp = 110, bunn = 90, H = Math.max(120, VH - topp - bunn), W = Math.max(120, VW - 40);
+    const sy = y => VH / 2 - (y - kam.y) / kam.m, sx = x => (x - kam.x) / kam.m + VW / 2, inne = (x, y) => sx(x) > 20 && sx(x) < VW - 20 && sy(y) > topp && sy(y) < VH - bunn;
+    if (inne(L.x, L.y) && inne(s.x, s.y)) return;
+    const m = Math.max(kam.m, Math.abs(s.x - L.x) / (W * .8), Math.abs(s.y - L.y) / (H * .8));
+    kam.m = m; kam.x = (s.x + L.x) / 2; kam.y = (s.y + L.y) / 2 + (topp - bunn) / 2 * m; skitten = true;
+  } catch (x) { /* kartet står */ } }
   let forrige = new Set(), sistTekst = '';
   Takt.intervall(() => { try {
     const B = document.body, på = aktiv() && B.classList.contains('kort');
     if (B.classList.contains('tlfaktiv') !== på) B.classList.toggle('tlfaktiv', på);
     if (window.Skjermlag) { for (const id of LØFT_TIL) if (Skjermlag.LØFT && !Skjermlag.LØFT.includes(id)) Skjermlag.LØFT.push(id); if (Skjermlag.SELV && !Skjermlag.SELV.includes('selskap')) Skjermlag.SELV.push('selskap'); }
     const mv = på && typeof velgerMål === 'function' && velgerMål();
-    if (B.classList.contains('målvalg') !== mv) B.classList.toggle('målvalg', mv);
+    if (B.classList.contains('målvalg') !== mv) { B.classList.toggle('målvalg', mv); if (mv) visLeirOgLag(); }
     const mvb = $('marsjvalg'), stripePå = mv && !(mvb && mvb.classList.contains('på'));
     if (stripePå) { const t = målTekst(); if (t !== sistTekst) { sTekst.textContent = t; sistTekst = t; } }
     if (stripe.classList.contains('på') !== stripePå) stripe.classList.toggle('på', stripePå);

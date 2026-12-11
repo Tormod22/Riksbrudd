@@ -3670,6 +3670,9 @@ function zoom(fak, cx = VW / 2, cy = VH / 2) {
 }
 const ptr = new Map(); let pinch = null;
 let trykk = null;
+// (11. des, kritikken: etter et trykk i plantegningen markerte draing i kartet all tekst på siden) mens kartet dras, startes ingen tekstmarkering
+document.addEventListener('selectstart', e => { if (cv.classList.contains('drar') || e.target === cv) e.preventDefault(); });
+cv.style.userSelect = 'none'; cv.style.webkitUserSelect = 'none';
 cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); cv.classList.add('drar');
   trykk = ptr.size === 1 ? [e.clientX, e.clientY] : null; });
 cv.addEventListener('pointermove', e => {
@@ -4036,7 +4039,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/scenario-visning.js?v=ffd687ecf6"></script>
 <script src="/dovre-fliser/spill/neste.js?v=3143eba8ff"></script>
 <script src="/dovre-fliser/spill/telefonro.js?v=f58139005f"></script>
-<script src="/dovre-fliser/spill/kompakt.js?v=2d80132667"></script>
+<script src="/dovre-fliser/spill/kompakt.js?v=cabb773041"></script>
 <script src="/dovre-fliser/spill/lys3d.js?v=9a7e1bb68e"></script>
 <script src="/dovre-fliser/spill/luft.js?v=98926811be"></script>
 <script src="/dovre-fliser/spill/luft3d.js?v=3cbd5cb14f"></script>
