@@ -369,7 +369,13 @@
       // er over, får egne lag som er der ETTER_OPPDRAG spilltimer på å gå ut før vernet behandler dem som fremmede. Ny kontrakt: som før.
       else if (T.vernFrist[by.e.id] && T.vernFrist[by.e.id].til > tid) { const F0 = T.vernFrist[by.e.id], fredet = inne.filter(s => s.side === 'blå');
         if (fredet.length) { inne = inne.filter(s => s.side !== 'blå');
-          if (!F0.meldt) { F0.meldt = true; logg(`Jobben for ${F0.giver} er gjort. Bygdevernet i ${by.e.navn} gir ${fredet.map(s => s.navn).join(' og ')} ${Math.round((F0.til - tid) / 60)} timer på å gå ut – blir dere lenger, må dere gjøre en avtale.`); lagre(); } }
+          if (!F0.meldt) { F0.meldt = true; logg(`Jobben for ${F0.giver} er gjort. Bygdevernet i ${by.e.navn} gir ${fredet.map(s => s.navn).join(' og ')} ${Math.round((F0.til - tid) / 60)} timer på å gå ut – blir dere lenger, må dere gjøre en avtale.`); lagre(); }
+          // (11. des, Jonas r2 #1: laget mistet radiokontakten, kunne ikke få ordre og ble slått ut da fristen gikk ut – uten varsel) – den
+          // siste timen: lag uten radiokontakt går ut av seg selv (de vet om fristen), og lag du kan nå, får et varsel med navnet
+          if (F0.til - tid <= 60) for (const q of fredet) { if (q.sti || q.planlegger) continue; const S = window.OppstartSpill && OppstartSpill.tilstand && OppstartSpill.tilstand(), L = S && S.leir;
+            const utenKontakt = KROKER.skjul && KROKER.skjul.some(f => { try { return f(q); } catch (e) { return false; } });
+            if (utenKontakt && L && typeof ordre === 'function') { ordre(q, L.x, L.y, true); logg(`${q.navn} går ut av ${by.e.navn} av seg selv og hjem til leiren – fristen fra bygdevernet går ut om under en time.`); }
+            else if (!(F0.varslet || (F0.varslet = {}))[q.navn]) { F0.varslet[q.navn] = true; logg(`${q.navn} må ut av ${by.e.navn} innen ${Math.max(1, Math.round(F0.til - tid))} min – ellers angriper bygdevernet.`); hend('kontakt', `${q.navn} må ut av ${by.e.navn} snart`); } } }
         if (!inne.length) continue; }
       const id = by.e.id, blå = inne.some(s => s.side === 'blå'); if (T.vern[id] === undefined) { T.vern[id] = K.vernMenn(by.e.folk);
         // (R2-løkka) avtalen gjøres i Krig (tettstedets boks og scenariets by) – Leir → Mål hadde den ikke; ett tall for styrken (Strategi.anbefalt)

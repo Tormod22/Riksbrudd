@@ -88,11 +88,11 @@ body.kort #alarm{ width:max-content; max-width:min(560px, calc(100vw - 16px)); b
 
   // ---------- 2: kort som venter på svar setter spillet på pause ----------
   const merke = document.createElement('div'); merke.id = 'kortpause'; merke.setAttribute('role', 'status'); merke.textContent = 'Spillet står på pause til du svarer'; document.body.appendChild(merke);
-  let pauset = false, sistTempo = typeof tempo !== 'undefined' ? tempo : 1, tempoFør = 0;
+  let spoltFør = false, pauset = false, sistTempo = typeof tempo !== 'undefined' ? tempo : 1, tempoFør = 0;
   const fart = () => (typeof tempo !== 'undefined' ? tempo : 1);
   function kortOppe() { for (const id of KORT) { const e = $(id); if (e && e.classList.contains('på') && vises(e)) return e; } return null; }
   function pause() { const t = fart(), k = aktiv() ? kortOppe() : null, p = $('sp0');
-    if (k) { if (!pauset) { if (t > 0 && p) { tempoFør = t; p.click(); pauset = true; } else if (sistTempo > 0) { tempoFør = sistTempo; pauset = true; } }
+    if (k) { if (!pauset) { spoltFør = !!(window.FlytSpill && FlytSpill.spoler && FlytSpill.spoler()); if (t > 0 && p) { tempoFør = t; p.click(); pauset = true; } else if (sistTempo > 0) { tempoFør = sistTempo; pauset = true; } }
       // (runde 8) tiden ble startet igjen med kortet oppe: pause igjen, og den nye farten gjelder når kortet er besvart
       else if (t > 0 && p) { tempoFør = t; p.click(); merke.classList.remove('blink'); void merke.offsetWidth; merke.classList.add('blink'); }
       // lappen under kortet (over når det ikke er plass under); for krigskortet (hele skjermen) under ruta i midten
@@ -106,6 +106,10 @@ body.kort #alarm{ width:max-content; max-width:min(560px, calc(100vw - 16px)); b
         // samme fart som før kortet (▶ gir farten på knappen; en fart satt på annen måte, f.eks. av spolingen, settes tilbake her)
         // (11. des, Jonas #14: «farten sto på 10× etter Ta kontrakten») – ▶ går til den sist trykte fartsknappen; var farten satt på
         // annen måte, trykkes knappen for den farten (før ble bare tempo satt, og knappen viste en annen fart enn spillet gikk i)
+        // (11. des, Jonas r2 #6: «etter morgenmøtet gikk spillet straks på 600×») – var farten spolefart (60× og mer) og leiren angripes nå,
+        // eller ⏭ er ikke lenger i gang, går spillet videre i 1× i stedet
+        { const Tt = window.SpilletSpill && SpilletSpill.T && SpilletSpill.T(), spolerNå = window.FlytSpill && FlytSpill.spoler && FlytSpill.spoler();
+          if (tempoFør >= 60 && ((Tt && Tt.aktiv) || (spoltFør && !spolerNå))) tempoFør = 1; }
         if (typeof tempo !== 'undefined' && tempoFør > 0 && tempo !== tempoFør) { const b = $(({ 1: 'sp1', 10: 'sp2', 60: 'sp3', 600: 'sp4' })[tempoFør]); if (b) b.click(); else tempo = tempoFør; } }
       pauset = false; merke.classList.remove('på'); }
     sistTempo = fart(); }

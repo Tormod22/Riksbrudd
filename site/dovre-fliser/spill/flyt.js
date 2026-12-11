@@ -193,7 +193,7 @@ body.kort .knapper #nesteh{ min-width:34px; padding:0 6px; }
 #flytkort.på{ display:flex; } #flytkort b{ color:#f0e2b0; } #flytkort button, #flytgruppe button{ background:#2a2318; border:1px solid var(--rule,#4a4030); color:inherit; min-height:34px; padding:2px 10px; font:inherit; font-size:13px; cursor:pointer; }
 #marsjvalg{ position:fixed; left:50%; transform:translateX(-50%); top:calc(var(--topp,58px) + 8px); z-index:12; display:none; width:max-content; max-width:min(440px,94vw); box-sizing:border-box; padding:7px 10px; background:var(--panel,#1c170f); border:1px solid #c9b26a; color:var(--ink,#e7dcc3); font-size:14px; gap:8px; align-items:center; }
 #marsjvalg > div{ flex:1 1 auto; min-width:0; }   /* (11. des, kritikken: ett ord per linje – boksen fikk bare bredden fra midten til kanten) */
-#marsjvalg.på{ display:flex; } #marsjvalg b{ color:#f0e2b0; } #marsjvalg small{ display:block; color:var(--ink-dim,#a99); font-size:12px; } #marsjvalg button{ background:#2a2318; border:1px solid var(--rule,#4a4030); color:inherit; min-height:40px; min-width:64px; padding:2px 12px; font:inherit; cursor:pointer; } #marsjvalg button.hoved{ border-color:#c9b26a; background:#4a3f22; } #marsjvalg button:disabled{ opacity:.45; }
+#marsjvalg.på{ display:flex; } #marsjvalg b{ color:#f0e2b0; } #marsjvalg small{ display:block; color:var(--ink-dim,#a99); font-size:12px; } #marsjvalg small.mvadv{ color:#f0b090; font-size:12.5px; } #marsjvalg button{ background:#2a2318; border:1px solid var(--rule,#4a4030); color:inherit; min-height:40px; min-width:64px; padding:2px 12px; font:inherit; cursor:pointer; } #marsjvalg button.hoved{ border-color:#c9b26a; background:#4a3f22; } #marsjvalg button:disabled{ opacity:.45; }
 #flytgruppe{ position:fixed; left:10px; top:calc(var(--topp,58px) + 56px); z-index:10; display:none; max-width:min(330px,92vw); padding:8px 10px; background:var(--panel,#1c170f); border:1px solid #c9b26a; color:var(--ink,#e7dcc3); font-size:14px; }
 #flytgruppe.på{ display:block; } #flytgruppe .kn{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } #flytgruppe small{ display:block; color:var(--ink-dim,#a99); font-size:12.5px; line-height:1.3; } #flytgruppe button.på{ border-color:#c9b26a; background:#4a3f22; }
 body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:calc(14px + env(safe-area-inset-bottom,0px)); } body.smal #flytgruppe, body.kort #flytgruppe{ top:auto; bottom:64px; left:6px; max-width:calc(100vw - 70px); }`;
@@ -417,7 +417,10 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
     if (t === mvSist || (rot.pekerNede && pekerNede(mv))) return; mvSist = t;
     const gå = el('button', { id: 'marsjgaa', klasse: 'hoved' }, utkast.kø ? 'Legg til' : 'Gå'), nei = el('button', { id: 'marsjnei' }, 'Avbryt');
     gå.disabled = !!(f.ingen || f.forLangt); gå.onclick = () => utfør(); nei.onclick = () => { utkast = null; modus = null; køModus = false; visUtkast(); visPanel(); gpSist = ''; skitten = true; };
-    mv.replaceChildren(el('div', {}, el('b', {}, t), el('small', {}, 'Trykk et annet sted for å flytte målet.')), gå, nei); mv.classList.add('på');
+    // (11. des, Jonas r2 #2: «marsj til campingplassen inne i Førde ble et angrep på bygdevernet, uten advarsel») – ligger målet i et tettsted
+    // dere ikke holder, står det her før du trykker «Gå»
+    let adv = null; try { adv = rot.StrategiSpill && StrategiSpill.målVarsel ? StrategiSpill.målVarsel(s, utkast.X, utkast.Y) : null; } catch (e) { adv = null; }
+    mv.replaceChildren(el('div', {}, ...[el('b', {}, t), adv ? el('small', { klasse: 'mvadv' }, '⚠ ' + adv) : null, el('small', {}, 'Trykk et annet sted for å flytte målet.')].filter(Boolean)), gå, nei); mv.classList.add('på');
   }
   function utfør() { if (!utkast) return false; const u = utkast; utkast = null; køModus = u.kø; const ok = sendOrdre(u.X, u.Y); visUtkast(); return ok; }
   const medBekreft = () => (!navigator.webdriver || api2.test === true) && (sistePeker !== 'mouse' || (typeof på3d !== 'undefined' && på3d));

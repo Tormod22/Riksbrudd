@@ -255,7 +255,11 @@
   // grunnen i loggen én gang, og ⏭ stopper (Flyt, «riksbrudd-hendelse»). Laget på stedet ser hva som står der, så alle fiendelag innen
   // FRAM.ser meter telles. Claudes forslag: nær 600 m, vent 20 min, ser 1500 m.
   const FRAM = { nær: 600, vent: 20, ser: 1500 };
-  function hvorforIkkeTar(s, by) { const t = G.tilstand(TETTSTEDER, by.id), e = t.eier; if (e === 'blå') return null;
+  // (11. des, Jonas r2 #5: «for få til å ta det … Send flere lag» mens laget holdt byen for en kontrakt) – lag som er der på oppdrag
+  // (Selskapet), eller som har frist fra bygdevernet etter et oppdrag, skal ikke ta stedet: ingen melding
+  const påOppdrag = id => { try { if (window.SelskapSpill && SelskapSpill.oppdragFor && SelskapSpill.oppdragFor(id)) return true; const T = window.KrigSpill && KrigSpill.T && KrigSpill.T(); return !!(T && T.vernFrist && T.vernFrist[id] && T.vernFrist[id].til > tid); } catch (e) { return false; } };
+  window.PÅ_OPPDRAG_I = påOppdrag;
+  function hvorforIkkeTar(s, by) { const t = G.tilstand(TETTSTEDER, by.id), e = t.eier; if (e === 'blå' || påOppdrag(by.id)) return null;
     if (t.inntar && t.inntar.side === 'blå' && !t.forFå) return null;
     const fi = ENHETER.filter(f => f.side !== 'blå' && levende(f) && !f.karakter && (Math.hypot(f.x - s.x, f.y - s.y) <= FRAM.ser || (by.ref && G.inni(by.ref, f.x, f.y))));
     const mann = Math.round(fi.reduce((a, f) => a + (window.Fraksjoner ? Fraksjoner.styrke(f) : 8), 0)), v = vern(by), fr = fredTekst(), har = Math.floor(window.Fraksjoner ? Fraksjoner.styrke(s) : 4);
@@ -728,7 +732,7 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
   // (11. des, kritikken: «Marsjer» til et punkt inne i Stavanger/Sandnes ble et angrep uten varsel – fire mann prøvde å ta byen) en ordre
   // med mål inne i et tettsted dere ikke holder: en linje om at laget vil prøve å ta stedet, og hva som står der (bygdevern, garnison)
   api.målVarsel = (s, X, Y) => { if (!s || s.side !== 'blå' || s.karakter) return null; let by = null;
-    try { by = område().find(b => b.ref && G.inni(b.ref, X, Y)); } catch (e) { return null; } if (!by || eierAv(by.id) === 'blå' || s.sendtMot === by.id) return null;
+    try { by = område().find(b => b.ref && G.inni(b.ref, X, Y)); } catch (e) { return null; } if (!by || eierAv(by.id) === 'blå' || s.sendtMot === by.id || påOppdrag(by.id)) return null;
     const v = vern(by), e = eierAv(by.id), har = Math.floor(window.Fraksjoner ? Fraksjoner.styrke(s) : 4);
     const imot = v && v.mann > 0 ? `bygdevernet (${v.mann} mann)` : e ? `${fraksjon(e).navn}, som holder stedet` : null;
     return `${s.navn} går inn i ${by.navn} og vil prøve å ta stedet${imot ? ` – der står ${imot}, og laget har ${har} mann` : ''}. Vil du bare dit, gi et mål utenfor tettstedet.`; };

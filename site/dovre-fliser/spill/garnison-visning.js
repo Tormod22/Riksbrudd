@@ -105,7 +105,7 @@
     return window.Strategi && Strategi.anbefalt ? Strategi.anbefalt(G.minstFor(by.e.folk || 0), v) : Math.max(G.minstFor(by.e.folk || 0), v ? v + 1 : 0); };
   // for få til å ta stedet: én melding med alle egne lag i stedet og summen; ny melding når summen endrer seg (et lag til kommer fram)
   const FORFÅ = new Map();
-  function forFåMeld(by, ny) { const her = G.lagI(by, ENHETER.filter(s => s.side === 'blå' && !s.karakter)), har = Math.floor(G.mann(her)), n = trengs(by);
+  function forFåMeld(by, ny) { if (window.PÅ_OPPDRAG_I && PÅ_OPPDRAG_I(by.e.id)) return; const her = G.lagI(by, ENHETER.filter(s => s.side === 'blå' && !s.karakter)), har = Math.floor(G.mann(her)), n = trengs(by);
     if (!ny && FORFÅ.get(by.e.id) === har) return; FORFÅ.set(by.e.id, har); if (!her.length) return;
     logg(`For få til å ta ${by.e.navn} (${nf.format(by.e.folk || 0)} innb.): ${her.length > 1 ? liste(her) + ' har til sammen' : her[0].navn + ' har'} ${har} mann der, det trengs minst ${n}. Send flere lag.`); }
   function forFåSteg() { for (const [id] of FORFÅ) { const t = S.get(id); if (!t || !t.forFå || !t.inntar || t.inntar.side !== 'blå') FORFÅ.delete(id); }

@@ -57,7 +57,7 @@
 body.smal #leirvalg.harstopp > .tekst{ display:none; }
 body.smal #leirvalg .lang{ display:none; }
 body.smal #leirvalg.harstopp .stopp{ margin-top:0; }
-body.smal #leirvalg{ width:min(380px, 92vw); box-sizing:border-box; }
+body.smal #leirvalg{ width:auto; left:calc(8px + env(safe-area-inset-left,0px)); right:calc(70px + env(safe-area-inset-right,0px)); transform:none; box-sizing:border-box; }   /* (Jonas r2 #13) fri av knappene til høyre */
 body.smal #leirvalg button{ min-height:42px; padding:4px 12px; font-size:15px; }
 /* (runde 8) telefon: banneret tar mindre plass, så flagget synes over det */
 @media (max-width:700px){ #leirvalg{ padding:8px 10px; } #leirvalg .fakta, #leirvalg .kai{ font-size:13px; } #leirvalg .stopp{ font-size:15px; } #leirvalg .flytt, #leirvalg .adv{ font-size:14px; } #leirvalg button{ min-height:44px; margin:5px 3px 0; } }

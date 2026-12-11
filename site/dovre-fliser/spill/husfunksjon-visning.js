@@ -92,7 +92,9 @@
       for (const o of t.hus.obj) { const mt = o.e.mt || HF.fraType(o.e.t), f = mt ? HF.av(mt) : null; if (!f || !o.deler[0] || !o.deler[0][0]) continue;
         const [a, b] = o.deler[0][0], X = minx + a * k, Y = maxy - b * k, d = Math.hypot(X - x, Y - y); if (d > r || (best[f] && best[f].d <= d)) continue;
         best[f] = { f, d, navn: (window.Bygningstype && Bygningstype.navn(o.e)) || HF.FUNKSJON[f].navn }; } }
-    return Object.values(best).sort((a, b) => a.d - b.d).slice(0, 6);
+    // (11. des, Jonas r2 #13: lista begynte med «Bedehus») – de viktigste funksjonene først, så avstanden (rekkefølgen er Claudes forslag)
+    const VIKTIG = ['sykehus', 'helse', 'vann', 'kraft', 'brann', 'drivstoff', 'trafo', 'kjøl', 'tilflukt', 'radar', 'arrest', 'utkikk', 'samling'], v = f => { const i = VIKTIG.indexOf(f); return i < 0 ? VIKTIG.length : i; };
+    return Object.values(best).sort((a, b) => v(a.f) - v(b.f) || a.d - b.d).slice(0, 6);
   }
   window.HusfunksjonSpill = { nærHer, samlet, aktive: () => { oppdater(true); return A.slice(); }, oppdater: () => oppdater(true), kobl, steg: dt => { kobl(); minutt(dt); }, målt: () => ({ ...målt }) };
 })();

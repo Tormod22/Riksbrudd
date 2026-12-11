@@ -277,7 +277,10 @@
     const lag = bær || egneLag().filter(q => q.fraFolk).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || null;
     if ((k.hentet || l.steg === 'hjem') && Sp() && Sp().leir) p = Sp().leir;
     gåTil(p.x, p.y);
-    if (lag) try { valgt = lag; if (typeof visPanel === 'function') visPanel(); } catch (e) { /* uten valg */ }
+    // (11. des, Jonas r2 #7: lappen åpnet panelet for et lag som lå utenfor skjermen) – kartet viser både laget og stedet
+    if (lag && typeof kam !== 'undefined' && typeof VW !== 'undefined') { const dx = Math.abs(lag.x - p.x), dy = Math.abs(lag.y - p.y);
+      kam.x = (lag.x + p.x) / 2; kam.y = (lag.y + p.y) / 2; kam.m = Math.min(40, Math.max(kam.m, dx / (VW * .7), dy / (VH * .5))); skitten = true; }
+    if (lag) try { valgt = lag; if (typeof visPanel === 'function') visPanel(); if (typeof friAvPanel === 'function') requestAnimationFrame(() => friAvPanel(lag)); } catch (e) { /* uten valg */ }
   }
 
   // ---------- hendelsene fra reglene: penger, logg, ting som ryddes ----------
@@ -637,7 +640,9 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
 #nestelapp.på{ display:flex; } #nestelapp small{ flex:none; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:#b48a3c; }
 #nestelapp b{ font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 #nestelapp span.gå{ flex:none; min-width:30px; height:28px; line-height:28px; text-align:center; border-radius:5px; background:#3b3220; border:1px solid #d9a441; color:#f2d68a; font-size:16px; }
-#nestelapp:hover{ border-color:#d9a441; } body.kort #nestelapp{ font-size:12.5px; max-width:calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)); }
+#nestelapp:hover{ border-color:#d9a441; } body.kort #nestelapp{ font-size:12.5px; max-width:calc(100vw - 144px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)); }
+/* (11. des, Jonas r2 #9) stående: fri av knappene til høyre (⌂, hele kartet); liggende: smalere, så leirens navn synes */
+body.kort:not(.smal) #nestelapp{ max-width:min(52vw, 440px); }
 body.kort #nestelapp small{ display:none; }
 body.kort.nesteløft #skala, body.kort.nesteløft #nordpil, body.kort.nesteløft #kilde{ transform:translateY(calc(-1 * var(--nesteloft, 0px))); }
 .traadpek{ outline:2px solid #e8d48a !important; outline-offset:2px; animation:traadpek 1.4s ease-in-out infinite; }
