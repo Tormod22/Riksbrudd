@@ -87,6 +87,8 @@ body.kort:has(#alarm.på) #logg{ visibility:hidden; }
 body.kort.smal #panel{ max-height:52vh; }
 /* (playtest 10. des: Marsjer/Grav ned lå under kanten av lagpanelet og måtte rulles fram) – knappene står fast nederst i panelet */
 body.kort #panel #handl{ position:sticky; bottom:-12px; z-index:1; background:#16120c; margin:0 -14px; padding:6px 14px 8px; box-shadow:0 -6px 10px rgba(22,18,12,.85); }
+/* (11. des, Jonas r4 #4: utvidet («Færre ▲») dekket feltet tittelen og ×) – knappefeltet ruller selv når det blir høyt */
+body.kort #panel #handl{ max-height:24vh; overflow-y:auto; overscroll-behavior:contain; }
 /* (11. des, Jonas r2 #3: med «Mer» åpent ble knappefeltet høyere enn panelet, og tittelen og × forsvant) – knappefeltet ruller for seg selv */
 body.kort #panel #handl{ max-height:min(46vh, 300px); overflow-y:auto; overscroll-behavior:contain; }
 body.kort.tlfligg.smal #minikart{ width:80px; height:80px; }
