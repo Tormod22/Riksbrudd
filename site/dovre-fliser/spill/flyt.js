@@ -158,7 +158,8 @@
   function fredLag(e) { if (navigator.webdriver && api2.test !== true) return false; if (e.raid || !e.ai || tid >= fredSlutt()) return false;
     const ES = rot.EskaleringSpill && EskaleringSpill.S ? EskaleringSpill.S() : null, G = ES && ES.gruppe ? ES.gruppe[e.side] : null;
     return !(G && G.lag && G.lag.includes(e.navn) && G.mål && (G.mål.leir || G.mål.eier === 'blå')); }
-  function nyFredDag(e) { const d = Math.floor((6 + tid / 60) / 24); if (fredDag.get(e.navn) === d) return false; fredDag.set(e.navn, d); return true; }
+  // (11. des, Ingrid r4 #5: sju stopp på én natt – én per patrulje, og døgnet skiftet ved midnatt) – høyst én stopp per spilldøgn (06–06) i alt
+  function nyFredDag(e) { const d = Math.floor(tid / 1440); if (fredDag.get('alle') === d) return false; fredDag.set('alle', d); return true; }
   // et kort som venter på svar og SYNES (et hendelseskort som venter til angrepet er over, er skjult og teller ikke)
   const kortOppe = () => ['hendelse', 'samfunnkort', 'krigkort', 'formkort'].some(id => { const e = document.getElementById(id); return !!(e && e.classList.contains('på') && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); });
   function bilde() {
