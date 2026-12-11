@@ -104,7 +104,9 @@ body.kort #alarm{ width:max-content; max-width:min(560px, calc(100vw - 16px)); b
         if (!under && r.top - h - 4 < ttop) merke.classList.remove('på'); else merke.style.top = (under ? r.bottom + 4 : Math.max(4, r.top - h - 4)) + 'px'; } else merke.classList.remove('på'); }
     else { if (pauset && fart() === 0 && p) { p.click();
         // samme fart som før kortet (▶ gir farten på knappen; en fart satt på annen måte, f.eks. av spolingen, settes tilbake her)
-        if (typeof tempo !== 'undefined' && tempoFør > 0 && tempo !== tempoFør) tempo = tempoFør; }
+        // (11. des, Jonas #14: «farten sto på 10× etter Ta kontrakten») – ▶ går til den sist trykte fartsknappen; var farten satt på
+        // annen måte, trykkes knappen for den farten (før ble bare tempo satt, og knappen viste en annen fart enn spillet gikk i)
+        if (typeof tempo !== 'undefined' && tempoFør > 0 && tempo !== tempoFør) { const b = $(({ 1: 'sp1', 10: 'sp2', 60: 'sp3', 600: 'sp4' })[tempoFør]); if (b) b.click(); else tempo = tempoFør; } }
       pauset = false; merke.classList.remove('på'); }
     sistTempo = fart(); }
 

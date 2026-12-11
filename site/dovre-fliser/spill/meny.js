@@ -89,7 +89,7 @@ body.kort #lagmeny.på{ width:min(360px, calc(100vw - 16px)); padding:8px 9px 9p
   const pauseTakt = () => { const åpen = meny.classList.contains('på'), p = document.getElementById('sp0'); if (!p) return;
     if (åpen && !pausetAvMeny && pauseAktiv() && tempoNå() > 0) { fartFør = tempoNå(); p.click(); pausetAvMeny = true;
       const t = meny.querySelector('.mtopp b'); if (t && !t.dataset.pause) { t.dataset.pause = '1'; const sm = document.createElement('small'); sm.className = 'mpause'; sm.textContent = ' · spillet står på pause'; sm.style.cssText = 'font-size:12px;font-weight:400;letter-spacing:0;color:var(--ink-dim)'; t.appendChild(sm); } }
-    else if (!åpen && pausetAvMeny) { pausetAvMeny = false; if (tempoNå() === 0) { p.click(); if (fartFør > 0 && typeof tempo !== 'undefined' && tempo !== fartFør) tempo = fartFør; } }
+    else if (!åpen && pausetAvMeny) { pausetAvMeny = false; if (tempoNå() === 0) { p.click(); if (fartFør > 0 && typeof tempo !== 'undefined' && tempo !== fartFør) { const b = document.getElementById(({ 1: 'sp1', 10: 'sp2', 60: 'sp3', 600: 'sp4' })[fartFør]); if (b) b.click(); else tempo = fartFør; } } }
     const sm = meny.querySelector('.mtopp .mpause'); if (sm) sm.hidden = !pausetAvMeny; };
   if (window.Takt && Takt.intervall) Takt.intervall(pauseTakt, 300); else setInterval(pauseTakt, 300);
   window.Meny = { ordne, lukk, GRUPPER, test: false, pausetAvMeny: () => pausetAvMeny };
