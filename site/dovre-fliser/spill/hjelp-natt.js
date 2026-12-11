@@ -397,6 +397,11 @@ window.HJELP_TILLEGG = [
 "Leiren"
 ],
 [
+"Viktige bygg i tettstedene",
+"Krigskartet viser hvilke viktige bygg et tettsted har (sykehus, legekontor, brannstasjon, politistasjon, vannverk, kraftstasjon, tilfluktsrom …). Holder dere tettstedet, virker byggene der: sårede i lag i nærheten av sykehuset eller legekontoret leges, brannstasjonen slokker brann, tilfluktsrommet gir vern og radaren ser fiender. Strøm, vann og diesel får leiren bare fra bygg dere tar over og setter i stand.",
+"Lag og strid"
+],
+[
 "Inne i husene",
 "Husene har gang eller vindfang innenfor døra, og soverom og bad går ut fra gangen eller stua – aldri rett fra ytterdøra. Store bygg har flere dører: bakdør, vareinngang (port bak i butikker og industri) og nødutgang med grønt skilt.",
 "I 3D"
