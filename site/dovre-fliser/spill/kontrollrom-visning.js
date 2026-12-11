@@ -18,6 +18,8 @@
   // Et nytt lag som står ved leiren (innen 1200 m, der terrenget ikke regnes) har kontakt med en gang – ellers sto det
   // «ingen radiokontakt: 0 km fra leiren» i panelet til første kontroll var gjort
   const nærLeiren = s => { try { const L = spill().leir; return Math.hypot(s.x - L.x, s.y - L.y) <= 1200; } catch (e) { return false; } };
+  // to egne lag så nær hverandre snakker sammen: det ene bærer meldingene til det andre (Claudes tall)
+  const RELÉ = 300;
   const lagInfo = s => { if (!info.has(s)) info.set(s, { kontakt: nærLeiren(s), meldt: null, før: null, sist: {} }); return info.get(s); };
 
   // ---------- hvor du er ----------
@@ -92,6 +94,11 @@
     } catch (e) { /* uten terrengdata: bare avstanden */ } }
     // (runde 12) også når terrenget står i veien: garnisonen bruker radioen i tettstedet
     if (!k && garnisonI(s)) { if (!I.kontakt && I.før) radio(s, `Kontakt over radioen i ${garnisonI(s).e.navn}.`, true); I.kontakt = true; I.garnison = garnisonI(s).e.navn; I.rekkevidde = r; return; }
+    // (11. des, Ingrid r4 #2: Hentelag 1 sto 31 m fra Speidertropp 2, som hadde kontakt, og var likevel «uten radiokontakt» i tre døgn)
+    // – et lag uten kontakt får kontakt gjennom et annet eget lag med kontakt innen RELÉ meter (de snakker sammen, radioen bærer meldingen)
+    I.relé = null;
+    if (!k) { const v = ENHETER.find(q => q !== s && q.side === 'blå' && !q.karakter && levende(q) && info.has(q) && info.get(q).kontakt && !info.get(q).relé && Math.hypot(q.x - s.x, q.y - s.y) <= RELÉ);
+      if (v) { if (!I.kontakt && I.før) radio(s, `Kontakt igjen gjennom ${v.navn}.`, true); I.kontakt = true; I.relé = v.navn; I.rekkevidde = r; return; } }
     if (I.kontakt && !k) radio(s, 'Kontakten er brutt.', true);
     if (!I.kontakt && k && I.før) radio(s, 'Kontakt igjen.', true);
     I.kontakt = k; I.rekkevidde = r;

@@ -315,7 +315,13 @@
     if (!k || !levende(s)) { delete s.avstigning; continue; } if (k.sti) { a.kjørt = true; continue; }
     if (!a.kjørt) { if (tid - a.t > 30) { delete s.avstigning; logg(`${k.navn} kom ikke av gårde mot ${a.navn} (finner ingen veg dit). ${s.navn} sitter fortsatt på.`); } continue; }
     delete s.avstigning; if (window.TropperSpill && TropperSpill.gåAv) TropperSpill.gåAv(s); else s.ombord = null;
-    const inn = Math.hypot(s.x - a.x, s.y - a.y) > 60 && !(s.speid && /^utkanten/.test(a.navn)); if (inn) ordre(s, a.x, a.y, true); logg(`${s.navn} er framme ved ${a.navn}` + (inn ? (a.navn === 'målet' || a.navn === 'leiren' ? ' og går resten av vegen til fots.' : ' og går inn i tettstedet.') : '.')); } });
+    const inn = Math.hypot(s.x - a.x, s.y - a.y) > 60 && !(s.speid && /^utkanten/.test(a.navn));
+    // (11. des, Ingrid r4 #1: laget ble satt av 2,7 km fra målet, fant ingen vei til fots og sto der uten radio i tre døgn) – blir det ingen
+    // gåtur, går laget om bord igjen og kjører hjem, og loggen sier hvorfor
+    if (inn) { const p = ordre(s, a.x, a.y, true); Promise.resolve(p).catch(() => {}).then(() => { if (s.sti || s.planlegger || !levende(s) || s.ombord) return; const R2 = window.TropperSpill && TropperSpill.rett, L0 = leir();
+      logg(`${s.navn} finner ingen vei til fots fra der ${k.navn} stoppet (${km(Math.hypot(s.x - a.x, s.y - a.y) / 1000)} igjen til ${a.navn})` + (R2 && L0 && typeof window.kjørTil === 'function' && Math.hypot(s.x - k.x, s.y - k.y) <= 60 ? ' – går om bord igjen og kjører hjem.' : '.'));
+      if (R2 && L0 && typeof window.kjørTil === 'function' && Math.hypot(s.x - k.x, s.y - k.y) <= 60 && R2.gåOmBord(s, k)) { s.avstigning = { x: L0.x, y: L0.y, navn: 'leiren', t: tid }; window.kjørTil(k, L0.x, L0.y); } }); }
+    logg(`${s.navn} er framme ved ${a.navn}` + (inn ? (a.navn === 'målet' || a.navn === 'leiren' ? ' og går resten av vegen til fots.' : ' og går inn i tettstedet.') : '.')); } });
 
   // ---------- ordre ----------
   // o.likevel = sendt etter advarselen; o.sjekket = terrenget er sjekket (eller kunne ikke sjekkes)
