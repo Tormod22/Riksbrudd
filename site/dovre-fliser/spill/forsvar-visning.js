@@ -400,7 +400,9 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     // ⏭ stopper og farten går ned til 1×, og kortet har «Vis» (flyt.js). Én gang per angrep.
     if (settMeldt !== A.id) { const L = leir(), kj = L ? A.lag.filter(q => kjent(q)) : [];
       if (kj.length) { settMeldt = A.id; const e = kj.slice().sort((a, b) => Math.hypot(a.x - L.x, a.y - L.y) - Math.hypot(b.x - L.x, b.y - L.y))[0], d = Math.hypot(e.x - L.x, e.y - L.y), hvem = A.røvere ? 'røverne' : A.navn;
-        const txt = d <= R.mot.inne ? `${hvem} er sett inne i leiren` : `${hvem} er sett ${km(d)} ${FO.retning(Math.atan2(e.y - L.y, e.x - L.x))} for leiren`;
+        // (11. des, Jonas r4 #12: banneret sa «fra nord», lappen «nordøst» samtidig) – samme kant som banneret når den er låst for angrepet
+        const kantNå = kantLås && kantLås.id === A.id && kantLås.tekst && kantLås.tekst !== 'ukjent kant' ? kantLås.tekst : null;
+        const txt = d <= R.mot.inne ? `${hvem} er sett inne i leiren` : kantNå ? `${hvem} er sett ${km(d)} fra leiren, de kommer fra ${kantNå}` : `${hvem} er sett ${km(d)} ${FO.retning(Math.atan2(e.y - L.y, e.x - L.x))} for leiren`;
         logg(txt.charAt(0).toUpperCase() + txt.slice(1) + (satt ? '.' : ' – trykk «Forsvar leiren».')); hend('alarm', txt, e.x, e.y); } }
     // (kritikerløkka r1) din karakter står ute: én linje i loggen og hendelsen «alarm» når angrepet er i gang, og én til når angriperne er nær deg
     { const U = uteNå(); if (U && uteMeldt !== A.id) { uteMeldt = A.id; logg(U.tekst + '. Trykk «Gå hjem» i banneret, eller gå selv.'); hend('alarm', 'du står ute – ' + U.tekst.charAt(0).toLowerCase() + U.tekst.slice(1), U.k.x, U.k.y); }
