@@ -35,6 +35,8 @@
   // (kritikerløkka r2) lag og fiender med ugyldig plass (NaN) er ikke med i krigsbildet
   const gyldig = e => Number.isFinite(e.x) && Number.isFinite(e.y);
   const egneLag = () => ENHETER.filter(e => e.side === 'blå' && !e.karakter && levende(e) && gyldig(e));
+  // (11. des, Jonas r4 #8: Tolga sa både «trenger minst 2 mann» og «send minst 36») kravet i lista tar med bygdevernet, som boksen for stedet
+  const medVern = t => { try { const kf = kjentForsvar(t.by); return kf && kf.mann > (t.forsvar || 0) ? { ...t, forsvar: kf.mann } : t; } catch (e) { return t; } };
   // (11. des, Ingrid r3 #9: «Send 2 lag» var alle lagene, og leiren sto tom uten at knappen sa det) sender trekket alle lagene ved leiren?
   const tomLeir = t => { const L = leir(); if (!L || !t || !t.lag) return false; const sendt = new Set((t.flere && t.flere.length ? t.flere : [t.lag]).map(q => q.lag || q));
     const hjemme = egneLag().filter(e => !e.leirvakt && Math.hypot(e.x - L.x, e.y - L.y) < 3000); return hjemme.length > 0 && hjemme.every(e => sendt.has(e)); };
@@ -559,7 +561,7 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
     f.append(el('h3', {}, 'Neste trekk'));
     const topp = T.trekk.slice(0, 4), radioSett = new Set(); if (!topp.length) f.append(el('div', { klasse: 'tips' }, 'Du holder alle tettstedene i området.'));
     topp.forEach((t, i) => f.append(el('div', { klasse: 'rad', 'data-trekk': t.by.id }, el('div', {}, i < 3 ? el('span', { klasse: 'nr' }, String(i + 1)) : '', el('b', {}, t.by.navn),
-      el('small', {}, `${t.eier ? fraksjon(t.eier).eieform : 'nøytralt'}${t.forsvar > 0 ? ', forsvart' : ''} · ${tall(t.by.folk)} innb.` + (L0 ? ` · ${km(fraLeir(t.by, L0) / 1000)} fra leiren` : '') + (S.kravTekst(t) ? ' · ' + S.kravTekst(t) : '') + (t.sterk ? ` · for sterkt for det dere har nå (send minst ${t.anbefalt} mann)` : '')),
+      el('small', {}, `${t.eier ? fraksjon(t.eier).eieform : 'nøytralt'}${t.forsvar > 0 ? ', forsvart' : ''} · ${tall(t.by.folk)} innb.` + (L0 ? ` · ${km(fraLeir(t.by, L0) / 1000)} fra leiren` : '') + (S.kravTekst(medVern(t)) ? ' · ' + S.kravTekst(medVern(t)) : '') + (t.sterk ? ` · for sterkt for det dere har nå (send minst ${t.anbefalt} mann)` : '')),
       // (runde 13) hva stedet forsvares med, og om laget havner utenfor radioen (med terrenget) – før du trykker «Send»
       forsvarLinje(t) ? el('small', { klasse: 'forsvar', 'data-forsvar': t.by.id }, forsvarLinje(t)) : '',
       t.tapt ? el('small', { klasse: 'forsvar', 'data-tapt': t.by.id }, S.tapTekst(t, tid) + '.') : '',
@@ -672,15 +674,15 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
       if (window.Merker) Merker.tegn(g, x, y, { forhold: e ? Merker.forhold(e) : 'nøytral', slag: 'tettsted', farge: e ? sidefarge(e, 'farge') : 'rgba(52,45,34,.92)', r: r + 2 });
       else { g.fillStyle = e ? sidefarge(e, 'farge') : 'rgba(52,45,34,.92)'; g.strokeStyle = '#e7dcc3'; g.lineWidth = e ? 2 : 1.2; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); g.stroke(); }
       if (valgtBy && valgtBy.id === b.id) { g.strokeStyle = '#f0c878'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 5, 0, 6.283); g.stroke(); }
-      // (runde 13) tallet legges i det hjørnet av merket som ligger lengst fra egne lag, leiren og de andre tallene (før: alltid oppe til høyre, oppå lagene)
-      const nr = topp.indexOf(b.id); if (nr >= 0) { const hjørner = [[r + 5, -r - 5], [-r - 5, -r - 5], [r + 5, r + 5], [-r - 5, r + 5]], L1 = leir(), andre = egnePkt.concat(L1 ? [[sx(L1.x), sy(L1.y)]] : [], tallPkt);
-        let bx = x + r + 5, by = y - r - 5, best = -1; for (const [dx, dy] of hjørner) { const px = x + dx, py = y + dy, fri = andre.reduce((m, q) => Math.min(m, Math.hypot(q[0] - px, q[1] - py)), 99); if (fri > best + 2) { best = fri; bx = px; by = py; } }
-        tallPkt.push([bx, by]); g.fillStyle = '#c9b26a'; g.beginPath(); g.arc(bx, by, 8, 0, 6.283); g.fill(); g.fillStyle = '#1c170f'; g.font = '700 12px "Times New Roman", Times, "Liberation Serif", serif'; g.textAlign = 'center'; if (window.Etikett) Etikett.hinder(bx - 8, by - 8, 16, 16); g.textBaseline = 'middle'; g.fillText(String(nr + 1), bx, by + .5); g.font = '600 13px "Cormorant Garamond", Georgia, serif'; g.textBaseline = 'top'; }
+      // (11. des, Jonas r4 #8: «1» sto ved navnet Røros og Tynset langt nede alene) tallet står nå foran navnet, der Etikett la navnet
+      const nr = topp.indexOf(b.id);
       // RUNDE 6: navnene går gjennom Etikett (spill/etikett.js) – de tre beste målene og tettsteder med eier foran resten, alle foran
       // kjøretøy, bygg og kaier, og ingen navn ligger oppå hverandre eller oppå merkene
       if (åpen && (i < 14 || e || nr >= 0 || m < 40)) { const P = window.Etikett && Etikett.REGLER.prio, pr = P ? (nr >= 0 ? P.viktig : e ? P.by : P.egne) : 0;
         g.textBaseline = 'alphabetic'; const ty = window.Etikett ? Etikett.tekst(g, b.navn, x, y + r + 13, 1, pr) : y + r + 13;
-        g.lineWidth = 3; g.strokeStyle = 'rgba(20,16,10,.85)'; g.strokeText(b.navn, x, ty); g.fillStyle = '#e7dcc3'; g.fillText(b.navn, x, ty); g.textBaseline = 'top'; } });
+        g.lineWidth = 3; g.strokeStyle = 'rgba(20,16,10,.85)'; g.strokeText(b.navn, x, ty); g.fillStyle = nr >= 0 ? '#f0d79a' : '#e7dcc3'; g.fillText(b.navn, x, ty);
+        if (nr >= 0) { const bx = x - g.measureText(b.navn).width / 2 - 11, by = ty - 5; tallPkt.push([bx, by]); g.save(); g.fillStyle = '#c9b26a'; g.beginPath(); g.arc(bx, by, 8, 0, 6.283); g.fill(); g.fillStyle = '#1c170f'; g.font = '700 12px "Times New Roman", Times, "Liberation Serif", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(nr + 1), bx, by + .5); g.restore(); if (window.Etikett) Etikett.hinder(bx - 8, by - 8, 16, 16); }
+        g.textBaseline = 'top'; } });
     // fiender du vet om
     if (åpen && T) for (const f of T.fiender) { const x = sx(f.x), y = sy(f.y); g.fillStyle = sidefarge(f.side, 'lys'); g.strokeStyle = '#e7dcc3'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y + 6); g.lineTo(x - 6, y); g.closePath(); g.fill(); g.stroke(); }
     g.restore(); };
