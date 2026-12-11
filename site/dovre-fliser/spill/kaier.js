@@ -68,7 +68,11 @@
   KROKER.tegn.push((g, vx0, vy1) => { try { kaiTegn(g, vx0, vy1); } finally { navnRammer.length = 0; } });
   function kaiTegn(g, vx0, vy1) { if (!K || !vis) return; const m = kam.m; if (m >= 160) return; const x1 = vx0 + VW * m, y0 = vy1 - VH * m, I = iBoks(K, vx0 - 20 * m, x1 + 20 * m, y0 - 20 * m, vy1 + 20 * m);
     g.save(); g.font = '12.5px "Cormorant Garamond", serif'; g.textAlign = 'center'; let tegnet = 0;
-    for (const i of I) { const t = K.t[i]; if (!(vises(t, K.l[i], m) && viktig(i, m)) && i !== valgtKai) continue; if (++tegnet > 600) break; const x = (K.x[i] - vx0) / m, y = (vy1 - K.y[i]) / m, r = t >= 3 ? 8 : t === 2 || K.l[i] >= 150 ? 7 : 5.5; if (i !== valgtKai && overNavn(x, y, r + 1)) continue; merke(g, x, y, t, r, i === valgtKai);
+    // (11. des, Jonas r3 #14: ankermerkene ved Mosjøen lå oppå hverandre) de største kaiene først, og et merke som ville ligget oppå et
+    // annet på skjermen, tegnes ikke (trykk og navn følger det som står)
+    const tatt = [], rekke = Array.from(I).sort((a, b) => K.t[b] - K.t[a] || K.l[b] - K.l[a]);
+    for (const i of rekke) { const t = K.t[i]; if (!(vises(t, K.l[i], m) && viktig(i, m)) && i !== valgtKai) continue; if (++tegnet > 600) break; const x = (K.x[i] - vx0) / m, y = (vy1 - K.y[i]) / m, r = t >= 3 ? 8 : t === 2 || K.l[i] >= 150 ? 7 : 5.5; if (i !== valgtKai && overNavn(x, y, r + 1)) continue;
+      if (i !== valgtKai && tatt.some(q => Math.hypot(q[0] - x, q[1] - y) < (q[2] + r) * .9)) continue; tatt.push([x, y, r]); merke(g, x, y, t, r, i === valgtKai);
       const n = navn(K, i); if (n && (m < (t >= 3 ? 40 : 9) || i === valgtKai)) { const yt = window.Etikett ? Etikett.tekst(g, n, x, y + r + 12, 1) : y + r + 12; g.lineWidth = 3; g.strokeStyle = 'rgba(15,11,7,.85)'; g.strokeText(n, x, yt); g.fillStyle = FARGE[t] || FARGE[1]; g.fillText(n, x, yt); } }
     g.restore(); }
   // trykk på et merke: sist i lista, så lag, bygg og annet går foran
