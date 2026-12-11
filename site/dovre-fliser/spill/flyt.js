@@ -424,6 +424,9 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
     // dere ikke holder, står det her før du trykker «Gå»
     let adv = null; try { adv = rot.StrategiSpill && StrategiSpill.målVarsel ? StrategiSpill.målVarsel(s, utkast.X, utkast.Y) : null; } catch (e) { adv = null; }
     mv.replaceChildren(el('div', {}, ...[el('b', {}, t), adv ? el('small', { klasse: 'mvadv' }, '⚠ ' + adv) : null, el('small', {}, 'Trykk et annet sted for å flytte målet.')].filter(Boolean)), gå, nei); mv.classList.add('på');
+    // (11. des, Jonas r2 #16: «målet havnet under banneret») – ligger målet under boksen, flyttes kartet ned så det synes like under den
+    try { if (typeof cv !== 'undefined' && !(typeof på3d !== 'undefined' && på3d)) { const r = mv.getBoundingClientRect(), cr = cv.getBoundingClientRect(), sy = cr.top + VH / 2 - (utkast.Y - kam.y) / kam.m, sx = cr.left + VW / 2 + (utkast.X - kam.x) / kam.m;
+      if (sy > r.top - 10 && sy < r.bottom + 24 && sx > r.left - 10 && sx < r.right + 10) { kam.y += (r.bottom + 90 - sy) * kam.m; skitten = true; } } } catch (e) { /* uten kart */ }
   }
   function utfør() { if (!utkast) return false; const u = utkast; utkast = null; køModus = u.kø; const ok = sendOrdre(u.X, u.Y); visUtkast(); return ok; }
   const medBekreft = () => (!navigator.webdriver || api2.test === true) && (sistePeker !== 'mouse' || (typeof på3d !== 'undefined' && på3d));
