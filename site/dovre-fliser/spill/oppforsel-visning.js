@@ -122,7 +122,8 @@
     // 1 ALARM
     const nivå = alarmNivå();
     if (nivå !== alarmFør) {
-      if (nivå === 'nær') meld('Alarm! Vaktene går til stillingene, de andre i tilflukt – barn og gamle først.');
+      // (Ingrid r8 #18: «barn og gamle først» i en leir uten barn eller gamle)
+      if (nivå === 'nær') { let av = 0; try { const SS = window.SamfunnSpill && SamfunnSpill.tilstand && SamfunnSpill.tilstand(); av = SS && SS.avhengige ? SS.avhengige.length : 0; } catch (e) { av = 0; } meld('Alarm! Vaktene går til stillingene, de andre i tilflukt' + (av ? ' – barn og gamle først.' : '.')); }
       else if (nivå === 'fjern' && !alarmFør) { const r = F.personer.filter(p => OP.har(p, 'redd')); if (r.length) meld(`Angrep meldt: ${liste(r.slice(0, 3).map(fornavn))} er redd og går allerede i tilflukt.`); }
       else if (!nivå && alarmFør) meld('Faren er over – folk går tilbake til arbeidet.');
       alarmFør = nivå; }

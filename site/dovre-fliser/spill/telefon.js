@@ -94,7 +94,8 @@ body.kort #panel #handl{ position:sticky; bottom:-12px; z-index:1; background:#1
 /* (11. des, Jonas r4 #4: utvidet («Færre ▲») dekket feltet tittelen og ×) – knappefeltet ruller selv når det blir høyt */
 body.kort #panel #handl{ max-height:24vh; overflow-y:auto; overscroll-behavior:contain; }
 /* (11. des, Jonas r2 #3: med «Mer» åpent ble knappefeltet høyere enn panelet, og tittelen og × forsvant) – knappefeltet ruller for seg selv */
-body.kort #panel #handl{ max-height:min(46vh, 300px); overflow-y:auto; overscroll-behavior:contain; }
+/* (Jonas r8 #13: knappefeltet fylte hele panelet, statusen lå skjult over) – regelen over gjelder; med angrepsbanneret oppe er feltet lavere */
+body.kort:has(#alarm.på) #panel #handl{ max-height:17vh; }
 body.kort.tlfligg.smal #minikart{ width:80px; height:80px; }
 body.kort.tlfligg.smal #skytknapp{ right:calc(96px + ${Rt}); } body.kort.tlfligg.smal #byttvapen{ right:calc(180px + ${Rt}); }
 body.kort.tlfligg #panel{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + ${B}); right:auto; width:min(380px, 52vw); max-width:none; max-height:none; box-sizing:border-box; }
