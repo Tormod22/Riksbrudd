@@ -275,6 +275,8 @@
       // et forsøk som ikke førte laget hjem (ingen vei), prøves høyst hver tredje spilltime
       if (s.selvHjemTid !== undefined && tid - s.selvHjemTid < 180) continue;
       if (s.roFra === undefined) { s.roFra = tid; continue; }
+      // (Ingrid r8 #11: «en time uten oppgave» 14 min etter leveringen) – tida regnes fra en kontrakt ved stedet ble levert
+      { const lv = window.SelskapSpill && SelskapSpill.levertVed ? SelskapSpill.levertVed(s.x, s.y, 1500) : -Infinity; if (lv > s.roFra) s.roFra = lv; }
       if (tid - s.roFra < SELVHJEM.vent) continue;
       delete s.roFra; s.selvHjemTid = tid; if (!hjemStille(s)) continue;
       const t = `${s.navn} har stått uten radiokontakt og uten oppgave i en time og går hjem til leiren`;

@@ -571,6 +571,8 @@
   function lappFor(k, v, nå) {
     v = v || {}; const st = k.sted.navn;
     { const T = REGLER.TYPER[k.type]; if (T && T.lapp) return T.lapp(k, v, nå); }
+    // (Ingrid r8 #8) et lag er alt på vei dit
+    if (v.påVei && !v.lag && !v.i && !k.hentet && k.type !== 'eskorte' && k.type !== 'rydd') return `${v.påVei} er på vei til ${st}`;
     if (k.type === 'hold') { const h = Math.floor(tall(k.framdrift) / 60), m = Math.round(tall(k.framdrift) % 60);
       return v.fiender ? `Fiender ved ${st} – rydd dem bort (holdt ${h} t ${m} min av ${k.hold} t)` : v.lag ? `Hold ${st}: ${h} t ${m} min av ${k.hold} t` : `Send et lag (${kravFor(k).menn}+) til ${st} og hold stedet`; }
     // (Jonas r6 #10: «Kjør Tankbilen til Solsletta til Solsletta») – bilen heter nå «Tankbilen for <oppdragsgiver>» (selskap-visning.js lagBil)

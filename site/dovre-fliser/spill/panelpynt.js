@@ -60,6 +60,9 @@
       let åpen = false; try { åpen = localStorage.getItem('riksbrudd-lagmer') === '1'; } catch (e) { åpen = false; } let ordner = false, obs = null;
       const ordne = () => { if (ordner) return; ordner = true; try { const gammel = H.querySelector('#lagmer'); if (gammel) gammel.remove(); H.classList.remove('utbrettet');
           const s = typeof valgt !== 'undefined' && valgt && valgt.menn && valgt.side === 'blå' ? valgt : null, K = [...H.querySelectorAll(':scope > button')]; for (const b of K) b.classList.remove('bakmer', 'gr-ordre', 'gr-strid', 'gr-mer');
+          // (Ingrid r8 #15, Jonas r8 #21: uten radio var «Til leiren» grå, men Marsjer, Stopp, Hent og Gå om bord så aktive ut) – samme utseende
+          if (s && window.kanOrdreStille) { const o = s.ombord; s.ombord = null; let kontakt = true; try { kontakt = kanOrdreStille(s); } finally { s.ombord = o; }
+            if (!kontakt) for (const b of K) if (/^(Marsjer|Kjør dit|Velg mål|Stopp|Grav|Hent |Gå om bord|Om bord|Gå av)/.test(b.textContent.trim())) { b.style.opacity = '.55'; b.title = `${s.navn} har ikke radiokontakt og kan ikke få ordre nå`; } }
           if (!s || K.length <= 6) return; let bak = 0; for (const b of K) { const t = b.textContent.trim(), g = ORDRE.test(t) ? 'ordre' : STRID.test(t) ? 'strid' : 'mer'; b.classList.add('gr-' + g); if (g === 'mer' && !b.classList.contains('på') && (!navigator.webdriver || window.LAGKNAPPER_TEST === true)) { b.classList.add('bakmer'); bak++; } }
           if (!bak) return; const m = document.createElement('button'); m.id = 'lagmer'; const tekst = () => { m.textContent = åpen ? 'Færre ▴' : `Mer (${bak}) ▾`; H.classList.toggle('utbrettet', åpen); }; m.onclick = e => { e.stopPropagation(); åpen = !åpen; try { localStorage.setItem('riksbrudd-lagmer', åpen ? '1' : '0'); } catch (x) { /* sperret */ } tekst(); }; tekst(); H.appendChild(m);
         } finally { ordner = false; if (obs) obs.takeRecords(); } };
