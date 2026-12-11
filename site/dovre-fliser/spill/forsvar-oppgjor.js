@@ -49,6 +49,9 @@
     // (Ingrid r2 #12: «Et rolig døgn» etter et døgn der vi tok Vikeså) – tettsteder dere tok eller mistet
     if (Array.isArray(før.byer) && Array.isArray(nå.byer)) { const tatt = nå.byer.filter(b => !før.byer.includes(b)), mistet = før.byer.filter(b => !nå.byer.includes(b));
       if (tatt.length) deler.push(`dere tok ${tatt.join(' og ')}`); if (mistet.length) deler.push(`dere mistet ${mistet.join(' og ')}`); }
+    const lev = Math.max(0, (nå.levert || 0) - (før.levert || 0)), brt = Math.max(0, (nå.brutt || 0) - (før.brutt || 0)), ovt = Math.max(0, (nå.overtatt || 0) - (før.overtatt || 0)), syk = Math.max(0, (nå.syke || 0) - (før.syke || 0));
+    if (lev) deler.push(lev === 1 ? 'en kontrakt levert' : `${lev} kontrakter levert`); if (brt) deler.push(brt === 1 ? 'en kontrakt brutt' : `${brt} kontrakter brutt`);
+    if (ovt) deler.push(ovt === 1 ? 'ett hus tatt over' : `${ovt} hus tatt over`); if (syk) deler.push(syk === 1 ? 'en ny syk i folket' : `${syk} nye syke i folket`);
     const hendte = deler.length;
     const stor = s => s.charAt(0).toUpperCase() + s.slice(1);
     let t = hendte ? 'Siste døgn: ' + deler.map(stor).join('. ') + '.' : 'Siste døgn: Et rolig døgn.';
@@ -101,8 +104,14 @@
     return { bølge: T.bølge || 0, aktiv: T.aktiv || 0, herjet: (T.herjet || 0) + slapp, friske: menn.filter(m => m.hp >= 1).length, såret: menn.filter(m => m.hp > 0 && m.hp < 1).length, falne: menn.filter(m => m.hp <= 0).length,
       slåttUt: egne.filter(e => !levende(e) || (rot.Terreng && Terreng.slattUt(e.menn))).length,
       bygg: L ? L.bygg.filter(b => !b.del && !(b.igjen > 0)).map(b => ({ id: b.id, navn: Leir.BYGG[b.type] ? Leir.BYGG[b.type].navn : b.type, hp: Math.round((b.hp === undefined ? 1 : b.hp) * 100) / 100 })) : [],
-      hus: rot.LeteSpill && LeteSpill.antall ? LeteSpill.antall() : 0, tid, byer: egneByer(), kamper: kamper(), folk: F ? F.personer.length : 0, slapp, ...hvem(F), mat: F ? F.mat : 0, matDøgn: rot.DagbokSpill ? null : matDøgn };
+      hus: rot.LeteSpill && LeteSpill.antall ? LeteSpill.antall() : 0, tid, ...andre(F), byer: egneByer(), kamper: kamper(), folk: F ? F.personer.length : 0, slapp, ...hvem(F), mat: F ? F.mat : 0, matDøgn: rot.DagbokSpill ? null : matDøgn };
   }
+  // (11. des, Ingrid r3 #3: «Et rolig døgn» etter et døgn med to kontrakter, et overtatt sykehus og en syk mann) – kontraktene (levert/brutt),
+  // husene dere har tatt over og de syke i folket
+  function andre(F) { const ut = {};
+    try { const S = rot.SelskapSpill && SelskapSpill.tilstand ? SelskapSpill.tilstand() : null, sd = S && S.sider ? S.sider.blå : null; if (sd && sd.sum) { ut.levert = sd.sum.levert || 0; ut.brutt = sd.sum.brutt || 0; } } catch (e) { /* uten selskapet */ }
+    try { const O = rot.HusvernSpill && HusvernSpill.overtatt ? HusvernSpill.overtatt() : null; if (O && O.hus) ut.overtatt = Object.keys(O.hus).length; } catch (e) { /* uten hus */ }
+    if (F && Array.isArray(F.personer)) ut.syke = F.personer.filter(p => p && Number.isFinite(p.helse) && p.helse < .4).length; return ut; }
   // (runde 13) kampene til lagene dine (spill/forsvar-kamp.js), uten kampen om leiren (den står i bølgene)
   const kamper = () => (rot.KampSpill ? [...KampSpill.ferdige(), ...KampSpill.kamper().map(k => ({ ...k, slått: false }))].filter(k => !k.leir)
     .map(k => ({ lag: k.lag, fiende: k.fiende, sted: k.sted, falne: k.falne || 0, slått: !!k.slått, start: Math.round(k.start) })).slice(-8) : undefined);
