@@ -21,4 +21,8 @@ sjekk(P.lesLogg(JSON.stringify(L), 'L1').brukt.x && !P.lesLogg(JSON.stringify(L)
 // virkningene: turbin gir strøm, masta radio, vanntårnet vann; bunkeren bare lokalt vern
 const u = HF.samlet([{ f: 'vindturbin', x: 0, y: 0 }, { f: 'vindturbin', x: 9, y: 0 }, { f: 'mast', x: 0, y: 0 }, { f: 'vanntårn', x: 0, y: 0 }, { f: 'bunker', x: 5, y: 5, lokal: true }]);
 sjekk(u.kw === 40 && u.radio >= 10000 && u.vann === true && u.vern.length === 1, `virkningene (${u.kw} kW, radio ${u.radio} m, vann ${u.vann}, vern ${u.vern.length})`);
+// leting på campingplass og i gruve: lag innen 80 m, én gang; fast frø per sted
+sjekk(P.kanLete({ p: 7, x: 0, y: 0 }, 50, false).ok && !P.kanLete({ p: 7, x: 0, y: 0 }, 50, true).ok && !P.kanLete({ p: 7, x: 0, y: 0 }, 120, false).ok && !P.kanLete({ p: 2, x: 0, y: 0 }, 10, false).ok, 'leting: avstand, én gang, bare der det finnes noe');
+sjekk(P.tall('7:1:2') === P.tall('7:1:2') && P.tall('7:1:2') !== P.tall('7:1:3'), 'fast frø per sted');
+sjekk(P.TYPER[9].lokal === 'bunker' && HF.FUNKSJON.bunker, 'gruveåpningen gir vern som en bunker');
 console.log(feil ? `${feil} FEIL` : 'Alt i orden'); process.exit(feil ? 1 : 0);

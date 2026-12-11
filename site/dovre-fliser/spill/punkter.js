@@ -17,14 +17,21 @@
     4: { navn: 'Bunker', lang: 'Bunker', lokal: 'bunker', tekst: 'lag som står ved bunkeren, tar bare en firedel av skaden' },
     5: { navn: 'Vanntårn', best: 'Vanntårnet', lang: 'Vanntårn', funksjon: 'vanntårn', tekst: 'kan tas i bruk: vann til leiren når vannverket svikter' },
     6: { navn: 'Fjellhytte', lang: 'Fjellhytte', tekst: 'ly i fjellet – gå inn og let, eller hvil der' },
-    7: { navn: 'Campingplass', lang: 'Campingplass', tekst: 'hytter og vogner – noe å lete i' },
+    7: { navn: 'Campingplass', lang: 'Campingplass', let: { kl: 'hytte', areal: 400 }, tekst: 'hytter og vogner – et lag innen 80 m kan lete gjennom dem (én gang)' },
     8: { navn: 'Skytebane', lang: 'Skytebane', trening: true, tekst: 'lag som står her, trener og blir erfarne fortere' },
-    9: { navn: 'Gruve', lang: 'Gruve eller stoll', tekst: 'gamle gruveganger – et sted å gjemme seg' },
+    9: { navn: 'Gruve', lang: 'Gruve eller stoll', lokal: 'bunker', let: { kl: 'industri', areal: 150 }, tekst: 'gamle gruveganger: lag som står i åpningen, tar bare en firedel av skaden, og et lag innen 80 m kan lete etter verktøy og diesel (én gang)' },
   };
-  const REGLER = { maksAvstand: 3000, maksTurbiner: 4, treningR: 150 };
+  const REGLER = { maksAvstand: 3000, maksTurbiner: 4, treningR: 150, letR: 80 };
   // skytebanen: erfaring (minutter i kamp, se formasjon.js) per spillminutt på banen, opp til «veteran» (120) – aldri elite
   const TRENING = { perMin: .25, maks: 120 };
   const nøkkel = q => `${q.p}:${Math.round(q.x)}:${Math.round(q.y)}`;
+  // fast tall per punkt (frøet til funnet: samme sted gir samme funn)
+  const tall = k => { let h = 2166136261; for (const c of String(k)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  // kan et lag lete her? { ok } eller { ok: false, feil }; avstand = nærmeste egne lag (meter), lett = punktet er gjennomsøkt
+  function kanLete(q, avstand, lett) { const T = TYPER[q && q.p]; if (!T || !T.let) return { ok: false, feil: 'Her er det ingenting å lete i.' };
+    if (lett) return { ok: false, feil: 'Dere har alt lett gjennom stedet.' };
+    if (!(avstand <= REGLER.letR)) return { ok: false, feil: `Et eget lag må stå innen ${REGLER.letR} m (nærmeste ${Number.isFinite(avstand) ? Math.round(avstand) + ' m' : 'langt unna'}).` };
+    return { ok: true }; }
   function kanTaIBruk(q, avstand, brukt) {
     const T = TYPER[q && q.p]; if (!T || !T.funksjon) return { ok: false, feil: 'Dette kan ikke tas i bruk.' };
     if ((brukt || {})[nøkkel(q)]) return { ok: false, feil: `${T.best || T.navn} er alt i bruk.` };
@@ -35,6 +42,6 @@
   const trening = (erf, dt) => { const e = +erf || 0; return e >= TRENING.maks ? e : Math.min(TRENING.maks, e + TRENING.perMin * dt); };
   function nyLogg(leir) { return { v: 1, leir: leir || '', brukt: {} }; }
   function lesLogg(tekst, leir) { try { const d = JSON.parse(tekst || 'null'); if (d && d.v === 1 && d.leir === (leir || '') && d.brukt && typeof d.brukt === 'object') return d; } catch (e) { /* start på nytt */ } return nyLogg(leir); }
-  const api = { TYPER, REGLER, TRENING, nøkkel, kanTaIBruk, trening, nyLogg, lesLogg };
+  const api = { TYPER, REGLER, TRENING, nøkkel, tall, kanTaIBruk, kanLete, trening, nyLogg, lesLogg };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else rot.Punkter = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -63,6 +63,9 @@
         const v = PK.kanTaIBruk(q, Math.hypot(q.x - l.x, q.y - l.y), D.brukt); if (!v.ok) return v.feil;
         const F = HF.FUNKSJON[PK.TYPER[q.p].funksjon], sp = window.OppstartSpill && OppstartSpill.tilstand(); return sp && sp.penger < F.kr ? `Ikke nok penger (${kroner(F.kr)}).` : null; },
       utfør: k => taIBruk(k), beskriv: k => (k.slipp ? 'slutter å bruke noe i kartet' : 'tar i bruk noe i kartet') });
+    K.registrer('punktLet', { leir: true,
+      sjekk: k => { const q = BUF.get(k.punkt); if (!q) return 'Finner ikke stedet i kartet.'; const v = PK.kanLete(q, nærLag(q).d, !!(D.lett || {})[k.punkt]); return v.ok ? null : v.feil; },
+      utfør: k => letGjennom(k), beskriv: () => 'leter gjennom et sted i kartet' });
     return true;
   }
   function taIBruk(k) {
@@ -73,7 +76,19 @@
     D.brukt[q.k] = b; lagre();
     return `${T.best || T.navn} settes i stand for ${kroner(F.kr)}${b.klar ? `, klart om ca. ${F.timer} t` : ''}: ${F.tekst}.`;
   }
-  const kjør = k => { registrer(); const r = window.KOMMANDO ? KOMMANDO(k) : Kommando.utfør(k, {}); if (!window.KOMMANDO && typeof logg === 'function') logg(r.ok ? (typeof r.svar === 'string' ? r.svar : 'OK.') : r.feil); return r; };
+  // nærmeste egne lag (også karakteren din) ved et punkt: { s, d }
+  function nærLag(q) { let s = null, d = Infinity; if (typeof ENHETER !== 'undefined') for (const e of ENHETER) { if (e.side !== 'blå' || e.spøkelse || !Array.isArray(e.menn) || !e.menn.some(m => m.hp > 0)) continue; const a = Math.hypot(e.x - q.x, e.y - q.y); if (a < d) { d = a; s = e; } } return { s, d }; }
+  // (11. des) en campingplass eller gruve gjennomsøkes én gang: funnet etter samme regler som husene (spill/leting.js), til leiren som der
+  function letGjennom(k) {
+    const q = BUF.get(k.punkt), T = PK.TYPER[q.p], L = nærLag(q); D.lett = D.lett || {}; D.lett[k.punkt] = true; lagre();
+    const f = window.Leting && Leting.funn ? Leting.funn(T.let.kl, T.let.areal, PK.tall(k.punkt)) : { tomt: true };
+    const fikk = window.LeteSpill && LeteSpill.ta ? LeteSpill.ta(f) : { tomt: true };
+    const deler = []; if (fikk.mat) deler.push(`${fikk.mat} rasjoner mat`); for (const m of ['tre', 'betong', 'stål']) if (fikk[m]) deler.push(`${String(fikk[m]).replace('.', ',')} ${m === 'stål' ? 't stål' : 'm³ ' + m}`);
+    if (fikk.diesel) deler.push(`${fikk.diesel} l diesel`); if (fikk.penger) deler.push(kroner(fikk.penger)); if (fikk.ting && fikk.ting.length) deler.push(`${fikk.ting.length} slags småting`);
+    const hvem = L.s ? L.s.navn : 'Laget', sted = q.n ? `${T.navn.toLowerCase()} ${q.n}` : T.navn.toLowerCase();
+    return deler.length ? `${hvem} lette gjennom ${sted} og fant ${deler.join(', ')} – det er lagt i leiren.` : `${hvem} lette gjennom ${sted}, men det var tomt.`;
+  }
+  const kjør = k => { registrer(); const r = window.KOMMANDO ? KOMMANDO(k) : Kommando.utfør(k, {}); if (typeof logg === 'function') { const t = r.ok ? (typeof r.svar === 'string' ? r.svar : null) : r.feil; if (t) logg(t); } return r; };
 
   // ---------- trykk i kartet og panelet ----------
   function nærmeste(X, Y, r) { let best = null, bd = r; for (const q of BUF.values()) { const d = Math.hypot(q.x - X, q.y - Y); if (d < bd) { bd = d; best = q; } } return best; }
@@ -89,6 +104,10 @@
     if (F && !b) { const kn = document.createElement('button'); kn.type = 'button'; kn.id = 'punktbruk';
       const v = PK.kanTaIBruk(q, d, D.brukt); kn.textContent = `Ta i bruk (${kroner(F.kr)}, ca. ${F.timer} t)`; if (!v.ok) { kn.disabled = true; kn.title = v.feil; const sm = document.createElement('small'); sm.style.cssText = 'flex:1 0 100%'; sm.textContent = v.feil; H.append(kn, sm); }
       else { kn.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); kjør({ type: 'punktBruk', punkt: q.k }); visPanel(q); }; H.append(kn); } }
+    if (T.let) { const kn = document.createElement('button'); kn.type = 'button'; kn.id = 'punktlet'; const lett = !!(D.lett || {})[q.k], v = PK.kanLete(q, nærLag(q).d, lett);
+      kn.textContent = lett ? 'Gjennomsøkt' : 'Let gjennom'; kn.disabled = !v.ok; if (!v.ok) kn.title = v.feil;
+      kn.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); kjør({ type: 'punktLet', punkt: q.k }); visPanel(q); }; H.append(kn);
+      if (!v.ok && !lett) { const sm = document.createElement('small'); sm.style.cssText = 'flex:1 0 100%'; sm.textContent = v.feil; H.append(sm); } }
     if (b) { const kn = document.createElement('button'); kn.type = 'button'; kn.textContent = 'Slutt å bruke'; kn.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); kjør({ type: 'punktBruk', punkt: q.k, slipp: true }); visPanel(q); }; H.append(kn); }
     $('hint').textContent = 'Fra OpenStreetMap (© OpenStreetMap-bidragsytere, ODbL).';
     if (typeof valgt !== 'undefined') valgt = null; $('panel').classList.add('på'); valgtPunkt = q; if (typeof skitten !== 'undefined') skitten = true;

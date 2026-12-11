@@ -1383,7 +1383,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Master, vindturbiner og andre punkter i kartet",
-"Kartet viser ting som ikke er vanlige bygg: radio- og telemaster, vindturbiner, bunkere, vanntårn, fjellhytter, campingplasser, skytebaner og gamle gruver (fra OpenStreetMap). Master og vindturbiner står også i 3D. Trykk på et merke når du er nær nok, så står det hva det er og hva det kan brukes til. En mast innen 3 km fra leiren kan tas i bruk så feltradioene når 10 km lenger, en vindturbin gir 20 kW strøm (høyst fire), et vanntårn gir vann når vannverket svikter. Det koster litt og tar noen timer å sette i stand. En bunker gir lag som står ved den, vern, og lag som står på en skytebane, trener og blir erfarne fortere.",
+"Kartet viser ting som ikke er vanlige bygg: radio- og telemaster, vindturbiner, bunkere, vanntårn, fjellhytter, campingplasser, skytebaner og gamle gruver (fra OpenStreetMap). Master og vindturbiner står også i 3D. Trykk på et merke når du er nær nok, så står det hva det er og hva det kan brukes til. En mast innen 3 km fra leiren kan tas i bruk så feltradioene når 10 km lenger, en vindturbin gir 20 kW strøm (høyst fire), et vanntårn gir vann når vannverket svikter. Det koster litt og tar noen timer å sette i stand. En bunker eller en gruveåpning gir lag som står der, vern (de tar bare en firedel av skaden), og lag som står på en skytebane, trener og blir erfarne fortere. En campingplass eller en gammel gruve kan gjennomsøkes én gang av et lag som står innen 80 m: funnet (mat, ved, diesel, verktøy) går til leiren.",
 "Leiren"
 ],
 [
