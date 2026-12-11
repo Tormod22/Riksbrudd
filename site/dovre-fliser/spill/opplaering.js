@@ -241,6 +241,8 @@ body.nesteen #opplaering.ilapp{ display:none; }`;
     if (kort) { skjul(); return; }
     // (R18-A) mens den første kontrakten leder spilleren (lappen «Neste» i spill/selskap-visning.js), venter opplæringsruta – én ting om gangen
     if (rot.SelskapSpill && SelskapSpill.trådAktiv && SelskapSpill.trådAktiv()) { skjul(); return; }
+    // (11. des, Jonas r4 #6: lappen viste «5/9 Gå ut i verden» mens en kontrakt pågikk) – på telefon er det plass til én linje: kontrakten går foran
+    if (document.body.classList.contains('kort') && rot.SelskapSpill && SelskapSpill.kontraktIGang && SelskapSpill.kontraktIGang() && !navigator.webdriver) { skjul(); return; }
     // (runde 6) over «Mer»-raden når den er åpen (den la seg oppå ruta)
     { const km = [$('kommer'), $('mkommer')].find(e => e && e.classList.contains('på') && synlig(e)), b = km ? Math.round(window.innerHeight - km.getBoundingClientRect().top + 8) + 'px' : ''; if (boks.style.bottom !== b) boks.style.bottom = b; }
     const tlf = document.body.classList.contains('kort'), meny = MENYER.some(id => synlig($(id))), dekker = tlf && !meny && DEKKER.some(id => synlig($(id))), angrep = angrepNå();
