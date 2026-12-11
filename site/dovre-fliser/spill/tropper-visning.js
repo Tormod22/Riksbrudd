@@ -105,7 +105,9 @@
       delete k.venterPå; delete s.sistBil; if (Math.hypot(k.x - L.x, k.y - L.y) <= BIL_HJEM.leir) continue;
       const r = KOMMANDO({ type: 'kjør', kjøretøy: Kommando.nid(k, window.KJORETOY || []), x: L.x + 25, y: L.y - 15 });
       if (r && r.ok !== false) logg(`${k.navn} kjører hjem til leiren – ${s.navn} ${hjemover ? 'går hjem' : 'er langt unna'}.`); } });
-  const ombordKrok = s => { if (!s.ombord) return true; logg(`${s.navn} sitter i ${s.ombord.navn}: trykk «Kjør dit», eller la troppen gå av først.`); return false; };
+  // (11. des, Ingrid r5 #5: meldingen kom 10–25 ganger mens bilen kjørte – andre deler av spillet spør også) – høyst én gang i minuttet per tropp
+  const ombordSagt = new WeakMap();
+  const ombordKrok = s => { if (!s.ombord) return true; const n = performance.now(); if (!(n - (ombordSagt.get(s) || -1e9) < 60000)) { ombordSagt.set(s, n); logg(`${s.navn} sitter i ${s.ombord.navn}: trykk «Kjør dit», eller la troppen gå av først.`); } return false; };
   KROKER.kanOrdre.push(ombordKrok);
   // (R17 funn 15) «Marsjer» heter «Kjør dit» når troppen sitter på (index.html), og ordren går til kjøretøyet: det kjører langs vegene
   // så nær målet som det kommer, og troppen går av der (s.avstigning – strategi-visning.js lar den gå av når kjøretøyet står).
@@ -172,9 +174,12 @@
   KROKER.lagTekst.push(s => (s.ombord ? `om bord i ${s.ombord.navn}` : s.fraFolk ? 'egen tropp' : null));
   // (11. des, kritikkene: «en knapp Til leiren i lagpanelet», og speiderbilen ble stående igjen når troppen gikk hjem) «Til leiren»:
   // sitter troppen på, kjører kjøretøyet hjem; står et ledig eget kjøretøy innen R.bord, går troppen om bord og kjører; ellers marsjerer de
+  // (11. des, Ingrid r5 #4: «radiokontakt» og samtidig «Til leiren (ingen radio)» for en tropp i bilen) – radiosjekken for «Til leiren» ser
+  // bort fra at troppen sitter på (ombordKrok sier nei til vanlige ordre, men bilen kan få ordren)
+  const utenBil = (s, f) => { const o = s.ombord; if (!o) return f(); s.ombord = null; try { return f(); } finally { s.ombord = o; } };
   function tilLeiren(s) { const L = leir(); if (!L) return; const X = L.x + 20, Y = L.y + 20;
     // (Ingrid r2 #3: «Til leiren» virket uten radiokontakt, mens forsvarsordren ikke nådde fram) – samme regel som annen ordre
-    if (!KROKER.kanOrdre.every(f => f(s))) { logg(`${s.navn} kan ikke få ordre nå – ingen radiokontakt.`); return; }
+    if (!utenBil(s, () => KROKER.kanOrdre.every(f => f(s)))) { logg(`${s.navn} kan ikke få ordre nå – ingen radiokontakt.`); return; }
     if (!s.ombord) { let best = null, bd = R.bord; for (const k of biler()) { if (bærer(k)) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d <= bd && TR.friske(s) <= TR.plass(k)) { bd = d; best = k; } }
       if (best) gåOmBord(s, best); }
     if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y); if (s.avstigning) s.avstigning.navn = 'leiren'; }
@@ -183,7 +188,7 @@
   KROKER.lagKnapper.push((s, H) => { if (s.side !== 'blå' || s.karakter || s.leirvakt || !leir() || vedLeir(s) || s.spøkelse) return;
     const b = knapp('Til leiren', false, () => tilLeiren(s)); b.id = 'tilleirknapp'; b.title = s.ombord ? `${s.ombord.navn} kjører ${s.navn} hjem til leiren` : `${s.navn} går hjem til leiren (med et ledig kjøretøy innen ${R.bord} m kjører de)`;
     // (11. des, Jonas r3 #10) uten radiokontakt ser knappen dempet ut og sier hvorfor
-    if (!kanOrdreStille(s)) { b.style.opacity = '.55'; b.title = `${s.navn} har ikke radiokontakt og kan ikke få ordre nå`; b.textContent = 'Til leiren (ingen radio)'; } H.appendChild(b); });
+    if (!utenBil(s, () => kanOrdreStille(s))) { b.style.opacity = '.55'; b.title = `${s.navn} har ikke radiokontakt og kan ikke få ordre nå`; b.textContent = 'Til leiren (ingen radio)'; } H.appendChild(b); });
   KROKER.lagKnapper.push((s, H) => { if (s.side !== 'blå' || s.karakter) return; if (s.ombord) { if (s.kjørFeil) { const b = knapp('Gå av og marsjer dit', false, () => gåAvOgMarsjer(s)); b.id = 'gaaavmarsj'; H.appendChild(b); } H.appendChild(knapp('Gå av', false, () => gåAv(s))); return; }
     if (!s.leirvakt && vedLeir(s)) { const b = knapp('Våpen og utstyr', false, () => endre(s)); b.id = 'utstyrknapp'; H.appendChild(b); }
     let best = null, bd = R.bord; for (const k of biler()) { if (bærer(k)) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d <= bd && TR.friske(s) <= TR.plass(k)) { bd = d; best = k; } } if (best) { const b = knapp(`Gå om bord i ${best.navn}`, false, () => gåOmBord(s, best)); b.id = 'ombordknapp'; H.appendChild(b); return; }

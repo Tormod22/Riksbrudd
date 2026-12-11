@@ -72,7 +72,9 @@
     solcelle: { tekst: 'Gir 5/9/14 kW i dagslys (nivå 1–3)' },
     kameramast: { tekst: 'Ser fiender innen 300/500/800 m (nivå 1–3) når kameravakta følger med' },
     radiomast: { tekst: 'Feltradioene når 15/25/40 km (nivå 1–3) i stedet for 8 km' },
-    drivhus: { tekst: 'Dyrker 3 rasjoner mat i døgnet (mindre om vinteren)' },
+    drivhus: { tekst: 'Dyrker 6 rasjoner mat i døgnet med strøm (mindre vår, høst og vinter)' },
+    // (Ingrid r5 #21: «Åker – bare utseende») åkeren gir mat gjennom spill/verden.js (sås om våren, høstes om høsten)
+    åker: { tekst: 'Sås om våren («Så» i panelet) og høstes av seg selv om høsten: 6 rasjoner per mål' },
     helikopterplass: { tekst: 'Helikopteret står her. Sårede soldater innen 250 m leges litt fortere (fløyet inn til stell)', r: 250, leging: .03 },
     sandsekkvoll: { tekst: 'Lag innen 15 m tar 40 % færre treff' },
     kjøkken: { tekst: 'Med folk på «kjøkken»: varm mat, mindre svinn og bedre moral' },
@@ -177,7 +179,7 @@
   // KORT (to–tre ord på kortet i byggelista): «moral +4 · mindre matsvinn». Eldre bygg uten tall i tabellen har sin egen.
   const KORT_ELDRE = { kontrollrom: 'kart, kamera, radio', brakke: 'senger · byggelag', vakttårn: 'sikt · treff · varsling', port: 'åpning i gjerdet', batteri: 'lagrer strøm',
     veg: 'rask kjøring', gjerde: 'stenger leiren', lagertelt: 'lagerplass', container: 'lagerplass', sykestue: 'leger sårede', drivstofftank: 'rommer diesel',
-    aggregat: 'strøm av diesel', solcelle: 'strøm av sol', kameramast: 'ser fiender', radiomast: 'radio 15–40 km', drivhus: 'dyrker mat', sandsekkvoll: 'vern 40 %',
+    aggregat: 'strøm av diesel', solcelle: 'strøm av sol', kameramast: 'ser fiender', radiomast: 'radio 15–40 km', drivhus: 'dyrker mat', åker: 'mat om høsten', sandsekkvoll: 'vern 40 %',
     kjøkken: 'varm mat · moral', brønn: 'vann',
     // (ut4-balanse2) maskinene sto som «bare utseende» i byggelista
     sagbruk: 'planker og flis', vedkløyver: 'ved av flis', fyrkjele: 'strøm og varme av flis',

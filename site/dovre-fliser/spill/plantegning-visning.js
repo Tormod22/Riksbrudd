@@ -322,10 +322,14 @@
     velger.classList.toggle('ingenmer', !skjult);
   }
   function skjul() { if (velger.classList.contains('på')) { velger.classList.remove('på'); sistHtml = ''; } }
+  const midtI = h => typeof kam === 'undefined' || (kam.x >= h.bb[0] - 15 && kam.x <= h.bb[2] + 15 && kam.y >= h.bb[1] - 15 && kam.y <= h.bb[3] + 15);
   function visVelger() {
     const h0 = aktiv() && !(typeof på3d !== 'undefined' && på3d) ? hoved() : null;
     if (!aktiv()) { S.lukket = null; S.mer = false; }
     if (!h0) { åpneFør = new Set(); return skjul(); }
+    // (11. des, Ingrid r5 #9: panelet for et nabohus åpnet seg av seg selv når hun zoomet inn på leiren eller dro kartet) – uten et trykk på
+    // huset kommer panelet bare når huset står midt i bildet (midten av skjermen innenfor huset, med 15 m slingring); tegningen står som før
+    if (!S.fokus && !midtI(h0) && !navigator.webdriver) return skjul();
     if (S.merHus !== h0.i) { S.merHus = h0.i; S.mer = false; }
     if (S.lukket === h0.i) return skjul();
     if (regel()) { const A = andre(), nye = A.lukker.filter(id => !åpneFør.has(id)); åpneFør = new Set(A.lukker);

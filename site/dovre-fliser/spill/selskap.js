@@ -399,7 +399,8 @@
     if (m.ingen) return { linje: 'ingen rute dit til fots fra leiren', advarsel: 'Troppen finner ingen rute dit til fots fra leiren (vann eller stengt terreng)' };
     if (m.forLangt) return { linje: 'for langt for én marsj fra leiren', advarsel: 'Stedet er for langt unna for én marsj fra leiren' };
     const M = REGLER.marsj, t = tall(m.timer), gj = (m.gjennom || []).filter(Boolean);
-    const linje = `marsj ca. ${tNum(tall(m.km))} km langs ruta, ca. ${tNum(t)} t` + (gj.length ? `, gjennom ${liste(gj)}` : m.omveg ? ', utenom fiendtlige tettsteder' : '');
+    // (Ingrid r5 #19: «marsj 0,2 km, ca. 0 t») – under en time i minutter
+    const linje = `marsj ca. ${tNum(tall(m.km))} km langs ruta, ca. ${t < .95 ? Math.max(5, Math.round(t * 60 / 5) * 5) + ' min' : tNum(t) + ' t'}` + (gj.length ? `, gjennom ${liste(gj)}` : m.omveg ? ', utenom fiendtlige tettsteder' : '');
     const tur = k.type === 'hent' ? 2 * t : t, trengs = tur * M.slakk + (k.type === 'hold' ? tall(k.hold) : k.type === 'rydd' ? M.kamp : 0);
     let advarsel = '';
     if (k.type !== 'eskorte' && trengs > tall(k.timer)) advarsel = k.type === 'hold' ? `Fristen holder ikke: marsjen tar ca. ${tNum(t)} t og holdet ${k.hold} t – fristen er ${k.timer} t` : k.type === 'hent' ? `Fristen holder ikke: fram og tilbake tar ca. ${tNum(tur)} t – fristen er ${k.timer} t` : `Fristen holder ikke: marsjen tar ca. ${tNum(t)} t – fristen er ${k.timer} t`;

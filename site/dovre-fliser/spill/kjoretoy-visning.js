@@ -138,7 +138,7 @@
   // KOMMANDOLAGET (R17-4): «Kjør til …» og «Stopp» går gjennom window.KOMMANDO (spill/kommandoer.js: kjør, kjørStopp); kjøretøyet sendes
   // som nid. stoppRett er det kommandoen gjør.
   const nidKj = k => (window.Kommando ? Kommando.nid(k, KJ) : k.navn);
-  window.KjoretoySpill = { stoppRett: k => { Kjoretoy.stopp(k); logg(k.navn + ' stopper.'); skitten = true; } };
+  window.KjoretoySpill = { stoppRett: k => { Kjoretoy.stopp(k); logg(k.navn + ' stopper.'); skitten = true; }, velg: k => velg(k) };
   // Husker siste gyldige plass (k.sistGyldig) og setter kjøretøyet tilbake dit hvis x/y har blitt NaN. Gir true når det rettet noe.
   function gyldigPlass(k) {
     if (Number.isFinite(k.x) && Number.isFinite(k.y)) { k.sistGyldig = [k.x, k.y]; return false; }

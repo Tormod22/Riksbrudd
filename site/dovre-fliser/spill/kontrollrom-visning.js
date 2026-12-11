@@ -58,8 +58,10 @@
   const kanNå = s => !aktiv() || s.karakter || s.side !== 'blå' || nær(s) || hjemme(s) || !!garnisonI(s) || lagInfo(s).kontakt;
   KROKER.innsyn.push(s => !aktiv() || syn(s).fiender);
   KROKER.skjul.push(s => aktiv() && s.side === 'blå' && !s.karakter && !syn(s).live);
+  const radioSagt = new WeakMap();
   KROKER.kanOrdre.push(s => { if (!aktiv() || s.karakter || nær(s) || lagInfo(s).kontakt || garnisonI(s)) return true;
-    logg(`${s.navn}: ingen radiokontakt – ordren når ikke fram. ${stor(hvorfor(s))}.`); return false; });
+    // (Ingrid r4 #1: «ingen radiokontakt» opptil ×100 – flere deler av spillet spør) – høyst én melding per lag hvert 8. sekund
+    { const n = performance.now(); if (!(n - (radioSagt.get(s) || -1e9) < 8000)) { radioSagt.set(s, n); logg(`${s.navn}: ingen radiokontakt – ordren når ikke fram. ${stor(hvorfor(s))}.`); } } return false; });
 
   // ---------- radioen ----------
   // rekkevidden til den beste radiomasten med strøm (0 uten)

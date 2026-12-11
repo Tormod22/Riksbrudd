@@ -27,7 +27,7 @@
       [/kontrakt|nytt nivå|betalte/i, 3],
     ],
     // aldri i velkomstboksen
-    ALDRI: /farten er|farten settes|spillform:|holder til (i|ved)|velkommen tilbake|^grafikk:|3d er klart/i,
+    ALDRI: /farten er|farten settes|spillform:|holder til (i|ved)|velkommen tilbake|^grafikk:|^grafikkort:|3d er klart|^3d åpnet|rull for å|høyre museknapp|to fingre for å/i,  // (Ingrid r5 #18) også grafikkortet og 3D-hjelpen
     // så mange spillminutter må ha gått i forrige økt før velkomstboksen vises
     minTid: 1,
     // (løkka r1, kritiker J: «Velkommen tilbake» viste dag 1 12:50–13:12 da spillet sto på 16:34) bare meldinger fra de siste

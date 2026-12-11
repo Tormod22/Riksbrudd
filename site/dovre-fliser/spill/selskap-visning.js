@@ -121,9 +121,12 @@
     ENHETER.push(s); return s;
   }
   function lagBil(k) {
-    if (!window.Kjoretoy) return null; let nr = 1; while (KJORETOY.some(q => q.navn === `${k.last === 'tankbil' ? 'Tankbil' : 'Lastebil'} ${k.id}${nr > 1 ? '-' + nr : ''}`)) nr++;
-    const navn = `${k.last === 'tankbil' ? 'Tankbil' : 'Lastebil'} ${k.id}${nr > 1 ? '-' + nr : ''}`;
-    try { const b = Kjoretoy.ny({ navn, type: 'lastebil', antall: 1, x: k.fra.x, y: k.fra.y, side: ID }); b.kontrakt = k.id; KJORETOY.push(b); k.bil = navn; return b; } catch (e) { return null; }
+    if (!window.Kjoretoy) return null; let nr = 1; while (KJORETOY.some(q => q.navn === `${k.last === 'tankbil' ? 'Tankbilen' : 'Lastebilen'} til ${(k.giver && k.giver.navn || 'oppdraget').replace(/^(Bygdelaget|Kommunen) i /, '')}${nr > 1 ? ' ' + nr : ''}`)) nr++;
+    // (Ingrid r5 #2: «Lastebil k9» så ut som et internt navn) – bilen får navn etter oppdragsgiveren
+    const navn = `${k.last === 'tankbil' ? 'Tankbilen' : 'Lastebilen'} til ${(k.giver && k.giver.navn || 'oppdraget').replace(/^(Bygdelaget|Kommunen) i /, '')}${nr > 1 ? ' ' + nr : ''}`;
+    // står bilen på leirmerket, settes den 45 m til siden så den kan trykkes på
+    let bx = k.fra.x, by = k.fra.y; { const L = Sp() && Sp().leir; if (L && Math.hypot(bx - L.x, by - L.y) < 40) { bx = L.x + 45; by = L.y - 20; } }
+    try { const b = Kjoretoy.ny({ navn, type: 'lastebil', antall: 1, x: bx, y: by, side: ID }); b.kontrakt = k.id; KJORETOY.push(b); k.bil = navn; return b; } catch (e) { return null; }
   }
   function rydd(k) {
     for (let i = ENHETER.length - 1; i >= 0; i--) if (ENHETER[i].kontrakt === k.id && (ENHETER[i].sperre || ENHETER[i].angrepslag)) ENHETER.splice(i, 1);
@@ -141,7 +144,8 @@
     if (k.type === 'eskorte') { const b = bilFor(k); if (!b || !(b.antall >= 1)) return { tapt: true };
       const hele = Math.hypot(k.sted.x - k.fra.x, k.sted.y - k.fra.y) || 1, igjen = Math.hypot(k.sted.x - b.x, k.sted.y - b.y);
       return { i: igjen <= N.fram, andel: Math.max(0, Math.min(1, 1 - igjen / hele)), igjen }; }
-    if (k.type === 'hold') { const lag = egneLag().filter(q => Math.hypot(q.x - k.sted.x, q.y - k.sted.y) <= N.hold), fi = fiender().some(q => Math.hypot(q.x - k.sted.x, q.y - k.sted.y) <= N.hold);
+    // (Ingrid r5 #3) et lag inne i tettstedet holder det, også når det står lenger enn N.hold fra midten
+    if (k.type === 'hold') { const lag = egneLag().filter(q => Math.hypot(q.x - k.sted.x, q.y - k.sted.y) <= N.hold || iTettstedet(k, q)), fi = fiender().some(q => Math.hypot(q.x - k.sted.x, q.y - k.sted.y) <= N.hold);
       return { i: lag.length > 0 && !fi, lag: lag.length, fiender: fi }; }
     if (k.type === 'rydd') { const sp = sperreFor(k); return { i: !sp || !levende(sp) }; }
     // forsyning (den første kontrakten, R18-A): et eget lag henter forsyningene ved stedet og tar dem med hjem
@@ -501,12 +505,17 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
     return `<div class="kort${låst ? ' låst' : ''}${k.første ? ' første' : ''}" data-kontrakt="${k.id}"><b>${låst ? '🔒 ' : ''}${esc(k.tittel)}</b><div class="fra">${esc(typeNavn(k))}${k.risiko === 'bakhold' ? ' · <span class="krav">⚠ meldt bakhold</span>' : k.risiko === 'rolig' ? ' · rolig rute' : ''} · ${esc(k.giver.navn)} · ${esc(avstand(k))}</div><p>${esc(SK.kravTekst(k))}</p>`
       + `<div class="rad"><span>Betaling <span class="kr tall">${kr(k.betaling)}</span></span><span>Bot ved brudd <span class="bot tall">${kr(k.bot)}</span></span><span>Frist <span class="tall">${k.timer} t</span> etter at dere tar den</span></div>`
       + (k.konkurrent ? `<div class="rad"><span>${esc(navnFor(k.konkurrent))} vil også ha den – vær raske.</span></div>` : '')
-      + kravLinje + `<div class="rad"><span>Tilbudet står i ${går} til.</span></div><div class="knapper"><button class="hoved" data-s="ta" data-id="${k.id}"${låst ? ' disabled title="Låst til selskapet når nivå ' + K.nivå + '"' : ''}>Ta kontrakten</button><button data-s="avslå" data-id="${k.id}">Avslå</button><button data-s="vis" data-id="${k.id}">Vis i kartet</button></div></div>`;
+      + kravLinje + `<div class="rad"><span>Tilbudet står i ${går} til.</span></div><div class="knapper"><button class="hoved" data-s="ta" data-id="${k.id}"${låst ? ' disabled title="Låst til selskapet når nivå ' + K.nivå + '"' : ''}>Ta kontrakten</button><button data-s="avslå" data-id="${k.id}">Avslå</button>${k.type === 'eskorte' && bilFor(k) ? `<button class="hoved" data-s="bil" data-id="${k.id}">Velg ${esc(k.bil)}</button>` : ''}<button data-s="vis" data-id="${k.id}">Vis i kartet</button></div></div>`;
   }
+  // (11. des, Ingrid r5 #3: laget sto 490 m fra midten, og kortet sa bare «ingen lag der ennå») – står et eget lag like utenfor, sies det
+  function iTettstedet(k, q) { try { if (k.sted.id === undefined || typeof INFRA === 'undefined' || !INFRA || !INFRA.tettsted || !window.Garnison) return false;
+      if (k.sted.slag !== 'tettsted') return false; const t = INFRA.tettsted.find(o => o.e && o.e.id === k.sted.id); return !!(t && Math.hypot(q.x - k.sted.x, q.y - k.sted.y) < 3000 && Garnison.inni(t, q.x, q.y)); } catch (e) { return false; } }
+  function nærHold(k) { const r = SK.REGLER.nær.hold; let best = null, bd = 2000; for (const s of egneLag()) { if (s.karakter) continue; const d = Math.hypot(s.x - k.sted.x, s.y - k.sted.y); if (d < bd) { bd = d; best = s; } }
+    return best && bd > r ? ` – ${esc(best.navn)} står ${meter(bd)} fra midten; laget må stå innen ${meter(r)}` : ' – ingen lag der ennå'; }
   function aktivKort(k) {
     if (erVare(k)) return VS().kort(k, true, { marsj: k.type === 'lever' ? marsj(k) : null });
     const klarNå = klarTilLevering(k), v = vurder(k); let status = '', andel = 0;
-    if (k.type === 'hold') { andel = k.framdrift / (k.hold * 60); status = `Holdt ${Math.floor(k.framdrift / 60)} t ${Math.round(k.framdrift % 60)} min av ${k.hold} t` + (v.fiender ? ' – fiender ved stedet, tida står' : v.lag ? ' – laget holder stedet' : ' – ingen lag der ennå'); }
+    if (k.type === 'hold') { andel = k.framdrift / (k.hold * 60); status = `Holdt ${Math.floor(k.framdrift / 60)} t ${Math.round(k.framdrift % 60)} min av ${k.hold} t` + (v.fiender ? ' – fiender ved stedet, tida står' : v.lag ? ' – laget holder stedet' : nærHold(k)); }
     else if (k.type === 'eskorte') { andel = v.andel || 0; status = v.tapt ? 'Bilen er borte.' : `${esc(k.bil || 'Bilen')}: ${meter(v.igjen || 0)} igjen. Velg bilen i kartet og gi den ordre.`; }
     else if (k.type === 'rydd') { status = v.i ? 'Sperra er slått ut.' : 'Sperra står. Send et lag.'; andel = v.i ? 1 : 0; }
     // (R2-løkka, kritikken: «venter ved låven sørøst for leiren.» uten subjekt) den første kontrakten har ingen person – det er nødlageret som venter
@@ -518,7 +527,7 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
       // (kritikerløkka r3, Jonas: opplæringen sto fast på steg 3 av 6 i tre døgn) den første kontrakten kan gis opp uten bot og uten ripe i
       // ryktet – opplæringen går videre til «Neste kontrakt»
       + (k.første && !klarNå && (tid - (k.godtatt || 0) > 120 || (S.tråd && S.tråd.gjort.includes('tropp'))) ? `<p class="tom">Kommer ikke troppen fram? Gi opp jobben – den første koster ingenting, og nye kontrakter står under.</p>` : '')
-      + `<div class="knapper">${klarNå ? `<button class="hoved" data-s="lever" data-id="${k.id}">Lever</button>` : ''}<button data-s="vis" data-id="${k.id}">Vis i kartet</button><button class="fare" data-s="avbryt" data-id="${k.id}">${k.første ? 'Gi opp (ingen bot)' : 'Avbryt (bot)'}</button></div></div>`;
+      + `<div class="knapper">${klarNå ? `<button class="hoved" data-s="lever" data-id="${k.id}">Lever</button>` : ''}${k.type === 'eskorte' && bilFor(k) ? `<button class="hoved" data-s="bil" data-id="${k.id}">Velg ${esc(k.bil)}</button>` : ''}<button data-s="vis" data-id="${k.id}">Vis i kartet</button><button class="fare" data-s="avbryt" data-id="${k.id}">${k.første ? 'Gi opp (ingen bot)' : 'Avbryt (bot)'}</button></div></div>`;
   }
   function html() {
     if (!S) return `<button class="lukk" data-s="lukk" aria-label="Lukk">×</button><p class="tom">Selskapet kommer når leiren er lagt.</p>`;
@@ -576,6 +585,8 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
     else if (s === 'oppdragTa') { registrerOppdrag(); const r = K ? K({ type: 'oppdragTa', id, stille: true }) : { ok: window.SpilletSpill && SpilletSpill.ta(småOppdrag().find(q => String(q.id) === id).id) }; if (r && r.ok === false && r.feil) melding = r.feil; tegn(true); }
     else if (s === 'oppdragVis') { const o = småOppdrag().find(q => String(q.id) === id); if (o) gåTil(o.x, o.y); }
     else if (s === 'vare') { if (VS()) { VS().knapp(id, b.dataset.v); melding = ''; tegn(true); } }
+    // (11. des, Ingrid r5 #2: eskortebilen sto under leirmerket og lot seg ikke velge – kontrakten gikk ut med bot) – «Velg bilen» velger den
+    else if (s === 'bil') { const k = S && S.sider[ID].aktive.find(q => q.id === id), b = k && bilFor(k); if (b) { gåTil(b.x, b.y); if (window.KjoretoySpill && KjoretoySpill.velg) KjoretoySpill.velg(b); vis(false); if (window.SelskapetSpill && SelskapetSpill.vis && SelskapetSpill.erÅpen()) try { SelskapetSpill.vis(false); } catch (e) { /* panelet er lukket */ } } }
     else if (s === 'vis') { const k = S && (S.tilbud.find(q => q.id === id) || S.sider[ID].aktive.find(q => q.id === id)); if (k) { const p = k.type === 'rydd' && k.sperre ? k.sperre : k.type === 'eskorte' && bilFor(k) ? bilFor(k) : k.sted; gåTil(p.x, p.y); } } });
   function vis(på) {
     åpen = på === undefined ? !åpen : !!på; panel.classList.toggle('på', åpen);
@@ -609,6 +620,8 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
       if (r <= 9 && window.Etikett && Etikett.hindringer) { const nv = Etikett.hindringer().find(q => x0 >= q[0] - 6 && x0 <= q[0] + q[2] + 6 && y0 >= q[1] - 6 && y0 <= q[1] + q[3] + 6 && q[2] > 20);
         // navnene på tettstedene tegnes etter krokene (tegnEtiketter): finn bynavnets punkt selv (navnP i index.html)
         let nv2 = nv; if (!nv2 && typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted && typeof navnP === 'function') { for (const o of INFRA.tettsted) { const q = navnP(o); if (q && Math.hypot(q[0] - k.sted.x, q[1] - k.sted.y) < 12 * m + 40) { const [nx, ny] = P(q[0], q[1]); nv2 = [nx - 30, ny - 9, 60, 14]; break; } } }
+        // (Ingrid r5 #10: «Ly◆jell» – bynavnet sto ikke der navnP sa) et tettsted har alltid navnet sitt ved stedet: merket står under det
+        if (!nv && !nv2 && k.sted.slag === 'tettsted') nv2 = [x0 - 30, y0 - 9, 60, 16];
         if (!nv && nv2) { y = nv2[1] + nv2[3] + r + 6; g.strokeStyle = 'rgba(217,164,65,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - r); g.stroke(); }
         if (nv) { y = nv[1] + nv[3] + r + 3; g.strokeStyle = 'rgba(217,164,65,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - r); g.stroke(); g.fillStyle = '#d9a441'; g.beginPath(); g.arc(x0, y0, 2, 0, 7); g.fill(); } }
       if (x !== x0 || y !== y0) MERKE_FLYTTET.push({ X: vx0 + x * m, Y: vy1 - y * m, r: 16 * m, sx: k.sted.x, sy: k.sted.y });
@@ -669,7 +682,7 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
   if (meny) { const b = document.createElement('button'); b.id = 'vis-selskap'; b.textContent = 'Selskapet'; b.onclick = () => { vis(true); const m = document.getElementById('lagmeny'); if (m) m.classList.remove('på'); }; meny.appendChild(b); }
   (window.LEIR_MENY = window.LEIR_MENY || []).push((hode, { el, knapp }) => { if (!S) return; const sd = S.sider[ID];
     hode.appendChild(el('h3', { 'data-fane': 'mål' }, 'Selskapet'));
-    hode.appendChild(el('div', { klasse: 'igang' }, `${sd.aktive.length} aktive kontrakter, ${S.tilbud.length} ledige tilbud. ${SK.rykteTekst(sd.rykte)}`));
+    hode.appendChild(el('div', { klasse: 'igang' }, `${sd.aktive.length} ${sd.aktive.length === 1 ? 'aktiv kontrakt' : 'aktive kontrakter'}, ${S.tilbud.length} ${S.tilbud.length === 1 ? 'ledig tilbud' : 'ledige tilbud'}. ${SK.rykteTekst(sd.rykte)}`));
     hode.appendChild(knapp('Åpne «Selskapet»', () => vis(true), { id: 'selskapknapp' })); });
 
   // ---------- R18-A: «NESTE»-LAPPEN nederst (over kommandolinja på PC og bunnmenyen på telefon) ----------

@@ -115,8 +115,9 @@
     for (const by of byer()) { if (!by || !by.e || !by.bb) continue;
       if (x > by.bb[0] && x < by.bb[2] && y > by.bb[1] && y < by.bb[3] && rot.Garnison && Garnison.inni(by, x, y)) return { by: by.e.navn, inne: true, o: by };
       const cx = (by.bb[0] + by.bb[2]) / 2, cy = (by.bb[1] + by.bb[3]) / 2, d = Math.hypot(cx - x, cy - y); if (d < bd) { bd = d; best = by; } }
-    if (best && bd <= R.nærBy) return { by: best.e.navn, inne: false, o: best };
-    const L = leir(); if (!L || !rot.Forsvar) return null;
+    // (11. des, Ingrid r5 #7: en kamp 150 m fra leiren ble meldt «ved Lyefjell», 1,6 km unna) – er leiren nærmere enn tettstedet, er det ved leiren
+    const L = leir(); if (best && bd <= R.nærBy && !(L && Math.hypot(x - L.x, y - L.y) < bd)) return { by: best.e.navn, inne: false, o: best };
+    if (!L || !rot.Forsvar) return null;
     return { meter: Math.hypot(x - L.x, y - L.y), retning: Forsvar.retning(Math.atan2(y - L.y, x - L.x)) };
   }
   // hvem laget sloss med: de som skyter på det eller som det skyter på (nærmeste), ellers bygdevernet i et tettsted ingen eier
