@@ -335,7 +335,8 @@
     if (ft) html += `<div class="rad"><small id="husfunksjon" style="color:#c9bd96">${o && o.fb ? (o.klar > nå() ? 'Blir ' : 'Virker: ') : 'Tar dere over huset: '}${esc(ft)}.</small></div>`;
     if (o) html += `<div class="rad"><b>Vårt: ${esc(OT.BRUK[o.bruk].navn)}</b><small>${o.senger || 0} senger · ${String(o.lager || 0).replace('.', ',')} m³ lager${iArb}</small>`
       + Object.keys(OT.BRUK).filter(b => b !== o.bruk).map(b => `<button type="button" data-et="ot:${b}">${esc(OT.BRUK[b].navn)}${pris(b)}</button>`).join('') + '<button type="button" data-et="ot:slipp">Gi opp huset</button></div>';
-    else if (avst <= OT.REGLER.maksAvstand) html += `<div class="rad"><span>Ta over huset som (istandsetting koster):</span>` + Object.keys(OT.BRUK).map(b => { const I = istandFor(h.i, b); return `<button type="button" data-et="ot:${b}" id="ot${b}" title="${esc(OT.BRUK[b].tekst)}${I ? ` – ${I.senger} senger, ${String(I.lager).replace('.', ',')} m³ lager, ca. ${String(I.timer).replace('.', ',')} t å sette i stand` : ''}">${esc(OT.BRUK[b].navn)}${pris(b)}</button>`; }).join('') + '</div>';
+    // (11. des, kritikken: hva overtakelsen gir, sto bare i verktøytipset) senger, lager og tid står også på knappen
+    else if (avst <= OT.REGLER.maksAvstand) html += `<div class="rad"><span>Ta over huset som (istandsetting koster):</span>` + Object.keys(OT.BRUK).map(b => { const I = istandFor(h.i, b); return `<button type="button" data-et="ot:${b}" id="ot${b}" title="${esc(OT.BRUK[b].tekst)}${I ? ` – ${I.senger} senger, ${String(I.lager).replace('.', ',')} m³ lager, ca. ${String(I.timer).replace('.', ',')} t å sette i stand` : ''}">${esc(OT.BRUK[b].navn)}${pris(b)}${I ? `<small style="display:block;font-size:.8em;opacity:.8">${I.senger} senger · ${String(I.lager).replace('.', ',')} m³ lager · ${String(I.timer).replace('.', ',')} t</small>` : ''}</button>`; }).join('') + '</div>';
     return html;
   }
   function klikk(hva) {

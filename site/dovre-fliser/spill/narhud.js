@@ -43,7 +43,7 @@ body.kort #varsler{ top:auto; bottom:calc(74px + env(safe-area-inset-bottom,0px)
   const css6 = document.createElement('style');
   css6.textContent = `body.gaar:not(.kort) #evrad{ top:auto; bottom:calc(98px + env(safe-area-inset-bottom,0px)); }
 body.gaar:not(.kort) #nhud .vapen{ right:72px; bottom:calc(var(--vapenB, 250px) + env(safe-area-inset-bottom,0px)); }
-body.kort.gaar:not(.tlfligg):not(.kjorer) #kjorknapp:not(.x){ bottom:calc(272px + env(safe-area-inset-bottom,0px)); }
+body.kort.gaar:not(.tlfligg):not(.kjorer) #kjorknapp:not(.x){ bottom:calc(272px + env(safe-area-inset-bottom,0px)); left:12px; transform:none; min-width:0; max-width:min(260px, 60vw); min-height:38px; padding:4px 12px; font-size:14px; }
 body.kort.smal.gaar .knapper #krigknapp{ display:none; } body.kort.smal.gaar .knapper button{ min-width:33px; padding:0 5px; } body.kort.smal.gaar .knapper{ gap:3px; }
 body.kort.gaar #evrad{ top:calc(var(--topp,40px) + 158px); }`;
   document.head.appendChild(css6);

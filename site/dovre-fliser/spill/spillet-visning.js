@@ -392,7 +392,10 @@
   window.addEventListener('riksbrudd-spill', () => setTimeout(start, 0));
   Takt.intervall(() => { if (performance.now() > varselTil) varselEl.classList.remove('på'); if (!klar || !S() || !S().leir) return; if (tempo > 0 && !document.hidden) ekte++;
     const g = deg(); skytKnapp.classList.toggle('på', !!g && VW < 900 && !(window.KjorSpill && KjorSpill.fører()));
-    if (tempo > 0) { utSteg(); angrepSteg(); markedSteg(); oppdragSteg(); hendelseSteg(); kampSteg(); faltSteg(); } }, 1000);
+    if (tempo > 0) { utSteg(); angrepSteg(); markedSteg(); oppdragSteg(); hendelseSteg(); kampSteg(); faltSteg(); }
+    // (11. des, kritikken: morgenmøtet sa «Røverne drar ut mot leiren nå – varselet kommer straks» hele tida kortet sto oppe) en bølge som
+    // er forfalt i spilltid, settes ut også mens spillet står på pause for et kort – da sier møtet at de angriper
+    else if (T && !T.aktiv && Number.isFinite(T.nesteSpill) && tid >= T.nesteSpill) angrepSteg(); }, 1000);
   Object.assign(api, { venner: () => V.map(v => v.d), minStilling, start, angrep, ta, fullfør, skyt, lad, hendelse, velg, leggTilVenn, minLenke, settPriser, varsel, knapt, hyller: () => (M ? Marked.hyller(M) : null), markedNå: () => { M.spilldag = -1; const t = api.test; api.test = true; markedSteg(); api.test = t; }, fyllOppdrag,
     T: () => T, M: () => M, O: () => O, K: () => K, H: () => H, V: () => V, klar: () => klar, kampSteg, oppdragSteg, angrepSteg, leiSteg, trekkUt, utSteg });
   api.FØRSTE = FØRSTE;

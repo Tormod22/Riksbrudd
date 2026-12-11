@@ -433,12 +433,16 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
   function koblSkjermlag() { const Sk = rot.Skjermlag; if (!Sk || !Sk.KORT) return false; if (!Sk.KORT.includes('morgenkort')) Sk.KORT.push('morgenkort'); if (Sk.VENTER && !Sk.VENTER.includes('morgenkort')) Sk.VENTER.push('morgenkort'); return true; }
   rot.addEventListener('riksbrudd-spill', () => setTimeout(() => { start(); koblSkjermlag(); }, 0));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(koblSkjermlag, 0)); else setTimeout(koblSkjermlag, 0);
+  let raidNøkkel = null;
   // et kort som venter (et annet kort sto oppe), kommer fram straks plassen er ledig; SamfunnSpill kan komme etter oss
   Takt.intervall(() => { if (!klar || !S) return; koblValg(); sjekkFold(); const K = S.kort;
     if (K && !K.ferdig && auto() && !kort.classList.contains('på') && rot.Kortkø && !Kortkø.åpent() && performance.now() >= storVent) vis();
     // et kort med hastverk fra en annen modul (forræderen) har kommet oppå: morgenmøtet viker og venter
     if (kort.classList.contains('på') && rot.Kortkø) { const a = ['hendelse', 'samfunnkort', 'formkort', 'krigkort'].find(id => { const e = document.getElementById(id); return e && e.classList.contains('på'); });
-      if (a) { kort.classList.remove('på'); vistNøkkel = ''; Kortkø.ferdig('morgenkort'); Kortkø.be('morgenkort', vis, { tittel: 'Morgenmøtet', først: true }); } } }, 1000);
+      if (a) { kort.classList.remove('på'); vistNøkkel = ''; Kortkø.ferdig('morgenkort'); Kortkø.be('morgenkort', vis, { tittel: 'Morgenmøtet', først: true }); } }
+    // (11. des, kritikken) røverlinja i møtet følger det som skjer mens kortet står (de drar ut, angriper, er slått tilbake)
+    if (kort.classList.contains('på') && K && !K.ferdig && K.steg === 0) { const rd = raidNå(), rk = rd ? (rd.aktiv ? 'a' : Math.min(60, Math.round(rd.min / 30))) + (rd.satt ? 's' : '') : '';
+      if (raidNøkkel !== null && rk !== raidNøkkel) { raidNøkkel = rk; vistNøkkel = ''; vis(); } else raidNøkkel = rk; } else raidNøkkel = null; }, 1000);
   Object.assign(api, { start, morgen, situasjon, vis, velg, velgStor, lukk, tilstand: () => S, virkning, vaktNå, koblSkjermlag, åpen: () => kort.classList.contains('på'),
     tapSteg, handelSteg, fold, foldet: () => kort.classList.contains('foldet'), fartVenter: () => ønsketFart, glemFart: () => { ønsketFart = null; } });
   rot.MorgenSpill = api;

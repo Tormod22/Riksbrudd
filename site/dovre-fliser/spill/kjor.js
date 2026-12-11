@@ -103,8 +103,10 @@
   // Teksten på knappen: står kjøretøyet foran deg, som før; ellers med avstand og retning, så du vet hvor du skal snu deg
   // («Sett deg inn i feltbilen (F) · 6 m bak deg»). navn = «feltbilen», tast = ' (F)' på PC og '' på telefon.
   function innTekst(navn, r, tast) {
-    if (r.foran) return `Sett deg inn i ${navn}${tast}`;
-    return `Sett deg inn i ${navn}${tast} · ${Math.max(1, Math.round(r.d))} m ${r.tekst}`;
+    // (11. des, Jonas r2 #17: «stor boks midt i bildet») på telefon (uten tast) en kortere tekst: «Inn i feltbilen · 4 m til høyre»
+    const inn = tast ? 'Sett deg inn i ' : 'Inn i ';
+    if (r.foran) return `${inn}${navn}${tast}`;
+    return `${inn}${navn}${tast} · ${Math.max(1, Math.round(r.d))} m ${r.tekst}`;
   }
   const api = { BIL, HELI, STILLING, bilSteg, heliSteg, fram, stilling, hjulHøyder, zFor, RETNING, retning, innTekst };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }

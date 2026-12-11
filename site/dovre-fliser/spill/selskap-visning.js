@@ -546,7 +546,8 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
   panel.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; e.stopPropagation(); const id = b.dataset.id, s = b.dataset.s;
     // (R18-A) handlingene går gjennom kommandolaget (window.KOMMANDO, spill/kommando-visning.js); uten det kalles de rett
     const K = window.KOMMANDO, kom = (type, f) => (K ? K({ type, id, stille: true }) : f(id));
-    if (s === 'lukk') vis(false); else if (s === 'ta') kom('kontraktTa', ta); else if (s === 'avslå') kom('kontraktAvslå', avslå); else if (s === 'lever') kom('kontraktLever', lever); else if (s === 'avbryt') kom('kontraktAvbryt', avbryt); else if (s === 'pris') kom('kontraktPris', pris);
+    // (11. des, kritikken: panelet sto halvveis rullet etter «Ta kontrakten») – etter «Ta» rulles det til toppen, der kontrakten står
+    if (s === 'lukk') vis(false); else if (s === 'ta') { kom('kontraktTa', ta); requestAnimationFrame(() => { panel.scrollTop = 0; }); } else if (s === 'avslå') kom('kontraktAvslå', avslå); else if (s === 'lever') kom('kontraktLever', lever); else if (s === 'avbryt') kom('kontraktAvbryt', avbryt); else if (s === 'pris') kom('kontraktPris', pris);
     else if (s === 'oppdragTa') { registrerOppdrag(); const r = K ? K({ type: 'oppdragTa', id, stille: true }) : { ok: window.SpilletSpill && SpilletSpill.ta(småOppdrag().find(q => String(q.id) === id).id) }; if (r && r.ok === false && r.feil) melding = r.feil; tegn(true); }
     else if (s === 'oppdragVis') { const o = småOppdrag().find(q => String(q.id) === id); if (o) gåTil(o.x, o.y); }
     else if (s === 'vare') { if (VS()) { VS().knapp(id, b.dataset.v); melding = ''; tegn(true); } }

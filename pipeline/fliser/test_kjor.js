@@ -38,5 +38,5 @@ const ny = () => ({ x: 0, y: 0, z: 0, a: 0, vx: 0, vy: 0, vz: 0, rotor: 0, motor
 { const r = K.retning(0, -6, 0); ok(!r.foran && r.tekst === 'bak deg', 'bil sør for deg: bak deg'); ok(K.innTekst('feltbilen', r, ' (F)') === 'Sett deg inn i feltbilen (F) · 6 m bak deg', 'bak: avstand og retning på knappen'); }
 { ok(K.retning(5, 0, 0).tekst === 'til høyre' && K.retning(-5, 0, 0).tekst === 'til venstre', 'øst = til høyre, vest = til venstre når du ser nord'); }
 { const a = Math.PI / 2, f = K.fram(a), r = K.retning(f[0] * 4, f[1] * 4, a); ok(r.foran, 'bilen rett i synsretningen er foran også når du ser vest'); ok(K.retning(-f[1] * 4, f[0] * 4, a).tekst === 'til venstre', 'og 90° mot klokka er til venstre'); }
-{ ok(K.innTekst('feltbilen', K.retning(0, -.2, 0), '') === 'Sett deg inn i feltbilen · 1 m bak deg', 'telefon: uten (F), minst 1 m'); }
+{ ok(K.innTekst('feltbilen', K.retning(0, -.2, 0), '') === 'Inn i feltbilen · 1 m bak deg', 'telefon: uten (F), kort tekst, minst 1 m'); }
 console.log(feil ? feil + ' feil' : 'alle kjøretestene ok'); process.exit(feil ? 1 : 0);
