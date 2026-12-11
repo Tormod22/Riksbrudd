@@ -37,7 +37,8 @@
   const linje = a => (a ? `${a.navn}: ${a.tittel}` : '');
 
   // Saker fra loggen: linjer fra siste døgn som handler om angrep og ulykker (visningen gir dem)
-  const TEKNISK = /fikk ikke hentet|kartlager|kartdata|nettet|grafikk|lastet/i;
+  // (Jonas r8 #8: «Fjellposten: Spolingen stoppet: angrepet er over.») – beskjeder om spillet selv (spoling, fart, pause, lagring) er ikke nyheter
+  const TEKNISK = /fikk ikke hentet|kartlager|kartdata|nettet|grafikk|lastet|spoling|farten ble|pause|lagret|⏭/i;
   const ULYKKE = /ulykke|brann|brant|skadet|kollaps|uhell|ras\b/i, ANGREP = /røver|angrep|angrip|beskut|falt\b|overfall/i;
   function fraLogg(linjer) {
     const ut = [];

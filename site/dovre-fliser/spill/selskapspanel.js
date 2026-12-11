@@ -289,7 +289,8 @@ body.kort #storliakort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }
   function planleggStorlia() { if (!auto()) return; les(); const { sd } = selskap(); if (!B.storliaNå(H, sd && sd.sum ? sd.sum.levert : 0)) return; clearTimeout(storliaVent); ventetFra = 0;
     const prøv = () => { les(); const q = selskap().sd; if (!B.storliaNå(H, q && q.sum ? q.sum.levert : 0)) return;
       // (Jonas r5 #12: kortet la seg oppå det åpne Selskap-panelet) – det venter også mens Selskapet er åpent
-      if (annetKort() || document.hidden || åpen) { ventetFra = 0; storliaVent = setTimeout(prøv, 2000); return; }
+      // (Jonas r8 #5: Storlia-kortet kom mens han valgte mål for «Kjør dit») – venter også mens du velger et marsjmål
+      if (annetKort() || document.hidden || åpen || (typeof modus !== 'undefined' && !!modus)) { ventetFra = 0; storliaVent = setTimeout(prøv, 2000); return; }
       if (!ventetFra) ventetFra = performance.now(); if (performance.now() - ventetFra < B.REGLER.storlia.vent * 1000) { storliaVent = setTimeout(prøv, 1000); return; }
       visStorlia(false); };
     storliaVent = setTimeout(prøv, 1000); }

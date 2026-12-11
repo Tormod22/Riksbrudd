@@ -57,8 +57,10 @@
   // (Jonas r7 #5: «Bestille brakke for 5 mill. kr?» i Leir-menyen stoppet ikke tida) – andre bekreftelser kan be om samme pause:
   // StortKjøp.pauseMens(() => bekreftelsen står fortsatt) – farten kommer tilbake når den er borte
   let venter = null;
-  api.pauseMens = f => { pause(); if (fartFør) venter = f; };
-  setInterval(() => { if (!venter) return; let står = false; try { står = !!venter(); } catch (e) { /* som borte */ } if (!står) { venter = null; if (!boks) fortsett(); } }, 250);
+  // (Jonas r8 #6: spillet sto på pause etter «Ja, bestill») – høyst 3 min, og bare mens bekreftelsen synes (leir-visning.js)
+  let venterFra = 0;
+  api.pauseMens = f => { pause(); if (fartFør) { venter = f; venterFra = performance.now(); } };
+  setInterval(() => { if (!venter) return; let står = false; try { står = !!venter() && performance.now() - venterFra < 180000; } catch (e) { /* som borte */ } if (!står) { venter = null; if (!boks) fortsett(); } }, 250);
   const lukk = () => { if (boks) { boks.remove(); boks = null; fortsett(); } sist = null; };
   // knappen å trykke etter «Ja»: den samme, eller (panelet er tegnet på nytt) en synlig knapp med samme tekst i samme panel
   // (11. des, kritikken: «Ja, betal» for troppen ga «finnes ikke lenger» to ganger mens spillet gikk – tropppanelet tegnes på nytt og teksten
