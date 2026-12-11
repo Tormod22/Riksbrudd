@@ -105,6 +105,11 @@
     if (!AI.regionSlutt && tid >= slutt && tid < slutt + 60) { AI.regionSlutt = true; logg('Motstanderne har samlet seg og begynner å ta tettsteder. Hold garnison i det du har.'); }
     return tid < slutt; };
   AI.regionFred = regionFred;
+  // (Ingrid r8 #2: Ravnsund utslettet Hentelag 1 på hjemvei mens krigskartet sa «fredstid») – i fredstiden mot leiren (samme døgn som
+  // fredTid i velg) skyter motstandernes lag ikke på dine lag før dine har skutt på dem (beskutt siste 30 min). Røvere og poster som før.
+  const leirFred = () => { if (navigator.webdriver && !AI.test) return false; const f = window.SPILLREGLER && SPILLREGLER.faktor && SPILLREGLER.faktor.fiende || 1; return tid < Math.max(4, Math.min(10, Math.round(7 / f))) * 1440; };
+  AI.leirFred = leirFred;
+  KROKER.ild.push((a, b) => { if (!a || !b || !a.ai || a.raid || a.post || b.side !== 'blå' || !leirFred()) return 1; return a.beskuttTid !== undefined && tid - a.beskuttTid < 30 ? 1 : 0; });
   // et døgn etter fredstiden (Fraksjoner.REGLER.storEtter) tar de bare tettsteder ett lag kan ta
   const småFørst = () => { if (navigator.webdriver && !AI.test) return false; const f = window.SPILLREGLER && SPILLREGLER.faktor && SPILLREGLER.faktor.fiende || 1; return tid < (F.fredDøgn(f) + R.storEtter) * 1440; };
   AI.småFørst = småFørst;
@@ -179,7 +184,7 @@
       const byHer = byer.find(b => b.inni(s.x, s.y)), iByFiende = byHer ? ENHETER.filter(e => e !== s && e.side !== s.side && levende(e) && Array.isArray(e.menn) && !F.slåttUt(e) && !hvileHer(s, e) && byHer.inni(e.x, e.y))
         .map(e => ({ x: e.x, y: e.y, navn: e.navn, styrke: F.styrke(e, Forsyning.ammo(e)) })).sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0] : null;
       const pVern = AI.pakter.length ? (x, y) => iPakt(s.side, 'blå', x, y) : null, pFelles = AI.pakter.length && window.Firma ? (AI.pakter.find(p => p.type === 'allianse' && p.side === s.side && Firma.gjelder(p, tid)) || {}).mot || null : null;
-      const v = F.velg(s, { vern: pVern, felles: pFelles, overtakF: vmF, fred: regionFred(), småFørst: småFørst(), storbyStengt: AI.storbyStengt ? AI.storbyStengt() : 0, blåMedVarsel: !!AI.leirMedVarsel, mot, iByFiende, side: s.side, byer, fiender: fredTid() && L && s.side !== 'blå' ? fiender.filter(f => Math.hypot(f.x - L.x, f.y - L.y) > 1500) : fiender, venner, hjem: HJEM[s.side], ammo: Forsyning.ammo(s), opptatt, hjelp,
+      const v = F.velg(s, { vern: pVern, felles: pFelles, overtakF: vmF, fred: regionFred(), småFørst: småFørst(), storbyStengt: AI.storbyStengt ? AI.storbyStengt() : 0, blåMedVarsel: !!AI.leirMedVarsel, mot, iByFiende, side: s.side, byer, fiender: fredTid() && L && s.side !== 'blå' ? (s.beskuttTid !== undefined && tid - s.beskuttTid < 30 ? fiender.filter(f => Math.hypot(f.x - L.x, f.y - L.y) > 1500) : fiender.filter(f => !ENHETER.some(e => e.navn === f.navn && e.side === 'blå'))) : fiender, venner, hjem: HJEM[s.side], ammo: Forsyning.ammo(s), opptatt, hjelp,
         minne: M.sist ? { ...M.sist, alder: tid - M.sist.t } : null, leir: M.leir && L && AI.angripLeir !== false && !AI.leirMedVarsel && !hvile(s.side, 'blå') && !fredTid() ? (AI.leirPunkt ? AI.leirPunkt(s.side, L) : null) || { x: L.x, y: L.y, navn: 'leiren din' } : null, iSkog: !!(s.her && s.her.k === 1), beskutt: s.beskuttTid !== undefined && tid - s.beskuttTid < 15 });
       // (runde 7) lag i en angrepsgruppe følger gruppa (spill/eskalering-visning.js) – unntatt når laget er slått ut eller angriper en fiende det ser
       if (AI.styr) { const o = AI.styr(s, v); if (o) { delete v.mål; Object.assign(v, o); } else if (AI.styrere.length) {

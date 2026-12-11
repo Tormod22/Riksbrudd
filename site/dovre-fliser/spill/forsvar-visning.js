@@ -107,7 +107,11 @@
   // laget står inne i et tettsted dere eier (garnison)
   function garnisonI(s) { try { if (typeof INFRA === 'undefined' || !INFRA || !INFRA.tettsted || !window.Garnison || typeof TETTSTEDER === 'undefined') return false;
     for (const by of INFRA.tettsted) { const b = by.bb, t = TETTSTEDER.get(by.e && by.e.id); if (!t || t.eier !== 'blå' || !b || s.x < b[0] || s.x > b[2] || s.y < b[1] || s.y > b[3]) continue; if (Garnison.inni(by, s.x, s.y)) return true; } } catch (e) { /* uten tettsteder */ } return false; }
-  function sett(øvelse) { const L = leir(); if (!L) return { feil: 'Ingen leir.' }; const v = retningMotFienden(), f = fsv(), lag0 = egne().filter(s => Math.hypot(s.x - L.x, s.y - L.y) <= R.hent && !s.planlegger && !garnisonI(s));
+  // (Ingrid r8 #1: «Forsvar leiren nå» tok Speidertropp 2 fra holdekontrakten i Oltedal) – et lag ved stedet til en kontrakt som pågår
+  // (innen 700 m), blir der som en garnison
+  const påKontrakt = s => { try { const A = window.SelskapSpill && SelskapSpill.aktive ? SelskapSpill.aktive() : []; return A.some(k => k.sted && k.sted.slag !== 'leir' && Math.hypot(s.x - k.sted.x, s.y - k.sted.y) <= 700); } catch (e) { return false; } };
+  function sett(øvelse) { const L = leir(); if (!L) return { feil: 'Ingen leir.' }; const v = retningMotFienden(), f = fsv(), lag0 = egne().filter(s => Math.hypot(s.x - L.x, s.y - L.y) <= R.hent && !s.planlegger && !garnisonI(s) && !påKontrakt(s));
+    { const kl = egne().filter(s => Math.hypot(s.x - L.x, s.y - L.y) <= R.hent && påKontrakt(s)); if (kl.length && !satt) logg(`${kl.map(s => s.navn).join(' og ')} ${kl.length > 1 ? 'er' : 'er'} på en kontrakt og blir der – send ${kl.length > 1 ? 'dem' : 'laget'} hjem selv om leiren trenger ${kl.length > 1 ? 'dem' : 'det'} mer.`); }
     // (11. des, Ingrid r4 #7: «2/3 lag går i stilling» regnet med Hentelag 1, som ikke hadde radiokontakt) – bare lag som kan få ordren
     const utenRadio = lag0.filter(s => !kanStille(s)), lag = lag0.filter(s => !utenRadio.includes(s));
     if (utenRadio.length && !satt) logg(`${utenRadio.map(s => s.navn).join(' og ')} har ikke radiokontakt og får ikke beskjed om å gå i stilling.`);

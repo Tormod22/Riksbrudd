@@ -6,6 +6,8 @@ for (let t = 0; t <= 600; t += 1) { const aktiv = t % 10 === 0 && t <= 400; cons
 assert.strictEqual(nye, 1, 'én kamp'); assert.strictEqual(over, 1, 'og den er over etter stillheten'); assert.strictEqual(k, null);
 // stille i mer enn «slutt» minutter, så skudd igjen = ny kamp
 k = null; nye = 0; for (const t of [0, 5, 5 + K.REGLER.slutt + 1]) { const r = K.steg(k, true, t, 0, 0); k = r.K; if (r.ny) nye++; } assert.strictEqual(nye, 2);
+// (Jonas r8 #1–2) en kamp 5 km fra der den begynte, er en ny kamp (ny stopp, nytt sted)
+{ let q = K.steg(null, true, 0, 0, 0).K; const r = K.steg(q, true, 10, 5000, 0); assert.ok(r.ny && r.over === q && r.K.x === 5000, 'kamp langt unna er ny'); assert.ok(!K.steg(r.K, true, 12, 5100, 0).ny, 'samme sted: samme kamp'); }
 // tekstene
 assert.strictEqual(K.tekst({ lag: 'Speidertropp 1', fiende: 'bygdevernet', sted: K.stedTekst({ by: 'Lærdalsøyri', inne: true }), mann: 7 }), '⚔ Speidertropp 1 er i kamp med bygdevernet i Lærdalsøyri (7 mann)');
 assert.ok(/ingen radiokontakt/.test(K.tekst({ lag: 'A', fiende: 'røverne', kontakt: false })));

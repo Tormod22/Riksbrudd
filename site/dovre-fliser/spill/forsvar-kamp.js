@@ -30,6 +30,9 @@
   function steg(K, aktiv, t, x, y, R = REGLER) {
     let over = null;
     if (K && t - K.sist > R.slutt) { over = K; K = null; }
+    // (Jonas r8 #1–2: kampen ved leiren «fortsatte» ved vegsperra 5 km unna – ingen ny stopp, og de falne ble meldt ved leiren) – en kamp
+    // lenger unna enn R.flytt meter fra der den begynte, er en ny kamp
+    if (K && aktiv && Number.isFinite(x) && Number.isFinite(K.x) && Math.hypot(x - K.x, y - K.y) > (R.flytt || 1500)) { over = K; K = null; }
     if (!aktiv) return { K, ny: false, over };
     if (!K) return { K: { start: t, sist: t, x, y, tap: 0, falne: 0 }, ny: true, over };
     K.sist = t; return { K, ny: false, over };
