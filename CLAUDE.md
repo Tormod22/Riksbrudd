@@ -1937,6 +1937,21 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   stått der (lag hjemme i leiren teller ikke); sykehus uten korridorplan får behandlingsrom/vaktrom/lager, ikke «Kontor»; «I morges:» for
   speidernes melding; «Gå» i marsjboksen virker også med mus etter et fingertrykk (sendOrdre(…, bekreftet)); «Sett fyr på skogen her»
   spør først (TENN_SPØR); kortene venter mens et bygg plasseres (ikke i testene); 3 km-ringen i leirvalget også zoomet ut.
+  KRITIKKRUNDE 5, 11. DES (docs/kritikk/2026-12-11-*-r5.md, Ingrid PC 3, Jonas telefon 4) – rettet: fiendens patrulje går runden sin minst
+  PATRULJE_AVSTAND = 2500 m fra leiren (patruljeMål i index.html, ikke i testene – den sto 160 m unna og skjøt i fredstiden); et marsjmål
+  på et kontraktmerke som er tegnet under bynavnet, går til selve stedet (window.KONTRAKT_SNAPP i selskap-visning.js, brukt i trykkPå);
+  for tettsteder står merket alltid under navnet; eskortebilen heter «Lastebilen til <giver>», står 45 m fra leirmerket og har «Velg …»
+  i kontraktkortet (KjoretoySpill.velg); et lag inne i tettstedet holder det i en hold-kontrakt, og kortet sier når et lag står like
+  utenfor; tilbakeFra sender lag innen 900 m hjem; spillet går på 1× når du kjører selv (senkFart/fartTilbake i kjor.js); en tropp som
+  skal hjem og har en ventende bil, henter bilen og kjører (s.hjemMedBil i tropper-visning.js); «Til leiren» for en tropp i bilen
+  (utenBil) og står framme i lagpanelet; på telefon står lagnavnet og × fast øverst i panelet (telefon.js); startlagene står 220 m fra
+  leiren (Oppstart.startplasser); kortkøen venter mens Selskapet, tropppanelet, leveringskortet eller Storlia-kortet står (ikke i
+  testene), og Storlia-kortet venter mens Selskapet er åpent; ombord- og radiomeldingen kommer høyst hvert 60./8. sekund per lag; en
+  kamp nærmere leiren enn tettstedet meldes ved leiren; huspanelet i plantegningen kommer bare ved trykk eller når huset står midt i
+  bildet; ⏭-stopp gir bare stoppkortet (ikke lappen i tillegg); «Røverne går mot leiren om …»; velkomsten uten grafikkort/3D-hjelp;
+  åker og drivhus har virkningstekst (6 rasjoner). IKKE RETTET: «Redd overlevende» ga én av to «fordi det ikke var plass», diesel til
+  kjøretøy (Lager sier nei, morgenmøtet ja), barnehage 3 122 m² gir 4 senger, første 3D med 4 000 vektorfliser i kø, retningene i
+  bølge 2 spriker fortsatt mellom varsel/forsvar/radio.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
