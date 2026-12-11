@@ -1341,7 +1341,7 @@ function visPanel() {
   else if (s.spøkelse && window.Spillere && Spillere.lagKnapper) Spillere.lagKnapper(s, H);
   const M = document.getElementById('menn'); M.innerHTML = '';
   s.menn.forEach((q, i) => { const b = document.createElement('button'); b.className = i === s.leder ? 'leder' : '';
-    b.textContent = q.navn; const sp = document.createElement('span'); sp.textContent = (i === s.leder ? 'lagfører' + (q.rolle === 'lagfører' ? '' : ' · ' + q.rolle) : q.rolle) + (q.hp <= 0 ? ' · falt' : q.hp < 1 ? ' · såret' : s.karakter ? '' : ' · lojalitet ' + Math.round(q.loy * 100) + ' %');
+    b.textContent = q.navn; const sp = document.createElement('span'); sp.textContent = (i === s.leder ? 'lagfører' + (q.rolle === 'lagfører' ? '' : ' · ' + q.rolle) : q.rolle === 'lagfører' ? 'tidligere lagfører' : q.rolle) + (q.hp <= 0 ? ' · falt' : q.hp < 1 ? ' · såret' : s.karakter ? '' : ' · lojalitet ' + Math.round(q.loy * 100) + ' %');
     if (q.hp <= 0) b.style.opacity = '.45';
     b.appendChild(sp); if (s.side === 'blå') b.onclick = () => KOMMANDO({ type: 'lagfører', lag: KOMMANDO.nid(s), mann: i }); M.appendChild(b); });
   document.getElementById('hint').textContent = s.spøkelse && window.Spillere ? Spillere.panelTekst(s) + ' Bare eieren styrer laget.' : s.side !== 'blå' ? (s.ai && window.Fraksjoner ? Fraksjoner.FRAKSJONER[s.side].navn + ' – motstander, styrt av AI-en.' : 'Fiendtlig patrulje.') : Terreng.slattUt(s.menn) ? 'Laget er slått ut og skyter ikke lenger. Trekk det tilbake.' :
@@ -3972,7 +3972,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/byliv3d.js?v=d7bc090341"></script>
 <script src="/dovre-fliser/spill/narhud.js?v=c6dfa84a11"></script>
 <script src="/dovre-fliser/spill/ikoner.js?v=2cb55ec60f"></script>
-<script src="/dovre-fliser/spill/panelpynt.js?v=cfa68c0863"></script>
+<script src="/dovre-fliser/spill/panelpynt.js?v=ba1be9574f"></script>
 <script src="/dovre-fliser/spill/foto.js?v=f0352506d3"></script>
 <script src="/dovre-fliser/spill/strid.js?v=76235e3a9c"></script>
 <script src="/dovre-fliser/spill/strid-visning.js?v=034f137c8d"></script>
@@ -3989,7 +3989,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/karakter.js?v=9ae01b2b6c"></script>
 <script src="/dovre-fliser/spill/lager-visning.js?v=ff0b87de2f"></script>
 <script src="/dovre-fliser/spill/strategi.js?v=56f2d1a26d"></script>
-<script src="/dovre-fliser/spill/strategi-visning.js?v=b8a3311ec2"></script>
+<script src="/dovre-fliser/spill/strategi-visning.js?v=461b1eab0e"></script>
 <script src="/dovre-fliser/spill/viktigebygg.js?v=17cf133bde"></script>
 <script src="/dovre-fliser/spill/storkjop.js?v=b018150a4e"></script>
 <script src="/dovre-fliser/spill/seier.js?v=8e05d01784"></script>

@@ -554,7 +554,7 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
       boks.append(k); f.append(boks); }
     // neste trekk
     f.append(el('h3', {}, 'Neste trekk'));
-    const topp = T.trekk.slice(0, 4); if (!topp.length) f.append(el('div', { klasse: 'tips' }, 'Du holder alle tettstedene i området.'));
+    const topp = T.trekk.slice(0, 4), radioSett = new Set(); if (!topp.length) f.append(el('div', { klasse: 'tips' }, 'Du holder alle tettstedene i området.'));
     topp.forEach((t, i) => f.append(el('div', { klasse: 'rad', 'data-trekk': t.by.id }, el('div', {}, i < 3 ? el('span', { klasse: 'nr' }, String(i + 1)) : '', el('b', {}, t.by.navn),
       el('small', {}, `${t.eier ? fraksjon(t.eier).eieform : 'nøytralt'}${t.forsvar > 0 ? ', forsvart' : ''} · ${tall(t.by.folk)} innb.` + (L0 ? ` · ${km(fraLeir(t.by, L0) / 1000)} fra leiren` : '') + (S.kravTekst(t) ? ' · ' + S.kravTekst(t) : '') + (t.sterk ? ` · for sterkt for det dere har nå (send minst ${t.anbefalt} mann)` : '')),
       // (runde 13) hva stedet forsvares med, og om laget havner utenfor radioen (med terrenget) – før du trykker «Send»
@@ -562,7 +562,8 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
       t.tapt ? el('small', { klasse: 'forsvar', 'data-tapt': t.by.id }, S.tapTekst(t, tid) + '.') : '',
       // (ut8-kr-krig) marsjruta går gjennom forsvarte tettsteder (når den er regnet ut)
       t.rute ? el('small', { klasse: 'forsvar', 'data-rute': t.by.id }, `⚠ Marsjen går gjennom ${t.rute.tekst} – ingen god omveg.`) : '',
-      t.lag && t.lag.kontakt !== false && radioLinje(t) ? el('small', { klasse: 'radio' }, radioLinje(t)) : '',
+      // (11. des, Jonas r2 #15: «hvert mål sier utenfor radioen for Vaktlaget (… 1,1 km)») – hele forklaringen bare første gang for samme lag
+      t.lag && t.lag.kontakt !== false && radioLinje(t) ? el('small', { klasse: 'radio' }, radioSett.has(t.lag.navn) ? 'utenfor radioen (som over)' : (radioSett.add(t.lag.navn), radioLinje(t))) : '',
       // (runde 12) laget du ikke har kontakt med: grå knapp «Ingen kontakt» med forklaringen (pek for hele teksten)
       t.lag && t.lag.kontakt === false ? el('small', { klasse: 'ingenkontakt' }, 'ingen radiokontakt med ' + t.lag.navn) : '',
       ...tillegg('trekk', t.by.ref, t.eier)),
