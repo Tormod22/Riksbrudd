@@ -668,10 +668,12 @@ const SPESIALMERKE = {
   9: (g, r) => { g.beginPath(); g.moveTo(-r * .5, r * .5); g.lineTo(r * .4, -r * .4); g.moveTo(r * .5, r * .5); g.lineTo(-r * .4, -r * .4); g.stroke(); g.fillRect(r * .18, -r * .62, r * .42, r * .2); g.fillRect(-r * .6, -r * .62, r * .42, r * .2); },
 };
 function spesialPunkter(g, z, hs) {
-  const T = G.T, s = T * hs.f / 4096, ox = hs.ix * T, oy = hs.iy * T, r = z >= 16 ? 11 : z >= 15 ? 9 : z >= 14 ? 7 : z >= 13 ? 6 : 5;
+  // (11. des, Jonas r2 #12: «punktene synes nesten ikke») – større merker med mørk bunn og gullring, så de skiller seg fra kartet
+  const T = G.T, s = T * hs.f / 4096, ox = hs.ix * T, oy = hs.iy * T, r = z >= 16 ? 14 : z >= 15 ? 12 : z >= 14 ? 10 : z >= 13 ? 8 : 7;
   for (const o of hs.t.punkt.obj) { const p = o.e.p; if (!SPESIALMERKE[p] || !o.deler[0]) continue; if (z < 14 && p !== 2 && p !== 3 && p !== 6) continue; if (z < 13 && p === 6) continue;
     const x = o.deler[0][0][0] * s - ox, y = o.deler[0][0][1] * s - oy; if (x < -20 || y < -20 || x > T + 20 || y > T + 20) continue;
-    g.save(); g.translate(x, y); g.fillStyle = 'rgba(20,16,10,.6)'; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill();
+    g.save(); g.translate(x, y); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(1.2, 1.6, r + 1, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(28,22,13,.88)'; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill(); g.strokeStyle = '#d9a441'; g.lineWidth = Math.max(1.2, r * .13); g.stroke();
     g.strokeStyle = g.fillStyle = '#f1ead9'; g.lineWidth = Math.max(1.1, r * .16); g.lineCap = 'round'; SPESIALMERKE[p](g, r);
     if (z >= 16 && o.e.n) { g.font = `600 ${Math.max(10, r)}px "Cormorant Garamond", serif`; g.textAlign = 'center'; g.textBaseline = 'top'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.65)'; g.strokeText(o.e.n, 0, r + 2); g.fillStyle = '#f1ead9'; g.fillText(o.e.n, 0, r + 2); }
     g.restore(); }

@@ -28,7 +28,7 @@
       kort: 'En liten tropp til (2–4) eller to på Vakt i Folk. La minst to stå på Bygg – flere folk: Rekrutter i Folk.', mål: 'tropper', ferdig: b => b.tropper >= 2 || b.påVakt >= 2 || !!b.vaktFør,
       // RUNDE 13 (kritiker H: steget sto i tre døgn uten at det gikk fram hva som manglet): kravet står konkret, og «eller» betyr eller –
       // to på Vakt holder alene (før krevde det også en tropp, uten at teksten sa det)
-      krav: b => `Nå: ${b.påVakt || 0} på Vakt (trenger 2) – eller ${b.tropper || 0} ${b.tropper === 1 ? 'tropp' : 'tropper'} (trenger 2)`,
+      krav: b => `Nå: ${b.påVakt || 0} ${b.påVakt === 1 ? 'person' : 'personer'} på oppgaven Vakt i Folk (trenger 2) – eller ${b.tropper || 0} ${b.tropper === 1 ? 'tropp' : 'tropper'} (trenger 2; lagene du startet med teller ikke)`,
       kravKort: b => `${b.påVakt || 0}/2 på vakt` },
     { id: 'mat', tittel: 'Ha mat til tre døgn', tekst: 'Hver person spiser én rasjon per døgn. Kjøp mat i Folk, send et lag på jakt eller fiske, så en åker – eller bygg et drivhus.', mål: 'folk', ferdig: b => b.matDøgn >= 3,
       krav: b => `Mat nå: ${String(Math.floor((b.matDøgn || 0) * 10) / 10).replace('.', ',')} døgn av 3` },
@@ -250,6 +250,8 @@ body.nesteen #opplaering.ilapp{ display:none; }`;
     // (R17, funn 19: på stående telefon lå linja over bunnen av «Lag ny tropp», og lista synes under «Opprett») – tropppanelet er høyt og
     // har knappen nederst: der viker linja helt mens panelet er åpent (stegene telles fortsatt)
     if (tlf && !liggTlf() && synlig($('tropppanel'))) { skjul(); return; }
+    // (11. des, Jonas r2 #10: «steg 6 dekker kartet når jeg velger marsjmål») – mens du velger et mål i kartet, viker ruta helt
+    if (tlf && typeof velgerMål === 'function' && velgerMål()) { skjul(); return; }
     // på telefon med en meny åpen: én linje nederst, og menyen får plass under den (body.oppliten); med lagpanelet o.l. åpent viker ruta helt
     const liten = (på) => { boks.classList.toggle('liten', på); document.body.classList.toggle('oppliten', på); };
     // (runde 6) et steg som nettopp ble gjort, står med ✓ en stund (før hoppet det videre før man rakk å lese, og et steg som alt var gjort,

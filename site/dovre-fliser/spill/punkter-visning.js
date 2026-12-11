@@ -100,7 +100,7 @@
     const status = b ? (b.klar > nå() ? `settes i stand, klart om ${Math.max(1, Math.round((b.klar - nå()) / 60))} t` : 'i bruk') : null;
     $('psub').textContent = [q.h ? `ca. ${Math.round(q.h)} m høy` : null, l ? `${km(d)} fra leiren` : null, status].filter(Boolean).join(' · ');
     const H = $('handl'); H.innerHTML = ''; $('menn').innerHTML = '';
-    const linje = document.createElement('small'); linje.id = 'punkttekst'; linje.style.cssText = 'flex:1 0 100%;color:#c9bd96'; linje.textContent = (b && F ? 'Virker: ' + F.tekst : T.tekst.charAt(0).toUpperCase() + T.tekst.slice(1)) + '.'; H.append(linje);
+    const linje = document.createElement('small'); linje.id = 'punkttekst'; linje.style.cssText = 'flex:1 0 100%;color:#c9bd96'; linje.textContent = (b && F ? (b.klar > nå() ? 'Når den er klar: ' : 'Virker: ') + F.tekst : T.tekst.charAt(0).toUpperCase() + T.tekst.slice(1)) + '.' + (T.funksjon === 'mast' ? ' (Gjelder lag med feltradio – kjøp den i lagpanelet eller under Tropper.)' : ''); H.append(linje);
     if (F && !b) { const kn = document.createElement('button'); kn.type = 'button'; kn.id = 'punktbruk';
       const v = PK.kanTaIBruk(q, d, D.brukt); kn.textContent = `Ta i bruk (${kroner(F.kr)}, ca. ${F.timer} t)`; if (!v.ok) { kn.disabled = true; kn.title = v.feil; const sm = document.createElement('small'); sm.style.cssText = 'flex:1 0 100%'; sm.textContent = v.feil; H.append(kn, sm); }
       else { kn.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); kjør({ type: 'punktBruk', punkt: q.k }); visPanel(q); }; H.append(kn); } }
@@ -108,6 +108,12 @@
       kn.textContent = lett ? 'Gjennomsøkt' : 'Let gjennom'; kn.disabled = !v.ok; if (!v.ok) kn.title = v.feil;
       kn.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); kjør({ type: 'punktLet', punkt: q.k }); visPanel(q); }; H.append(kn);
       if (!v.ok && !lett) { const sm = document.createElement('small'); sm.style.cssText = 'flex:1 0 100%'; sm.textContent = v.feil; H.append(sm); } }
+    // (11. des, Jonas r2 #12, ønske) «Send et lag hit»: det nærmeste ledige laget (ikke deg selv) får marsjordre dit – gjennom kommandolaget;
+    // ordre() melder selv om målet ligger i et tettsted
+    if (T.let || T.lokal) { const ledig = typeof ENHETER !== 'undefined' ? ENHETER.filter(e => e.side === 'blå' && !e.karakter && !e.spøkelse && !e.leirvakt && !e.sti && Array.isArray(e.menn) && e.menn.some(m => m.hp > 0)).sort((a, c) => Math.hypot(a.x - q.x, a.y - q.y) - Math.hypot(c.x - q.x, c.y - q.y))[0] : null;
+      if (ledig && Math.hypot(ledig.x - q.x, ledig.y - q.y) > PK.REGLER.letR) { const kn = document.createElement('button'); kn.type = 'button'; kn.id = 'punktsend'; kn.textContent = `Send ${ledig.navn} hit`;
+        kn.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); const r = window.KOMMANDO ? KOMMANDO({ type: 'ordre', lag: KOMMANDO.nid(ledig), x: q.x, y: q.y }) : null;
+          if (r && r.ok === false && r.feil && typeof logg === 'function') logg(r.feil); visPanel(q); }; H.append(kn); } }
     if (b) { const kn = document.createElement('button'); kn.type = 'button'; kn.textContent = 'Slutt å bruke'; kn.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); kjør({ type: 'punktBruk', punkt: q.k, slipp: true }); visPanel(q); }; H.append(kn); }
     $('hint').textContent = 'Fra OpenStreetMap (© OpenStreetMap-bidragsytere, ODbL).';
     if (typeof valgt !== 'undefined') valgt = null; $('panel').classList.add('på'); valgtPunkt = q; if (typeof skitten !== 'undefined') skitten = true;

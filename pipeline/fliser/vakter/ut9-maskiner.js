@@ -77,7 +77,10 @@ module.exports = {
           await vent(900); const m1 = MS.matrise(0); await vent(500); const m2 = MS.matrise(0), T1 = MS.tall(); ut.liv = { blad: T1.blad, knast: T1.knast, endret: !!(m1 && m2 && m1.some((v, j) => Math.abs(v - m2[j]) > 1e-4)) };
           ok(T1.blad === 1 && T1.knast > 0 && ut.liv.endret, '3D: sagbladet/båndet går ikke: ' + JSON.stringify(ut.liv));
           // (ut9-maskiner2) maskinlyden: hørbar nær en maskin som går, borte når den står
-          if (MS.lyd) { ut.liv.lyd = Math.round(MS.lyd().nivå * 1000) / 1000; ok(ut.liv.lyd > 0, '3D: ingen maskinlyd nær sagbenken som går'); }
+          // (11. des) lyden leses hvert 250. ms fra kameraet i en tegnet ramme – vent til den er satt (høyst 4 s), og si hvor kameraet sto
+          if (MS.lyd) { for (let k = 0; k < 40 && !(MS.lyd().nivå > 0); k++) await vent(100); ut.liv.lyd = Math.round(MS.lyd().nivå * 1000) / 1000;
+            const c = R.cam && R.cam.position, kam3 = c ? Math.round(Math.hypot(c.x - R.bane.x - 6, c.y - R.bane.y + 6)) : null;
+            ok(ut.liv.lyd > 0, '3D: ingen maskinlyd nær sagbenken som går (kameraet ' + kam3 + ' m fra sagbenken, går: ' + !!R.fot + ')'); }
           MS.prøve([]); await vent(800); ut.liv.stopp = MS.tall().blad; ok(ut.liv.stopp === 0, '3D: bladet er der når maskinen står');
           if (MS.lyd) { ut.liv.lydStopp = MS.lyd().nivå; ok(ut.liv.lydStopp === 0, '3D: maskinlyden fortsetter når maskinen står'); }
         } finally {
