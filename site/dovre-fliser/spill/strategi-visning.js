@@ -359,7 +359,7 @@
     const send2 = () => { const A = advarsel; advarsel = null; send(A.by, A.lag, { likevel: true }); };
     if (a.ute.length && k && L) { const første = a.ute[0], R1 = rekkeviddeTil(første, a.by);
       boks.append(el('b', {}, `Utenfor radiorekkevidde – ${flere ? 'lagene' : 'laget'} kan ikke få nye ordre der ute (${radioTekst(første, R1)})`),
-        el('div', {}, `${a.by.navn} ligger ${km(d / 1000)} fra leiren. ${a.ute.map(q => q.navn).join(' og ')} går dit og gjør ferdig ordren, men du kan ikke kalle ${flere ? 'dem' : 'laget'} tilbake eller sende ${flere ? 'dem' : 'det'} videre før det er kontakt igjen. Tar og holder ${flere ? 'de' : 'det'} tettstedet, melder ${flere ? 'de' : 'det'} seg over radioen der.`)); }
+        el('div', {}, `Midten av ${a.by.navn} ligger ${km(d / 1000)} fra leiren (kanten ${km(fraLeir(a.by, L) / 1000)}). ${a.ute.map(q => q.navn).join(' og ')} går dit og gjør ferdig ordren, men du kan ikke kalle ${flere ? 'dem' : 'laget'} tilbake eller sende ${flere ? 'dem' : 'det'} videre før det er kontakt igjen. Tar og holder ${flere ? 'de' : 'det'} tettstedet, melder ${flere ? 'de' : 'det'} seg over radioen der.`)); }
     else boks.append(el('b', {}, `Før ${a.alle.length > 1 ? 'lagene' : a.alle[0] ? a.alle[0].navn : 'laget'} går til ${a.by.navn}:`));
     // farene på stedet (for få, bygdevern, fiender, speidere, leiren uten vakt)
     for (const f of a.farer) boks.append(el('div', { klasse: 'fare' + (f.alvor >= 1 ? ' alvor' : ''), 'data-fare': f.id }, (f.alvor >= 1 ? '⚠ ' : '') + f.tekst));
