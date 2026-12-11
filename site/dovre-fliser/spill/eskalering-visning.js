@@ -228,7 +228,7 @@
   // ---------- krigskartet: hva motstanderne har ----------
   { const KT = window.KRIG_TILLEGG = window.KRIG_TILLEGG || {}; KT.side = KT.side || [];
     KT.side.push(side => { if (!SIDER.includes(side) || !på()) return null; const n = ENHETER.filter(e => e.ai && e.side === side && levende(e)).length, G = S.gruppe[side];
-      return `${n} lag` + (G && G.varslet ? ` · samler ${G.lag.length} lag ${G.sted.navn ? 'ved ' + G.sted.navn : 'i terrenget'} mot ${G.mål.leir ? 'leiren din' : G.mål.navn}` : '') + (tid < fredSlutt() ? ' · samler styrker (fredstid)' : ''); }); }
+      return `${n} lag` + (G && G.varslet ? ` · samler ${G.lag.length} lag ${G.sted.navn ? 'ved ' + G.sted.navn : 'i terrenget'} mot ${G.mål.leir ? 'leiren din' : G.mål.navn}` : '') + (tid < fredSlutt() ? ` · angriper ikke leiren før dag ${Math.floor(fredSlutt() / 1440) + 1}` : ''); }); }
   KROKER.lagTekst.push(s => (s.ai && iGruppe(s) ? `i angrepsgruppa mot ${gruppeAv(s.side).mål.navn}` : null));
 
   // ---------- lagring per leir ----------

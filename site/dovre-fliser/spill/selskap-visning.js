@@ -868,8 +868,9 @@ body.kort.nesteløft #skala, body.kort.nesteløft #nordpil, body.kort.nesteløft
   // Gir kontrakten (aktiv, fra bygdelaget eller kommunen der), ellers null. Bygdevernet (spill/krig-visning.js) og krigskartets
   // vurdering (spill/strategi-visning.js) bruker den.
   // (Ingrid r7 #4: bygdevernet i Jørpeland angrep eskortelaget ved tankbilen) – en eskorte går i fred i byen bilen står i og byen den skal til
+  // (Ingrid r9 #5: en hentejobb for et firma ble meldt som et forsøk på å ta Hålandsmarka) – alle kontrakter med stedet i byen teller
   const erBy = (o, byId) => !!(o && o.slag !== 'leir' && o.slag !== 'bru' && (o.id === byId || o.by === byId));
-  function oppdragFor(byId) { if (!S || byId == null) return null; return S.sider[ID].aktive.find(k => (k.giver && k.giver.slag !== 'firma' && (k.giver.by === byId || (k.sted && k.sted.by === byId))) || (k.type === 'eskorte' && (erBy(k.fra, byId) || erBy(k.sted, byId)))) || null; }
+  function oppdragFor(byId) { if (!S || byId == null) return null; return S.sider[ID].aktive.find(k => (k.giver && k.giver.slag !== 'firma' && (k.giver.by === byId || (k.sted && k.sted.by === byId))) || erBy(k.sted, byId) || (k.type === 'eskorte' && erBy(k.fra, byId))) || null; }
   window.addEventListener('riksbrudd-spill', () => setTimeout(start, 0));
   Object.assign(api, { fargeord, levertØyeblikk, start, vis, erÅpen: () => åpen, tilstand: () => S, sett: d => { S = SK.fraJSON(d) || S; settNavn(); tegn(true); }, ta, avslå, lever, avbryt, pris, nyeTilbud, steder,
     vurder, klar: klarTilLevering, steg: dt => { akk = 0; steg(Math.max(1, dt)); }, lagre, NØKKEL,
