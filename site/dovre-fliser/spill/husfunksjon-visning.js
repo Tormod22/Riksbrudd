@@ -26,6 +26,8 @@
       u.push({ i: +i, f, x: o.c[0], y: o.c[1], mt: o.mt, navn: o.navn || 'Huset' }); }
     // byggene i tettstedene dere holder: bare virkningen på stedet (spill/viktigebygg.js)
     if (window.ViktigebyggSpill && ViktigebyggSpill.eide) for (const q of ViktigebyggSpill.eide()) if (!u.some(v => v.i === q.i)) u.push(q);
+    // ting i kartet som er tatt i bruk (master, vindturbiner, vanntårn) og bunkerne (spill/punkter-visning.js)
+    if (window.PunkterSpill && PunkterSpill.aktive) for (const q of PunkterSpill.aktive()) u.push(q);
     return u;
   }
   let A = [], U = HF.samlet([]), sist = -1;
@@ -61,7 +63,7 @@
     // et tettsted dere tar, med et bygg med funksjon: én linje per slag og sted
     for (const q of A) { if (!q.lokal || meldt.has(q.i)) continue; meldt.add(q.i); const k = q.navn + ':' + q.f; if (førsteRunde || meldt.has(k)) continue; meldt.add(k);
       const F = HF.FUNKSJON[q.f], bn = window.Bygningstype && Bygningstype.NAVN[q.mt]; si(`${q.navn} er deres – ${(bn || F.navn).toLowerCase()} der: ${F.tekst}.`); }
-    for (const q of A) { if (meldt.has(q.i)) continue; meldt.add(q.i); if (!førsteRunde && !q.lokal) { const F = HF.FUNKSJON[q.f]; si(`${F.navn} (${q.navn}) er satt i stand: ${F.tekst}.`); } }
+    for (const q of A) { if (meldt.has(q.i)) continue; meldt.add(q.i); if (!førsteRunde && !q.lokal && !String(q.i).startsWith('pk:')) { const F = HF.FUNKSJON[q.f]; si(`${F.navn} (${q.navn}) er satt i stand: ${F.tekst}.`); } }
     førsteRunde = false;
     if (!A.length) return;
     if (U.leging.length && typeof ENHETER !== 'undefined') for (const s of ENHETER) {

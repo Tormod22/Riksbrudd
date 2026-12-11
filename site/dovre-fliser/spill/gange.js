@@ -22,6 +22,8 @@
   function settVent(på) { gåVenter = på; knapp.classList.toggle('venter', på); knapp.textContent = på ? 'Gå …' : 'Gå';
     knapp.title = på ? '3D bygges – du går ned så snart det er klart (trykk igjen for å angre)' : 'Gå selv i førsteperson'; }
   function venteGå() { if (!gåVenter) return; if (typeof på3d === 'undefined' || !på3d) { settVent(false); return; }
+    // (11. des, kritikken: «Gå …» sto i 80 s uten beskjed da 3D ikke ble bygget) feiler byggingen, angres ventingen med en beskjed
+    if (r3() && R3.byggFeil > 0 && !R3.ut) { settVent(false); if (typeof logg === 'function') logg('3D ble ikke bygget – du kan ikke gå ned ennå. Prøv igjen om litt.'); return; }
     if (!iBygging() && !R3.bygger) { settVent(false); gåNå(); } }
   knapp.onclick = () => { if (gåVenter) { settVent(false); return; } if (iBygging()) { settVent(true); if (typeof logg === 'function') logg('Du går ned så snart 3D er klart.'); return; } gåNå(); };
   // knappene for hopp og huk på smale skjermer, valget «Hvor vil du gå?», døra og kortvarselet

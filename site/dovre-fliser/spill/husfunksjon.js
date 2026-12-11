@@ -50,6 +50,11 @@
     // samling: et sted å samles (moral)
     samling: { navn: 'Samlingssted', koder: [662, 669, 671, 672, 679], moral: 3, kr: .3e6, timer: 1,
       tekst: 'et sted å samles: moral +3' },
+    // (11. des) ting i kartet som ikke er bygg (laget «punkt» fra OpenStreetMap, spill/punkter.js): koder er tomme, de kobles med punktnummeret
+    mast: { navn: 'Mast', koder: [], radio: 10000, kr: 1e6, timer: 3, tekst: 'antennene på masta: feltradioene når 10 km lenger' },
+    vindturbin: { navn: 'Vindturbin', koder: [], kw: 20, kr: 2e6, timer: 6, tekst: 'turbinen settes i gang igjen: 20 kW strøm til leiren' },
+    vanntårn: { navn: 'Vanntårn', koder: [], vann: true, kr: .8e6, timer: 2, tekst: 'vann til leiren når vannverket i bygda svikter' },
+    bunker: { navn: 'Bunker', koder: [], r: 20, vern: .25, tekst: 'lag som står ved bunkeren, tar bare en firedel av skaden' },
   };
   const KODE = {};
   for (const [n, F] of Object.entries(FUNKSJON)) for (const k of F.koder) KODE[k] = n;
@@ -66,7 +71,7 @@
   function tekst(mt) { const F = FUNKSJON[av(mt)]; return F ? `${F.navn}: ${F.tekst}` : ''; }
   // summen av funksjonene som virker
   function samlet(liste) {
-    const u = { kw: 0, vann: false, fangevakt: 0, moral: 0, helse: 0, mat: 1, diesel: 0, leging: [], slokk: [], ser: [], vern: [] };
+    const u = { kw: 0, vann: false, fangevakt: 0, moral: 0, helse: 0, mat: 1, diesel: 0, radio: 0, leging: [], slokk: [], ser: [], vern: [] };
     const brukt = new Set();
     for (const q of liste || []) { const F = FUNKSJON[q.f]; if (!F) continue;
       // lokal: et bygg i et tettsted dere holder (spill/viktigebygg.js) – bare virkningen på stedet (leging, slokking, syn, vern),
@@ -74,6 +79,7 @@
       if (F.kw && !q.lokal) u.kw += F.kw;
       if (F.vann && !q.lokal) u.vann = true;
       if (F.diesel && !q.lokal) u.diesel += F.diesel;
+      if (F.radio && !q.lokal) u.radio = Math.max(u.radio, F.radio);   // meter; bare den beste masta
       // det som gjelder hele gjengen, teller én gang per slag (to samlingssteder gir ikke dobbel moral)
       if (!brukt.has(q.f) && !q.lokal) { brukt.add(q.f); if (F.fangevakt) u.fangevakt += F.fangevakt; if (F.moral) u.moral += F.moral; if (F.helse) u.helse += F.helse; if (F.mat) u.mat *= F.mat; }
       if (F.hp) u.leging.push({ x: q.x, y: q.y, r: F.r, hp: F.hp });
@@ -88,6 +94,10 @@
   const leg = (hp, rate, dt) => Math.min(1, hp + rate * dt / 60);
   // sjansen for å slokke en rute etter dt spillminutter (p per 10 min)
   const slokkSjanse = (p, dt) => 1 - Math.pow(1 - Math.min(.95, p), dt / 10);
-  const api = { FUNKSJON, KODE, av, maks, tillegg, tekst, samlet, leg, slokkSjanse };
+  // Bygg uten kode fra Matrikkelen (OpenStreetMap-omriss uten bygningspunkt inni, 11. des: Levanger sykehus) får koden fra byggtypen
+  // i OpenStreetMap: 13 sykehus, 15 sykehjem, 16 legevakt (bygninger.py). Ellers 0.
+  const TYPE_KODE = { 13: 719, 15: 721, 16: 731 };
+  const fraType = t => TYPE_KODE[+t] || 0;
+  const api = { FUNKSJON, KODE, TYPE_KODE, av, maks, tillegg, tekst, samlet, leg, slokkSjanse, fraType };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else rot.Husfunksjon = api;
 })(typeof window !== 'undefined' ? window : globalThis);

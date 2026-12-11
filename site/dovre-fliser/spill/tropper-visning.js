@@ -88,7 +88,7 @@
   // (R17 funn 15) «Marsjer» heter «Kjør dit» når troppen sitter på (index.html), og ordren går til kjøretøyet: det kjører langs vegene
   // så nær målet som det kommer, og troppen går av der (s.avstigning – strategi-visning.js lar den gå av når kjøretøyet står).
   // Svarer true når ordren er tatt hånd om (også når den ble avvist, f.eks. uten radiokontakt).
-  window.OMBORD_ORDRE = (s, X, Y) => {
+  window.OMBORD_ORDRE = (s, X, Y) => { s.sistMål = [X, Y];
     const k = s && s.ombord; if (!k) return false;
     if (!KROKER.kanOrdre.filter(f => f !== ombordKrok).every(f => f(s))) return true;
     if (!Number.isFinite(X) || !Number.isFinite(Y)) return true;

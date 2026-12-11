@@ -278,6 +278,9 @@
     for (const s of egneLag()) { if (s.sti || s.planlegger || s.ombord || s.leirvakt || s.speid) { if (s.sti) s.framVed = null; continue; }
       const by = B.find(b => b.ref && (G.inni(b.ref, s.x, s.y) || Math.hypot(b.x - s.x, b.y - s.y) <= byRadius(b) + FRAM.nær)); if (!by || eierAv(by.id) === 'blå') { s.framVed = null; continue; }
       const L = leir(); if (L && Math.hypot(s.x - L.x, s.y - L.y) < 400) continue;
+      // (11. des, kritikken: «1. tropp står utenfor Levanger og tar det ikke herfra» om en tropp som bare hentet nødlageret) bare lag som
+      // står inne i det, eller er sendt mot det (siste mål inne i tettstedet eller innenfor kanten)
+      const m = s.sistMål; if (!G.inni(by.ref, s.x, s.y) && !(m && (G.inni(by.ref, m[0], m[1]) || Math.hypot(by.x - m[0], by.y - m[1]) <= byRadius(by)))) { s.framVed = null; continue; }
       if (!s.framVed || s.framVed.id !== by.id) { s.framVed = { id: by.id, t: tid, meldt: false }; continue; }
       if (s.framVed.meldt || tid - s.framVed.t < FRAM.vent) continue;
       const g = hvorforIkkeTar(s, by); if (!g) continue; s.framVed.meldt = true; logg(g);
@@ -293,7 +296,7 @@
     if (s.ombord.oppdrag) { logg(`${s.ombord.navn} er på et oppdrag – la ${s.navn} gå av først.`); return false; }
     if (!kontakt(s)) { logg(hvorforIkke(s)); return false; } return typeof window.kjørTil === 'function'; }
   function gi(s, by) {
-    if (s.ombord && typeof window.kjørTil === 'function') { const k = s.ombord; s.avstigning = { x: by.x, y: by.y, navn: by.navn, t: tid }; window.kjørTil(k, by.x, by.y);
+    if (s.ombord && typeof window.kjørTil === 'function') { const k = s.ombord; s.sistMål = [by.x, by.y]; s.avstigning = { x: by.x, y: by.y, navn: by.navn, t: tid }; window.kjørTil(k, by.x, by.y);
       logg(`${k.navn} kjører ${s.navn} mot ${by.navn}. Troppen går av når de er framme.`); return; }
     ordre(s, by.x, by.y); }
   // troppen går av når kjøretøyet er framme, og går inn til midten av tettstedet (ordren er gitt på forhånd – den trenger ikke radio)

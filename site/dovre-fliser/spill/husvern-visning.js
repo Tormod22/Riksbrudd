@@ -236,7 +236,7 @@
   // ---------- ta over et hus (B7) ----------
   // (11. des) bygningstypen fra Matrikkelen (e.mt) gir huset en funksjon (spill/husfunksjon.js) og større tak for hotell og lagerbygg
   const HF = () => window.Husfunksjon;
-  function mtAv(H) { if (!H) return 0; const h = H.h || H; return +((h.info && h.info.mt) || (h.e && h.e.mt) || (window.Bygningstype && Bygningstype.av(H.i) && Bygningstype.av(H.i).mt) || 0); }
+  function mtAv(H) { if (!H) return 0; const h = H.h || H; return +((h.info && h.info.mt) || (h.e && h.e.mt) || (window.Bygningstype && Bygningstype.av(H.i) && Bygningstype.av(H.i).mt) || (HF() && HF().fraType ? HF().fraType((h.info && h.info.t) || (h.e && h.e.t)) : 0) || 0); }
   const fNavn = o => { const F = o && o.fb && o.mt && HF() ? HF().FUNKSJON[HF().av(o.mt)] : null; return F ? F.navn : ''; };
   function kap(H, bruk) { const tak = HF() ? HF().maks(mtAv(H)) : null; return { senger: OT.senger(H.m, bruk, tak), lager: OT.lager(H.m, bruk, tak) }; }
   // (ut8-kr-penger) istandsettingen for en bruk (Overtak.istandsetting): det som alt er satt i stand, betales ikke igjen. Hus tatt over før

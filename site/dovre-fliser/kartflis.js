@@ -490,6 +490,7 @@ async function komponer(z, x, y, valg = KF.vis) {   // valg: hvilke kartlag (3D 
   if (v && valg.bygg && !hs && v.t.bygg && z >= 11) bygg(g, z, v.t.bygg.obj.map(o => ({ t: o.e.t, p: P(o.deler[0][0]) })), veger);
   if (hs && hs.t.hus) husomriss(g, z, hs);
   if (hs && hs.t.punkt && z >= 14) bensin(g, z, hs);   // bensinstasjonene: pumpemerke i kjedens farge
+  if (hs && hs.t.punkt && z >= 13) spesialPunkter(g, z, hs);   // (11. des) master, vindturbiner, bunkere, vanntårn, hytter … (spill/punkter.js)
   return { c, E, ufull };
 }
 
@@ -647,6 +648,27 @@ function rullebane(g, P, ref, r, z) {
 }
 
 // Bensinstasjon i kartet: firkant i kjedens farge (ellers mørk) med en hvit bensinpumpe
+// (11. des) tingene i laget «punkt» som ikke er bygg: p 2 mast, 3 vindturbin, 4 bunker, 5 vanntårn, 6 fjellhytte, 7 camping, 8 skytebane, 9 gruve.
+// Et lite mørkt merke med et tegn (samme stil som byggmerke), fra z13 (master, turbiner, hytter) eller z14 (resten).
+const SPESIALMERKE = {
+  2: (g, r) => { g.beginPath(); g.moveTo(-r * .4, r * .6); g.lineTo(0, -r * .62); g.lineTo(r * .4, r * .6); g.moveTo(-r * .27, r * .2); g.lineTo(r * .27, r * .2); g.moveTo(-r * .14, -r * .2); g.lineTo(r * .14, -r * .2); g.stroke(); g.beginPath(); g.arc(0, -r * .62, r * .12, 0, 6.283); g.fill(); },
+  3: (g, r) => { g.beginPath(); g.moveTo(0, -r * .1); g.lineTo(0, r * .65); g.stroke(); for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + k * 2.094; g.beginPath(); g.moveTo(0, -r * .1); g.lineTo(Math.cos(a) * r * .62, -r * .1 + Math.sin(a) * r * .62); g.stroke(); } },
+  4: (g, r) => { g.fillStyle = '#9a9a92'; g.beginPath(); g.arc(0, r * .35, r * .6, Math.PI, 0); g.closePath(); g.fill(); g.fillStyle = '#1c1a16'; g.fillRect(-r * .3, -r * .02, r * .6, r * .1); },
+  5: (g, r) => { g.fillStyle = '#6aa8d8'; g.fillRect(-r * .42, -r * .62, r * .84, r * .5); g.beginPath(); g.moveTo(0, -r * .12); g.lineTo(0, r * .62); g.stroke(); },
+  6: (g, r) => { g.fillStyle = '#c85a3c'; g.beginPath(); g.moveTo(-r * .55, -r * .05); g.lineTo(0, -r * .6); g.lineTo(r * .55, -r * .05); g.closePath(); g.fill(); g.fillRect(-r * .4, -r * .05, r * .8, r * .6); },
+  7: (g, r) => { g.fillStyle = '#d8b35a'; g.beginPath(); g.moveTo(-r * .6, r * .5); g.lineTo(0, -r * .55); g.lineTo(r * .6, r * .5); g.closePath(); g.fill(); g.fillStyle = '#1c1a16'; g.beginPath(); g.moveTo(-r * .12, r * .5); g.lineTo(0, r * .1); g.lineTo(r * .12, r * .5); g.closePath(); g.fill(); },
+  8: (g, r) => { for (const q of [.58, .36]) { g.beginPath(); g.arc(0, 0, r * q, 0, 6.283); g.stroke(); } g.fillStyle = '#d24b3a'; g.beginPath(); g.arc(0, 0, r * .14, 0, 6.283); g.fill(); },
+  9: (g, r) => { g.beginPath(); g.moveTo(-r * .5, r * .5); g.lineTo(r * .4, -r * .4); g.moveTo(r * .5, r * .5); g.lineTo(-r * .4, -r * .4); g.stroke(); g.fillRect(r * .18, -r * .62, r * .42, r * .2); g.fillRect(-r * .6, -r * .62, r * .42, r * .2); },
+};
+function spesialPunkter(g, z, hs) {
+  const T = G.T, s = T * hs.f / 4096, ox = hs.ix * T, oy = hs.iy * T, r = z >= 16 ? 11 : z >= 15 ? 9 : z >= 14 ? 7 : 6;
+  for (const o of hs.t.punkt.obj) { const p = o.e.p; if (!SPESIALMERKE[p] || !o.deler[0]) continue; if (z < 14 && p !== 2 && p !== 3 && p !== 6) continue;
+    const x = o.deler[0][0][0] * s - ox, y = o.deler[0][0][1] * s - oy; if (x < -20 || y < -20 || x > T + 20 || y > T + 20) continue;
+    g.save(); g.translate(x, y); g.fillStyle = 'rgba(20,16,10,.6)'; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill();
+    g.strokeStyle = g.fillStyle = '#f1ead9'; g.lineWidth = Math.max(1.1, r * .16); g.lineCap = 'round'; SPESIALMERKE[p](g, r);
+    if (z >= 16 && o.e.n) { g.font = `600 ${Math.max(10, r)}px "Cormorant Garamond", serif`; g.textAlign = 'center'; g.textBaseline = 'top'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.65)'; g.strokeText(o.e.n, 0, r + 2); g.fillStyle = '#f1ead9'; g.fillText(o.e.n, 0, r + 2); }
+    g.restore(); }
+}
 function bensin(g, z, hs) {
   const T = G.T, s = T * hs.f / 4096, ox = hs.ix * T, oy = hs.iy * T, r = z >= 16 ? 11 : z >= 15 ? 8 : 6;
   for (const o of hs.t.punkt.obj) { if (o.e.p !== 1 || !o.deler[0]) continue;

@@ -63,7 +63,8 @@
   // rekkevidden til den beste radiomasten med strøm (0 uten)
   function mast() { const L = window.LeirSpill && LeirSpill.tilstand(); const m = L ? L.bygg.filter(b => b.type === 'radiomast' && Leir.virker(b) && harStrøm(b)).reduce((m, b) => Math.max(m, Leir.effekt(b).rekkevidde), 0) : 0;
     // (R18-B) kommandosenteret og antennene i leiren (spill/leirvirkning.js) gir feltradioene lengre rekkevidde
-    const ekstra = L && window.LeirvirkningSpill ? LeirvirkningSpill.leiren().radio : 0; return ekstra > 0 ? Math.max(m, K.LEIR.uten) + ekstra : m; }
+    // (11. des) en mast i kartet som er tatt i bruk (spill/punkter.js, HusfunksjonSpill)
+    const ekstra = (L && window.LeirvirkningSpill ? LeirvirkningSpill.leiren().radio : 0) + (L && window.HusfunksjonSpill ? HusfunksjonSpill.samlet().radio || 0 : 0); return ekstra > 0 ? Math.max(m, K.LEIR.uten) + ekstra : m; }
   // (R18-B) satellittterminalen: terrenget stopper ikke feltradioen
   const satellitt = s => (s.radio || 'hånd') === 'felt' && !!(window.LeirvirkningSpill && LeirvirkningSpill.leiren().satellitt);
   const stor = t => t.charAt(0).toUpperCase() + t.slice(1);

@@ -69,7 +69,9 @@
     if (hentModus) { const k = hentModus; hentModus = null; let best = null, bd = Infinity;
       for (const t of TERMINALER) { const d = Math.hypot(t.x - X, t.y - Y); if (d < bd) { bd = d; best = t; } }
       if (best) startHenting(k, best); else logg('Terminalene er ikke lastet ennå.'); return true; }
-    for (const b of BASER) if (Math.hypot(b.x - X, b.y - Y) / kam.m < 22) { valgt = null; modus = null; if (window.slippKjoretoy) slippKjoretoy(); valgtBase = b; visBase(b); skitten = true; return true; }
+    // (11. des, kritikken: trykk på troppen ved leiren ga basepanelet) et eget lag nærmere trykket enn basen går foran
+    const lagD = ENHETER.reduce((m, s) => (s.side === 'blå' && !s.spøkelse ? Math.min(m, Math.hypot(s.x - X, s.y - Y)) : m), Infinity);
+    for (const b of BASER) if (Math.hypot(b.x - X, b.y - Y) / kam.m < 22 && !(lagD / kam.m < 28 && lagD < Math.hypot(b.x - X, b.y - Y))) { valgt = null; modus = null; if (window.slippKjoretoy) slippKjoretoy(); valgtBase = b; visBase(b); skitten = true; return true; }
     if (valgtBase) { valgtBase = null; skitten = true; }
     return false;
   });
