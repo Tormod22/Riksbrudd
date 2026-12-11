@@ -838,14 +838,18 @@ function tegnInfra3d(g) {
 const HVOR3D = { flytt: 60, maks: 60000 };
 function nærmesteTettsted(X, Y) {
   if (typeof INFRA === 'undefined' || !INFRA || !INFRA.tettsted) return null; let best = null, bd = HVOR3D.maks;
-  for (const o of INFRA.tettsted) { if (!o.e || !o.e.navn) continue; const [tx, ty] = navnP(o), d = Math.hypot(tx - X, ty - Y); if (d < bd) { bd = d; best = { navn: o.e.navn, d, dx: tx - X, dy: ty - Y }; } }
+  // (11. des, kritikken: «Nærmeste tettsted: Vatne 1,6 km» 400 m fra Sandnes) avstanden er til kanten av tettstedet (som leirvalget), retningen mot navnet
+  const kant = window.Garnison && Garnison.avstand;
+  for (const o of INFRA.tettsted) { if (!o.e || !o.e.navn) continue; const b = o.bb, lb = Math.hypot(Math.max(b[0] - X, 0, X - b[2]), Math.max(b[1] - Y, 0, Y - b[3])); if (lb >= bd) continue;
+    const [tx, ty] = navnP(o); let d = Math.hypot(tx - X, ty - Y); if (kant) { try { d = kant(o, X, Y); } catch (e) { /* navnepunktet */ } }
+    if (d < bd) { bd = d; best = { navn: o.e.navn, d, dx: tx - X, dy: ty - Y }; } }
   return best;
 }
 function kompassRetning(dx, dy) { return ['N', 'NØ', 'Ø', 'SØ', 'S', 'SV', 'V', 'NV'][((Math.round(Math.atan2(dx, dy) / (Math.PI / 4)) % 8) + 8) % 8]; }
 function hvorLapp3d(g) {
   const R = R3, u = R.ut; if (!u || R.fot || (window.KjorSpill && KjorSpill.fører && KjorSpill.fører())) return;
   const X = u.cx + R.bane.x, Y = u.cy + R.bane.y;
-  if (!R.hvor || Math.hypot(X - R.hvor.X, Y - R.hvor.Y) > HVOR3D.flytt || (!R.hvor.tekst && performance.now() - R.hvor.t > 2000)) { const t = nærmesteTettsted(X, Y); R.hvor = { X, Y, t: performance.now(), tekst: t ? (t.d < 300 ? 'Du er i ' + t.navn : `Nærmeste tettsted: ${t.navn} · ${avstTekst(t.d)} ${kompassRetning(t.dx, t.dy)}`) : '' }; }
+  if (!R.hvor || Math.hypot(X - R.hvor.X, Y - R.hvor.Y) > HVOR3D.flytt || (!R.hvor.tekst && performance.now() - R.hvor.t > 2000)) { const t = nærmesteTettsted(X, Y); R.hvor = { X, Y, t: performance.now(), tekst: t ? (t.d < 1 ? 'Du er i ' + t.navn : `Nærmeste tettsted: ${t.navn} · ${avstTekst(t.d)} ${kompassRetning(t.dx, t.dy)}`) : '' }; }
   let tekst = R.hvor.tekst; if (!tekst) return;
   // (R17, funn 18: på telefon lå lappen bak loggen og minikartet – bare «m» av «km» synes) – på smale skjermer står en kort lapp
   // («Dombås · 13 km V») rett under minikartet, høyrejustert; uten minikart som før midt under kompasset
@@ -3965,11 +3969,11 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/morgen-visning.js?v=78ebed6b79"></script>
 <script src="/dovre-fliser/spill/forsvar-hjemme.js?v=1d8131905f"></script>
 <script src="/dovre-fliser/spill/tropper.js?v=1232fa5a37"></script>
-<script src="/dovre-fliser/spill/tropper-visning.js?v=015912d118"></script>
+<script src="/dovre-fliser/spill/tropper-visning.js?v=38206a0d05"></script>
 <script src="/dovre-fliser/spill/karakter.js?v=9ae01b2b6c"></script>
 <script src="/dovre-fliser/spill/lager-visning.js?v=ff0b87de2f"></script>
 <script src="/dovre-fliser/spill/strategi.js?v=9e11e69af1"></script>
-<script src="/dovre-fliser/spill/strategi-visning.js?v=1b5cd8edaf"></script>
+<script src="/dovre-fliser/spill/strategi-visning.js?v=c2faabc732"></script>
 <script src="/dovre-fliser/spill/viktigebygg.js?v=17cf133bde"></script>
 <script src="/dovre-fliser/spill/storkjop.js?v=b018150a4e"></script>
 <script src="/dovre-fliser/spill/seier.js?v=8e05d01784"></script>
@@ -4053,7 +4057,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/minikart2d.js?v=a42c91a854"></script>
 <script src="/dovre-fliser/spill/tegnforklaring.js?v=773a240e7c"></script>
 <script src="/dovre-fliser/spill/paneler.js?v=47eef90028"></script>
-<script src="/dovre-fliser/spill/spillhud.js?v=7493e9b323"></script>
+<script src="/dovre-fliser/spill/spillhud.js?v=e085f1f223"></script>
 <script src="/dovre-fliser/spill/taster.js?v=d821a03b79"></script>
 <script src="/dovre-fliser/spill/telefon.js?v=411fb6a0c5"></script>
 <script src="/dovre-fliser/spill/skjermlag.js?v=4aa8305497"></script>

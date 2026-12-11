@@ -246,12 +246,14 @@ body.spill #kommer.på{ display:flex; animation:kommeropp .16s ease-out; } @keyf
     const S2 = { left: x0 + 'px', top: Math.round(k.top) + 'px', height: Math.round(k.height) + 'px', maxWidth: w + 'px' }; for (const n in S2) if (tlfVær.style[n] !== S2[n]) tlfVær.style[n] = S2[n];
     // (kritikerløkka r2: «Skyet, 1…» i 3D, der knapperaden er bredere) – får ikke hele teksten plass, står bare temperaturen (og vinden);
     // hele været står i lista bak «Tall ▾» og i forklaringen
-    const hel = v.textContent.trim(), kort = (hel.match(/-?[\d,]+\s*°C.*$/) || [hel])[0].trim();
+    // (11. des, kritikken: brikka viste bare «12 °C») ved en overgang («Klart → skyet, 16 °C») prøves først været det går mot («Skyet, 16 °C»)
+    const hel = v.textContent.trim(), kort = (hel.match(/-?[\d,]+\s*°C.*$/) || [hel])[0].trim(), mot = hel.includes('→') ? hel.replace(/^.*→\s*/, '') : hel, mellom = mot.charAt(0).toUpperCase() + mot.slice(1);
     // (ut12-takt) samme vær og samme plass som sist: teksten står (før: hel tekst inn, måling, kort tekst inn – to skrivinger og en
     // utregning av siden hvert sekund når været ikke fikk plass)
     const nøkkel = hel + '|' + w;
     if (tlfVær.__nøkkel !== nøkkel || !tlfVær.classList.contains('på')) { tlfVær.__nøkkel = nøkkel;
       if (tvB.textContent !== hel) tvB.textContent = hel; Takt.klasse(tlfVær, 'på', true);
+      if (tvB.scrollWidth > tvB.clientWidth + 1 && mellom !== hel) tvB.textContent = mellom;
       if (tvB.scrollWidth > tvB.clientWidth + 1 && tvB.textContent !== kort) tvB.textContent = kort;
       Takt.attr(tlfVær, 'data-kort', tvB.textContent !== hel ? '1' : ''); }
     // ikonet: det samme som flisa i raden bruker (CSS-variabelen --kn/maske fra ikoner.js leses av flisa)

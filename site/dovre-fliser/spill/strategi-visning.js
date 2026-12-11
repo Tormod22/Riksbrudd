@@ -91,6 +91,8 @@
   // med, og før laget går, står det i advarselen: for få mann, bygdevern (med avtalen som knapp), fiender som er sett der, speidere som
   // ville gått inn i kamp, og at leiren står uten vakt når det siste laget går.
   // Bygdevernet (spill/krig-visning.js): T.vern[id] = mann igjen (> 0), −1 = avtale, 0 = har gitt opp, mangler = ikke møtt ennå (da Krig.vernMenn).
+  // (11. des, kritikken: leirvalget sa 400 m, krigskartet 13 km til samme by) avstanden fra leiren til kanten av tettstedet (0 inne i det)
+  const fraLeir = (by, L) => { try { if (by.ref && window.Garnison && Garnison.avstand) return Garnison.avstand(by.ref, L.x, L.y); } catch (e) { /* som før */ } return Math.hypot(by.x - L.x, by.y - L.y); };
   function vern(by) { const KS = window.KrigSpill, K = window.Krig; if (!KS || !KS.T || !K || !K.vernMenn || eierAv(by.id)) return null; let st; try { st = KS.T().vern[by.id]; } catch (e) { return null; }
     const pris = K.vernPris ? K.vernPris(by.folk) : 0; if (st === -1) return { mann: 0, avtale: true, pris }; if (st === 0) return { mann: 0, borte: true, pris };
     // (R1-løkka 26. nov) på oppdrag for bygdelaget/kommunen her: vernet slipper dere inn (spill/krig-visning.js vern)
@@ -485,7 +487,7 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
   // mange dere har innen marsjavstand, og knappene «Send …» og «Gjør avtale» – det loggen og radioen henviser til, finnes her.
   function scenarioBy(sc, T) { if (!T || !sc || sc.status !== 'pågår' || sc.mål == null || scenarioId() !== 'hold') return null;
     const by = T.byer.find(b => String(b.id) === String(sc.mål)); if (!by) return null; const e = eierAv(by.id), L0 = leir();
-    const rad = el('div', { klasse: 'scenby', 'data-scenby': by.id }, el('b', {}, by.navn), el('small', {}, ` ${tall(by.folk)} innb. · ${e === 'blå' ? 'ditt' : e ? fraksjon(e).eieform : 'nøytralt'}` + (L0 ? ` · ${km(Math.hypot(by.x - L0.x, by.y - L0.y) / 1000)} fra leiren` : '')));
+    const rad = el('div', { klasse: 'scenby', 'data-scenby': by.id }, el('b', {}, by.navn), el('small', {}, ` ${tall(by.folk)} innb. · ${e === 'blå' ? 'ditt' : e ? fraksjon(e).eieform : 'nøytralt'}` + (L0 ? ` · ${km(fraLeir(by, L0) / 1000)} fra leiren` : '')));
     if (e === 'blå') { const g = garnison(by.id); rad.append(el('small', { klasse: 'tillegg' }, g ? `Garnison: ${g} lag. Hold byen.` : 'Ingen garnison – send et lag dit, ellers kan byen tas.')); return rad; }
     const t = T.trekk.find(q => q.by.id === by.id), v = vern(by), fl = forsvarLinje({ eier: e, by }), anb = t ? t.anbefalt : S.anbefalt(G.minstFor(by.folk), v && v.mann > 0 ? v.mann : 0);
     if (fl) rad.append(el('small', { klasse: 'tillegg', 'data-forsvar': by.id }, fl + '.'));
@@ -550,7 +552,7 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
     f.append(el('h3', {}, 'Neste trekk'));
     const topp = T.trekk.slice(0, 4); if (!topp.length) f.append(el('div', { klasse: 'tips' }, 'Du holder alle tettstedene i området.'));
     topp.forEach((t, i) => f.append(el('div', { klasse: 'rad', 'data-trekk': t.by.id }, el('div', {}, i < 3 ? el('span', { klasse: 'nr' }, String(i + 1)) : '', el('b', {}, t.by.navn),
-      el('small', {}, `${t.eier ? fraksjon(t.eier).eieform : 'nøytralt'}${t.forsvar > 0 ? ', forsvart' : ''} · ${tall(t.by.folk)} innb.` + (L0 ? ` · ${km(Math.hypot(t.by.x - L0.x, t.by.y - L0.y) / 1000)} fra leiren` : '') + (S.kravTekst(t) ? ' · ' + S.kravTekst(t) : '') + (t.sterk ? ` · for sterkt for det dere har nå (send minst ${t.anbefalt} mann)` : '')),
+      el('small', {}, `${t.eier ? fraksjon(t.eier).eieform : 'nøytralt'}${t.forsvar > 0 ? ', forsvart' : ''} · ${tall(t.by.folk)} innb.` + (L0 ? ` · ${km(fraLeir(t.by, L0) / 1000)} fra leiren` : '') + (S.kravTekst(t) ? ' · ' + S.kravTekst(t) : '') + (t.sterk ? ` · for sterkt for det dere har nå (send minst ${t.anbefalt} mann)` : '')),
       // (runde 13) hva stedet forsvares med, og om laget havner utenfor radioen (med terrenget) – før du trykker «Send»
       forsvarLinje(t) ? el('small', { klasse: 'forsvar', 'data-forsvar': t.by.id }, forsvarLinje(t)) : '',
       t.tapt ? el('small', { klasse: 'forsvar', 'data-tapt': t.by.id }, S.tapTekst(t, tid) + '.') : '',
