@@ -173,9 +173,9 @@
       else t = 'Ingen handel i dag. Karavanen drar videre.'; }
     // RUNDE 13: handelsmannen – en avtale med tidsfrist: han kommer kl. 14 i dag (handelSteg i KROKER.sim)
     else if (st.id === 'handel') { if (v.id === 'nei') t = 'Dere handler ikke med handelsmannen. Han kjører forbi.';
-      else { S.handel = { kl: (dag(tid) - 1) * 1440 + R.handel.timer * 60, vare: v.id, mengde: v.mengde, pris: v.pris };
-        t = v.id === 'tre' ? `Avtalt: handelsmannen henter ${v.mengde} m³ tre kl. ${String(6 + R.handel.timer).padStart(2, '0')} og betaler ${kr(v.pris)}. La treet ligge på lageret til da.`
-          : `Avtalt: handelsmannen henter ${v.mengde} l diesel kl. ${String(6 + R.handel.timer).padStart(2, '0')} og betaler ${kr(v.pris)}. La dieselen stå på tanken til da.`; } }
+      else { S.handel = { kl: handelKl(), vare: v.id, mengde: v.mengde, pris: v.pris };
+        t = v.id === 'tre' ? `Avtalt: handelsmannen henter ${v.mengde} m³ tre ${klTekst(handelKl())} og betaler ${kr(v.pris)}. La treet ligge på lageret til da.`
+          : `Avtalt: handelsmannen henter ${v.mengde} l diesel ${klTekst(handelKl())} og betaler ${kr(v.pris)}. La dieselen stå på tanken til da.`; } }
     return t; }
   // handelsmannen kommer: han tar det som er avtalt, eller det som er igjen (og betaler for det)
   function handelSteg() { const h = S && S.handel; if (!klar || !h || tid < h.kl) return; const l = L(); if (!l) return; S.handel = null;
@@ -238,8 +238,14 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
   function etterSvar() { const id = ønsketFart; ønsketFart = null; if (!id || !auto()) return;
     // pausereglene (skjermlag.js) starter farten fra før kortet; den du trykket mens kortet sto, tar over litt etter
     setTimeout(() => { if (kort.classList.contains('på')) return; const b = document.getElementById(id); if (b) b.click(); }, 250); }
+  // (11. des, Ingrid r3 #4: «En handelsmann kommer kl. 14» ble vist kl. 15:54, og han kom i samme øyeblikk) – han kommer kl. 14, eller
+  // to timer etter at du har sett kortet (hel time) når det er for sent; teksten på kortet følger
+  const handelKl = () => { const fast = (dag(tid) - 1) * 1440 + R.handel.timer * 60; return fast >= tid + 60 ? fast : Math.ceil((tid + 120) / 60) * 60; };
+  const klTekst = m => 'kl. ' + String(Math.floor(((m / 60) % 24 + 6 + 24) % 24)).padStart(2, '0');
   function vis() {
     const K = S && S.kort; if (!K || K.ferdig) { lukk(); return; }
+    if (K.stor && K.stor.id === 'handel' && K.steg === 1) { const ny = klTekst(handelKl()), bytt = t => (typeof t === 'string' ? t.replace(/kl\. \d\d/g, ny) : t);
+      K.stor.tittel = bytt(K.stor.tittel); K.stor.tekst = bytt(K.stor.tekst); for (const v of K.stor.valg || []) { v.t = bytt(v.t); v.følge = bytt(v.følge); } }
     // én kortkø for alle kortene med valg: står et annet kort oppe, venter morgenmøtet (det haster: dagen er i gang)
     if (rot.Kortkø && Kortkø.ta && !Kortkø.ta('morgenkort', true, vis)) { kort.classList.remove('på'); vistNøkkel = ''; Kortkø.be('morgenkort', vis, { tittel: 'Morgenmøtet' }); return; }
     const nøkkel = JSON.stringify([K.dag, K.steg, K.valgt]); if (nøkkel === vistNøkkel && kort.classList.contains('på')) return; vistNøkkel = nøkkel;
