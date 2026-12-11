@@ -1880,6 +1880,19 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   knappene på én rad, kildeteksten er kort på liggende telefon (kompakt.js), og et valgt lag under lagpanelet flyttes fram (friAvPanel i
   index.html). IKKE RETTET: plantegningen for store sykehus er et virvar, hele sykehusanlegget tas ikke over samlet, kartnavn oppå
   hverandre, farten som sto på 10× etter «Ta kontrakten» (ikke gjenskapt).
+  KRITIKKRUNDE 2, 11. DES (docs/kritikk/2026-12-11-*-r2.md, Ingrid PC 4, Jonas telefon 3) – rettet: farten etter en kortpause settes med
+  fartsknappen (skjermlag.js, også ☰), og ⏭ FORTSETTER etter et kort (pausen slo av spolingen uten melding) – ikke etter morgenmøtet eller
+  under angrep; en forfalt røverbølge settes ut også mens spillet står på pause, og morgenmøtets røverlinje tegnes på nytt når den endrer seg;
+  lag som holder et tettsted for en kontrakt går hjem når bygdevernets frist nærmer seg (krig-visning.js vern(), ikke lag med egen ordre etterpå:
+  s.ordreTid), og «for få til å ta det» / hvorforIkkeTar tier mens laget er på oppdrag (window.PÅ_OPPDRAG_I); garnisoner tas ikke med i
+  «Forsvar leiren nå»; banneret teller usette røvere som skyter og nevner to retninger; styrkemåleren teller sårede for seg; «Til leiren» og
+  «Kjøp feltradio» krever radiokontakt (KROKER.kanOrdre); troppeforslaget tar ikke den eneste på vakt/stell/overvåking/kjøkken; punktene i
+  kartet er større og har «Send <lag> hit» (PunkterSpill.nærHer også i leirvalget); døgnoppgjøret nevner tettsteder dere tok/mistet;
+  hogstmeldingen sier at tømmeret ligger i haugen til «frakt» henter det; haller har «én høy etasje (hall)» i byggpanelet (etasjeTekst i
+  index.html, Bygning.REGLER.hall); overtakelsesknappene viser senger/lager/tid; selskapspanelet rulles til toppen etter «Ta kontrakten»;
+  feltbilknappen er kort («Inn i feltbilen · 4 m til høyre») og står til venstre på stående telefon; leirens navn i krigskartet uten tillegg
+  og med leirens prioritet; maskinlyden regnes også når klokka (performance.now) har hoppet bakover. IKKE RETTET: krigskartet med en lys
+  stripe der Norge-flisene ikke var lastet (trolig lasting), «Inntil»-teksten oppå karakterens navn ved første brakke.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
