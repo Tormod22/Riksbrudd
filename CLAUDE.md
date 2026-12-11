@@ -1895,6 +1895,19 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   «Ta over hele anlegget (N bygg) som …» for nabobygg i plantegningen (S.nær) av samme slag (husfunksjonen, ellers klassen) med under 8 m
   mellom rammene, kjedet (HusvernSpill.anlegg/taAnlegg, ANLEGG_GAP Claudes forslag; vakt hele-anlegget). IKKE RETTET: krigskartet med en lys
   stripe der Norge-flisene ikke var lastet (trolig lasting), «Inntil»-teksten oppå karakterens navn ved første brakke.
+  KRITIKKRUNDE 3, 11. DES (docs/kritikk/2026-12-11-*-r3.md, Ingrid PC 4, Jonas telefon 3) – rettet: et tettsted dere har kontrakt i, tas ikke
+  inn av egne lag (sperre i garnison-visning.js, status «på oppdrag i …»); et lag som har hentet en person i en hent-kontrakt går hjem selv;
+  brudd på en kontrakt stopper ⏭ («riksbrudd-hendelse»), og «Jobben … er gjort» sies bare når den er levert (vernFrist.kid,
+  SelskapSpill.kontrakt(id)); morgenmøtet tar bort «Forsvar leiren nå»/«Dobbel vakt» når angrepet er over og viser tap siden møtet ble kalt
+  inn; handelsmannen kommer kl. 14 eller to timer etter at kortet ble vist; døgnoppgjøret nevner kontrakter, overtatte hus og nye syke;
+  storliakort/levertkort over panelene (Skjermlag.ØVERST); panelene begynner øverst for et nytt lag/hus; 1× mens det første 3D-bildet bygges;
+  «Til leiren»/«Kjøp feltradio» dempet uten radiokontakt; feltbilen bremser selv når du går ut og rygger ikke fra fart; et lag går foran et
+  kjøretøy parkert oppå (trykk igjen gir kjøretøyet); ⏭-stopp står i lappen ved fartsknappene; varsel når angripere er innen 700 m av deg
+  alene ute; angrepsrapporten teller ikke deg blant de falne og sier helsa uten motsigelse; kanten i angrepsbanneret huskes per angrep;
+  kontrakttråden teller ferdige bygg; overtakelse bekreftes igjen (storkjop fant ikke prisen i «kr24 senger» – mellomrom før <small>);
+  helsebygg fra Matrikkelen (719/721/731 …) får innsiden for sin type; punktene i kartet tegnes også lenger ute (punkter-visning.js
+  KROKER.tegn); «Sett i gang en brakke» i opplæringen; frakt i Tropper ENESTE. IKKE RETTET: angrepsbanneret under panelene (bevisst),
+  plantegninger som blir liggende, etasjeknappene, «Kjør dit» som lovet 5 min og brukte 73.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
