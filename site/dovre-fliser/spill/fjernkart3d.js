@@ -32,7 +32,8 @@
     const c = document.createElement('canvas'); c.width = c.height = TW; const g = c.getContext('2d'); g.fillStyle = HAV_CSS; g.fillRect(0, 0, TW, TW);
     // (prøvd: å lage alle flisene på nytt tok 20–30 s på en treg maskin) – først de flisene 2D-kartet alt har laget (FERDIG, grove før
     // fine), straks; de som mangler på nivå zt lages etterpå i bakgrunnen og tegnes inn i bildet etter hvert (etterFyll)
-    const tegnFlis = (z, x, y, t) => { const sp = span(z); g.drawImage(t.c, (G.x0 + x * sp - (cx - S)) / mpp, ((cy + S) - (G.y0 - y * sp)) / mpp, sp / mpp + .5, sp / mpp + .5); };
+    const dekt = document.createElement('canvas'); dekt.width = dekt.height = TW; const dg = dekt.getContext('2d'); dg.fillStyle = '#fff';
+    const tegnFlis = (z, x, y, t) => { const sp = span(z), a = (G.x0 + x * sp - (cx - S)) / mpp, b = ((cy + S) - (G.y0 - y * sp)) / mpp; g.drawImage(t.c, a, b, sp / mpp + .5, sp / mpp + .5); dg.fillRect(a, b, sp / mpp + .5, sp / mpp + .5); };
     const mangler = [];
     for (let z = Math.max(ZMIN, zt - 4); z <= Math.min(ZMAX, zt + 3); z++) { const [x0, y0, x1, y1] = flisområde(b, z), [ax, ay, bx, by] = flisområde(OMRÅDE, z);
       for (let y = Math.max(y0, ay); y <= Math.min(y1, by); y++) for (let x = Math.max(x0, ax); x <= Math.min(x1, bx); x++) {
@@ -40,15 +41,24 @@
     const valg = { ...VIS, skygge: false, koter: false, traer: false, asfalt: true };
     // samme naturfarger som det detaljerte kartbildet (ellers skiller fargene seg ved kanten)
     // (29. nov, ut12-hakk3d) i striper på 64 rader med pust mellom (i ett strekk tok 1024² punkter 100–120 ms i ett bilde mens du flyr)
+    const v = await høyder, H = new Float32Array(N * N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const h = bilin(v, cx - S + i * steg, cy + S - j * steg); H[j * N + i] = h === h ? h : 0; }
+    // (11. des) der 2D-kartet ikke har laget flisen ennå, står bakgrunnen (havfarge) igjen – i en fjellside ble det blå striper oppover
+    // lia. Punkter med havfargen over 1,5 moh. får en nøytral landfarge (lyng, berg over 900 moh.) til flisen tegnes inn (etterFyll).
+    await landFyll(g, dg, H, N, TW);
     if (typeof naturfarger === 'function') { const im = g.getImageData(0, 0, TW, TW);
       for (let r = 0; r < TW; r += 64) { naturfarger(im.data, TW, r, Math.min(TW, r + 64)); if (typeof børPuste === 'function' && børPuste()) await pust(); }
       g.putImageData(im, 0, 0); }
-    const v = await høyder, H = new Float32Array(N * N);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const h = bilin(v, cx - S + i * steg, cy + S - j * steg); H[j * N + i] = h === h ? h : 0; }
     relieff(g, H, N, steg, TW);
     return { cx, cy, S, N, H, c, etter: { zt, mangler, valg, tegnFlis, mpp } };
   }
 
+  async function landFyll(g, dg, H, N, TW) {
+    const im = g.getImageData(0, 0, TW, TW), d = im.data, m = dg.getImageData(0, 0, TW, TW).data, f = (N - 1) / (TW - 1); let n = 0;
+    for (let y = 0; y < TW; y++) { if ((y & 63) === 63 && typeof børPuste === 'function' && børPuste()) await pust(); const j = Math.round(y * f) * N; for (let x = 0; x < TW; x++) { const q = (y * TW + x) * 4; if (m[q + 3] > 200) continue;
+      const h = H[j + Math.round(x * f)]; if (!(h > 1.5)) continue; n++; if (h > 900) { d[q] = 128; d[q + 1] = 124; d[q + 2] = 108; } else { d[q] = 96; d[q + 1] = 102; d[q + 2] = 66; } } }
+    if (n) g.putImageData(im, 0, 0); return n;
+  }
   // relieff: lier mot nordvest lysere, mot sørøst mørkere (fra høydene, strukket over bildet) – så et grovt eller ensfarget kartbilde
   // (bare grove 2D-fliser) ikke blir en flat flate. Claudes forslag: styrke ±35 %.
   function relieff(g, H, N, steg, TW) {

@@ -497,7 +497,7 @@ async function komponer(z, x, y, valg = KF.vis) {   // valg: hvilke kartlag (3D 
   if (v && valg.bygg && !hs && v.t.bygg && z >= 11) bygg(g, z, v.t.bygg.obj.map(o => ({ t: o.e.t, p: P(o.deler[0][0]) })), veger);
   if (hs && hs.t.hus) husomriss(g, z, hs);
   if (hs && hs.t.punkt && z >= 14) bensin(g, z, hs);   // bensinstasjonene: pumpemerke i kjedens farge
-  if (hs && hs.t.punkt && z >= 13) spesialPunkter(g, z, hs);   // (11. des) master, vindturbiner, bunkere, vanntårn, hytter … (spill/punkter.js)
+  if (hs && hs.t.punkt && z >= 12) spesialPunkter(g, z, hs);   // (11. des) master, vindturbiner, bunkere, vanntårn, hytter … (spill/punkter.js)
   return { c, E, ufull };
 }
 
@@ -668,8 +668,8 @@ const SPESIALMERKE = {
   9: (g, r) => { g.beginPath(); g.moveTo(-r * .5, r * .5); g.lineTo(r * .4, -r * .4); g.moveTo(r * .5, r * .5); g.lineTo(-r * .4, -r * .4); g.stroke(); g.fillRect(r * .18, -r * .62, r * .42, r * .2); g.fillRect(-r * .6, -r * .62, r * .42, r * .2); },
 };
 function spesialPunkter(g, z, hs) {
-  const T = G.T, s = T * hs.f / 4096, ox = hs.ix * T, oy = hs.iy * T, r = z >= 16 ? 11 : z >= 15 ? 9 : z >= 14 ? 7 : 6;
-  for (const o of hs.t.punkt.obj) { const p = o.e.p; if (!SPESIALMERKE[p] || !o.deler[0]) continue; if (z < 14 && p !== 2 && p !== 3 && p !== 6) continue;
+  const T = G.T, s = T * hs.f / 4096, ox = hs.ix * T, oy = hs.iy * T, r = z >= 16 ? 11 : z >= 15 ? 9 : z >= 14 ? 7 : z >= 13 ? 6 : 5;
+  for (const o of hs.t.punkt.obj) { const p = o.e.p; if (!SPESIALMERKE[p] || !o.deler[0]) continue; if (z < 14 && p !== 2 && p !== 3 && p !== 6) continue; if (z < 13 && p === 6) continue;
     const x = o.deler[0][0][0] * s - ox, y = o.deler[0][0][1] * s - oy; if (x < -20 || y < -20 || x > T + 20 || y > T + 20) continue;
     g.save(); g.translate(x, y); g.fillStyle = 'rgba(20,16,10,.6)'; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill();
     g.strokeStyle = g.fillStyle = '#f1ead9'; g.lineWidth = Math.max(1.1, r * .16); g.lineCap = 'round'; SPESIALMERKE[p](g, r);
