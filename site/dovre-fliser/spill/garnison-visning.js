@@ -193,7 +193,7 @@ body.kort #bykamp{ top:calc(var(--topp,58px) + 42px); font-size:13px; padding:4p
   // ---------- panelene ----------
   KROKER.lagTekst.push(s => { const by = byFor(s); if (!by) return null; const t = G.tilstand(S, by.e.id);
     if (s.side === 'blå' && passerer(s, by)) return `på vei gjennom ${by.e.navn}`;
-    return t.eier === s.side ? `garnison i ${by.e.navn}` + (s.side === 'blå' && s.garnisonHold === by.e.id && holder(s) ? ' · holder stillingen' : '') : t.inntar && t.inntar.side === s.side ? `tar ${by.e.navn} (${Math.round(100 * t.inntar.sek / R.innta)} %)` : s.side === 'blå' && window.PÅ_OPPDRAG_I && PÅ_OPPDRAG_I(by.e.id) ? `på oppdrag i ${by.e.navn}` : `i ${by.e.navn}`; });
+    return t.eier === s.side ? `garnison i ${by.e.navn}` + (s.side === 'blå' && s.garnisonHold === by.e.id && holder(s) ? ' · holder stillingen' : '') : t.inntar && t.inntar.side === s.side ? `tar ${by.e.navn} (${Math.round(100 * t.inntar.sek / R.innta)} %)` : s.side === 'blå' && window.SelskapSpill && SelskapSpill.oppdragFor && SelskapSpill.oppdragFor(by.e.id) ? `på oppdrag i ${by.e.navn}` : `i ${by.e.navn}`; });
   KROKER.info.push((o) => {
     if (o.lag === 'kraft') { const t = window.INFRA_TILSTAND ? Odeleggelse.tilstand(INFRA_TILSTAND, 'kraft', o.e.id) : 'hel', x = o.deler[0][0], y = o.deler[0][1];
       const n = byer().filter(by => Math.hypot((by.bb[0] + by.bb[2]) / 2 - x, (by.bb[1] + by.bb[3]) / 2 - y) <= R.strøm.radius).length;
