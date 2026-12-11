@@ -96,7 +96,8 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
   // (11. des, kritikken: «Storlia Tømmer har hørt om dere» la seg over fremdriftskortet for 3D) mens 3D bygges for første gang, venter kortene
   const bygger3d = () => kortSynlig('bygg3d');
   // (11. des, Jonas r4 #15: «Storlia Tømmer har hørt om dere» kom mens brakka ble plassert) – mens et bygg plasseres, venter kortene (ikke i testene)
-  const plasserer = () => !navigator.webdriver && (document.body.classList.contains('bygger2d') || !!(window.LeirSpill && LeirSpill.plassering && LeirSpill.plassering()));
+  // (Jonas r7 #18: «et kort kom midt i en ordre og lukket panelet») – mens du velger et marsjmål (modus i index.html) venter kortet også
+  const plasserer = () => !navigator.webdriver && (document.body.classList.contains('bygger2d') || !!(window.LeirSpill && LeirSpill.plassering && LeirSpill.plassering()) || (typeof modus !== 'undefined' && !!modus && typeof valgt !== 'undefined' && !!valgt));
   // (Jonas r5 #12: kortet om Storlia-gården la seg oppå Selskapet) – mens Selskapet eller tropppanelet er åpent, venter kortene også
   // (Ingrid r5 #8: tre kort oppå hverandre – flyktningkortet kom over «Kontrakt levert») – står leverings- eller Storlia-kortet, venter køen
   const panelÅpent = () => !navigator.webdriver && !!document.querySelector('#selskapet.på, #tropppanel.på, #levertkort, #storliakort, #stortkjop');
