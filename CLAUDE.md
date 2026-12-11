@@ -1990,6 +1990,15 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   angrepsbanneret – en senere regel på 46vh overstyrte rettingen fra runde 4); eskortens mål har flagg og «Mål: …» i kartet; «på oppdrag i»
   bare mens kontrakten varer. IKKE RETTET: eskorten trenger ingen eskorte (bilen kan kjøres alene), retningene i bølge 2 spriker fortsatt,
   «framme» 900 m fra redningsmerket, «Send» i Neste trekk velger laget selv, regn i 3D mens statuslinja sier klart.
+  KRITIKKRUNDE 9, 11. DES (docs/kritikk/2026-12-11-*-r9.md, Ingrid PC 3, Jonas telefon 4) – rettet: «Til leiren» og HJEM_STILLE henter en
+  ledig bil innen 300 m (laget går dit, s.hjemMedBil, og kjører hjem; uten radio går laget til fots som før); trådlappen sier «X er på vei
+  til …» (påVeiMot er en funksjonsdeklarasjon i lapp()); alle aktive kontrakter med stedet i en by teller som oppdrag der (oppdragFor – før
+  bare bygd/by som oppdragsgiver, så en hentejobb for et firma ble meldt som et forsøk på å ta byen); Krig sier «angriper ikke leiren før
+  dag N» i stedet for «fredstid» (to fredstider: regionFred for tettsteder, 2,5 døgn på Vanlig, og leirFred mot leiren og lagene dine).
+  IKKE RETTET: eskorten trenger ingen eskorte, eskortelaget kommer ikke fram til bilen inne i en by, retningene i bølgene spriker, budbærerens
+  tid for neste bølge, «sist meldt» som henger igjen, to kort samtidig (flyktninger oppå bølgerapporten), «For svakt» regner med bygdevernet
+  for vegsperre/eskorte, eskortens avstand (tilbud 7 km, aktiv 25 km), lagpanelet på telefon (øverste rad under tittelen, personkortet over
+  knappene), kort/stoppkort/lagpanel oppå hverandre ved levering.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
