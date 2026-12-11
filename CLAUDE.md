@@ -1839,6 +1839,19 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   våpen/ammo, lege medisin, kafé mat …), leting(mt, sf) (bank penger, bensinstasjon diesel, kjølelager mat; slag huset ellers ikke har
   kommer med grunnmengde GRUNN i leting.js når faktoren er ≥ 2; SEFRAK tre ×1,3). kartflis.js MTMERKE: takmerke for politi, brann,
   tilfluktsrom, vannverk og kraft. Data uten mt (gamle releaser) gir alt som før. Tallene er Claudes forslag.
+  BYGG SOM GJØR NYTTE (11. des, «fortsett å utvikle til kl. 14»): spill/husfunksjon.js (regler, test_husfunksjon.js) + husfunksjon-visning.js.
+  Et hus tatt over (overtak.js/husvern-visning.js, «riksbrudd-overtak») får en funksjon etter mt når det er satt i stand (o.mt, o.fb = betalt;
+  istandsettingen koster Husfunksjon.tillegg(mt) i tillegg første gang): sykestue/sykehus (leger sårede i egne lag innen 150/250 m, helseTillegg),
+  brannstasjon (slokker brannruter i VerdenSpill.tilstand().brann.celler innen 2,5 km), arrest (Krig.rømmer + fangevakter), vannverk
+  (overlev.js brønner() teller HusfunksjonSpill.samlet().vann), kraft 30 kW / trafo 10 kW (Leir.nettKW pakkes inn – også hver sim-tikk, fordi
+  overlev.js setter den på nytt; hopper over hus som også er fabrikk), tilfluktsrom (moral, KROKER.ild ×0,4 innen 40 m), radar 6 km / utkikk
+  2,5 km (KROKER.ser), drivstofflager (+4000 l via ny krok Leir.tankEkstra), kjølelager (matFaktor), samlingssted (moral). Husfunksjon.maks(mt):
+  hotell 48 senger, lagerbygg 700 m³ (overtak.js senger/lager tar et tak). Panelet (huspanelet og plantegningen) sier hva bygget kan brukes til,
+  også utenfor 3 km. Bygningstype.klasse(mt, A): innsiden og fasaden følger typen når t leder feil (politi kontor, brannstasjon lager med
+  varianten «vognhall» – utrykningsbiler, industri.js; bedehus kirke, hotell leil …) – brukt i hus3d, plantegning.js, bygning.js og spill2d.js;
+  PT.info og interior3d sender mt videre. Bygningstype.skilt(mt)/SKILT: skilt over døra i 3D (skilt3d tar kjede-nummer eller 'mt822').
+  spill/viktigebygg.js: krigskartet (KRIG_TILLEGG.by) viser «Viktige bygg her/i sentrum: Sykehus, Brannstasjon …» (hus-flisene z13 i
+  tettstedet, høyst 10 × 10 fliser rundt midten). VAKT vakter/husfunksjon.js. Tallene er Claudes forslag.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

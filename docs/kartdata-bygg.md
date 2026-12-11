@@ -105,3 +105,11 @@ eller bedre funn ved leting.
   ramper, rundkjøringer, ferjer), byggpunkter 3,59 → 4,26 mill.
 - Spillet: `spill/bygningstype.js` – navnet i panelet og plantegningen (126 koder), merknad for gamle bygg, merker på taket for politi,
   brann, tilfluktsrom, vannverk og kraft, og lut/leting etter typen. Faktorene er Claudes forslag.
+
+## Gjort 11. des 2026
+
+- `spill/husfunksjon.js`: bygg du tar over, gjør nytte etter typen (sykehus, legekontor, brannstasjon, politi/fengsel, vannverk, kraftstasjon,
+  transformator, tilfluktsrom, radar, fyr/telebygg, bensinstasjon, kjølelager, samlingssted); hotell og lagerbygg får større tak.
+- Innsiden og fasaden følger typen (`Bygningstype.klasse`): brannstasjonen er en vognhall med utrykningsbiler, politistasjonen kontorer,
+  bedehus en kirkesal. Skilt over døra i 3D (`Bygningstype.skilt`).
+- Krigskartet viser viktige bygg i tettstedet (`spill/viktigebygg.js`).
