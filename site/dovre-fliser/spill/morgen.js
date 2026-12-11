@@ -134,7 +134,7 @@
     if (tre >= R.tre.min && s.trePris > 0) { const pris = Math.round(tre * s.trePris * R.tre.pris / 1e4) * 1e4;
       return { id: 'svart', vare: 'tre', mengde: tre, pris, t: `Selg ${tre} m³ tre på svartebørsen (${kr(pris)})`, følge: `Penger i kassa nå – ${Math.round((R.tre.pris - 1) * 100)} % mer enn markedet gir. Mindre tre til bygging og ved.` }; }
     if (d >= R.diesel.min && s.dieselPris > 0) { const pris = Math.round(d * s.dieselPris * R.diesel.pris / 1e4) * 1e4;
-      return { id: 'svart', vare: 'diesel', mengde: d, pris, t: `Selg ${d} l diesel på svartebørsen (${kr(pris)})`, følge: 'Penger i kassa nå. Aggregatene og kjøretøyene har mindre å gå på.' }; }
+      return { id: 'svart', vare: 'diesel', mengde: d, pris, t: `Selg ${d} l diesel på svartebørsen (${kr(pris)})`, følge: 'Penger i kassa nå. Aggregatene har mindre å gå på (kjøretøyene bruker olje fra basen, ikke leirens diesel).' }; }
     return null;
   }
 

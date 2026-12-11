@@ -22,7 +22,7 @@
     lagerM2: .6,
     // høyst så mye per hus (et stort bygg skal ikke gi hele leirens lager)
     // (ut8-kr-penger) maksSenger 40 -> 24
-    maksSenger: 24, maksLager: 300,
+    maksSenger: 24, maksLager: 300, maksLagerAnnet: 100,   // (Ingrid r5 #16) utpost/verksted/kaserne: høyst 100 m³ (Claudes forslag)
     // (11. des, Ingrid r3 #12: et sykehus på 6 × 2 600 m² ga 24 senger som kaserne, like mye som et lite hus) som kaserne vokser taket med
     // gulvarealet: én seng per så mange m² gulv i alt, høyst maksKaserne. Claudes forslag.
     kaserneStor: 40, maksKaserne: 120,
@@ -60,7 +60,8 @@
   function lager(m, bruk, tak) {
     if (!m || !m.etasjer) return 0; let A = 0;
     for (const e of m.etasjer) { if (!brukbar(e)) continue; for (const r of e.rom || []) { if (!dekkeHelt(e, r)) continue; if (bruk === 'lager' || LAGERROM.test(r.rolle || '') || (e.kjeller && bruk !== 'kaserne')) A += r.areal || 0; } }
-    return Math.min((tak && tak.lager) || REGLER.maksLager, Math.round(A * REGLER.lagerM2 * 10) / 10);
+    // (11. des, Ingrid r5 #16: utpost, lager og verksted ga samme 300 m³ i en stor barnehage) – bare «lager» får hele taket; ellers maksLagerAnnet
+    return Math.min((tak && tak.lager) || (bruk === 'lager' ? REGLER.maksLager : REGLER.maksLagerAnnet), Math.round(A * REGLER.lagerM2 * 10) / 10);
   }
   function inni(P, x, y) { if (!P) return false; let inn = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) inn = !inn; return inn; }
   // kan huset tas over? avstand = meter fra leiren
