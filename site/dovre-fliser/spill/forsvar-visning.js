@@ -107,7 +107,10 @@
   // laget står inne i et tettsted dere eier (garnison)
   function garnisonI(s) { try { if (typeof INFRA === 'undefined' || !INFRA || !INFRA.tettsted || !window.Garnison || typeof TETTSTEDER === 'undefined') return false;
     for (const by of INFRA.tettsted) { const b = by.bb, t = TETTSTEDER.get(by.e && by.e.id); if (!t || t.eier !== 'blå' || !b || s.x < b[0] || s.x > b[2] || s.y < b[1] || s.y > b[3]) continue; if (Garnison.inni(by, s.x, s.y)) return true; } } catch (e) { /* uten tettsteder */ } return false; }
-  function sett(øvelse) { const L = leir(); if (!L) return { feil: 'Ingen leir.' }; const v = retningMotFienden(), f = fsv(), lag = egne().filter(s => Math.hypot(s.x - L.x, s.y - L.y) <= R.hent && !s.planlegger && !garnisonI(s));
+  function sett(øvelse) { const L = leir(); if (!L) return { feil: 'Ingen leir.' }; const v = retningMotFienden(), f = fsv(), lag0 = egne().filter(s => Math.hypot(s.x - L.x, s.y - L.y) <= R.hent && !s.planlegger && !garnisonI(s));
+    // (11. des, Ingrid r4 #7: «2/3 lag går i stilling» regnet med Hentelag 1, som ikke hadde radiokontakt) – bare lag som kan få ordren
+    const utenRadio = lag0.filter(s => !kanStille(s)), lag = lag0.filter(s => !utenRadio.includes(s));
+    if (utenRadio.length && !satt) logg(`${utenRadio.map(s => s.navn).join(' og ')} har ikke radiokontakt og får ikke beskjed om å gå i stilling.`);
     // (Ingrid r2 #2: «Forsvar leiren nå» tok garnisonen ut av Vikeså, og byen sto uten forsvar) – lag som holder et tettsted dere eier, blir der
     const holdt = egne().filter(s => Math.hypot(s.x - L.x, s.y - L.y) <= R.hent && garnisonI(s)).length;
     if (holdt && !satt) logg(`${holdt === 1 ? 'Ett lag' : holdt + ' lag'} som holder et tettsted, blir der – flytt ${holdt === 1 ? 'det' : 'dem'} selv om leiren trenger ${holdt === 1 ? 'det' : 'dem'} mer.`);
