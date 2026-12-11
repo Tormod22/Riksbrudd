@@ -43,6 +43,16 @@
     let n = 0; for (const [x, y] of vent) { if (LEST.has(x + ',' + y)) continue; if (n++ > 6) break; lesFlis(x, y); }
   }
   Takt.intervall(() => { try { fyll(); } catch (e) { /* neste gang */ } }, 1500);
+  // (11. des, Ingrid r3 #11: «på 4 m/punkt synes ingenting, men et trykk på det tomme stedet åpner panelet») – kartflisene tegner punktene
+  // fra nivå 13 (master og turbiner fra 12); lenger ute tegnes de her fra bufferen, litt mindre, så de synes der trykket virker
+  if (typeof KROKER !== 'undefined' && KROKER.tegn) KROKER.tegn.push((g, vx0, vy1) => {
+    if (typeof kam === 'undefined' || !(kam.m < 14) || typeof niva !== 'function' || typeof SPESIALMERKE === 'undefined' || !BUF.size) return; const z = niva(); if (z >= 13) return;
+    const r = kam.m < 6 ? 7 : 6; g.save();
+    for (const q of BUF.values()) { if (z >= 12 && (q.p === 2 || q.p === 3)) continue; const tegn = SPESIALMERKE[q.p]; if (!tegn) continue;
+      const x = (q.x - vx0) / kam.m, y = (vy1 - q.y) / kam.m; if (x < -12 || y < -12 || x > VW + 12 || y > VH + 12) continue;
+      g.save(); g.translate(x, y); g.fillStyle = 'rgba(28,22,13,.88)'; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill(); g.strokeStyle = '#d9a441'; g.lineWidth = 1.2; g.stroke();
+      g.strokeStyle = g.fillStyle = '#f1ead9'; g.lineWidth = 1.1; g.lineCap = 'round'; tegn(g, r); g.restore(); }
+    g.restore(); });
 
   // ---------- det som virker (HusfunksjonSpill spør) ----------
   function aktive() {
