@@ -315,7 +315,7 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     let deresFalne = 0, deresSåret = 0; for (const e of F0.lag) if (Array.isArray(e.menn)) for (const m of e.menn) { if (m.hp <= 0) deresFalne++; else if (m.hp < 1) deresSåret++; }
     // karakteren: truffet når helsa eller mannen i karakterlaget gikk ned underveis (selv om det er leget igjen)
     let karakter = null; if (F0.kar) { const k0 = F0.kar, k = karNå(), ned = (k0.hp !== null && (k0.minHp ?? k0.hp) < k0.hp - .5) || (k0.lag !== null && (k0.minLag ?? k0.lag) < k0.lag - .01);
-      if (ned) karakter = { navn: k.navn || k0.navn, hp: k.hp, falt: k.lag !== null && k.lag <= 0 }; }
+      if (ned) karakter = { navn: k.navn || k0.navn, hp: k.hp, min: k0.minHp ?? null, falt: k.lag !== null && k.lag <= 0 }; }
     return { falne, sårede, skadet, ødelagt, fiender: F0.lag.length, fienderUte: ute, skadetNavn, ødelagtNavn, skadetBygg, kom: F0.kom || '', deresFalne, deresSåret, karakter,
       falneNavn: N.falne.length === falne ? N.falne : null, sårNavn: N.sår.length === sårede ? N.sår : null }; }
   // (runde 14, kritiker J: «kampen har begynt» og «slått tilbake» kom samme spillminutt) – rapporten kommer tidligst KAMP.minst
