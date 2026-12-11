@@ -99,7 +99,7 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
   const plasserer = () => !navigator.webdriver && (document.body.classList.contains('bygger2d') || !!(window.LeirSpill && LeirSpill.plassering && LeirSpill.plassering()));
   // (Jonas r5 #12: kortet om Storlia-gården la seg oppå Selskapet) – mens Selskapet eller tropppanelet er åpent, venter kortene også
   // (Ingrid r5 #8: tre kort oppå hverandre – flyktningkortet kom over «Kontrakt levert») – står leverings- eller Storlia-kortet, venter køen
-  const panelÅpent = () => !navigator.webdriver && !!document.querySelector('#selskapet.på, #tropppanel.på, #levertkort, #storliakort');
+  const panelÅpent = () => !navigator.webdriver && !!document.querySelector('#selskapet.på, #tropppanel.på, #levertkort, #storliakort, #stortkjop');
   const pauseOk = () => !bygger3d() && !plasserer() && !panelÅpent() && (navigator.webdriver || (performance.now() - sistÅpent) / 1000 >= KORT_PAUSE);
   const Kortkø = {
     // kortet som står oppe nå (eieren først), ellers null

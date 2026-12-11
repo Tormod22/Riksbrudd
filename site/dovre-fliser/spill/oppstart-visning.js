@@ -343,7 +343,7 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     // uten høyder midt på stedet kan vi ikke si noe – leiren godtas som før
     if (r.ok || r.nivå === HL.UKJENT) return { ok: true, r, høyde, tørt };
     const S = R.søk + nær; let hs = null; try { hs = await lagVindu([x - S, y - S, x + S, y + S], false, 11); } catch (e) { hs = null; }
-    const f = hs ? HL.finnPlass(HL.høydeFra(hs), tørt, x, y, { lovlig: lovligLeir, flatFørst: true, maksVann: .35 }) : null;
+    const f = hs ? HL.finnPlass(HL.høydeFra(hs), tørt, x, y, { lovlig: lovligLeir, flatFørst: true, maksVann: .15 }) : null;
     return { ok: false, r, f, søkt: true };
   }
   const flyttTekst = (f, hva) => `${hva}: ${Helling.meter(f.m)} ${f.retning}${f.h != null ? ` (${Math.round(f.h)} moh.)` : ''}.<span class="lang"> Det grønne flagget («Plass her») viser stedet.</span>`;
@@ -356,7 +356,7 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     if (!velger || forslag !== fs || !kv) return;
     let hs = null; try { hs = await lagVindu([x - S, y - S, x + S, y + S], false, 11); } catch (e) { hs = null; }
     if (!velger || forslag !== fs) return;
-    const f = hs ? HL.finnPlass(HL.høydeFra(hs), HL.tørtFra(HL.klasseFra(kv)), x, y, { lovlig: lovligLeir, flatFørst: true, maksVann: .35 }) : null;
+    const f = hs ? HL.finnPlass(HL.høydeFra(hs), HL.tørtFra(HL.klasseFra(kv)), x, y, { lovlig: lovligLeir, flatFørst: true, maksVann: .15 }) : null;
     if (f) { f.h = høydeHer(f.x, f.y); fs.flytt = f; skitten = true; }
     visBanner(grunn, false, f ? { flytt: { ...f, tekst: flyttTekst(f, f.vått ? 'Nærmeste sted med plass til de første byggene (mye vann rundt)' : vann ? 'Nærmeste tørre sted med plass til leiren' : 'Nærmeste sted utenfor tettstedet med plass til leiren') } }
       : { adv: [`Fant ikke noe tørt, flatt sted innen ${HL.meter(HL.REGLER.søk)}. Trykk et annet sted i kartet.`] });

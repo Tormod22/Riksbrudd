@@ -98,8 +98,8 @@
       const d = Math.hypot(s.x - k.x, s.y - k.y), m = s.sistMål, hjemover = !!(m && Math.hypot(m[0] - L.x, m[1] - L.y) <= BIL_HJEM.leir);
       // (11. des, Jonas r5 #8: etter «Hold Mære» gikk laget 5,7 km hjem til fots mens bilen sto 394 m unna) – skal troppen hjem og bilen
       // har ventet på den, går troppen til bilen, går om bord og kjører hjem (én gang per tur; uten radio kjører bilen hjem som før)
-      if (hjemover && k.venterPå === s.navn && d <= BIL_HJEM.vent && !s.hentBil && !s.hjemMedBil && TR.friske(s) <= TR.plass(k) && window.kanOrdreStille && kanOrdreStille(s)) {
-        s.hjemMedBil = true; logg(`${s.navn} går til ${k.navn} (${Math.round(d)} m) og kjører hjem.`);
+      if (hjemover && k.venterPå === s.navn && d <= BIL_HJEM.vent && Math.hypot(s.x - L.x, s.y - L.y) > 1500 && !(tid - (s.hjemMedBilTid ?? -1e9) < 180) && !s.hentBil && !s.hjemMedBil && TR.friske(s) <= TR.plass(k) && window.kanOrdreStille && kanOrdreStille(s)) {
+        s.hjemMedBil = true; s.hjemMedBilTid = tid; logg(`${s.navn} går til ${k.navn} (${Math.round(d)} m) og kjører hjem.`);
         hentBil(s, k).then(ok => { if (!ok) delete s.hjemMedBil; }); continue; }
       if (d <= BIL_HJEM.fra || (!hjemover && d <= BIL_HJEM.vent)) { k.venterPå = s.navn; continue; }
       delete k.venterPå; delete s.sistBil; if (Math.hypot(k.x - L.x, k.y - L.y) <= BIL_HJEM.leir) continue;
@@ -180,7 +180,8 @@
   function tilLeiren(s) { const L = leir(); if (!L) return; const X = L.x + 20, Y = L.y + 20;
     // (Ingrid r2 #3: «Til leiren» virket uten radiokontakt, mens forsvarsordren ikke nådde fram) – samme regel som annen ordre
     if (!utenBil(s, () => KROKER.kanOrdre.every(f => f(s)))) { logg(`${s.navn} kan ikke få ordre nå – ingen radiokontakt.`); return; }
-    if (!s.ombord) { let best = null, bd = R.bord; for (const k of biler()) { if (bærer(k)) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d <= bd && TR.friske(s) <= TR.plass(k)) { bd = d; best = k; } }
+    // (Ingrid r6 #1, Jonas r6 #1: laget gikk av og på bilen i ring nær leiren) – innen 600 m fra leiren går laget, uten bil
+    if (!s.ombord && Math.hypot(s.x - L.x, s.y - L.y) > 600) { let best = null, bd = R.bord; for (const k of biler()) { if (bærer(k)) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d <= bd && TR.friske(s) <= TR.plass(k)) { bd = d; best = k; } }
       if (best) gåOmBord(s, best); }
     if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y); if (s.avstigning) s.avstigning.navn = 'leiren'; }
     else KOMMANDO({ type: 'ordre', lag: KOMMANDO.nid(s), x: X, y: Y });

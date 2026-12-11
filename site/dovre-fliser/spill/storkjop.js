@@ -49,7 +49,12 @@
 #stortkjop button.hoved{ background:#3b3220; border-color:#d9a441; color:#f2d68a; } #stortkjop button[disabled]{ opacity:.5; cursor:not-allowed; }`;
   document.head.appendChild(css);
   let boks = null, slipp = null, sist = null;
-  const lukk = () => { if (boks) { boks.remove(); boks = null; } sist = null; };
+  // (11. des, Ingrid r6 #2: store kjøp ved 10× og 60× ga «Knappen for kjøpet finnes ikke lenger» – prisen i knappen endret seg mens spillet
+  // gikk) – mens bekreftelsen står, står spillet på pause; farten kommer tilbake når den lukkes (ikke i testene)
+  let fartFør = null;
+  const pause = () => { if (navigator.webdriver || typeof tempo === 'undefined' || !(tempo > 0) || fartFør) return; const b = document.querySelector('#sp1.på, #sp2.på, #sp3.på, #sp4.på'); fartFør = b ? b.id : null; const p0 = document.getElementById('sp0'); if (fartFør && p0) p0.click(); };
+  const fortsett = () => { const id = fartFør; fartFør = null; if (id && typeof tempo !== 'undefined' && tempo === 0) { const b = document.getElementById(id); if (b) b.click(); } };
+  const lukk = () => { if (boks) { boks.remove(); boks = null; fortsett(); } sist = null; };
   // knappen å trykke etter «Ja»: den samme, eller (panelet er tegnet på nytt) en synlig knapp med samme tekst i samme panel
   // (11. des, kritikken: «Ja, betal» for troppen ga «finnes ikke lenger» to ganger mens spillet gikk – tropppanelet tegnes på nytt og teksten
   // endrer seg litt) også samme id eller samme data-felter, og til slutt samme tekst uten prisen (bare når én knapp passer)
@@ -59,7 +64,7 @@
     return alle.find(b => b.textContent.replace(/\s+/g, ' ').trim() === q.tekst) || (q.nøkkel ? alle.find(b => nøkkel(b) === q.nøkkel) : null)
       || ((l) => (l.length === 1 ? l[0] : null))(alle.filter(b => hva(q.tekst) && hva(b.textContent) === hva(q.tekst))); }
   function spør(b, m) {
-    lukk(); const panel = b.closest('[id]'), q = { b, tekst: m.tekst, panel: panel ? panel.id : null, nøkkel: nøkkel(b) }; sist = q;
+    lukk(); pause(); const panel = b.closest('[id]'), q = { b, tekst: m.tekst, panel: panel ? panel.id : null, nøkkel: nøkkel(b) }; sist = q;
     const penger = rot.OppstartSpill && OppstartSpill.tilstand() ? OppstartSpill.tilstand().penger : Infinity;
     boks = document.createElement('div'); boks.id = 'stortkjop'; boks.setAttribute('role', 'alertdialog'); boks.setAttribute('aria-label', 'Bekreft kjøpet');
     const t = document.createElement('b'); t.textContent = `${hva(m.tekst) || 'Kjøpe'} for ${kroner(m.kr)}?`;

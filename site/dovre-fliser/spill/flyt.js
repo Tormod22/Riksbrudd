@@ -332,7 +332,7 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
     // hendelsene: høyst ti bilder i sekundet (ved 600× er det ett per spillminutt)
     const nå = performance.now(); if (nå - sistBilde < 100) return; sistBilde = nå;
     // (kritikerløkka r1) rolig natt: ⏭ går fortere (R.rolig), og ned til vanlig spolefart igjen når det ikke lenger er rolig
-    if (spoler && !spolMål && (!navigator.webdriver || api2.test === true)) { const r = rolig(); if (r && tempo === 600) { tempo = R.rolig.tempo; if (!roligMeldt) { roligMeldt = true; visKort('Rolig natt – spoler raskere (3600×) til noe skjer eller det blir morgen.', false); } } else if (!r && tempo === R.rolig.tempo) tempo = 600; }
+    if (spoler && !spolMål && (!navigator.webdriver || api2.test === true)) { const r = rolig(); if (r && tempo === 600) { tempo = R.rolig.tempo; if (!roligMeldt) { roligMeldt = true; visKort('Rolig natt – ⏭ spoler seks ganger raskere enn 600× til noe skjer eller det blir morgen.', false); } } else if (!r && tempo === R.rolig.tempo) tempo = 600; }
     else if (tempo === R.rolig.tempo) tempo = 600;
     // (kritikerløkka r3, Jonas: «Farten ble senket til 1×: røverne er 500 m sørvest for leiren» sto lenge etter at det var feil) – lappen
     // tas bort når angrepet den gjaldt er over, eller etter GRUNN_SPILL spillminutter (Claudes tall)

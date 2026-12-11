@@ -9,7 +9,7 @@
   const kr = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e6 ? des(a / 1e6) + ' mill. kr' : a >= 1000 ? Math.round(a / 1000) + ' 000 kr' : Math.round(a) + ' kr'); };
   // d: { dag, folk, moral, matDager (Infinity = drivhusene dekker alt), diesel (l), dieselBruk (l siste døgn), kassa, kassaFør (for et døgn siden, eller null), mål: [gjort, alle] }
   function rapport(d) {
-    const varsler = [], deler = [`Dag ${d.dag}: ${d.folk} ${d.folk === 1 ? 'person' : 'personer'}, moral ${Math.round(d.moral)}.`];
+    const varsler = [], deler = [`Dag ${d.dag}: ${d.folk} ${d.folk === 1 ? 'person' : 'personer'} i leiren${d.iTropper > 0 ? ` (+${d.iTropper} i troppene)` : ''}, moral ${Math.round(d.moral)}.`];
     if (d.folk > 0) { if (d.matDager === Infinity) deler.push('Maten dekkes av drivhusene.'); else { deler.push(`Mat til ${des(Math.max(0, d.matDager))} døgn.`); if (d.matDager < 2) varsler.push(d.matDager <= 0 ? 'Dere er tomme for mat' : 'Lite mat'); } }
     // (runde 6) d.rekkerDøgn = den felles prognosen (Leir.dieselRekker, samme tall som i Lager); uten den: forbruket siste døgn som før
     if (d.diesel > 0 || d.dieselBruk > 0) { const døgn = d.rekkerDøgn !== undefined && d.rekkerDøgn !== null ? d.rekkerDøgn : d.dieselBruk > 0 ? d.diesel / d.dieselBruk : Infinity;
@@ -43,7 +43,9 @@
     const O = rot.OppstartSpill && OppstartSpill.tilstand(), L = rot.LeirSpill && LeirSpill.tilstand(), F = rot.FolkSpill && FolkSpill.tilstand(); if (!O || !L) return null;
     let matDager = 0; try { const B = F && rot.FolkRegler ? FolkRegler.behov(F, L, FolkSpill.valg ? FolkSpill.valg() : {}) : null; matDager = B ? B.dager : 0; } catch (e) { matDager = 0; }
     const bruk = S.diesel === null ? 0 : Math.max(0, S.diesel - (L.drivstoff || 0)), P = rot.LeirSpill && LeirSpill.diesel ? LeirSpill.diesel() : null;
-    return { dag: dag(tid), folk: F ? F.personer.length : 0, moral: F ? F.moral : 0, matDager, diesel: L.drivstoff || 0, dieselBruk: P ? P.perDøgn : bruk, rekkerDøgn: P ? P.timer / 24 : undefined, kassa: O.penger, kassaFør: S.kassa, bok: bok(), faste: faste(), utenNett: utenNett(L, P),
+    // (Ingrid r6 #12: «3 personer» med 12 i troppene) – mennene i egne tropper står for seg
+    let iTropper = 0; try { if (typeof ENHETER !== 'undefined') for (const s of ENHETER) if (s.side === 'blå' && s.fraFolk && Array.isArray(s.menn)) iTropper += s.menn.filter(m => m.hp > 0).length; } catch (e) { iTropper = 0; }
+    return { dag: dag(tid), folk: F ? F.personer.length : 0, iTropper, moral: F ? F.moral : 0, matDager, diesel: L.drivstoff || 0, dieselBruk: P ? P.perDøgn : bruk, rekkerDøgn: P ? P.timer / 24 : undefined, kassa: O.penger, kassaFør: S.kassa, bok: bok(), faste: faste(), utenNett: utenNett(L, P),
       mål: rot.MaalSpill ? [MaalSpill.stilling().totalt, MaalSpill.stilling().alle] : null };
   }
   // (R2-løkka) dagboka over inn og ut for døgnet som nettopp er slutt (06–06), og de faste utgiftene (spill/penger-visning.js)

@@ -121,9 +121,9 @@
     ENHETER.push(s); return s;
   }
   function lagBil(k) {
-    if (!window.Kjoretoy) return null; let nr = 1; while (KJORETOY.some(q => q.navn === `${k.last === 'tankbil' ? 'Tankbilen' : 'Lastebilen'} til ${(k.giver && k.giver.navn || 'oppdraget').replace(/^(Bygdelaget|Kommunen) i /, '')}${nr > 1 ? ' ' + nr : ''}`)) nr++;
+    if (!window.Kjoretoy) return null; let nr = 1; while (KJORETOY.some(q => q.navn === `${k.last === 'tankbil' ? 'Tankbilen' : 'Lastebilen'} for ${(k.giver && k.giver.navn || 'oppdraget').replace(/^(Bygdelaget|Kommunen) i /, '')}${nr > 1 ? ' ' + nr : ''}`)) nr++;
     // (Ingrid r5 #2: «Lastebil k9» så ut som et internt navn) – bilen får navn etter oppdragsgiveren
-    const navn = `${k.last === 'tankbil' ? 'Tankbilen' : 'Lastebilen'} til ${(k.giver && k.giver.navn || 'oppdraget').replace(/^(Bygdelaget|Kommunen) i /, '')}${nr > 1 ? ' ' + nr : ''}`;
+    const navn = `${k.last === 'tankbil' ? 'Tankbilen' : 'Lastebilen'} for ${(k.giver && k.giver.navn || 'oppdraget').replace(/^(Bygdelaget|Kommunen) i /, '')}${nr > 1 ? ' ' + nr : ''}`;
     // står bilen på leirmerket, settes den 45 m til siden så den kan trykkes på
     let bx = k.fra.x, by = k.fra.y; { const L = Sp() && Sp().leir; if (L && Math.hypot(bx - L.x, by - L.y) < 40) { bx = L.x + 45; by = L.y - 20; } }
     try { const b = Kjoretoy.ny({ navn, type: 'lastebil', antall: 1, x: bx, y: by, side: ID }); b.kontrakt = k.id; KJORETOY.push(b); k.bil = navn; return b; } catch (e) { return null; }
@@ -587,7 +587,9 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
     else if (s === 'vare') { if (VS()) { VS().knapp(id, b.dataset.v); melding = ''; tegn(true); } }
     // (11. des, Ingrid r5 #2: eskortebilen sto under leirmerket og lot seg ikke velge – kontrakten gikk ut med bot) – «Velg bilen» velger den
     else if (s === 'bil') { const k = S && S.sider[ID].aktive.find(q => q.id === id), b = k && bilFor(k); if (b) { gåTil(b.x, b.y); if (window.KjoretoySpill && KjoretoySpill.velg) KjoretoySpill.velg(b); vis(false); if (window.SelskapetSpill && SelskapetSpill.vis && SelskapetSpill.erÅpen()) try { SelskapetSpill.vis(false); } catch (e) { /* panelet er lukket */ } } }
-    else if (s === 'vis') { const k = S && (S.tilbud.find(q => q.id === id) || S.sider[ID].aktive.find(q => q.id === id)); if (k) { const p = k.type === 'rydd' && k.sperre ? k.sperre : k.type === 'eskorte' && bilFor(k) ? bilFor(k) : k.sted; gåTil(p.x, p.y); } } });
+    else if (s === 'vis') { const k = S && (S.tilbud.find(q => q.id === id) || S.sider[ID].aktive.find(q => q.id === id)); if (k) { const p = k.type === 'rydd' && k.sperre ? k.sperre : k.type === 'eskorte' && bilFor(k) ? bilFor(k) : k.sted; gåTil(p.x, p.y);
+      // (Jonas r6 #8: på telefon dekket panelet stedet) – på små skjermer lukkes panelene så kartet synes
+      if (document.body.classList.contains('kort')) { vis(false); if (window.SelskapetSpill && SelskapetSpill.erÅpen && SelskapetSpill.erÅpen()) try { SelskapetSpill.vis(false); } catch (e) { /* lukket */ } } } } });
   function vis(på) {
     åpen = på === undefined ? !åpen : !!på; panel.classList.toggle('på', åpen);
     // (ut2-balanse 28. nov) i spillet høyst én gang per spilldøgn (Selskap.påfyll) – i testene som før
@@ -616,22 +618,23 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
       if (k.type === 'avtale' || k.type === 'kjøp') continue;
       const [x0, y0] = P(k.sted.x, k.sted.y), r = k.type === 'hold' ? Math.max(8, SK.REGLER.nær.hold / m) : 9;
       // (11. des, Jonas r3 #11: merket lå oppå bynavnet – «Mo◆gen») står et navn i kartet der, flyttes merket like under navnet med en strek til stedet
-      let x = x0, y = y0;
-      if (r <= 9 && window.Etikett && Etikett.hindringer) { const nv = Etikett.hindringer().find(q => x0 >= q[0] - 6 && x0 <= q[0] + q[2] + 6 && y0 >= q[1] - 6 && y0 <= q[1] + q[3] + 6 && q[2] > 20);
+      let x = x0, y = y0; const rr = Math.min(r, 9);
+      // (Ingrid r6 #4: «Ege◆und» – hold-merket med stor ring ble aldri flyttet) ruteren flyttes uansett; ringen står rundt stedet
+      if (window.Etikett && Etikett.hindringer) { const nv = Etikett.hindringer().find(q => x0 >= q[0] - 6 && x0 <= q[0] + q[2] + 6 && y0 >= q[1] - 6 && y0 <= q[1] + q[3] + 6 && q[2] > 20);
         // navnene på tettstedene tegnes etter krokene (tegnEtiketter): finn bynavnets punkt selv (navnP i index.html)
         let nv2 = nv; if (!nv2 && typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted && typeof navnP === 'function') { for (const o of INFRA.tettsted) { const q = navnP(o); if (q && Math.hypot(q[0] - k.sted.x, q[1] - k.sted.y) < 12 * m + 40) { const [nx, ny] = P(q[0], q[1]); nv2 = [nx - 30, ny - 9, 60, 14]; break; } } }
         // (Ingrid r5 #10: «Ly◆jell» – bynavnet sto ikke der navnP sa) et tettsted har alltid navnet sitt ved stedet: merket står under det
         if (!nv && !nv2 && k.sted.slag === 'tettsted') nv2 = [x0 - 30, y0 - 9, 60, 16];
-        if (!nv && nv2) { y = nv2[1] + nv2[3] + r + 6; g.strokeStyle = 'rgba(217,164,65,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - r); g.stroke(); }
-        if (nv) { y = nv[1] + nv[3] + r + 3; g.strokeStyle = 'rgba(217,164,65,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - r); g.stroke(); g.fillStyle = '#d9a441'; g.beginPath(); g.arc(x0, y0, 2, 0, 7); g.fill(); } }
+        if (!nv && nv2) { y = nv2[1] + nv2[3] + rr + 6; g.strokeStyle = 'rgba(217,164,65,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - rr); g.stroke(); }
+        if (nv) { y = nv[1] + nv[3] + rr + 3; g.strokeStyle = 'rgba(217,164,65,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - rr); g.stroke(); g.fillStyle = '#d9a441'; g.beginPath(); g.arc(x0, y0, 2, 0, 7); g.fill(); } }
       if (x !== x0 || y !== y0) MERKE_FLYTTET.push({ X: vx0 + x * m, Y: vy1 - y * m, r: 16 * m, sx: k.sted.x, sy: k.sted.y });
-      g.strokeStyle = '#d9a441'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = '#d9a441'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); if (r > 9) g.arc(x0, y0, r, 0, 7); else g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]);
       g.fillStyle = 'rgba(18,20,23,.7)'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
       g.fillStyle = '#d9a441'; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 5, y); g.lineTo(x, y + 6); g.lineTo(x - 5, y); g.closePath(); g.fill();
-      if (window.Etikett && Etikett.hinder) Etikett.hinder(x - r, y - r, 2 * r, 2 * r);
+      if (window.Etikett && Etikett.hinder) Etikett.hinder(x - rr, y - rr, 2 * rr, 2 * rr);
       g.fillStyle = 'rgba(18,20,23,.85)'; const t = `Kontrakt: ${typeNavn(k)}`, w = g.measureText(t).width + 10;
       // (løkka r1, kritiker Jonas: etiketten ble kuttet i kanten og lå under lagnavn) – plassen fra Etikett, og aldri utenfor skjermen
-      const ty = window.Etikett && Etikett.tekst ? Etikett.tekst(g, t, x, y - r - 8, -1) : y - r - 8, tx = Math.max(w / 2 + 2, Math.min((typeof VW !== 'undefined' ? VW : 1e4) - w / 2 - 2, x));
+      const ty = window.Etikett && Etikett.tekst ? Etikett.tekst(g, t, x, y - rr - 8, -1) : y - rr - 8, tx = Math.max(w / 2 + 2, Math.min((typeof VW !== 'undefined' ? VW : 1e4) - w / 2 - 2, x));
       g.fillRect(tx - w / 2, ty - 12, w, 16); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(t, tx, ty); g.fillStyle = '#f2d68a'; g.fillText(t, tx, ty);
       if (k.type === 'eskorte' && k.fra) { const [fx, fy] = P(k.fra.x, k.fra.y); g.strokeStyle = 'rgba(217,164,65,.6)'; g.setLineDash([2, 6]); g.beginPath(); g.moveTo(fx, fy); g.lineTo(x, y); g.stroke(); g.setLineDash([]); }
       if (k.type === 'hent' && !k.hentet) { g.fillStyle = '#f2efe4'; g.beginPath(); g.arc(x + 12, y - 4, 3, 0, 7); g.fill(); g.fillRect(x + 10, y, 4, 8); }

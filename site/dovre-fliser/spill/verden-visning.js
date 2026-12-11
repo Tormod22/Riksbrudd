@@ -540,7 +540,10 @@
     const so = iSoneV(s.x, s.y, 'ras'); if (so && s.ingeniør && so.til - tid > R.regn.ryddTimer * 60) { const b = knapp(`Rydd raset (${R.regn.ryddTimer} t)`, false, () => { so.til = tid + R.regn.ryddTimer * 60; endret(); logg(`${s.navn} rydder raset: vegen er åpen om ${R.regn.ryddTimer} timer.`); visPanel(); }); b.id = 'ryddknapp'; H.appendChild(b); }
     if (s.karakter) return;
     if (s.jakt) { const b = knapp('Avbryt jakta', true, () => { s.jakt = null; logg(`${s.navn} avbrøt jakta.`); visPanel(); }); b.id = 'jaktknapp'; H.appendChild(b); }
-    else { const art = viltHer(s); if (art && !s.sti) { const hviler = W.jaktHviler(V, s.x, s.y, tid), b = knapp(hviler ? 'Viltet her er skremt' : `Jakt på ${art} (${R.jakt.timer} t)`, false, () => { const r = startJakt(s); if (r.feil) logg(s.navn + ': ' + r.feil); visPanel(); });
+    else { const art = viltHer(s); if (art && !s.sti) { const hviler = W.jaktHviler(V, s.x, s.y, tid), b = knapp(hviler ? 'Viltet her er skremt' : TENN_SPØR.navn === 'jakt:' + s.navn && Date.now() - TENN_SPØR.t < 6000 ? `Trykk igjen: laget går på jakt i ${R.jakt.timer} t` : `Jakt på ${art} (${R.jakt.timer} t)`, false, () => {
+        // (Ingrid r6 #13: en jakt startet ved et uhell) – første trykk spør, andre trykk (innen 6 s) starter jakten
+        if (!hviler && !(TENN_SPØR.navn === 'jakt:' + s.navn && Date.now() - TENN_SPØR.t < 6000)) { TENN_SPØR.navn = 'jakt:' + s.navn; TENN_SPØR.t = Date.now(); b.textContent = `Trykk igjen: laget går på jakt i ${R.jakt.timer} t`; return; }
+        TENN_SPØR.navn = ''; const r = startJakt(s); if (r.feil) logg(s.navn + ': ' + r.feil); visPanel(); });
       b.id = 'jaktknapp'; b.title = `Laget jakter her i ${R.jakt.timer} timer. Kjøttet går til leiren. Gir de ordre imens, avbrytes jakta.`; H.appendChild(b); } }
     const v = vær(); if (v && W.brannfare(V, v) > 0) { // (11. des, Jonas r4 #16: knappen sa ikke hva den gjør) – første trykk forklarer, andre trykk tenner (innen 6 s)
       // (huskes utenfor knappen: lagpanelet tegnes på nytt)

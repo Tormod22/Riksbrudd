@@ -320,7 +320,10 @@
     const inn = Math.hypot(s.x - a.x, s.y - a.y) > 60 && !(s.speid && /^utkanten/.test(a.navn));
     // (11. des, Ingrid r4 #1: laget ble satt av 2,7 km fra målet, fant ingen vei til fots og sto der uten radio i tre døgn) – blir det ingen
     // gåtur, går laget om bord igjen og kjører hjem, og loggen sier hvorfor
+    // (11. des, Ingrid r6 #1: Hentelag 1 gikk av og på bilen fra dag 1 til dag 3 – målet var leiren, og leirens midte lå i vann) – er målet
+    // leiren, kjører laget ikke hjem en gang til: det blir stående der bilen stoppet (det er hjemme) og loggen sier det én gang
     if (inn) { const p = ordre(s, a.x, a.y, true); Promise.resolve(p).catch(() => {}).then(() => { if (s.sti || s.planlegger || !levende(s) || s.ombord) return; const R2 = window.TropperSpill && TropperSpill.rett, L0 = leir();
+      if (a.navn === 'leiren') { logg(`${s.navn} står ved leiren der ${k.navn} stoppet (${km(Math.hypot(s.x - a.x, s.y - a.y) / 1000)} fra midten – ingen vei til fots helt inn).`); return; }
       logg(`${s.navn} finner ingen vei til fots fra der ${k.navn} stoppet (${km(Math.hypot(s.x - a.x, s.y - a.y) / 1000)} igjen til ${a.navn})` + (R2 && L0 && typeof window.kjørTil === 'function' && Math.hypot(s.x - k.x, s.y - k.y) <= 60 ? ' – går om bord igjen og kjører hjem.' : '.'));
       if (R2 && L0 && typeof window.kjørTil === 'function' && Math.hypot(s.x - k.x, s.y - k.y) <= 60 && R2.gåOmBord(s, k)) { s.avstigning = { x: L0.x, y: L0.y, navn: 'leiren', t: tid }; window.kjørTil(k, L0.x, L0.y); } }); }
     logg(`${s.navn} er framme ved ${a.navn}` + (inn ? (a.navn === 'målet' || a.navn === 'leiren' ? ' og går resten av vegen til fots.' : ' og går inn i tettstedet.') : '.')); } });

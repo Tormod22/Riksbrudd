@@ -183,7 +183,8 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   // Claudes forslag: spillminutter etter starten der ruta (når den blir kjent) får erstatte luftlinja i anslaget
   const RUTE_FRIST = 5;
   function status() { const A = angrep(), L = leir(); if (!A || !L) { if (!A) est = null; return null; }
-    const r = A.lag, d = e => Math.hypot(e.x - L.x, e.y - L.y), V = window.Spillet && Spillet.Trussel && Spillet.Trussel.VARSEL, fart = (V && V.fart) || .75;
+    // (Jonas r6 #4: «2 røverlag» etter at det ene hadde flyktet) – lag som flykter eller trekker seg, telles ikke i banneret
+    const r = A.lag.filter(e => !e.flykter && !e.trekker).length ? A.lag.filter(e => !e.flykter && !e.trekker) : A.lag, d = e => Math.hypot(e.x - L.x, e.y - L.y), V = window.Spillet && Spillet.Trussel && Spillet.Trussel.VARSEL, fart = (V && V.fart) || .75;
     const kj = r.filter(e => kjent(e)), nær = kj.length ? Math.min(...kj.map(d)) : null, strid = kj.map(iStrid).find(Boolean) || null;
     // (runde 14, kritiker J) alle egne observasjoner i angrepet (lag, tårn, kamera, radio) står i opptil STATUS.sistSettLang minutter
     const SL = FO.STATUS.sistSettLang || FO.STATUS.sistSett, iAngrepet = q => !Number.isFinite(A.start) || q.tid >= A.start - 1;

@@ -272,7 +272,8 @@ body.kort #storliakort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }
   window.TrinnSpill = { regn: regnTrinn, bilde: trinnBilde, lappInfo, høyest: () => (les(), H.høyest) };
 
   // ---------- DEN FØRSTE HALVTIMEN: «Storlia Tømmer har hørt om dere» ----------
-  const annetKort = () => ['levertkort', 'morgenkort', 'hendelse', 'samfunnkort', 'formkort', 'krigkort', 'angrepkort', 'alarm', 'etterspill'].some(id => { const e = $(id); return e && e.getClientRects().length > 0 && (id === 'levertkort' || e.classList.contains('på')); });
+  // (Jonas r6 #6) også kjøpsbekreftelsen (#stortkjop) holder kortet tilbake
+  const annetKort = () => ['levertkort', 'stortkjop', 'morgenkort', 'hendelse', 'samfunnkort', 'formkort', 'krigkort', 'angrepkort', 'alarm', 'etterspill'].some(id => { const e = $(id); return e && e.getClientRects().length > 0 && (id === 'levertkort' || id === 'stortkjop' || e.classList.contains('på')); });
   let storliaVent = 0, storliaTid = 0, ventetFra = 0;
   function visStorlia(tving) {
     const gml = $('storliakort'); if (gml) gml.remove(); clearTimeout(storliaTid);

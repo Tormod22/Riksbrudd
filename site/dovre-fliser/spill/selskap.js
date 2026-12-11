@@ -60,7 +60,8 @@
     meterPer: 40000,
     // meter: eskorten er framme innen fram av B; et lag holder et sted innen hold (uten fiender der); personen hentes innen hent;
     // med personen hjem når laget er innen leir av leiren
-    nær: { fram: 200, hold: 350, hent: 200, leir: 300 },   // (11. des, Jonas r4 #1: laget sto i byen uten å ta med legen) hent 80 -> 200 m, Claudes forslag
+    // (Ingrid r6 #1: troppen sto 400 m fra leirens midte på andre siden av vannet, og nødlageret kunne ikke leveres) leir 300 -> 500 m
+    nær: { fram: 200, hold: 350, hent: 200, leir: 500 },   // (11. des, Jonas r4 #1: laget sto i byen uten å ta med legen) hent 80 -> 200 m, Claudes forslag
     // de andre selskapene: sjansen per døgn for at de tar et åpent tilbud; andelen tilbud med en konkurrent; når konkurrenten er
     // ferdig (andel av fristen); sjansen for at konkurrenten angriper eskorten din
     rival: { tarPerDag: .35, konkurrent: .35, førstEtter: .55, angrep: .45, angrepVed: .35 },
@@ -569,6 +570,7 @@
     { const T = REGLER.TYPER[k.type]; if (T && T.lapp) return T.lapp(k, v, nå); }
     if (k.type === 'hold') { const h = Math.floor(tall(k.framdrift) / 60), m = Math.round(tall(k.framdrift) % 60);
       return v.fiender ? `Fiender ved ${st} – rydd dem bort (holdt ${h} t ${m} min av ${k.hold} t)` : v.lag ? `Hold ${st}: ${h} t ${m} min av ${k.hold} t` : `Send et lag (${kravFor(k).menn}+) til ${st} og hold stedet`; }
+    // (Jonas r6 #10: «Kjør Tankbilen til Solsletta til Solsletta») – bilen heter nå «Tankbilen for <oppdragsgiver>» (selskap-visning.js lagBil)
     if (k.type === 'eskorte') return v.i ? `Lever: tankbilen er framme i ${st}` : `Kjør ${k.bil || 'bilen'} til ${st}` + (Number.isFinite(v.igjen) ? ` (${v.igjen >= 1000 ? (Math.round(v.igjen / 100) / 10).toString().replace('.', ',') + ' km' : Math.round(v.igjen) + ' m'} igjen)` : '');
     if (k.type === 'rydd') return v.i ? `Lever: sperra ved ${st} er slått ut` : `Slå ut vegsperra ved ${st}`;
     if (k.type === 'forsyning') return k.hentet ? 'Ta nødlageret med hjem til leiren' : `Send en tropp til ${st} og hent nødlageret`;
