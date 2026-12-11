@@ -22,7 +22,8 @@
   // (runde 14, kritiker J: forslaget sa «i en speiderbil», men Kjøretøy hadde bare «Til fots» – bilen sto litt over 300 m unna)
   // Claudes forslag: en bil innen BIL_NÆR meter fra leiren kan velges (troppen settes opp ved bilen). Biler som ikke kan velges, står
   // i lista som grå valg med grunnen.
-  const BIL_NÆR = 800;
+  // (Ingrid r8 #6: leiren lå 1,2 km fra vegen, bilen kom aldri nærmere, og alle lag måtte gå) – 1500 m (Claudes forslag; før 800)
+  const BIL_NÆR = 1500;
   const bilNær = (k, L) => !!L && Math.hypot(k.x - L.x, k.y - L.y) <= BIL_NÆR;
   function bilGrunn(k, L) { if (k.oppdrag) return 'på oppdrag'; if (k.sti) return 'kjører'; const b = bærer(k); if (b) return `${b.navn} sitter i den`; if (k.hp <= 0) return 'ødelagt';
     if (L) { const d = Math.hypot(k.x - L.x, k.y - L.y); if (d > BIL_NÆR) return `${String(Math.round(d / 100) / 10).replace('.', ',')} km fra leiren – kjør den hjem først`; } return ''; }

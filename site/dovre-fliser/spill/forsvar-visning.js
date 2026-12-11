@@ -319,14 +319,16 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   let fra = null, rapportNå = null; const gitt = new Set();
   // (11. des, Ingrid r3 #7: rapporten sa «Ingrid Sæther (deg) falt» mens loggen sa «du ligger nede i 6 timer») – du selv telles ikke blant
   // de falne og sårede i lagene; rapporten har sin egen linje for deg («Du ble slått ut» / «Du ble truffet»)
-  const blåTall = () => { const nå = ENHETER.filter(e => e.side === 'blå' && !e.karakter && Array.isArray(e.menn)); return { friske: nå.reduce((a, s) => a + s.menn.filter(m => m.hp >= 1).length, 0), falne: nå.reduce((a, s) => a + s.menn.filter(m => m.hp <= 0).length, 0) }; };
+  const blåTall = () => { const Lb = leir(), nå = ENHETER.filter(e => e.side === 'blå' && !e.karakter && Array.isArray(e.menn) && !(Lb && Math.hypot(e.x - Lb.x, e.y - Lb.y) > 3000)); return { friske: nå.reduce((a, s) => a + s.menn.filter(m => m.hp >= 1).length, 0), falne: nå.reduce((a, s) => a + s.menn.filter(m => m.hp <= 0).length, 0) }; };
   const byggNå = () => (window.LeirSpill && LeirSpill.tilstand() ? LeirSpill.tilstand().bygg.map(b => [b.id, b.hp]) : []);
   const hend = (type, tekst, x, y) => { if (!auto()) return; try { window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: Number.isFinite(x) && Number.isFinite(y) ? { type, tekst, x, y } : { type, tekst } })); } catch (e) { /* eldre nettlesere */ } };
   // (runde 12) helsa til hver mann når angrepet starter, så rapporten kan si HVEM som falt og ble såret (kritiker E)
   const mennNå = () => { const m = new Map(); for (const s of ENHETER) if (s.side === 'blå' && Array.isArray(s.menn)) for (const q of s.menn) m.set(q, q.hp); return m; };
   const mannNavn = (q, s) => (s && s.karakter ? s.navn : s ? `${q.navn} (${s.navn})` : q.navn);
   function navnTap(F0) { const falne = [], sår = []; if (!F0 || !F0.menn) return { falne, sår };
-    for (const s of ENHETER) { if (s.side !== 'blå' || s.karakter || !Array.isArray(s.menn)) continue; for (const q of s.menn) { const før = F0.menn.has(q) ? F0.menn.get(q) : 1;
+    // (Ingrid r8 #7: bølgerapporten tok med et sår fra kampen 4 km unna) – bare lag innen 3 km fra leiren
+    const Lr = leir();
+    for (const s of ENHETER) { if (s.side !== 'blå' || s.karakter || !Array.isArray(s.menn)) continue; if (Lr && Math.hypot(s.x - Lr.x, s.y - Lr.y) > 3000) continue; for (const q of s.menn) { const før = F0.menn.has(q) ? F0.menn.get(q) : 1;
       if (q.hp <= 0 && før > 0) falne.push(mannNavn(q, s)); else if (q.hp > 0 && q.hp < 1 && før >= 1) sår.push(mannNavn(q, s)); } }
     return { falne, sår }; }
   const byggNavn = b => (window.Leir && Leir.BYGG[b.type] ? Leir.BYGG[b.type].navn : b.type);
@@ -343,12 +345,12 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     nærMeldt = ''; uteMeldt = ''; uteNærMeldt = ''; kampStart.delete(id); ventRapport.delete(id); gitt.delete(id); autoGjort.delete(id); spolt.delete(id); }
   // tapene siden starten: falne, sårede, bygg skadet og ødelagt, og hvor mange av angriperne som er slått ut
   function tap(id) { const F0 = fra && fra.id === id ? fra : null, b = blåTall(); if (!F0) return { falne: 0, sårede: 0, skadet: 0, ødelagt: 0, fiender: 0, fienderUte: 0 };
-    const B0 = F0.borte || { falne: [], sår: [] }, LS = window.LeirSpill && LeirSpill.tilstand(), falne = Math.max(0, b.falne - F0.falne) + B0.falne.length;
+    const B0 = F0.borte || { falne: [], sår: [] }, LS = window.LeirSpill && LeirSpill.tilstand(), N00 = navnTap(F0), falne = F0.menn ? N00.falne.length + B0.falne.length : Math.max(0, b.falne - F0.falne) + B0.falne.length;
     let skadet = 0, ødelagt = 0; const skadetNavn = [], ødelagtNavn = [], skadetBygg = [];
     if (LS) for (const [bid, hp] of F0.bygg) { const q = LS.bygg.find(x => x.id === bid); if (!q || q.hp <= 0) { if (hp > 0) { ødelagt++; ødelagtNavn.push(q ? byggNavn(q) : 'et bygg'); } } else if (q.hp < hp - .01) { skadet++; skadetNavn.push(byggNavn(q)); skadetBygg.push(q.id); } }
     // (kritikerløkka r3, Ingrid: «Ingen tap hos oss», men Mari Bakken ble såret – nye folk i lagene underveis veide opp for de sårede i
     // telleren) – hver mann som var frisk ved starten og nå er såret, teller (navnTap), også når det kom nye til
-    const ute = F0.lag.filter(e => !levende(e) || (Array.isArray(e.menn) && Terreng.slattUt(e.menn)) || (e.flykter && !e.lei) || (!ENHETER.includes(e) && !e.lei)).length, N0 = navnTap(F0), N = { falne: N0.falne.concat(B0.falne), sår: N0.sår.concat(B0.sår) }, sårede = Math.max(0, F0.friske - b.friske - falne + B0.falne.length, N.sår.length);
+    const ute = F0.lag.filter(e => !levende(e) || (Array.isArray(e.menn) && Terreng.slattUt(e.menn)) || (e.flykter && !e.lei) || (!ENHETER.includes(e) && !e.lei)).length, N0 = navnTap(F0), N = { falne: N0.falne.concat(B0.falne), sår: N0.sår.concat(B0.sår) }, sårede = F0.menn ? N.sår.length : Math.max(0, F0.friske - b.friske - falne + B0.falne.length, N.sår.length);
     let deresFalne = 0, deresSåret = 0; for (const e of F0.lag) if (Array.isArray(e.menn)) for (const m of e.menn) { if (m.hp <= 0) deresFalne++; else if (m.hp < 1) deresSåret++; }
     // karakteren: truffet når helsa eller mannen i karakterlaget gikk ned underveis (selv om det er leget igjen)
     let karakter = null; if (F0.kar) { const k0 = F0.kar, k = karNå(), ned = (k0.hp !== null && (k0.minHp ?? k0.hp) < k0.hp - .5) || (k0.lag !== null && (k0.minLag ?? k0.lag) < k0.lag - .01);
