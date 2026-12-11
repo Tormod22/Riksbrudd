@@ -188,7 +188,7 @@
   // ---------- OPPDRAG ----------
   const OPPDRAG = {
     hent: { navn: 'Hent forsyninger', tekst: 'Et forlatt lager. Kom deg dit – selv eller med et lag – og ta med det som ligger der.', avst: [700, 2600] },
-    redd: { navn: 'Redd overlevende', tekst: 'Noen har sendt nødsignal. Hent dem. Med bil eller helikopter får du med flere.', avst: [900, 3200] },
+    redd: { navn: 'Redd overlevende', tekst: 'Noen har sendt nødsignal. Hent dem. Så mange blir med som det er ledige seter: til fots én, i bilen setene som ikke laget trenger (speiderbil 4, lastebil 12), med helikopter seks.', avst: [900, 3200] },
     post: { navn: 'Ta en røverpost', tekst: 'Røvere har slått seg ned. Slå dem ut, så er området tryggere – og kassa deres er din.', avst: [1500, 3600] },
   };
   const Oppdrag = {
