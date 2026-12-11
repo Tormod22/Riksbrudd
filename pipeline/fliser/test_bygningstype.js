@@ -22,4 +22,7 @@ sjekk(d1 >= d0 && p1 > p0 * 2, `bensinstasjon diesel ${d1} (vanlig ${d0}), bank 
 const a = Leting.funn('hus', 120, 77), b = Leting.funn('hus', 120, 77, { mt: 111 });
 sjekk(JSON.stringify(a) === JSON.stringify(b), 'vanlig bolig gir samme funn som før');
 sjekk(BT.leting(0, 1).tre === 1.3, 'SEFRAK-bygg har mer tømmer');
+// klassen for innsiden: politi- og brannstasjoner er ikke skoler (t 3 ga «skole»), små bygg og ukjente koder som før
+sjekk(BT.klasse(821, 500) === 'kontor' && BT.klasse(822, 500) === 'lager' && BT.klasse(672, 300) === 'kirke' && BT.klasse(511, 900) === 'leil' && BT.klasse(822, 30) === null && BT.klasse(111, 120) === null && BT.klasse(0, 100) === null, 'klassen for innsiden etter typen');
+const ukjent = Object.keys(BT.KLASSE).filter(k => !BT.NAVN[k]); sjekk(!ukjent.length, 'alle kodene med egen klasse har navn' + (ukjent.length ? ': mangler ' + ukjent : ''));
 process.exit(feil ? 1 : 0);

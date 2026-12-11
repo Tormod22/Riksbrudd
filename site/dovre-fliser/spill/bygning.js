@@ -436,7 +436,7 @@
     let P = P0.map(p => [+p[0], +p[1]]).filter((p, k, L) => k === 0 || Math.hypot(p[0] - L[k - 1][0], p[1] - L[k - 1][1]) > 1e-6);
     if (P.length > 2 && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-6) P.pop();
     if (areal(P) < 0) P.reverse();
-    const A0 = Math.abs(areal(P)), h = info.h > 0 ? info.h : 6, kl0 = info.kl || klasse(info.t, A0, h);
+    const A0 = Math.abs(areal(P)), h = info.h > 0 ? info.h : 6, kl0 = info.kl || (rot.Bygningstype && rot.Bygningstype.klasse(info.mt, A0)) || klasse(info.t, A0, h);
     const kl = kl0 === 'sykehjem' || kl0 === 'legevakt' ? 'sykehus' : REGLER.stoff[kl0] ? kl0 : 'hus';
     // aksene: u langs den lengste kanten (som interior.js)
     let best = 0, ux = 1, uy = 0; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > best) { best = l; ux = (b[0] - a[0]) / l; uy = (b[1] - a[1]) / l; } }

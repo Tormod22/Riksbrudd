@@ -81,8 +81,22 @@
   const KART = new Map();
   function husk(i, e) { if (i == null || !e || !(e.mt || e.sf)) return; if (KART.size > 60000) KART.clear(); KART.set(i, { mt: e.mt || 0, sf: e.sf || 0 }); }
   const av = i => KART.get(i) || null;
+  // Klassen for innsiden og fasaden (hus3d, plantegningen, 2D) når typen fra OSM leder feil: «offentlig bygg» (t 3) ble skole med
+  // klasserom også for politistasjoner, brannstasjoner og bedehus (sett 11. des: brannstasjonen i Stavanger hadde «Klasserom»).
+  // null = bruk regelen fra t som før. Små bygg (under 40 m²) beholder sin klasse. Claudes forslag.
+  const KLASSE = {};
+  const sett = (kl, ...koder) => { for (const k of koder) KLASSE[k] = kl; };
+  sett('kontor', 311, 312, 313, 319, 641, 642, 649, 661, 662, 663, 669, 674, 819, 821, 824);
+  sett('lager', 415, 416, 431, 439, 441, 449, 822, 825, 829);
+  sett('industri', 214, 216, 221, 223, 229);
+  sett('leil', 511, 512, 519, 521, 522, 523, 529);
+  sett('butikk', 531, 532, 533, 539);
+  sett('hangar', 651, 652, 653, 659);
+  sett('kirke', 672, 673, 675, 679);
+  sett('terminal', 411, 412, 419);
+  function klasse(mt, A) { const kl = KLASSE[+mt || 0]; return kl && !(A < 40) ? kl : null; }
   const KILDE = 'Bygningstype: © Kartverket, Matrikkelen (CC BY 4.0)';
-  const api = { NAVN, navn, merknad, lut, leting, husk, av, KILDE };
+  const api = { NAVN, KLASSE, navn, merknad, lut, leting, husk, av, klasse, KILDE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   rot.Bygningstype = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

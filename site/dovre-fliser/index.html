@@ -2082,7 +2082,7 @@ async function hus3d(u) {
       let dTak = fall0 && !enkel ? takDeler(P, f) : null, fall = fall0 && (enkel || !!dTak);
       // byhus: større bygg i byene (Byhus.stil) får egen fasade og farge, butikkfront mot gata og evt. valmtak/mansard.
       // Store bygg uten type («building=yes») i tett bebyggelse er bygårder/kontorbygg, ikke småhus.
-      const tettI = TETT.get(i) || 0; let kl = klasse(t, f.areal, h);
+      const tettI = TETT.get(i) || 0; let kl = (window.Bygningstype && Bygningstype.klasse(o.e.mt, f.areal)) || klasse(t, f.areal, h);
       if (kl === 'hus' && t === 5 && tettI >= 15 && (h >= 9 || f.areal > 500)) kl = h > 14 || f.areal > 1200 ? 'kontor' : 'leil';
       // (veggTopp: der ytterveggen slutter – taket begynner. Interiøret, spill/interior3d.js, holder himlingen under den.)
       // (runde 15) tetthet og kjede til interiøret (stil eldre/nyere og butikkens innhold)
@@ -3765,7 +3765,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/feltarbeid-visning.js?v=e67c399d30"></script>
 <script src="/dovre-fliser/spill/flom.js?v=47a26f294e"></script>
 <script src="/dovre-fliser/spill/flom-visning.js?v=ac6e0a3ab9"></script>
-<script src="/dovre-fliser/spill/hjelp-natt.js?v=966b63ee78"></script>
+<script src="/dovre-fliser/spill/hjelp-natt.js?v=f57b40836a"></script>
 <script src="/dovre-fliser/spill/hjelp.js?v=8771cbfcc4"></script>
 <script src="/dovre-fliser/spill/bevegelse.js?v=9da5661eb9"></script>
 <script src="/dovre-fliser/spill/gange.js?v=b3ab2736f3"></script>
@@ -3810,7 +3810,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/kraft3d.js?v=7a2a69c128"></script>
 <script src="/dovre-fliser/spill/portrett-motor.js?v=7ee137f575"></script>
 <script src="/dovre-fliser/spill/oppstart.js?v=709cee97db"></script>
-<script src="/dovre-fliser/spill/leir.js?v=cd8cca91ae"></script>
+<script src="/dovre-fliser/spill/leir.js?v=1669d7fdc0"></script>
 <script src="/dovre-fliser/spill/folk.js?v=976ea1698d"></script>
 <script src="/dovre-fliser/spill/oppstart-visning.js?v=5370c6b33a"></script>
 <script src="/dovre-fliser/spill/leirvalg.js?v=a4e95aa4c1"></script>
@@ -3848,7 +3848,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/fabrikk-visning.js?v=446399f16d"></script>
 <script src="/dovre-fliser/spill/fabrikkbygg.js?v=c3cb4d2bbd"></script>
 <script src="/dovre-fliser/spill/fjernfabrikk.js?v=d72ce335a3"></script>
-<script src="/dovre-fliser/spill/fabrikkbygg-visning.js?v=f2a6a2798d"></script>
+<script src="/dovre-fliser/spill/fabrikkbygg-visning.js?v=6eb91cca2c"></script>
 <script src="/dovre-fliser/spill/bransjer.js?v=39f05680e9"></script>
 <script src="/dovre-fliser/spill/bransjer-visning.js?v=980a97beaa"></script>
 <script src="/dovre-fliser/spill/byggevisning.js?v=3ba91d3fb6"></script>
@@ -3863,23 +3863,25 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/dyr3d.js?v=5d58ce1732"></script>
 <script src="/dovre-fliser/spill/gard3d.js?v=61b5c2338f"></script>
 <script src="/dovre-fliser/spill/vakt3d.js?v=9818cd6e22"></script>
-<script src="/dovre-fliser/spill/bygningstype.js?v=e50c16cccd"></script>
-<script src="/dovre-fliser/spill/interior.js?v=76c6cebc61"></script>
+<script src="/dovre-fliser/spill/bygningstype.js?v=5ba9acffe4"></script>
+<script src="/dovre-fliser/spill/interior.js?v=d36ab2fa27"></script>
 <script src="/dovre-fliser/spill/maskiner.js?v=7344127800"></script>
-<script src="/dovre-fliser/spill/industri.js?v=05e604e67d"></script>
+<script src="/dovre-fliser/spill/industri.js?v=dd15bdd61b"></script>
 <script src="/dovre-fliser/spill/industri-visning.js?v=edb4a08cfc"></script>
 <script src="/dovre-fliser/spill/maskiner-visning.js?v=bfabac0e99"></script>
-<script src="/dovre-fliser/spill/bygning.js?v=945c94463e"></script>
+<script src="/dovre-fliser/spill/bygning.js?v=db8c02ac3a"></script>
 <script src="/dovre-fliser/spill/vei.js?v=fcb4d16348"></script>
-<script src="/dovre-fliser/spill/plantegning.js?v=dace1a494f"></script>
+<script src="/dovre-fliser/spill/plantegning.js?v=8d03c8b4c4"></script>
 <script src="/dovre-fliser/spill/plantegning-visning.js?v=ccbacb5b62"></script>
 <script src="/dovre-fliser/spill/folkgang.js?v=4d97e75c50"></script>
 <script src="/dovre-fliser/spill/folkgang-visning.js?v=f9770dc2aa"></script>
 <script src="/dovre-fliser/spill/husendring.js?v=32aec12c1c"></script>
 <script src="/dovre-fliser/spill/husendring-visning.js?v=46ccae37b3"></script>
 <script src="/dovre-fliser/spill/husvern.js?v=d39faaf097"></script>
-<script src="/dovre-fliser/spill/overtak.js?v=f0f2032785"></script>
-<script src="/dovre-fliser/spill/husvern-visning.js?v=86c20f75dc"></script>
+<script src="/dovre-fliser/spill/overtak.js?v=1c4c888edb"></script>
+<script src="/dovre-fliser/spill/husvern-visning.js?v=efca8f0866"></script>
+<script src="/dovre-fliser/spill/husfunksjon.js?v=35f4e2c052"></script>
+<script src="/dovre-fliser/spill/husfunksjon-visning.js?v=72aef44842"></script>
 <script src="/dovre-fliser/spill/baering.js?v=47a28c666e"></script>
 <script src="/dovre-fliser/spill/baering-visning.js?v=5efe670cc7"></script>
 <script src="/dovre-fliser/spill/oppforsel.js?v=61cb2fe059"></script>
@@ -3888,7 +3890,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/utpost-visning.js?v=11dde1d933"></script>
 <script src="/dovre-fliser/spill/trafikkart.js?v=9de608b8d0"></script>
 <script src="/dovre-fliser/spill/trafikkart-visning.js?v=2649b93460"></script>
-<script src="/dovre-fliser/spill/interior3d.js?v=6feacbca35"></script>
+<script src="/dovre-fliser/spill/interior3d.js?v=6448e363ac"></script>
 <script src="/dovre-fliser/spill/leirskap-visning.js?v=f98ae87332"></script>
 <script src="/dovre-fliser/spill/etasjer.js?v=7c7d6ccf4a"></script>
 <script src="/dovre-fliser/spill/etasjer-visning.js?v=7bee626895"></script>
@@ -3922,7 +3924,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/spillet.js?v=92e547579b"></script>
 <script src="/dovre-fliser/spill/utstyr.js?v=166c12f716"></script>
 <script src="/dovre-fliser/spill/spillet-visning.js?v=5ad2c93097"></script>
-<script src="/dovre-fliser/spill/overlev.js?v=0b8badfc49"></script>
+<script src="/dovre-fliser/spill/overlev.js?v=2dc69d2099"></script>
 <script src="/dovre-fliser/spill/folk3d.js?v=960ea60b90"></script>
 <script src="/dovre-fliser/spill/figur3d.js?v=4ffa5e4e84"></script>
 <script src="/dovre-fliser/spill/leirliv.js?v=f53a949b2a"></script>
@@ -4000,7 +4002,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/selskapspanel.js?v=66437a5ff5"></script>
 <script src="/dovre-fliser/spill/bakkekamp.js?v=df5617e107"></script>
 <script src="/dovre-fliser/spill/bakkekamp-visning.js?v=d8e66d7735"></script>
-<script src="/dovre-fliser/spill/spill2d.js?v=b18f2d7b3d"></script>
+<script src="/dovre-fliser/spill/spill2d.js?v=d190a07739"></script>
 <script src="/dovre-fliser/spill/meny.js?v=b018049d45"></script>
 <script src="/dovre-fliser/spill/flyt.js?v=4c312da114"></script>
 <script src="/dovre-fliser/spill/tida.js?v=8b0b0ad530"></script>

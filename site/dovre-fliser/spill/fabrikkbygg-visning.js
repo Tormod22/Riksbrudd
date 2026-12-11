@@ -40,7 +40,9 @@
     try { const F = h.m && window.Plantegning ? Plantegning.figur(h.m, 1) : null; if (F) for (const r of F.rom) for (const t of I.ALLE) if (I.IND[t].hall === r.rolle) return t; } catch (e) { /* uten modell */ }
     try { const f = I.forHus && I.forHus(h.e, h.Pv); return f ? f.ind : 0; } catch (e) { return 0; }
   }
-  const industriBygg = h => !!h && h.e && (h.e.t === 6 || h.e.t === 12 || (h.info && (h.info.kl === 'industri' || h.info.kl === 'lager')));
+  // (11. des) bygg der Matrikkelen sier noe annet (brannstasjon, tilfluktsrom, garasje, politi …) er ikke fabrikker – de har sin egen funksjon
+  const ikkeFabrikk = e => { const k = +(e && e.mt) || 0, kl = k && window.Bygningstype && Bygningstype.klasse(k, 1000); return !!kl && kl !== 'industri' || [822, 825, 829, 431, 439, 441, 449].includes(k); };
+  const industriBygg = h => !!h && h.e && !ikkeFabrikk(h.e) && (h.e.t === 6 || h.e.t === 12 || (h.info && (h.info.kl === 'industri' || h.info.kl === 'lager')));
   // møblene i huset i kartets meter (modellen står i husets egne akser fra h.o)
   function møbler(h) { const ut = []; try { const F = Plantegning.figur(h.m, 1), [ox, oy] = h.o || [0, 0];
     for (const q of F.møbler) { const [a, b, c] = q.P; ut.push({ type: q.type, x: ox + (a[0] + c[0]) / 2, y: oy + (a[1] + c[1]) / 2, a: Math.atan2(b[1] - a[1], b[0] - a[0]) }); } } catch (e) { /* uten modell */ } return ut; }

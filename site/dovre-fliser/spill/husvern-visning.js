@@ -44,7 +44,7 @@
 
   // ---------- husene ----------
   // H = { k (nøkkel), i, h (plantegningens hus, eller null), m (modellen), o (nullpunkt), Pv (omrisset i kartets meter), navn }
-  function fraKart(h) { if (!h) return null; const m = h.m || (P2() && P2().modell(h.i)); if (!m) return null; return { k: 'h' + h.i, i: h.i, h, m, o: h.o, Pv: h.Pv, navn: NAVN[h.info && h.info.kl] || 'Bygg' }; }
+  function fraKart(h) { if (!h) return null; const m = h.m || (P2() && P2().modell(h.i)); if (!m) return null; return { k: 'h' + h.i, i: h.i, h, m, o: h.o, Pv: h.Pv, navn: (window.Bygningstype && h.info && Bygningstype.navn(h.info)) || NAVN[h.info && h.info.kl] || 'Bygg' }; }   // (11. des) navnet fra Matrikkelen først
   function husFor(i) { const he = HE(); if (he && he.husFor) { const h = he.husFor(i); if (h) return fraKart(h); } const p = P2(); return p ? fraKart(p.hus(i)) : null; }
   // leirens egne bygg (byggesettet): modellen i kartets meter, regnet på nytt når delene endres
   function egne() {
@@ -234,11 +234,18 @@
   function nærKant(H, x, y) { const P = H.Pv; let best = { d: Infinity, x, y }; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)), px = a[0] + dx * t, py = a[1] + dy * t, d = Math.hypot(px - x, py - y); if (d < best.d) best = { d, x: px, y: py }; } return best; }
 
   // ---------- ta over et hus (B7) ----------
-  function kap(H, bruk) { return { senger: OT.senger(H.m, bruk), lager: OT.lager(H.m, bruk) }; }
+  // (11. des) bygningstypen fra Matrikkelen (e.mt) gir huset en funksjon (spill/husfunksjon.js) og større tak for hotell og lagerbygg
+  const HF = () => window.Husfunksjon;
+  function mtAv(H) { if (!H) return 0; const h = H.h || H; return +((h.info && h.info.mt) || (h.e && h.e.mt) || (window.Bygningstype && Bygningstype.av(H.i) && Bygningstype.av(H.i).mt) || 0); }
+  const fNavn = o => { const F = o && o.fb && o.mt && HF() ? HF().FUNKSJON[HF().av(o.mt)] : null; return F ? F.navn : ''; };
+  function kap(H, bruk) { const tak = HF() ? HF().maks(mtAv(H)) : null; return { senger: OT.senger(H.m, bruk, tak), lager: OT.lager(H.m, bruk, tak) }; }
   // (ut8-kr-penger) istandsettingen for en bruk (Overtak.istandsetting): det som alt er satt i stand, betales ikke igjen. Hus tatt over før
   // istandsettingen fantes, regnes som betalt.
   const betaltFor = o => (o ? o.betalt || { senger: o.senger || 0, lager: o.lager || 0 } : null);
-  function istandFor(i, bruk) { if (!OT.istandsetting) return null; const H = husFor(i); if (!H) return null; return OT.istandsetting(kap(H, bruk), betaltFor(OL.hus[i])); }
+  function istandFor(i, bruk) { if (!OT.istandsetting) return null; const H = husFor(i); if (!H) return null; return medFunksjon(OT.istandsetting(kap(H, bruk), betaltFor(OL.hus[i])), H, OL.hus[i]); }
+  // funksjonen settes i stand første gang (o.fb = betalt): utstyr og reparasjon i tillegg
+  function medFunksjon(I, H, o) { const t = HF() ? HF().tillegg(mtAv(H)) : null; if (!I || !t || !t.kr || (o && o.fb)) return I;
+    return { ...I, kr: I.kr + t.kr, timer: Math.round((I.timer + t.timer) * 2) / 2, funksjon: HF().FUNKSJON[HF().av(mtAv(H))].navn }; }
   const kroner = v => (window.Oppstart && Oppstart.kroner ? Oppstart.kroner(v) : Math.round(v).toLocaleString('nb-NO') + ' kr');
   // tiden går bare av seg selv i spillet (i testene står huset klart straks, som før – HusvernSpill.istandTest = true slår den på)
   const istandTid = () => !navigator.webdriver || api.istandTest === true;
@@ -246,17 +253,19 @@
     if (k.slipp) { const o = OL.hus[k.hus]; delete OL.hus[k.hus]; lagre(); oppdaterKap(); tegnPå(); visRad(); return `Huset er ikke lenger en del av leiren${o ? ' (' + OT.BRUK[o.bruk].navn.toLowerCase() + ')' : ''}.`; }
     const H = husFor(k.hus), c = PT.ramme(H.Pv), K = kap(H, k.bruk), før = OL.hus[k.hus];
     // (ut8-kr-penger) istandsettingen: betales nå, og huset teller først når den er ferdig (o.klar i spillminutter)
-    const I = OT.istandsetting ? OT.istandsetting(K, betaltFor(før)) : { kr: 0, timer: 0 };
+    const I = medFunksjon(OT.istandsetting ? OT.istandsetting(K, betaltFor(før)) : { kr: 0, timer: 0 }, H, før), mt = mtAv(H), fn = HF() ? HF().av(mt) : null;
     if (I.kr > 0 && !(window.OppstartSpill && OppstartSpill.betal(I.kr))) return { feil: `Ikke nok penger til å sette huset i stand (${kroner(I.kr)}).` };
     const bt = betaltFor(før), betalt = { senger: Math.max(K.senger, bt ? bt.senger : 0), lager: Math.max(K.lager, bt ? bt.lager : 0) };
     const klar = istandTid() && I.timer > 0 ? Math.max(nå(), før && før.klar > nå() ? før.klar : 0) + I.timer * 60 : null;
     OL.hus[k.hus] = { bruk: k.bruk, tid: nå(), navn: H.navn, c: [Math.round(c[0]), Math.round(c[1])], senger: K.senger, lager: K.lager, n: H.m.endringer ? H.m.endringer.length : 0, betalt };
+    if (mt) OL.hus[k.hus].mt = mt; if (fn) OL.hus[k.hus].fb = true;
     if (klar) OL.hus[k.hus].klar = Math.round(klar);
     // det kartet vet om huset lagres i endringsloggen (som for riving), så huset finnes etter ny lasting uten kartflisene
     const p = P2(); if (p && PT && H.h) { PT.husKart(p.logg(), H.i, H.h.e, H.h.tett, H.h.Pv); p.lagre(); }
     lagre(); oppdaterKap(); tegnPå(); visRad(); S.velgBruk = null;
     const istand = I.kr > 0 ? ` Istandsetting ${kroner(I.kr)}${klar ? `, klart om ca. ${String(I.timer).replace('.', ',')} t` : ''}.` : '';
-    return `${før ? 'Huset brukes nå som' : 'Huset er tatt over som'} ${OT.BRUK[k.bruk].navn.toLowerCase()}: ${K.senger} ${K.senger === 1 ? 'seng' : 'senger'}, ${String(K.lager).replace('.', ',')} m³ lagerplass.${istand}`;
+    const fk = fn && !før ? ` ${HF().tekst(mt)}${klar ? ' – når huset er satt i stand' : ''}.` : '';
+    return `${før ? 'Huset brukes nå som' : 'Huset er tatt over som'} ${OT.BRUK[k.bruk].navn.toLowerCase()}: ${K.senger} ${K.senger === 1 ? 'seng' : 'senger'}, ${String(K.lager).replace('.', ',')} m³ lagerplass.${istand}${fk}`;
   }
   // sengene og lageret følger endringene i husene (riving, ras) – og revne hus faller bort
   function oppdaterKap() {
@@ -289,7 +298,7 @@
         if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < 16) { const c = PT.ramme(Pv); g.fillStyle = farge; g.strokeStyle = '#e7dcc3'; g.lineWidth = 1.5; g.beginPath(); g.rect(sx(c[0]) - 5, sy(c[1]) - 5, 10, 10); g.fill(); g.stroke(); }
         if (m < 3) { const c = PT.ramme(Pv); g.globalAlpha = 1; g.font = '13px "Cormorant Garamond", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = '#e7dcc3';
           // (ut8-kr-telefon, Jonas: «Vårt · Kaserne» under «Jonas Bakke (deg)») plasseres av Etikett som de andre navnene
-          { const t = 'Vårt · ' + OT.BRUK[o.bruk].navn, x0 = sx(c[0]), y0 = sy(Math.max(...Pv.map(q => q[1]))) - 3, ty = window.Etikett ? Etikett.tekst(g, t, x0, y0, -1, 1) : y0; g.textBaseline = 'alphabetic'; g.fillText(t, x0, ty); } }
+          { const t = 'Vårt · ' + OT.BRUK[o.bruk].navn + (fNavn(o) ? ' · ' + fNavn(o) : ''), x0 = sx(c[0]), y0 = sy(Math.max(...Pv.map(q => q[1]))) - 3, ty = window.Etikett ? Etikett.tekst(g, t, x0, y0, -1, 1) : y0; g.textBaseline = 'alphabetic'; g.fillText(t, x0, ty); } }
         g.restore(); } }
     // vernet i plantegningen
     if (!p || !p.aktiv() || !PT) return;
@@ -320,6 +329,8 @@
     // (ut8-kr-penger) prisen for istandsettingen står på knappen
     const pris = b => { const I = istandFor(h.i, b); return I && I.kr > 0 ? ` · ${(I.kr / 1e6).toFixed(1).replace('.', ',')} mill.` : ''; };
     const iArb = o && o.klar > nå() ? ` · settes i stand, klart om ${Math.max(1, Math.round((o.klar - nå()) / 60))} t` : '';
+    const ft = HF() ? HF().tekst(mtAv(h)) : '';
+    if (ft) html += `<div class="rad"><small id="husfunksjon" style="color:#c9bd96">${o && o.fb ? (o.klar > nå() ? 'Blir ' : 'Virker: ') : 'Tar dere over huset: '}${esc(ft)}.</small></div>`;
     if (o) html += `<div class="rad"><b>Vårt: ${esc(OT.BRUK[o.bruk].navn)}</b><small>${o.senger || 0} senger · ${String(o.lager || 0).replace('.', ',')} m³ lager${iArb}</small>`
       + Object.keys(OT.BRUK).filter(b => b !== o.bruk).map(b => `<button type="button" data-et="ot:${b}">${esc(OT.BRUK[b].navn)}${pris(b)}</button>`).join('') + '<button type="button" data-et="ot:slipp">Gi opp huset</button></div>';
     else if (avst <= OT.REGLER.maksAvstand) html += `<div class="rad"><span>Ta over huset som (istandsetting koster):</span>` + Object.keys(OT.BRUK).map(b => { const I = istandFor(h.i, b); return `<button type="button" data-et="ot:${b}" id="ot${b}" title="${esc(OT.BRUK[b].tekst)}${I ? ` – ${I.senger} senger, ${String(I.lager).replace('.', ',')} m³ lager, ca. ${String(I.timer).replace('.', ',')} t å sette i stand` : ''}">${esc(OT.BRUK[b].navn)}${pris(b)}</button>`; }).join('') + '</div>';
@@ -339,11 +350,14 @@
   async function husKnapp(X, Y) {
     const H0 = document.getElementById('handl'); if (!H0 || typeof finnBygg !== 'function' || !PT) return; const b = await finnBygg(X, Y); if (!b || !b.o || !b.o.e || b.o.e.i == null) return;
     const i = b.o.e.i, o = OL.hus[i], l = leirXY(), Pv = PT.åpent(b.P), c = PT.ramme(Pv), d = l ? Math.hypot(c[0] - l.x, c[1] - l.y) : Infinity; const gl = document.getElementById('otrad'); if (gl) gl.remove();
-    if (!o && d > OT.REGLER.maksAvstand) return;
     const r = document.createElement('div'); r.id = 'otrad'; r.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%;margin:4px 0 0';
+    // langt fra leiren: bare hva huset kan brukes til (11. des)
+    if (!o && d > OT.REGLER.maksAvstand) { const ft = HF() ? HF().tekst(b.o.e.mt) : ''; if (!ft) return; const sm = document.createElement('small'); sm.id = 'husfunksjonpanel'; sm.style.cssText = 'flex:1 0 100%;color:#c9bd96';
+      sm.textContent = `${ft}. Kan tas over når leiren er innen ${OT.REGLER.maksAvstand / 1000} km.`; r.append(sm); H0.append(r); return; }
     if (o) { const sm = document.createElement('small'); sm.style.cssText = 'flex:1 0 100%;color:#b9ab8a'; sm.textContent = `Vårt: ${OT.BRUK[o.bruk].navn} · ${o.senger || 0} senger · ${String(o.lager || 0).replace('.', ',')} m³ lager`; r.append(sm); }
     else { const kn = document.createElement('button'); kn.type = 'button'; kn.id = 'taoverknapp'; kn.textContent = 'Ta over huset'; kn.title = 'Bli en del av leiren: utpost, lager, verksted eller kaserne';
       kn.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); if (P2()) P2().seInn({ Pv, e: b.o.e }); }; r.append(kn); }
+    { const ft = HF() ? HF().tekst(b.o.e.mt) : ''; if (ft) { const sm = document.createElement('small'); sm.id = 'husfunksjonpanel'; sm.style.cssText = 'flex:1 0 100%;color:#c9bd96'; sm.textContent = (o && o.fb ? 'Virker: ' : 'Tar dere over huset: ') + ft + '.'; r.append(sm); } }
     H0.append(r);
   }
 
@@ -364,7 +378,7 @@
     hode.appendChild(el('h3', { 'data-fane': 'bygg' }, 'Overtatte hus'));
     hode.appendChild(el('div', { klasse: 'igang' }, `${ider.length} hus: ${S2.senger} senger, ${String(S2.lager).replace('.', ',')} m³ lager. Trykk på et hus i kartet for å bytte bruk eller gi det opp.`));
     const rad = el('div', { klasse: 'mat' });
-    for (const i of ider) { const o = OL.hus[i]; rad.appendChild(kn(`${OT.BRUK[o.bruk].navn}: ${o.navn || 'hus'} (${o.senger || 0} senger)`, () => { if (o.c && typeof kam !== 'undefined') { if (typeof på3d !== 'undefined' && på3d && typeof slå3d === 'function') slå3d(false); kam.x = o.c[0]; kam.y = o.c[1]; kam.m = Math.min(kam.m, .8); tegnPå(); } }, { 'data-overtatt': i, title: 'Vis huset i kartet' })); }
+    for (const i of ider) { const o = OL.hus[i]; rad.appendChild(kn(`${OT.BRUK[o.bruk].navn}: ${o.navn || 'hus'}${fNavn(o) ? ' · ' + fNavn(o) : ''} (${o.senger || 0} senger)`, () => { if (o.c && typeof kam !== 'undefined') { if (typeof på3d !== 'undefined' && på3d && typeof slå3d === 'function') slå3d(false); kam.x = o.c[0]; kam.y = o.c[1]; kam.m = Math.min(kam.m, .8); tegnPå(); } }, { 'data-overtatt': i, title: 'Vis huset i kartet' })); }
     hode.appendChild(rad);
   });
 

@@ -293,14 +293,15 @@
     }
     // klassen «lager»: industrilokalet når dataene sier hvilken industri lageret hører til (ind), ellers et vanlig lager
     const Tl = T.lager; if (Tl && !Tl.variant) {
-      Tl.variant = info => (info && info.ind > 0 && info.ind !== 11 && IND[info.ind] ? variantNavn(info.ind) : 'lager');
-      Tl.varianter = { lager: { romsett: 'lager', ind: 11 } }; for (const t of ALLE) Tl.varianter[variantNavn(t)] = { romsett: romsettFor(t), ind: t };
+      // (11. des) brannstasjonen (Bygningstype 822): vognhall med utrykningskjøretøy, ikke pallereoler
+      Tl.variant = info => (info && +info.mt === 822 ? 'vognhall' : info && info.ind > 0 && info.ind !== 11 && IND[info.ind] ? variantNavn(info.ind) : 'lager');
+      Tl.varianter = { lager: { romsett: 'lager', ind: 11 }, vognhall: { romsett: 'vognhall' } }; for (const t of ALLE) Tl.varianter[variantNavn(t)] = { romsett: romsettFor(t), ind: t };
     }
     return true;
   }
   // industritypen i en ferdig plan (pl.variant 'ind6' -> 6, 'tre' -> 1), eller null når planen ikke er et industribygg
   const fraPlan = pl => { if (!pl || (pl.kl !== 'industri' && pl.kl !== 'lager')) return null; const v = pl.variant || ''; const m = /^ind(\d+)$/.exec(v); if (m) return +m[1];
-    for (const [t, n] of Object.entries(VNAVN)) if (n === v) return +t; return pl.kl === 'lager' ? 11 : null; };
+    for (const [t, n] of Object.entries(VNAVN)) if (n === v) return +t; return pl.kl === 'lager' && v !== 'vognhall' ? 11 : null; };   // (11. des) vognhallen i en brannstasjon er ikke et lager
   // Interior-kroken: andre moduler kan be om innredningen for et bygg (info som til Interior.plan)
   const forBygg = info => { const t = forInfo(info); return { type: t, navn: navn(t), tekst: tekst(t), kjent: kjent(info), innredning: innredning(t) }; };
 

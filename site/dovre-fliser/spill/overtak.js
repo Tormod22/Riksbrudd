@@ -41,19 +41,20 @@
   const brukbar = e => e && e.tilstand !== 'revet' && !e.stengt;
   const dekkeHelt = (e, r) => { const f = e.dekke && e.dekke.felt ? e.dekke.felt.find(q => q.rom === r.id) : null; return !f || (f.tilstand !== 'revet' && f.tilstand !== 'rast'); };
   // sengene i huset (bare hele møbler i etasjer som står)
-  function senger(m, bruk) {
+  // tak (valgfritt) = { senger, lager }: større tak for hotell og lagerbygg (Husfunksjon.maks)
+  function senger(m, bruk, tak) {
     if (!m || !m.etasjer) return 0; let n = 0, madrass = 0;
     for (const e of m.etasjer) { if (!brukbar(e)) continue;
       for (const q of e.møbler || []) if (q.tilstand === 'hel' && REGLER.seng[q.type]) n += REGLER.seng[q.type];
       if (bruk === 'kaserne') for (const r of e.rom || []) { if (!dekkeHelt(e, r) || IKKE_SOVE.test(r.rolle || '')) continue;
         const harSeng = (e.møbler || []).some(q => q.tilstand === 'hel' && REGLER.seng[q.type] && inni(r.P, q.x, q.y)); if (!harSeng) madrass += Math.floor((r.areal || 0) / REGLER.kaserneM2); } }
-    return Math.min(REGLER.maksSenger, n + madrass);
+    return Math.min((tak && tak.senger) || REGLER.maksSenger, n + madrass);
   }
   // lagerplass (m³) i huset
-  function lager(m, bruk) {
+  function lager(m, bruk, tak) {
     if (!m || !m.etasjer) return 0; let A = 0;
     for (const e of m.etasjer) { if (!brukbar(e)) continue; for (const r of e.rom || []) { if (!dekkeHelt(e, r)) continue; if (bruk === 'lager' || LAGERROM.test(r.rolle || '') || (e.kjeller && bruk !== 'kaserne')) A += r.areal || 0; } }
-    return Math.min(REGLER.maksLager, Math.round(A * REGLER.lagerM2 * 10) / 10);
+    return Math.min((tak && tak.lager) || REGLER.maksLager, Math.round(A * REGLER.lagerM2 * 10) / 10);
   }
   function inni(P, x, y) { if (!P) return false; let inn = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) inn = !inn; return inn; }
   // kan huset tas over? avstand = meter fra leiren

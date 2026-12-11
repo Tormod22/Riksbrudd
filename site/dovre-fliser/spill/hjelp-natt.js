@@ -387,6 +387,16 @@ window.HJELP_TILLEGG = [
 "Lag og strid"
 ],
 [
+"Bygg som gjør nytte",
+"Tar dere over et bygg i nærheten av leiren (trykk på bygget, «Ta over huset»), gjør det nytte etter hva slags bygg det er: et sykehus eller legekontor leger sårede soldater i lag som står i nærheten, en brannstasjon slokker brann innen 2,5 km, et vannverk gir leiren vann når vannverket i bygda svikter, en kraftstasjon gir 30 kW strøm (transformatorstasjon 10 kW), en politistasjon eller et fengsel holder på fangene, et tilfluktsrom gir moral og vern, en radarstasjon ser fiender innen 6 km (fyr og telebygg 2,5 km), en bensinstasjon gir plass til 4000 l mer diesel og et kjølelager mindre matsvinn. Det koster litt mer å sette i stand (utstyr og reparasjon), og virker først når huset er klart. Panelet sier hva bygget kan brukes til, også når det er for langt unna.",
+"Leiren"
+],
+[
+"Hotell og store lagerbygg",
+"Et hotell, pensjonat eller studentbolig tatt over som kaserne har plass til flere senger enn et vanlig hus (opptil 48), og et kjøpesenter, en lagerhall eller en terminal tatt over som lager gir opptil 700 m³ lagerplass.",
+"Leiren"
+],
+[
 "Inne i husene",
 "Husene har gang eller vindfang innenfor døra, og soverom og bad går ut fra gangen eller stua – aldri rett fra ytterdøra. Store bygg har flere dører: bakdør, vareinngang (port bak i butikker og industri) og nødutgang med grønt skilt.",
 "I 3D"

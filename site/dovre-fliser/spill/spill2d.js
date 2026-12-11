@@ -76,7 +76,7 @@
 
   // ---------- leting, sikring og henting fra kartet ----------
   let jobb = null; const kort = document.createElement('div'); kort.id = 'let2d'; kort.setAttribute('role', 'status'); document.body.appendChild(kort);
-  function husFra(b) { const P = b.P.map(p => [p[0], p[1]]), e = (b.o && b.o.e) || {}, A = areal(P), [X, Y] = midt(P); P.bygg = { i: e.i, kl: klasse(e.t, A, e.h || 6), h: e.h }; if (e.mt || e.sf) { P.bygg.mt = e.mt; P.bygg.sf = e.sf; if (rot.Bygningstype) rot.Bygningstype.husk(e.i, e); } return { P, X, Y, i: e.i, kl: P.bygg.kl, A }; }
+  function husFra(b) { const P = b.P.map(p => [p[0], p[1]]), e = (b.o && b.o.e) || {}, A = areal(P), [X, Y] = midt(P); P.bygg = { i: e.i, kl: (rot.Bygningstype && rot.Bygningstype.klasse(e.mt, A)) || klasse(e.t, A, e.h || 6), h: e.h }; if (e.mt || e.sf) { P.bygg.mt = e.mt; P.bygg.sf = e.sf; if (rot.Bygningstype) rot.Bygningstype.husk(e.i, e); } return { P, X, Y, i: e.i, kl: P.bygg.kl, A }; }
   const ved = (h, k) => !!k && Math.hypot(h.X - k.x, h.Y - k.y) <= REGLER.nær + Math.sqrt(h.A) / 2;
   // gå til huset (reisen i gange.js), så gjør fn der
   function gåTil(h, fn, tittel) {

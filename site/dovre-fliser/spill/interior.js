@@ -94,7 +94,7 @@
     // hallene: hovedrommet og bakrommet (lageret bak i butikken, kontrollrommet i olje, sakristiet i kirken)
     butikk: { hall: 'butikk', bak: 'lager' }, industri: { hall: 'verksted', bak: 'lager' }, sag: { hall: 'sag', bak: 'tørkeloft' }, metall: { hall: 'maskinhall', bak: 'lager' },
     olje: { hall: 'prosesshall', bak: 'kontrollrom_olje' }, lager: { hall: 'lagerhall', bak: 'kontor' }, fjøs: { hall: 'fjøs', for: 'melkerom' }, uthus: { hall: 'uthus' },
-    kirke: { hall: 'kirke', bak: 'sakristi' }, hangar: { hall: 'hangar' }, terminal: { hall: 'terminal', bak: 'kontor' },
+    kirke: { hall: 'kirke', bak: 'sakristi' }, hangar: { hall: 'hangar' }, vognhall: { hall: 'vognhall', bak: 'kontor' }, terminal: { hall: 'terminal', bak: 'kontor' },
   };
   // Hvem et rom kan ha dør til (brukeren: soverom og bad går ut fra gang eller stue). Og rom som aldri skal ha ytterdøra.
   const TILGANG = { soverom: ['gang', 'korridor', 'stue', 'allrom', 'vindfang'], bad: ['gang', 'korridor', 'stue', 'allrom', 'vindfang', 'soverom'], beboerrom: ['korridor', 'gang'], sykerom: ['korridor', 'gang', 'resepsjon'] };
@@ -112,6 +112,8 @@
     skolepult: [.65, .5, .72, 1], kateter: [1.5, .7, .76, 1], tavle: [2.6, .06, 1.2, 0],
     sykeseng: [.95, 2.05, .6, 1],
     reol: [2.4, .8, 1.8, 1], kasse: [1.6, .8, .95, 1], kjøledisk: [2.4, .9, 1.3, 1],
+    // (11. des) utrykningskjøretøy i vognhallen til brannstasjoner (Bygningstype 822)
+    utrykningsbil: [2.55, 8.2, 3.2, 1],
     plantebed: [2.6, 1, .55, 1], pall: [1.2, .8, 1.1, 1], pallereol: [2.8, 1.1, 4, 1], arbeidsbenk: [2, .7, .9, 1], maskin: [1.8, 1.2, 1.6, 1], tønne: [.6, .6, .9, 1],
     høyball: [1.3, 1.3, 1.2, 1], bås: [2.2, 2.6, 1.2, 1], traktor: [2, 3.6, 2.4, 1],
     bil: [1.8, 4.3, 1.45, 1], vedstabel: [1.8, .45, 1.1, 1], hylle: [1.2, .4, 1.8, 1],
@@ -167,6 +169,9 @@
     prosesshall: [['rutenett', 'tank', 8, { du: 6, dv: 6, mU: 3, mV: 3, fri: 2 }], ['rad', 'rørgate', A => Math.min(8, Math.floor(A / 90)), { fri: 1.4 }], ['vegg', 'ventil', A => Math.min(6, Math.floor(A / 100)), { fri: 1 }], ['vegg', 'tønne', 3]],
     kontrollrom_olje: [['vegg', 'tavlepanel', 3, { sider: 'lang' }], ['par', 'pult', 3], ['vegg', 'arkivskap', 1]],
     sakristi: [['vegg', 'skap', 2], ['vegg', 'pult', 1], ['vegg', 'stol', 1, { fri: .4 }]],
+    // (11. des) brannstasjonens vognhall: bilene side om side, utstyr langs veggene
+    vognhall: [['rutenett', 'utrykningsbil', A => Math.min(5, Math.max(1, Math.floor(A / 80))), { du: 10, dv: 4.4, mU: 1.4, mV: 1.4, fri: 1.4 }], ['vegg', 'verktøyvegg', 1, { fri: .5 }],
+      ['vegg', 'stålreol', 2], ['vegg', 'dekkstativ', 1], ['vegg', 'knagger', 2, { fri: .5 }], ['vegg', 'arbeidsbenk', 1]],
   };
 
   const hash = (a, b) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };

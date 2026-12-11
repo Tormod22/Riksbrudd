@@ -57,7 +57,7 @@
     let fall0 = !rundt && f.lv > 3 && H.harFall(t, f.areal, h, i, tett || 0);
     if (e.r === 1) fall0 = false; else if (e.r >= 2 && e.r <= 8 && !rundt && f.lv > 3) fall0 = true;
     let dTak = fall0 && !enkel ? H.takDeler(P, f) : null, fall = fall0 && (enkel || !!dTak);
-    let kl = klasse(t, f.areal, h);
+    let kl = (rot.Bygningstype && rot.Bygningstype.klasse(e.mt, f.areal)) || klasse(t, f.areal, h);   // (11. des) typen fra Matrikkelen
     if (kl === 'hus' && t === 5 && (tett || 0) >= 15 && (h >= 9 || f.areal > 500)) kl = h > 14 || f.areal > 1200 ? 'kontor' : 'leil';
     const bs = BY && BY.stil && !rundt ? BY.stil(kl, t, i, h, f.areal, tett || 0, enkel) : null;
     if ((kl === 'kirke' || (kl === 'låve' && f.rekt > .45)) && fall0 && !enkel && !dTak) { dTak = { valm: true }; fall = true; }
@@ -85,6 +85,7 @@
     const o = ramme(Pv), P = lokal(Pv, o), T = husTak(P, e, tett, H);
     const inf = { i: e.i, t: e.t, kl: T.kl, h: e.h || 6, tett: tett || 0, k: e.k, ind: e.ind, X: o[0], Y: o[1], moh, tak: T.tak, vegg: T.vegg > 0 ? T.vegg : undefined };
     if (T.dør) inf.dør = { x: T.dør.x, y: T.dør.y, w: T.dør.w };
+    if (e.mt) inf.mt = e.mt; if (e.sf) inf.sf = e.sf;   // (11. des) bygningstypen fra Matrikkelen følger huset
     return { o, P, info: inf, tak: T };
   }
 

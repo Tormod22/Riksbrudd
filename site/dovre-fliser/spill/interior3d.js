@@ -252,6 +252,11 @@
       case 'bil': { const c = TØY[Math.floor(m.f * TØY.length) % TØY.length]; k(-b, b, -d, d, .32, .82, c); k(-b * .88, b * .88, -d * .5, d * .32, .82, h, [.5, .62, .7]); k(-b * .9, b * .9, -d * .46, d * .26, h - .05, h, c);
         k(-b * .92, b * .92, d - .02, d + .01, .5, .68, [.9, .88, .7]); k(-b * .92, b * .92, -d - .01, -d + .02, .55, .7, [.7, .1, .1]); k(-b * .6, b * .6, d - .01, d + .03, .36, .46, MØRK);
         for (const sx of [-1, 1]) for (const sy of [-.62, .62]) k(sx * b - (sx > 0 ? .22 : -.02), sx * b + (sx > 0 ? -.02 : .22), sy * d - .33, sy * d + .33, 0, .66, [.08, .08, .09]); break; }
+      case 'utrykningsbil': { const R = [.72, .09, .07], G = [.5, .62, .7], H = [.92, .9, .86];
+        k(-b, b, -d, d * .44, .45, h, R); k(-b, b, d * .5, d, .45, h * .78, R); k(-b * .92, b * .92, d - .02, d + .01, 1.55, h * .74, G); k(-b - .01, b + .01, d * .58, d * .95, 1.6, h * .72, G);
+        k(-b - .01, b + .01, -d, d * .44, 1.05, 1.2, H); k(-b * .7, b * .7, d * .68, d * .86, h * .78, h * .78 + .12, [.15, .3, .9]); k(-b * .42, b * .42, -d, d * .4, h, h + .1, [.75, .75, .78]);
+        k(-b, b, d, d + .08, .38, .68, MØRK); k(-b * .92, b * .92, d + .01, d + .03, .8, .95, [.9, .88, .7]);
+        for (const sx of [-1, 1]) for (const sy of [-.72, -.42, .66]) k(sx * b - (sx > 0 ? .3 : -.02), sx * b + (sx > 0 ? -.02 : .3), sy * d - .48, sy * d + .48, 0, .95, [.08, .08, .09]); break; }
       case 'vedstabel': for (let z = 0, n = 0; z < h; z += .15, n++) for (let x = -b + (n % 2) * .07; x < b - .1; x += .15) k(x, x + .13, -d, d, z, z + .13, hash(n * 17 + x * 100, 3) > .5 ? [.66, .5, .32] : [.56, .4, .25], 'tre', true); break;
       case 'alter': k(-b, b, -d, d, 0, h, HVIT); k(-b - .06, b + .06, -d - .06, d + .06, h, h + .03, [.62, .12, .15], 'tøy'); k(-b - .06, b + .06, d + .04, d + .06, h - .3, h, [.62, .12, .15], 'tøy');
         k(-.035, .035, -.035, .035, h + .03, h + .85, MESSING); k(-.24, .24, -.035, .035, h + .55, h + .62, MESSING); for (const x of [-b * .6, b * .6]) { k(x - .04, x + .04, -.04, .04, h + .03, h + .2, MESSING, 'glatt', true); k(x - .015, x + .015, -.015, .015, h + .2, h + .45, [.97, .95, .88]); } break;
@@ -494,7 +499,7 @@
     yield 'start';
     // planen i biter (Interior.planG), ellers i ett strekk
     // (runde 15) det dataene har om bygget går videre til planen: byggeår, OSM-merker, navn, tetthet, kjede og høyden over havet
-    const B = P.bygg, info = { i: B.i, kl: B.kl, h: B.h, dør: best, senger: B.senger, år: B.år, am: B.am, navn: B.navn, industri: B.industri, ind: B.ind, X: B.X, Y: B.Y, tett: B.tett, k: B.k,
+    const B = P.bygg, info = { i: B.i, kl: B.kl, h: B.h, dør: best, senger: B.senger, år: B.år, am: B.am, navn: B.navn, industri: B.industri, ind: B.ind, X: B.X, Y: B.Y, tett: B.tett, k: B.k, mt: B.mt,
       moh: P.leir ? undefined : hoyde3d(u.cx + P[0][0], u.cy + P[0][1], u) }, pl = Interior.planG ? yield* Interior.planG(P, info) : Interior.plan(P, info);
     yield 'plan';
     // (28. nov, B2) hus med flere etasjer: byggemodellen (spill/etasjer3d.js) – samme 1. etasje som i 2D, hull der trappene går
