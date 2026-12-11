@@ -201,7 +201,7 @@
     skriv('riksbrudd-oppdrag', O); logg(`Oppdrag tatt: ${Oppdrag.TYPER[o.type].navn.toLowerCase()}, ${meter(o.meter)} mot ${o.retning}.`); skitten = true; meny(); return true; }
   function fullfør(o, plasser) { const g = { ...o.gir }, f = F(), l = L(), nye = []; let ekstra = '';
     if (g.folk) { let fikk = 0; const n = Oppdrag.medFolk(o, plasser); for (let i = 0; i < n; i++) { const r = f && l && FR ? FR.rekrutter(f, l, () => true) : {}; if (r.person) { fikk++; nye.push(r.person); } }
-      if (fikk < n) { g.penger = (g.penger || 0) + (n - fikk) * 2e5; ekstra = ` ${n - fikk} fikk ikke seng og dro videre (de la igjen litt som takk).`; } if (n < g.folk) ekstra += ` ${g.folk - n} måtte bli igjen – det var ikke plass.`; g.folk = fikk; }
+      if (fikk < n) { g.penger = (g.penger || 0) + (n - fikk) * 2e5; ekstra = ` ${n - fikk} fikk ikke seng og dro videre (de la igjen litt som takk).`; } if (n < g.folk) ekstra += ` ${g.folk - n} måtte bli igjen – det var ikke plass${plasser > 1 ? ' i bilen' : ''} (med en lastebil eller et helikopter får du med flere).`; g.folk = fikk; }
     if (g.penger) OppstartSpill.gi(g.penger); if (g.mat && f) f.mat += g.mat; if (l && LB) { if (g.tre) LB.leggInn(l, 'tre', g.tre); if (g.stål) LB.leggInn(l, 'stål', g.stål); }
     for (const e of ENHETER.filter(q => q.post === o.id)) { const i = ENHETER.indexOf(e); if (i >= 0) ENHETER.splice(i, 1); }
     O.liste.splice(O.liste.indexOf(o), 1); O.gjort = (O.gjort || 0) + 1; skriv('riksbrudd-oppdrag', O); if (window.LeirSpill && LeirSpill.lagre) LeirSpill.lagre();
@@ -209,12 +209,18 @@
     // (runde 4, pakke «folk») hendelsen «riksbrudd-oppdrag»: samfunn-visning.js gjør en av de reddede (eller en fange fra røverposten) til spesialist
     try { window.dispatchEvent(new CustomEvent('riksbrudd-oppdrag', { detail: { o, nye } })); } catch (e) { /* uten CustomEvent: ingen spesialist */ }
     if (window.MaalSpill) MaalSpill.sjekk(false); skitten = true; fyllOppdrag(); meny(); }
+  // (Jonas r7 #10: «Med bil får du med flere», men speiderbilen ga «1 måtte bli igjen») – et eget lag som er framme i en bil, tar med så
+  // mange som det er ledige seter (speiderbil 4, lastebil 12, minus mennene i laget); til fots én
+  function ledigeSeter(o) { let best = 1; const T = window.Tropper;
+    for (const e of ENHETER) { if (e.side !== 'blå' || !levende(e) || !e.ombord || !Oppdrag.framme(o, [e])) continue;
+      const plass = T && T.plass ? T.plass(e.ombord) : 4, friske = Array.isArray(e.menn) ? e.menn.filter(m => m.hp >= 1).length : 0; best = Math.max(best, plass - friske); }
+    return best; }
   function oppdragSteg() { if (!O) return; const d = deg(), punkter = ENHETER.filter(e => e.side === 'blå' && levende(e)).map(e => ({ x: e.x, y: e.y }));
     for (const o of [...O.liste]) {
       if (Oppdrag.utløpt(o, tid)) { if (o.tatt) logg(`Oppdraget «${Oppdrag.TYPER[o.type].navn}» gikk ut på tid.`); for (const e of ENHETER.filter(q => q.post === o.id)) ENHETER.splice(ENHETER.indexOf(e), 1); O.liste.splice(O.liste.indexOf(o), 1); skriv('riksbrudd-oppdrag', O); meny(); continue; }
       if (!o.tatt) continue;
       if (o.type === 'post') { if (!ENHETER.some(e => e.post === o.id && levende(e))) fullfør(o); continue; }
-      const selv = d && Oppdrag.framme(o, [d]), k = selv && window.KjorSpill && KjorSpill.fører(); if (selv || Oppdrag.framme(o, punkter)) fullfør(o, k ? (k.type === 'heli' ? 6 : 3) : 1); }
+      const selv = d && Oppdrag.framme(o, [d]), k = selv && window.KjorSpill && KjorSpill.fører(); if (selv || Oppdrag.framme(o, punkter)) fullfør(o, k ? (k.type === 'heli' ? 6 : 3) : ledigeSeter(o)); }
     if (O.liste.length < 3) fyllOppdrag(); }
 
   // ================= KAMP NÅR DU GÅR SELV =================
