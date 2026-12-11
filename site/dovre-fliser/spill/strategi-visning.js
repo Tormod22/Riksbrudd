@@ -733,4 +733,14 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
     const imot = v && v.mann > 0 ? `bygdevernet (${v.mann} mann)` : e ? `${fraksjon(e).navn}, som holder stedet` : null;
     return `${s.navn} går inn i ${by.navn} og vil prøve å ta stedet${imot ? ` – der står ${imot}, og laget har ${har} mann` : ''}. Vil du bare dit, gi et mål utenfor tettstedet.`; };
   window.StrategiSpill = api;
+  // (11. des, kritikken: «vis bygrensen i 2D når man velger marsjmål») mens du velger et mål, står kanten av tettstedene i bildet: stiplet gull
+  // for steder dere ikke holder (et mål der inne er et forsøk på å ta stedet), tynn grønn for deres egne
+  if (typeof KROKER !== 'undefined' && KROKER.tegn) KROKER.tegn.push((g, vx0, vy1) => {
+    if (typeof velgerMål !== 'function' || !velgerMål() || typeof INFRA === 'undefined' || !INFRA || !INFRA.tettsted || typeof kam === 'undefined' || kam.m > 40) return;
+    const m = kam.m, vx1 = vx0 + VW * m, vy0 = vy1 - VH * m; g.save();
+    for (const o of INFRA.tettsted) { const b = o.bb; if (!b || b[2] < vx0 || b[0] > vx1 || b[3] < vy0 || b[1] > vy1 || !o.e) continue;
+      let e = null; try { e = eierAv(o.e.id); } catch (er) { e = null; } const egen = e === 'blå';
+      g.strokeStyle = egen ? 'rgba(150,200,120,.6)' : 'rgba(240,200,110,.65)'; g.lineWidth = egen ? 1.2 : 1.6; g.setLineDash(egen ? [] : [7, 5]);
+      g.beginPath(); for (const a of o.deler) { for (let i = 0; i < a.length; i += 2) { const x = (a[i] - vx0) / m, y = (vy1 - a[i + 1]) / m; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.closePath(); } g.stroke(); }
+    g.restore(); });
 })();
