@@ -294,7 +294,9 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
     }
     // byggelag og køen
     const J = LB.jobber(L), lag = LB.byggelag(L);
-    hode.appendChild(el('h3', {}, L.folk ? `Byggelag: ${lag} (to på «bygg» = ett lag)` : `Byggelag: ${lag} (ett + ett per brakke)`));
+    // (11. des, kritikken: «Byggelag: 2 (to på bygg = ett lag)» mens to jobber ble bygget – lest som to personer) antall lag = antall jobber samtidig
+    const påBygg = L.folk && Array.isArray(L.folk.personer) ? L.folk.personer.filter(p => p.oppgave === 'bygg').length : null;
+    hode.appendChild(el('h3', {}, L.folk ? `Byggelag: ${lag} – bygger ${lag === 1 ? 'én jobb' : lag + ' jobber'} om gangen` + (påBygg != null ? ` (${påBygg} på «bygg», to per lag)` : ' (to på «bygg» = ett lag)') : `Byggelag: ${lag} (ett + ett per brakke)`));
     // delene i byggesettet (ofte mange) står samlet på én linje
     const del = J.filter(j => LB.BYGG[j.b.type].del), delAktive = J.slice(0, lag).filter(j => LB.BYGG[j.b.type].del).length;
     J.forEach((j, i) => { if (LB.BYGG[j.b.type].del) return; const linje = el('div', { klasse: 'igang' }, `${LB.BYGG[j.b.type].navn} ${HVA[j.hva]} – ` + (i >= lag ? 'venter i kø' + (j.reise > 0 ? ` (utpost: ${tidTekst(j.reise)} reise først)` : '')
