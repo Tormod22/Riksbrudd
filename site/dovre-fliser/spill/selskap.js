@@ -444,7 +444,7 @@
     const bot = grunn === 'rivalFørst' || grunn === 'frakt' || grunn === 'avtale' ? 0 : k.bot;
     // (kritikerløkka r3) å gi opp den første kontrakten koster ingenting (opplæringen skal kunne gå videre når den ikke kan fullføres)
     endreRykte(S, id, { pålitelig: k.første && grunn === 'avbrutt' ? 0 : E.pålitelig * (k.første ? REGLER.første.bruddRykte : 1) }); k.ferdig = Math.round(nå); k.grunn = grunn;
-    avslutt(S, id, k, grunn === 'rivalFørst' ? 'tapt' : 'brutt'); if (grunn !== 'rivalFørst') sd.sum.brutt++; sd.sum.bøter += bot;
+    avslutt(S, id, k, grunn === 'rivalFørst' ? 'tapt' : 'brutt'); if (grunn !== 'rivalFørst') sd.sum.brutt++; else sd.sum.tapt = (sd.sum.tapt || 0) + 1; sd.sum.bøter += bot;
     return { type: grunn === 'rivalFørst' ? 'rivalFørst' : 'brutt', grunn, k, kr: bot };
   }
   function avbryt(S, id, kId, nå) { const k = side(S, id).aktive.find(q => q.id === kId); return k ? bryt(S, id, k, 'avbrutt', nå) : null; }

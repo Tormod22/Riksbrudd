@@ -49,8 +49,8 @@
     // (Ingrid r2 #12: «Et rolig døgn» etter et døgn der vi tok Vikeså) – tettsteder dere tok eller mistet
     if (Array.isArray(før.byer) && Array.isArray(nå.byer)) { const tatt = nå.byer.filter(b => !før.byer.includes(b)), mistet = før.byer.filter(b => !nå.byer.includes(b));
       if (tatt.length) deler.push(`dere tok ${tatt.join(' og ')}`); if (mistet.length) deler.push(`dere mistet ${mistet.join(' og ')}`); }
-    const lev = Math.max(0, (nå.levert || 0) - (før.levert || 0)), brt = Math.max(0, (nå.brutt || 0) - (før.brutt || 0)), ovt = Math.max(0, (nå.overtatt || 0) - (før.overtatt || 0)), syk = Math.max(0, (nå.syke || 0) - (før.syke || 0));
-    if (lev) deler.push(lev === 1 ? 'en kontrakt levert' : `${lev} kontrakter levert`); if (brt) deler.push(brt === 1 ? 'en kontrakt brutt' : `${brt} kontrakter brutt`);
+    const lev = Math.max(0, (nå.levert || 0) - (før.levert || 0)), brt = Math.max(0, (nå.brutt || 0) - (før.brutt || 0)), ovt = Math.max(0, (nå.overtatt || 0) - (før.overtatt || 0)), syk = Math.max(0, (nå.syke || 0) - (før.syke || 0)), tpt = Math.max(0, (nå.tapt || 0) - (før.tapt || 0));
+    if (lev) deler.push(lev === 1 ? 'en kontrakt levert' : `${lev} kontrakter levert`); if (brt) deler.push(brt === 1 ? 'en kontrakt brutt' : `${brt} kontrakter brutt`); if (tpt) deler.push(tpt === 1 ? 'en kontrakt tapt (et annet selskap kom først)' : `${tpt} kontrakter tapt (andre selskaper kom først)`);
     if (ovt) deler.push(ovt === 1 ? 'ett hus tatt over' : `${ovt} hus tatt over`); if (syk) deler.push(syk === 1 ? 'en ny syk i folket' : `${syk} nye syke i folket`);
     const hendte = deler.length;
     const stor = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -109,7 +109,7 @@
   // (11. des, Ingrid r3 #3: «Et rolig døgn» etter et døgn med to kontrakter, et overtatt sykehus og en syk mann) – kontraktene (levert/brutt),
   // husene dere har tatt over og de syke i folket
   function andre(F) { const ut = {};
-    try { const S = rot.SelskapSpill && SelskapSpill.tilstand ? SelskapSpill.tilstand() : null, sd = S && S.sider ? S.sider.blå : null; if (sd && sd.sum) { ut.levert = sd.sum.levert || 0; ut.brutt = sd.sum.brutt || 0; } } catch (e) { /* uten selskapet */ }
+    try { const S = rot.SelskapSpill && SelskapSpill.tilstand ? SelskapSpill.tilstand() : null, sd = S && S.sider ? S.sider.blå : null; if (sd && sd.sum) { ut.levert = sd.sum.levert || 0; ut.brutt = sd.sum.brutt || 0; ut.tapt = sd.sum.tapt || 0; } } catch (e) { /* uten selskapet */ }
     try { const O = rot.HusvernSpill && HusvernSpill.overtatt ? HusvernSpill.overtatt() : null; if (O && O.hus) ut.overtatt = Object.keys(O.hus).length; } catch (e) { /* uten hus */ }
     if (F && Array.isArray(F.personer)) ut.syke = F.personer.filter(p => p && Number.isFinite(p.helse) && p.helse < .4).length; return ut; }
   // (runde 13) kampene til lagene dine (spill/forsvar-kamp.js), uten kampen om leiren (den står i bølgene)

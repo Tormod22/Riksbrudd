@@ -347,7 +347,14 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
     S.taptBy = []; S.taptLag = [];
     lagre(); vistNøkkel = ''; vis(); return { igår, kort: S.kort };
   }
-  KROKER.sim.push(() => { if (klar && S && M.nyDag(dag(tid), S.dag)) morgen(false); });
+  // (11. des, Jonas r4 #3: møtet kom 06:50 midt i et angrep og nevnte det ikke) – mens et angrep på leiren pågår, venter møtet (høyst til kl. 10)
+  // (bare når røverne er nær – innen 1,5 km – eller kampen pågår; et angrep langt unna står øverst i møtet som før)
+  const angrepNå = () => { try { const FS = window.ForsvarSpill, A = FS && FS.angrep && FS.angrep(), L = window.OppstartSpill && OppstartSpill.tilstand() && OppstartSpill.tilstand().leir; if (!A || !L) return false;
+    if (FS.kampPågår && FS.kampPågår()) return true; return (A.lag || []).some(e => levende(e) && Math.hypot(e.x - L.x, e.y - L.y) < 1500); } catch (e) { return false; } };
+  let ventMeldt = -1;
+  KROKER.sim.push(() => { if (klar && S && M.nyDag(dag(tid), S.dag)) { const d = dag(tid);
+    if (angrepNå() && ((tid % 1440) + 1440) % 1440 < 240) { if (ventMeldt !== d) { ventMeldt = d; logg('Morgenmøtet venter til angrepet er over.'); } return; }
+    morgen(false); } });
 
   // ---------- RUNDE 13: tap i lagene (kritiker H: «Et rolig døgn» samme døgn som en fra Vaktlaget falt og lagføreren ble såret) ----------
   // Hver halve sekund: hvem i egne lag (også leirvakta) som har falt (hp til 0) eller blitt såret (fra frisk til under 1) siden sist. Lista
