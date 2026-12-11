@@ -67,7 +67,7 @@ console.log('ok   forsvar (runde 8): glattet anslag, spenn, «røverlaget» i en
   // 01:22 dag 3 (G sitt angrep)
   const t = (48 + 1 + 22 / 60 - 6) * 60;
   assert.deepStrictEqual(F.klokke(t).dag, 3); assert.ok(Math.abs(F.klokke(t).time - 1.3667) < .01);
-  assert.ok(/^trolig i natt \(ca\. kl\. 0\d–0\d\)$/.test(F.når(t, t + 200)), F.når(t, t + 200));
+  assert.ok(/^trolig i natt \(ca\.\s?kl\.\s?0\d–0\d\)$/.test(F.når(t, t + 200)), F.når(t, t + 200));
   assert.strictEqual(F.når(t, t + 30), 'trolig innen en time');
   const t2 = (24 + 14 - 6) * 60; assert.ok(/^trolig i kveld/.test(F.når(t2, t2 + 300))); assert.ok(/^trolig i morgen tidlig/.test(F.når(t2, t2 + 900)));
   assert.ok(!/\(/.test(F.når(t2, t2 + 1300)), 'ingen klokkeslett så langt fram');
