@@ -60,6 +60,9 @@
   function oppløs(s) { return kom({ type: 'troppOppløs', lag: KOMMANDO.nid(s), stille: true }); }
   function oppløsRett(s) { const F = folk(); if (!F) return { feil: 'Leiren har ingen folk-liste.' }; if (!vedLeir(s)) return { feil: `${s.navn} må stå innen ${R.nær} m fra leiren for å oppløses.` };
     (window.LAG_OPPLØST || (window.LAG_OPPLØST = new Set())).add(s.navn);
+    // (Jonas r7 #16) bilen troppen gikk av, kjører hjem til leiren når troppen oppløses der
+    { const L0 = leir(), k = s.sistBil && (window.KJORETOY || []).find(q => q.navn === s.sistBil && q.side === 'blå');
+      if (L0 && k && !k.sti && !k.oppdrag && !bærer(k) && Math.hypot(k.x - L0.x, k.y - L0.y) > BIL_HJEM.leir && window.KOMMANDO && window.Kommando) { const r = KOMMANDO({ type: 'kjør', kjøretøy: Kommando.nid(k, window.KJORETOY || []), x: L0.x + 25, y: L0.y - 15 }); if (r && r.ok !== false) logg(`${k.navn} kjører hjem til leiren.`); } }
     // (kritikerløkka r3, Ingrid: «å oppløse troppen kostet utstyret») kjøpte våpen og utstyr legges på lager i leiren
     let påLager = ''; if (TR.tilLager) { const r0 = TR.tilLager(lesLager(), s); påLager = TR.lagerTekst(r0.inn); if (påLager) lagreLager(r0.lager); }
     const hjem = TR.oppløs(s, window.FolkRegler ? FolkRegler.OPPGAVER : []); for (const p of hjem) { p.id = F.neste++; F.personer.push(p); } const i = ENHETER.indexOf(s); if (i >= 0) ENHETER.splice(i, 1); if (valgt === s) { valgt = null; if (window.lukkPanel) lukkPanel(); }
@@ -102,10 +105,12 @@
       if (hjemover && k.venterPå === s.navn && d <= BIL_HJEM.vent && Math.hypot(s.x - L.x, s.y - L.y) > 1500 && !(tid - (s.hjemMedBilTid ?? -1e9) < 180) && !s.hentBil && !s.hjemMedBil && TR.friske(s) <= TR.plass(k) && window.kanOrdreStille && kanOrdreStille(s)) {
         s.hjemMedBil = true; s.hjemMedBilTid = tid; logg(`${s.navn} går til ${k.navn} (${Math.round(d)} m) og kjører hjem.`);
         hentBil(s, k).then(ok => { if (!ok) delete s.hjemMedBil; }); continue; }
-      if (d <= BIL_HJEM.fra || (!hjemover && d <= BIL_HJEM.vent)) { k.venterPå = s.navn; continue; }
+      // (Ingrid r7 #18, Jonas r7 #16: bilen ble stående 375–482 m fra leiren etter at troppen gikk hjem til fots) – er troppen hjemme, kjører bilen også hjem
+      const hjemme = Math.hypot(s.x - L.x, s.y - L.y) <= BIL_HJEM.leir;
+      if (!hjemme && (d <= BIL_HJEM.fra || (!hjemover && d <= BIL_HJEM.vent))) { k.venterPå = s.navn; continue; }
       delete k.venterPå; delete s.sistBil; if (Math.hypot(k.x - L.x, k.y - L.y) <= BIL_HJEM.leir) continue;
       const r = KOMMANDO({ type: 'kjør', kjøretøy: Kommando.nid(k, window.KJORETOY || []), x: L.x + 25, y: L.y - 15 });
-      if (r && r.ok !== false) logg(`${k.navn} kjører hjem til leiren – ${s.navn} ${hjemover ? 'går hjem' : 'er langt unna'}.`); } });
+      if (r && r.ok !== false) logg(`${k.navn} kjører hjem til leiren – ${s.navn} ${hjemme ? 'er alt hjemme' : hjemover ? 'går hjem' : 'er langt unna'}.`); } });
   // (11. des, Ingrid r5 #5: meldingen kom 10–25 ganger mens bilen kjørte – andre deler av spillet spør også) – høyst én gang i minuttet per tropp
   const ombordSagt = new WeakMap();
   const ombordKrok = s => { if (!s.ombord) return true; const n = performance.now(); if (!(n - (ombordSagt.get(s) || -1e9) < 60000) && (!window.NYLIG_TRYKK || NYLIG_TRYKK())) { ombordSagt.set(s, n); logg(`${s.navn} sitter i ${s.ombord.navn}: trykk «Kjør dit», eller la troppen gå av først.`); } return false; };
