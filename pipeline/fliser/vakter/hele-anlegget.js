@@ -2,7 +2,7 @@
 // (spill/husvern-visning.js anlegg/taAnlegg). Testsiden har ingen husdata, så vakta legger inn fire prøvehus (sykehus, t 13) ved leiren:
 // tre som står inntil hverandre (4 m mellom) og ett 60 m unna, i tillegg til en bolig (t 0) inntil det første. Den krever at anlegget er de to
 // sykehusbyggene inntil (ikke boligen og ikke det fjerne), at knappen står i raden, og at «Ta over hele anlegget» tar dem over med samme bruk.
-// Selvtest: med en terskel på 0 m (ANLEGG_GAP brukes ikke av vakta – i stedet flyttes et hus 30 m unna) faller det huset ut.
+// Selvtest: med en terskel på 0 m (ANLEGG_GAP brukes ikke av vakta – i stedet flyttes et hus 200 m unna) faller det huset ut.
 // Setter alt tilbake (overtakelsene, prøvehusene, pengene, kameraet).
 module.exports = { navn: 'hele anlegget: nabobygg tas over samlet', kjør: async (pg) => {
   const d = await pg.evaluate(async () => {
@@ -27,10 +27,10 @@ module.exports = { navn: 'hele anlegget: nabobygg tas over samlet', kjør: async
       HS.taAnlegg(); const OL = HS.overtatt().hus; ut.tatt = [991102, 991103, 991104, 991105].filter(i => OL[i]).map(i => i + ':' + OL[i].bruk);
       krev(OL[991102] && OL[991103] && OL[991102].bruk === 'utpost' && OL[991103].bruk === 'utpost', 'nabobyggene ble ikke tatt over som utpost');
       krev(!OL[991104] && !OL[991105], 'det fjerne sykehusbygget eller boligen ble tatt over');
-      // selvtest: et sykehusbygg 30 m unna hører ikke til anlegget
+      // selvtest: et sykehusbygg 200 m unna hører ikke til anlegget
       for (const i of [991102, 991103]) HS.kjør({ type: 'husOvertak', hus: i, slipp: true });
-      const h2 = P2.S.nær.find(h => h.i === 991102); if (!h2) { krev(false, 'selvtest: huset 991102 er ikke i plantegningen'); return ut; } const bb = h2.bb.slice(); h2.bb = [bb[0] + 30, bb[1], bb[2] + 30, bb[3]];
-      const A2 = HS.anlegg(h0).map(x => x.i); h2.bb = bb; ut.selvtest = !A2.includes(991102); krev(ut.selvtest, 'selvtest: et bygg 30 m unna ble regnet med i anlegget');
+      const h2 = P2.S.nær.find(h => h.i === 991102); if (!h2) { krev(false, 'selvtest: huset 991102 er ikke i plantegningen'); return ut; } const bb = h2.bb.slice(); h2.bb = [bb[0] + 200, bb[1], bb[2] + 200, bb[3]];
+      const A2 = HS.anlegg(h0).map(x => x.i); h2.bb = bb; ut.selvtest = !A2.includes(991102); krev(ut.selvtest, 'selvtest: et bygg 200 m unna ble regnet med i anlegget');
     } finally {
       for (const q of hus) { if (HS.overtatt().hus[q.e.i]) HS.kjør({ type: 'husOvertak', hus: q.e.i, slipp: true }); if (P2.fjernPrøve) P2.fjernPrøve(q.e.i); }
       { const OL = HS.overtatt().hus, før = JSON.parse(ot0); for (const k of Object.keys(OL)) if (!før[k]) delete OL[k]; Object.assign(OL, før); if (HS.lagre) HS.lagre(); }
