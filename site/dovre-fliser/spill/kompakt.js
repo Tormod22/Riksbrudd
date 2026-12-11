@@ -196,6 +196,13 @@ body.kort.tlfaktiv.tlfpanel #nestelapp{ display:none; }
     const r = barn.map(c => c.getBoundingClientRect()), venstre = Math.min(...r.map(q => q.left)), høyre = Math.max(...r.map(q => q.right)), bunn = Math.max(...r.map(q => q.bottom)) + løftV;
     const ny = høyre > lr.left && venstre < lr.right && bunn > lr.top - REGLER.lappLuft ? Math.round(bunn - (lr.top - REGLER.lappLuft)) : 0;
     if (ny !== løftV) { løftV = ny; v.style.translate = ny ? `0 ${-ny}px` : ''; } }
-  Takt.intervall(() => { try { varslerOverLapp(); } catch (x) { /* neste runde */ } }, REGLER.hver);
+  // (11. des, Jonas r3 #14: liggende dekket «2 døde venter på begravelse» kompasset) varsler som er løftet over lappen og står oppå nordpila,
+  // gjemmer nordpila så lenge (kartet er alltid nord opp i 2D)
+  function nordVik() { const v = $('varsler'), n = $('nordpil'); let vik = false;
+    if (v && n && n.getClientRects().length) { const nr = n.getBoundingClientRect(); for (const c of v.children) { if (!c.getClientRects().length) continue; const r = c.getBoundingClientRect();
+      if (r.right > nr.left && r.left < nr.right && r.bottom > nr.top && r.top < nr.bottom) { vik = true; break; } } }
+    if (document.body.classList.contains('nordvik') !== vik) document.body.classList.toggle('nordvik', vik); }
+  { const st = document.createElement('style'); st.textContent = 'body.nordvik #nordpil{ opacity:0; pointer-events:none; }'; document.head.appendChild(st); }
+  Takt.intervall(() => { try { varslerOverLapp(); nordVik(); } catch (x) { /* neste runde */ } }, REGLER.hver);
   Object.assign(window.Kompakt, { test: false, REGLER, ENE, stripe: () => stripe.classList.contains('på'), varslerLøft: () => løftV });
 })();
