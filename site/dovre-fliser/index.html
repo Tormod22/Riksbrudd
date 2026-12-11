@@ -1283,7 +1283,7 @@ function trykkPå(cx, cy) {
   if (modus === 'marsj' && valgt) { modus = null; if (valgt.ombord && window.OMBORD_ORDRE && OMBORD_ORDRE(valgt, X, Y)) { visPanel(); return; } if (KROKER.kanOrdre.every(f => f(valgt))) KOMMANDO({ type: 'ordre', lag: KOMMANDO.nid(valgt), x: X, y: Y }); visPanel(); return; }
   let best = null, bd = 28;
   for (const s of ENHETER) { if (VIS.taake && !synlig(s)) continue; const d = Math.hypot(s.x - X, s.y - Y) / kam.m; if (d < bd) { bd = d; best = s; } }
-  valgt = best; modus = null; visPanel(); skitten = true;
+  valgt = best; modus = null; visPanel(); skitten = true; if (best) requestAnimationFrame(() => friAvPanel(best));
   // (11. des, kritikken: «trykk på sykehuset gir alltid panelet for Levanger») et bygg går foran flatene (tettsted, magasin, felt) når
   // kartet er så nært at byggene synes; treffer trykket ikke et bygg, kommer flaten som før
   const o = !best && finnInfra(cx, cy), flate = o && ['magasin', 'tettsted', 'felt'].some(l => INFRA[l] && INFRA[l].includes(o));
@@ -1304,6 +1304,17 @@ function logg(t) { let nå = 0; try { nå = tid; } catch (e) { /* før tida finn
   document.getElementById('logg').innerHTML = loggLinjer.map((x, i) => '<div style="opacity:' + (1 - i * .15) + '"></div>').join('');
   document.querySelectorAll('#logg div').forEach((d, i) => { d.textContent = loggLinjer[i]; }); }
 function knapp(tekst, på, fn) { const b = document.createElement('button'); b.textContent = tekst; if (på) b.className = 'på'; b.onclick = fn; return b; }
+// (11. des, Ingrid #17: «lagpanelet ligger over leirmerket og leirnavnet») – havner det valgte laget under panelet, flyttes kartet så
+// laget står midt i det frie feltet ved siden av (PC: til høyre for panelet; telefon: over bunnarket). Bare når det faktisk er dekket.
+function friAvPanel(s) {
+  const P = document.getElementById('panel'); if (!s || !P || !P.classList.contains('på') || typeof på3d !== 'undefined' && på3d) return;
+  const r = P.getBoundingClientRect(), cr = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const sx = cr.left + VW / 2 + (s.x - kam.x) / kam.m, sy = cr.top + VH / 2 - (s.y - kam.y) / kam.m;
+  if (sx < r.left - 24 || sx > r.right + 24 || sy < r.top - 30 || sy > r.bottom + 30) return;
+  if (r.width < VW * .6) { const mx = (r.right + cr.left + VW) / 2; kam.x = s.x - (mx - cr.left - VW / 2) * kam.m; }
+  else { const topp = (document.querySelector('.top') || P).getBoundingClientRect().bottom, my = (topp + r.top) / 2; kam.y = s.y + (my - cr.top - VH / 2) * kam.m; }
+  skitten = true;
+}
 function visPanel() {
   const P = document.getElementById('panel'); if (!valgt) { P.classList.remove('på'); return; }
   const s = valgt, lev = s.menn.filter(q => q.hp > 0).length;
