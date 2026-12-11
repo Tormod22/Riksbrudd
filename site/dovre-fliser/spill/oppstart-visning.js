@@ -383,9 +383,11 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     // (11. des) nyttige bygg innen 3 km (sykehus, brannstasjon, bensinstasjon …) – venter høyst 4 s på hus-flisene
     try { const nb = window.HusfunksjonSpill && HusfunksjonSpill.nærHer ? await Promise.race([nbP, new Promise(r => setTimeout(() => r([]), 4000))]) : [];
       if (!velger || forslag !== f) return;
+      f.nyttige = nb.filter(q => Number.isFinite(q.x)).map(q => ({ x: q.x, y: q.y, navn: q.navn })); skitten = true;
       if (nb.length) vu.fakta.push('nyttige bygg innen 3 km: ' + nb.map(q => `${q.navn} ${q.d < 1000 ? Math.round(q.d / 10) * 10 + ' m' : (q.d / 1000).toFixed(1).replace('.', ',') + ' km'}`).join(', ')); } catch (e) { /* uten byggene */ }
     // (Ingrid r2 #19) master, turbiner, campingplasser, gruver … innen 3 km (spill/punkter.js) – de kan også tas i bruk eller gjennomsøkes
     try { const np = await Promise.race([npP, new Promise(r => setTimeout(() => r([]), 3000))]); if (!velger || forslag !== f) return;
+      f.nyttige = (f.nyttige || []).concat(np.slice(0, 5).filter(q => Number.isFinite(q.x)).map(q => ({ x: q.x, y: q.y, navn: q.navn }))); skitten = true;
       if (np.length) vu.fakta.push('i nærheten: ' + np.slice(0, 5).map(q => `${q.navn.toLowerCase()} ${q.d < 1000 ? Math.round(q.d / 10) * 10 + ' m' : (q.d / 1000).toFixed(1).replace('.', ',') + ' km'}`).join(', ')); } catch (e) { /* uten punktene */ }
     // grunnen der leiren står (flat / skrå med grunnmur) står først i faktalinja; går det ikke, kan leiren ikke bekreftes her
     let stopp = null, flytt = null;
@@ -533,7 +535,16 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     g.restore();
   }
   KROKER.tegn.push((g, vx0, vy1) => {
-    if (forslag) { const [x, y] = tilSkjerm(forslag.x, forslag.y, vx0, vy1); tegnLeir(g, x, y, forslag.ok, forslag.ok ? 'Leiren her?' : null);
+    if (forslag) { const [x, y] = tilSkjerm(forslag.x, forslag.y, vx0, vy1);
+      // (11. des, Ingrid r3 #19) de nyttige byggene og punktene innen 3 km (faktalinja nevner dem) som merker i kartet, og ringen på 3 km
+      if (forslag.nyttige && forslag.nyttige.length) { g.save(); const R3k = 3000 / kam.m;
+        if (R3k > 40) { g.strokeStyle = 'rgba(217,164,65,.35)'; g.lineWidth = 1; g.setLineDash([4, 6]); g.beginPath(); g.arc(x, y, R3k, 0, 6.283); g.stroke(); g.setLineDash([]); }
+        g.font = '600 12px "Cormorant Garamond", serif'; g.textAlign = 'center';
+        for (const q of forslag.nyttige) { const [qx, qy] = tilSkjerm(q.x, q.y, vx0, vy1); if (qx < -20 || qy < -20 || qx > VW + 20 || qy > VH + 20) continue;
+          g.fillStyle = 'rgba(28,22,13,.9)'; g.beginPath(); g.arc(qx, qy, 5, 0, 6.283); g.fill(); g.strokeStyle = '#d9a441'; g.lineWidth = 1.5; g.stroke();
+          const ty = window.Etikett && Etikett.tekst ? Etikett.tekst(g, q.navn, qx, qy - 9, -1) : qy - 9; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(q.navn, qx, ty); g.fillStyle = '#f2d68a'; g.fillText(q.navn, qx, ty); }
+        g.restore(); }
+      tegnLeir(g, x, y, forslag.ok, forslag.ok ? 'Leiren her?' : null);
       // (runde 8) forslaget fra «Flytt hit»: et grønt flagg og en stiplet strek dit
       const fl = forslag.flytt; if (fl) { const [fx, fy] = tilSkjerm(fl.x, fl.y, vx0, vy1);
         g.save(); g.strokeStyle = 'rgba(191,230,180,.8)'; g.lineWidth = 1.5; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(x, y); g.lineTo(fx, fy); g.stroke(); g.setLineDash([]);

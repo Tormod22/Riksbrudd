@@ -152,7 +152,7 @@
   async function nærHer(X, Y, r = 3000) {
     if (typeof span !== 'function' || typeof G === 'undefined') return []; const [x0, y0] = flisVed(X - r, Y + r), [x1, y1] = flisVed(X + r, Y - r), ps = [];
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) ps.push(lesFlis(x, y)); await Promise.all(ps);
-    const best = {}; for (const q of BUF.values()) { const d = Math.hypot(q.x - X, q.y - Y); if (d > r || (best[q.p] && best[q.p].d <= d)) continue; best[q.p] = { p: q.p, d, navn: PK.TYPER[q.p].navn }; }
+    const best = {}; for (const q of BUF.values()) { const d = Math.hypot(q.x - X, q.y - Y); if (d > r || (best[q.p] && best[q.p].d <= d)) continue; best[q.p] = { p: q.p, d, x: q.x, y: q.y, navn: PK.TYPER[q.p].navn }; }
     return Object.values(best).sort((a, b) => a.d - b.d); }
   const api = { test: false, nærHer, istandTest: false, buffer: () => BUF, aktive, tilstand: () => D, lesInn, lagre, lesFlis, fyll, visPanel, kjør, registrer, taIBruk, valgt: () => valgtPunkt, NØKKEL, steg: minutt };
   window.PunkterSpill = api;
