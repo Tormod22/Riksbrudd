@@ -105,6 +105,8 @@
   function visRekkevidde(b) { if (førRadio) { kam.x = førRadio.x; kam.y = førRadio.y; kam.m = førRadio.m; førRadio = null; skitten = true; return false; }
     førRadio = { x: kam.x, y: kam.y, m: kam.m }; const r = radioRekkevidde(b); kam.x = b.x; kam.y = b.y; kam.m = r * 2.35 / Math.max(200, Math.min(VW, VH - 160)); skitten = true; return true; }
   const skrift = (g, t, x, y, farge = '#f0e2b0') => { g.font = '600 12.5px "Cormorant Garamond", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(t).width + 8;
+    // (11. des, Jonas r4 #11: «Brakke står på vegen» ble kuttet ved venstre kant) – teksten holdes inne på skjermen
+    { const W = typeof VW !== 'undefined' ? VW : (g.canvas && g.canvas.clientWidth) || 1e4; x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x)); }
     g.fillStyle = 'rgba(16,14,10,.82)'; g.fillRect(x - w / 2, y - 8, w, 16); g.fillStyle = farge; if (rot.Etikett) Etikett.skrivTekst(g, t, x, y + .5, true); else g.fillText(t, x, y + .5); g.textBaseline = 'alphabetic'; };
 
   // UNDER byggene: sløret, rutenettet og sirkelen for fri reise
