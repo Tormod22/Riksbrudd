@@ -10,7 +10,7 @@
   // Stegene og rekkefølgen er Claudes forslag (oppdraget ga eksemplene).
   const STEG = [
     { id: 'leir', tittel: 'Åpne Leir', tekst: 'Alt i leiren styres herfra: bygg, lager, plan og mål. Trykk på Leir.', mål: 'leir', ferdig: b => b.leirÅpnet },
-    { id: 'brakke', tittel: 'Bygg en brakke', tekst: 'Folkene trenger senger. I fanen Bygg: velg Brakke, trykk på et flatt sted ved leiren, og bekreft.', mål: 'brakke', ferdig: b => b.brakker > 0 },
+    { id: 'brakke', tittel: 'Sett i gang en brakke', tekst: 'Folkene trenger senger. I fanen Bygg: velg Brakke, trykk på et flatt sted ved leiren, og bekreft.', mål: 'brakke', ferdig: b => b.brakker > 0 },
     { id: 'bygg2', tittel: 'Sett to på bygg', tekst: 'Åpne Folk og se at minst to står på Bygg (bruk + hvis det mangler). To personer er ett byggelag – uten dem blir ingenting bygget.', mål: 'folk', ferdig: b => b.påBygg >= 2,
       // RUNDE 14 (kritiker I og J: «På Bygg: 4 av 2 · åpne Folk» sto i halvannet døgn): kravet er bare to på Bygg – Folk trenger ikke åpnes
       krav: b => `På Bygg: ${b.påBygg || 0} av 2` },
