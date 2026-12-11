@@ -335,12 +335,28 @@
     if (ft) html += `<div class="rad"><small id="husfunksjon" style="color:#c9bd96">${o && o.fb ? (o.klar > nå() ? 'Blir ' : 'Virker: ') : 'Tar dere over huset: '}${esc(ft)}.</small></div>`;
     if (o) html += `<div class="rad"><b>Vårt: ${esc(OT.BRUK[o.bruk].navn)}</b><small>${o.senger || 0} senger · ${String(o.lager || 0).replace('.', ',')} m³ lager${iArb}</small>`
       + Object.keys(OT.BRUK).filter(b => b !== o.bruk).map(b => `<button type="button" data-et="ot:${b}">${esc(OT.BRUK[b].navn)}${pris(b)}</button>`).join('') + '<button type="button" data-et="ot:slipp">Gi opp huset</button></div>';
+    // (11. des: «hele sykehusanlegget tas ikke over samlet») nabobygg av samme slag i samme anlegg tas over med samme bruk i ett trykk
+    if (o) { const A = anlegg(h); if (A.length) { let kr = 0; for (const a of A) { const I = istandFor(a.i, o.bruk); kr += I ? I.kr : 0; }
+      html += `<div class="rad"><small>${A.length} nabobygg i samme anlegg er ikke tatt over.</small><button type="button" data-et="ot:anlegg" id="otanlegg">Ta over hele anlegget (${A.length + 1} bygg) som ${esc(OT.BRUK[o.bruk].navn.toLowerCase())}${kr > 0 ? ` · ${(kr / 1e6).toFixed(1).replace('.', ',')} mill. kr` : ''}</button></div>`; } }
     // (11. des, kritikken: hva overtakelsen gir, sto bare i verktøytipset) senger, lager og tid står også på knappen
     else if (avst <= OT.REGLER.maksAvstand) html += `<div class="rad"><span>Ta over huset som (istandsetting koster):</span>` + Object.keys(OT.BRUK).map(b => { const I = istandFor(h.i, b); return `<button type="button" data-et="ot:${b}" id="ot${b}" title="${esc(OT.BRUK[b].tekst)}${I ? ` – ${I.senger} senger, ${String(I.lager).replace('.', ',')} m³ lager, ca. ${String(I.timer).replace('.', ',')} t å sette i stand` : ''}">${esc(OT.BRUK[b].navn)}${pris(b)}${I ? `<small style="display:block;font-size:.8em;opacity:.8">${I.senger} senger · ${String(I.lager).replace('.', ',')} m³ lager · ${String(I.timer).replace('.', ',')} t</small>` : ''}</button>`; }).join('') + '</div>';
     return html;
   }
+  // ANLEGGET: husene i plantegningen (S.nær) av samme slag som h (husfunksjonen fra Matrikkelen, ellers klassen i modellen) som henger sammen
+  // med h – mindre enn ANLEGG_GAP m mellom omrissenes rammer, kjedet videre – og som ikke er tatt over. Claudes forslag: 8 m.
+  const ANLEGG_GAP = 8;
+  const slagAv = x => { const mt = mtAv(x), f = mt && HF() ? HF().av(mt) : null; return f ? 'f:' + f : 'k:' + ((x.m && x.m.kl) || (x.info && x.info.kl) || (x.e && x.e.t)); };
+  function anlegg(h) { const p = P2(); if (!p || !p.S || !p.S.nær || !h || !h.bb) return []; const slag = slagAv(h), gap = (a, b) => Math.max(0, a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]);
+    const kand = p.S.nær.filter(x => x && x.i !== h.i && x.bb && x.m && x.klar && !OL.hus[x.i] && !(window.HUS_BORT && HUS_BORT.has(x.i)) && slagAv(x) === slag);
+    const med = [h], ut = []; let ny = true; while (ny) { ny = false; for (const x of kand) if (!ut.includes(x) && med.some(y => gap(x.bb, y.bb) < ANLEGG_GAP)) { med.push(x); ut.push(x); ny = true; } }
+    return ut; }
+  function taAnlegg() { const o = radHus && OL.hus[radHus.i]; if (!o) return; const A = anlegg(radHus); let n = 0, feil = null;
+    for (const a of A) { const r = kjørStille({ type: 'husOvertak', hus: a.i, bruk: o.bruk }); if (r && r.ok) n++; else { feil = r && r.feil; break; } }
+    if (typeof logg === 'function') logg(n ? `Tok over ${n} bygg til i anlegget som ${OT.BRUK[o.bruk].navn.toLowerCase()}.${feil ? ' Stoppet: ' + feil : ''}` : feil || 'Ingen nabobygg å ta over.'); }
+  const kjørStille = k => { registrer(); return window.KOMMANDO ? KOMMANDO(k) : window.Kommando ? Kommando.utfør(k, { lag: alle() }) : { ok: false, feil: 'Kommandolaget mangler.' }; };
   function klikk(hva) {
     if (hva === 'hv:vis') { S.visVern = !S.visVern; tegnPå(); visRad(); return; }
+    if (hva === 'ot:anlegg') { taAnlegg(); visRad(); return; }
     const m = /^ot:(\w+)$/.exec(hva || ''); if (!m || !radHus) return;
     kjør(m[1] === 'slipp' ? { type: 'husOvertak', hus: radHus.i, slipp: true } : { type: 'husOvertak', hus: radHus.i, bruk: m[1] }); visRad();
   }
@@ -386,6 +402,6 @@
   });
 
   lesInn();
-  Object.assign(api, { aktiv, husVed, slåOpp, settHus, vernFor, smellVed, plasser, inntakSteg, taOver, kjør, registrer, sum, overtatt: () => OL, lesInn, lagre, NØKKEL, modellAv, egne, rad, klikk, føre, tegn });
+  Object.assign(api, { aktiv, husVed, slåOpp, settHus, vernFor, smellVed, plasser, inntakSteg, taOver, kjør, registrer, sum, overtatt: () => OL, lesInn, lagre, NØKKEL, modellAv, egne, rad, klikk, føre, tegn, anlegg, taAnlegg });
   window.HusvernSpill = api;
 })();

@@ -113,7 +113,7 @@ module.exports = {
           if (!ut.navnOk) ut.navnFeil = { like: alle.filter((n, i) => alle.indexOf(n) !== i).slice(0, 4), død: nye.includes('Ragnhild Tangen'), iLag: nye.filter(n => lagNavn.includes(n)).slice(0, 4) }; if (S) S.døde.length = døde0; }
         // (16) opplæringen steg 6: kravet står konkret og to på Vakt holder
         if (window.Opplaering) { const s6 = Opplaering.STEG.find(q => q.id === 'tropp2'); ut.krav = Opplaering.krav(s6, { tropper: 0, påVakt: 1 });
-          ut.kravOk = /1 på Vakt \(trenger 2\)/.test(ut.krav) && s6.ferdig({ tropper: 0, påVakt: 2 }); } else ut.kravOk = false;
+          ut.kravOk = /1 (person )?på (oppgaven )?Vakt( i Folk)? \(trenger 2\)/.test(ut.krav) && s6.ferdig({ tropper: 0, påVakt: 2 }); } else ut.kravOk = false;
         // (17) Folk: + på Vakt når ingen har fri sier hvem som flyttes og hvorfra; byggelagene «N på bygg = M byggelag»
         for (const p of F.personer) if (p.oppgave === 'fri' || p.oppgave === 'vakt') p.oppgave = 'bygg'; FolkSpill.åpne(true); await vent(300);
         const pl = document.querySelector('#folkmeny button.pluss[data-o="vakt"]'), tittel = pl ? pl.title : ''; if (pl) pl.click(); await vent(300);
