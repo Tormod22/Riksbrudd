@@ -417,7 +417,8 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
   function visUtkast() {
     if (utkast && (modus !== 'marsj' || !utkast.lag.every(s => ENHETER.includes(s) && levende(s)))) utkast = null;
     if (!utkast) { if (mvSist) { mv.classList.remove('på'); mvSist = ''; } return; }
-    const s = utkast.lag[0], f = forhånd(fraPunkt(s), utkast.X, utkast.Y), t = (utkast.lag.length > 1 ? utkast.lag.length + ' lag' : s.navn) + ': ' + (utkast.kø ? '+ ' : '') + forhTekst(f);
+    // (11. des, Jonas r3 #8: «Kjør dit» lovet «ca. 5 min» – det var gangtida i luftlinje – og tok 73 min) – om bord står bilens veg, ikke gangtid
+    const s = utkast.lag[0], f = forhånd(fraPunkt(s), utkast.X, utkast.Y), t = (utkast.lag.length > 1 ? utkast.lag.length + ' lag' : s.navn) + ': ' + (utkast.kø ? '+ ' : '') + (s.ombord ? `kjører med ${s.ombord.navn} langs vegene (${F.kmTekst(Math.hypot(utkast.X - s.x, utkast.Y - s.y) / 1000)} i luftlinje) – tida avhenger av vegen, og siste biten går troppen` : forhTekst(f));
     if (t === mvSist || (rot.pekerNede && pekerNede(mv))) return; mvSist = t;
     const gå = el('button', { id: 'marsjgaa', klasse: 'hoved' }, utkast.kø ? 'Legg til' : 'Gå'), nei = el('button', { id: 'marsjnei' }, 'Avbryt');
     gå.disabled = !!(f.ingen || f.forLangt); gå.onclick = () => utfør(); nei.onclick = () => { utkast = null; modus = null; køModus = false; visUtkast(); visPanel(); gpSist = ''; skitten = true; };
