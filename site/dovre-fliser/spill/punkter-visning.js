@@ -120,7 +120,7 @@
     $('hint').textContent = 'Fra OpenStreetMap (© OpenStreetMap-bidragsytere, ODbL).';
     if (typeof valgt !== 'undefined') valgt = null; $('panel').classList.add('på'); valgtPunkt = q; if (typeof skitten !== 'undefined') skitten = true;
   }
-  KROKER.trykk.push((X, Y) => { if (typeof kam === 'undefined' || kam.m > 6 || (typeof på3d !== 'undefined' && på3d)) return false; const q = nærmeste(X, Y, 12 * kam.m); if (!q) return false; visPanel(q); return true; });
+  KROKER.trykk.push((X, Y) => { if (typeof kam === 'undefined' || kam.m > 9 || (typeof på3d !== 'undefined' && på3d)) return false; const q = nærmeste(X, Y, 12 * kam.m); if (!q) return false; visPanel(q); return true; });
   // i 3D: trykk innen 25 m fra en mast, turbin, bunker … (punktene står i 3D, spill/punkter3d.js)
   if (KROKER.trykk3d) KROKER.trykk3d.push((X, Y) => { if (!Number.isFinite(X) || !Number.isFinite(Y)) return false; const q = nærmeste(X, Y, 25); if (!q) return false; visPanel(q); return true; });
 
@@ -138,6 +138,12 @@
   }
   KROKER.sim.push(dt => { akk += dt; if (akk < 1) return; const d = akk; akk = 0; minutt(d); });
 
-  const api = { test: false, istandTest: false, buffer: () => BUF, aktive, tilstand: () => D, lesInn, lagre, lesFlis, fyll, visPanel, kjør, registrer, taIBruk, valgt: () => valgtPunkt, NØKKEL, steg: minutt };
+  // (11. des, Ingrid r2 #19) punktene innen r meter fra et sted (leirvalget): nærmeste av hver type, { navn, d }
+  async function nærHer(X, Y, r = 3000) {
+    if (typeof span !== 'function' || typeof G === 'undefined') return []; const [x0, y0] = flisVed(X - r, Y + r), [x1, y1] = flisVed(X + r, Y - r), ps = [];
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) ps.push(lesFlis(x, y)); await Promise.all(ps);
+    const best = {}; for (const q of BUF.values()) { const d = Math.hypot(q.x - X, q.y - Y); if (d > r || (best[q.p] && best[q.p].d <= d)) continue; best[q.p] = { p: q.p, d, navn: PK.TYPER[q.p].navn }; }
+    return Object.values(best).sort((a, b) => a.d - b.d); }
+  const api = { test: false, nærHer, istandTest: false, buffer: () => BUF, aktive, tilstand: () => D, lesInn, lagre, lesFlis, fyll, visPanel, kjør, registrer, taIBruk, valgt: () => valgtPunkt, NØKKEL, steg: minutt };
   window.PunkterSpill = api;
 })();

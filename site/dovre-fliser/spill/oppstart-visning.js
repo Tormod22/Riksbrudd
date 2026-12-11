@@ -368,6 +368,7 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     const R = Leirvalg.REGLER.radius, f = forslag;
     // nyttige bygg i nærheten hentes samtidig med terrenget (under)
     const nbP = window.HusfunksjonSpill && HusfunksjonSpill.nærHer ? HusfunksjonSpill.nærHer(x, y, 3000).catch(() => []) : Promise.resolve([]);
+    const npP = window.PunkterSpill && PunkterSpill.nærHer ? PunkterSpill.nærHer(x, y, 3000).catch(() => []) : Promise.resolve([]);
     let v = null; try { v = await lagVindu([x - R, y - R, x + R, y + R], true); } catch (e) { v = null; }
     if (!velger || forslag !== f) return;
     // (runde 8) helling: får de første byggene plass på flat, tørr grunn? (vinduet over dekker søket: radius 2500 m)
@@ -383,6 +384,9 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     try { const nb = window.HusfunksjonSpill && HusfunksjonSpill.nærHer ? await Promise.race([nbP, new Promise(r => setTimeout(() => r([]), 4000))]) : [];
       if (!velger || forslag !== f) return;
       if (nb.length) vu.fakta.push('nyttige bygg innen 3 km: ' + nb.map(q => `${q.navn} ${q.d < 1000 ? Math.round(q.d / 10) * 10 + ' m' : (q.d / 1000).toFixed(1).replace('.', ',') + ' km'}`).join(', ')); } catch (e) { /* uten byggene */ }
+    // (Ingrid r2 #19) master, turbiner, campingplasser, gruver … innen 3 km (spill/punkter.js) – de kan også tas i bruk eller gjennomsøkes
+    try { const np = await Promise.race([npP, new Promise(r => setTimeout(() => r([]), 3000))]); if (!velger || forslag !== f) return;
+      if (np.length) vu.fakta.push('i nærheten: ' + np.slice(0, 5).map(q => `${q.navn.toLowerCase()} ${q.d < 1000 ? Math.round(q.d / 10) * 10 + ' m' : (q.d / 1000).toFixed(1).replace('.', ',') + ' km'}`).join(', ')); } catch (e) { /* uten punktene */ }
     // grunnen der leiren står (flat / skrå med grunnmur) står først i faktalinja; går det ikke, kan leiren ikke bekreftes her
     let stopp = null, flytt = null;
     if (fl && fl.ok && fl.r && HL) {

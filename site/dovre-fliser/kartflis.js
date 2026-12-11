@@ -670,7 +670,7 @@ const SPESIALMERKE = {
 function spesialPunkter(g, z, hs) {
   // (11. des, Jonas r2 #12: «punktene synes nesten ikke») – større merker med mørk bunn og gullring, så de skiller seg fra kartet
   const T = G.T, s = T * hs.f / 4096, ox = hs.ix * T, oy = hs.iy * T, r = z >= 16 ? 14 : z >= 15 ? 12 : z >= 14 ? 10 : z >= 13 ? 8 : 7;
-  for (const o of hs.t.punkt.obj) { const p = o.e.p; if (!SPESIALMERKE[p] || !o.deler[0]) continue; if (z < 14 && p !== 2 && p !== 3 && p !== 6) continue; if (z < 13 && p === 6) continue;
+  for (const o of hs.t.punkt.obj) { const p = o.e.p; if (!SPESIALMERKE[p] || !o.deler[0]) continue; if (z < 13 && p !== 2 && p !== 3) continue;   // (Ingrid r2 #8) alle punktene fra z13, master og turbiner fra z12
     const x = o.deler[0][0][0] * s - ox, y = o.deler[0][0][1] * s - oy; if (x < -20 || y < -20 || x > T + 20 || y > T + 20) continue;
     g.save(); g.translate(x, y); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(1.2, 1.6, r + 1, 0, 6.283); g.fill();
     g.fillStyle = 'rgba(28,22,13,.88)'; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill(); g.strokeStyle = '#d9a441'; g.lineWidth = Math.max(1.2, r * .13); g.stroke();

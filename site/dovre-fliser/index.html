@@ -134,7 +134,7 @@ function skjulMelding(type) {
   window.addEventListener('unhandledrejection', e => vis(e.reason && e.reason.message || String(e.reason))); })();
 </script>
 <script src="/dovre-fliser/lib/pmtiles-4.3.0.js"></script>
-<script src="/dovre-fliser/kartflis.js?v=7830f086ac"></script>
+<script src="/dovre-fliser/kartflis.js?v=7da2faf62a"></script>
 <script src="/dovre-fliser/terreng.js?v=0c83ac7342"></script>
 <script src="/dovre-fliser/spill/simulering.js?v=dc4a0c87ec"></script>
 <script src="/dovre-fliser/spill/riksgrense.js?v=7a24da0c27"></script>
@@ -266,7 +266,7 @@ let ARB = null, arbId = 0; const ARB_VENT = new Map();
 function startArbeider(filer, release, riksgrense = null) {
   if (!HAR_OFFSCREEN || typeof Worker === 'undefined') return;
   try {
-    const w = new Worker('/dovre-fliser/kartflis-arbeider.js?v=e2ca240e8d');
+    const w = new Worker('/dovre-fliser/kartflis-arbeider.js?v=3421346c72');
     w.onmessage = ({ data: m }) => {
       if (m.type === 'bytes') { STAT.byte += m.n; STAT.req += m.req; if (m.kilde) STAT.kilde = m.kilde; tegnHud(); nettOk(); return; }
       if (m.type === 'feil') { visFeil(new Error(m.melding)); return; }
@@ -3848,7 +3848,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/oppstart.js?v=709cee97db"></script>
 <script src="/dovre-fliser/spill/leir.js?v=1669d7fdc0"></script>
 <script src="/dovre-fliser/spill/folk.js?v=976ea1698d"></script>
-<script src="/dovre-fliser/spill/oppstart-visning.js?v=62a014080c"></script>
+<script src="/dovre-fliser/spill/oppstart-visning.js?v=e1b6925ede"></script>
 <script src="/dovre-fliser/spill/leirvalg.js?v=e2bd8fe5c2"></script>
 <script src="/dovre-fliser/spill/helling.js?v=14983ad6c3"></script>
 <script src="/dovre-fliser/spill/helling-visning.js?v=55533490bc"></script>
@@ -3919,7 +3919,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/husfunksjon.js?v=57bd5d09f7"></script>
 <script src="/dovre-fliser/spill/husfunksjon-visning.js?v=812d1b8d74"></script>
 <script src="/dovre-fliser/spill/punkter.js?v=07fd9f0574"></script>
-<script src="/dovre-fliser/spill/punkter-visning.js?v=d607f41050"></script>
+<script src="/dovre-fliser/spill/punkter-visning.js?v=c83fab8496"></script>
 <script src="/dovre-fliser/spill/punkter3d.js?v=2a2deaac1a"></script>
 <script src="/dovre-fliser/spill/baering.js?v=47a28c666e"></script>
 <script src="/dovre-fliser/spill/baering-visning.js?v=5efe670cc7"></script>
