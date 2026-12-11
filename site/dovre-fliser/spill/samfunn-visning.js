@@ -97,7 +97,9 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
   const bygger3d = () => kortSynlig('bygg3d');
   // (11. des, Jonas r4 #15: «Storlia Tømmer har hørt om dere» kom mens brakka ble plassert) – mens et bygg plasseres, venter kortene (ikke i testene)
   const plasserer = () => !navigator.webdriver && (document.body.classList.contains('bygger2d') || !!(window.LeirSpill && LeirSpill.plassering && LeirSpill.plassering()));
-  const pauseOk = () => !bygger3d() && !plasserer() && (navigator.webdriver || (performance.now() - sistÅpent) / 1000 >= KORT_PAUSE);
+  // (Jonas r5 #12: kortet om Storlia-gården la seg oppå Selskapet) – mens Selskapet eller tropppanelet er åpent, venter kortene også
+  const panelÅpent = () => !navigator.webdriver && !!document.querySelector('#selskapet.på, #tropppanel.på');
+  const pauseOk = () => !bygger3d() && !plasserer() && !panelÅpent() && (navigator.webdriver || (performance.now() - sistÅpent) / 1000 >= KORT_PAUSE);
   const Kortkø = {
     // kortet som står oppe nå (eieren først), ellers null
     åpent: () => (eier && kortSynlig(eier) ? eier : KORT_ID.find(kortSynlig) || null),

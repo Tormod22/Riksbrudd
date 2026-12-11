@@ -125,7 +125,8 @@
   // Hver får den nærmeste ledige ruta til ønsket sitt; er øya for liten, deler de rute (forskjøvet noen meter). Står leiren selv i vann,
   // brukes landet nærmest leiren. Gir { lag: [[x, y] …], kj: [[x, y] …], iVann: antall som ikke fikk plass på land }.
   function startplasser(L, nLag, nKj, v, o = {}) {
-    const R = o.radius != null ? o.radius : 380, MAKS = o.maks || 900, BRATT = o.bratt || .6, W = v.w;
+    // (11. des, Jonas r5 #9: Vaktlaget sto 400 m øst mens Tropper sa «i leiren») – lagene står innen 300 m (Troppers «i leiren»)
+    const R = o.radius != null ? o.radius : 220, MAKS = o.maks || 900, BRATT = o.bratt || .6, W = v.w;
     const inne = (i, j) => i >= 0 && j >= 0 && i < W && j < v.h, midt = (i, j) => [v.x0 + (i + .5) * v.r, v.y0 - (j + .5) * v.r];
     const land = (i, j) => { const k = j * W + i; return v.K[k] !== 3 && v.K[k] !== 255 && v.H[k] === v.H[k]; };
     const veg = (i, j) => v.V[j * W + i] > 0, gang = (i, j) => inne(i, j) && (land(i, j) || veg(i, j));

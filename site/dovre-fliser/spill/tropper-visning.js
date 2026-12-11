@@ -96,6 +96,11 @@
       // (11. des, Jonas r4 #5: «speiderbilen kjørte hjem uten troppen») – bilen venter på troppen så lenge den er på vei til et mål i nærheten
       // (der vegen sluttet), og kjører hjem når troppen går hjem eller er langt unna. Bilpanelet sier hvem den venter på.
       const d = Math.hypot(s.x - k.x, s.y - k.y), m = s.sistMål, hjemover = !!(m && Math.hypot(m[0] - L.x, m[1] - L.y) <= BIL_HJEM.leir);
+      // (11. des, Jonas r5 #8: etter «Hold Mære» gikk laget 5,7 km hjem til fots mens bilen sto 394 m unna) – skal troppen hjem og bilen
+      // har ventet på den, går troppen til bilen, går om bord og kjører hjem (én gang per tur; uten radio kjører bilen hjem som før)
+      if (hjemover && k.venterPå === s.navn && d <= BIL_HJEM.vent && !s.hentBil && !s.hjemMedBil && TR.friske(s) <= TR.plass(k) && window.kanOrdreStille && kanOrdreStille(s)) {
+        s.hjemMedBil = true; logg(`${s.navn} går til ${k.navn} (${Math.round(d)} m) og kjører hjem.`);
+        hentBil(s, k).then(ok => { if (!ok) delete s.hjemMedBil; }); continue; }
       if (d <= BIL_HJEM.fra || (!hjemover && d <= BIL_HJEM.vent)) { k.venterPå = s.navn; continue; }
       delete k.venterPå; delete s.sistBil; if (Math.hypot(k.x - L.x, k.y - L.y) <= BIL_HJEM.leir) continue;
       const r = KOMMANDO({ type: 'kjør', kjøretøy: Kommando.nid(k, window.KJORETOY || []), x: L.x + 25, y: L.y - 15 });
@@ -195,8 +200,10 @@
     s.hentBil = k.navn; s.hentBilSti = s.sti; logg(`${s.navn} går for å hente ${k.navn} og går om bord når de er framme.`); if (valgt === s) visPanel(); return true; }
   KROKER.sim.push(() => { for (const s of ENHETER) { if (!s.hentBil) continue; const k = (window.KJORETOY || []).find(q => q.navn === s.hentBil && q.side === 'blå');
     // en ny ordre (en annen rute enn den hentBil ga) avbryter hentingen
-    if (!k || !levende(s) || s.ombord || bærer(k) || (s.sti && s.hentBilSti && s.sti !== s.hentBilSti)) { delete s.hentBil; delete s.hentBilSti; continue; }
-    if (Math.hypot(s.x - k.x, s.y - k.y) <= R.bord && !k.sti) { delete s.hentBil; delete s.hentBilSti; s.sti = null; gåOmBord(s, k); continue; }
+    if (!k || !levende(s) || s.ombord || bærer(k) || (s.sti && s.hentBilSti && s.sti !== s.hentBilSti)) { delete s.hentBil; delete s.hentBilSti; delete s.hjemMedBil; continue; }
+    if (Math.hypot(s.x - k.x, s.y - k.y) <= R.bord && !k.sti) { delete s.hentBil; delete s.hentBilSti; s.sti = null; gåOmBord(s, k);
+      if (s.hjemMedBil) { delete s.hjemMedBil; const L = leir(); if (L && s.ombord === k && typeof window.kjørTil === 'function') { s.avstigning = { x: L.x, y: L.y, navn: 'leiren', t: tid }; window.kjørTil(k, L.x, L.y); } }
+      continue; }
     if (!s.sti && !s.planlegger && tid - (s.hentBilTid || 0) > 2) { delete s.hentBil; logg(`${s.navn} kom ikke helt fram til ${k.navn} (${Math.round(Math.hypot(s.x - k.x, s.y - k.y))} m unna). Gi en ny ordre nærmere bilen.`); if (valgt === s) visPanel(); } } });
   (window.KJ_TEKST = window.KJ_TEKST || []).push(k => { const s = bærer(k); return s ? `frakter ${s.navn}` : null; });
 

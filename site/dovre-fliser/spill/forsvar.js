@@ -164,7 +164,8 @@
   // «kl. 08:53» for spillminutter t
   const klTekst = t => { const k = klokke(t), h = Math.floor(k.time), m = Math.floor((k.time - h) * 60 + 1e-6); return `kl. ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
   // brikka før bølgen drar ut: «Røverne drar ut om 3 t 20 min» – «under 1 min» står aldri her (de er ikke på vei ennå): da «drar ut nå»
-  const utTekst = min => (!Number.isFinite(min) || min < 1 ? 'Røverne drar ut nå' : `Røverne drar ut om ${nedtelling(min)}`);
+  // (Jonas r5 #15: «drar ut» kunne leses som at de drar bort) – «går mot leiren»
+  const utTekst = min => (!Number.isFinite(min) || min < 1 ? 'Røverne går mot leiren nå' : `Røverne går mot leiren om ${nedtelling(min)}`);
   // ---------- (kritikerløkka r1, 26. nov, Ingrid: «framme om ca. 1 min» mens røverne var 1,8 km unna) ANSLAG SOM ER UMULIG ----------
   // Nedtellingen kan bare minke (monoton), men står røverne lenger unna enn de kan rekke på den tida som er igjen – selv i full fart –,
   // er nedtellingen feil og byttes med det nye anslaget. Claudes forslag: ETA.maksFart = m/s ingen røvere går fortere enn i terrenget.

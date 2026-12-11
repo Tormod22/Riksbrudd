@@ -85,6 +85,10 @@ body.kort #lagmeny.på button{ height:auto; min-height:40px; }
 body.flytvik #logg{ visibility:hidden; }
 body.kort:has(#alarm.på) #logg{ visibility:hidden; }
 body.kort.smal #panel{ max-height:52vh; }
+/* (11. des, Jonas r5 #6: tittelen og × forsvant når panelet var rullet ned, og et trykk traff «Grav ned» i stedet for ×) – på telefon står
+   navnet og × fast øverst i panelet */
+body.kort #panel #pnavn{ position:sticky; top:-12px; z-index:2; margin:-12px -14px 0; padding:12px 50px 6px 14px; background:#17130e; box-shadow:0 6px 8px -6px rgba(0,0,0,.8); }
+body.kort #panel .lukk{ position:sticky; float:right; top:-10px; z-index:3; margin:-10px -10px 0 0; background:#17130e; }
 /* (playtest 10. des: Marsjer/Grav ned lå under kanten av lagpanelet og måtte rulles fram) – knappene står fast nederst i panelet */
 body.kort #panel #handl{ position:sticky; bottom:-12px; z-index:1; background:#16120c; margin:0 -14px; padding:6px 14px 8px; box-shadow:0 -6px 10px rgba(22,18,12,.85); }
 /* (11. des, Jonas r4 #4: utvidet («Færre ▲») dekket feltet tittelen og ×) – knappefeltet ruller selv når det blir høyt */

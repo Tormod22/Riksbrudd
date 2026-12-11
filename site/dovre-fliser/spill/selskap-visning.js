@@ -289,7 +289,7 @@
 
   // ---------- hendelsene fra reglene: penger, logg, ting som ryddes ----------
   // lagene som var sendt til en kontrakt som er over: hjem til leiren (laget som bar en person, og lag inne i stedet)
-  function tilbakeFra(k) { try { const L = Sp() && Sp().leir; if (!L || !k || !k.sted || typeof ordre !== 'function') return; const r = Math.max(SK.REGLER.nær.fram, 400);
+  function tilbakeFra(k) { try { const L = Sp() && Sp().leir; if (!L || !k || !k.sted || typeof ordre !== 'function') return; const r = Math.max(SK.REGLER.nær.fram, 900);   // (Jonas r5 #2: laget sto 420 m unna og ble liggende)
       for (const s of egneLag()) { if (s.karakter || s.leirvakt || !(s.fraFolk || s.navn === k.bærer)) continue; if (Math.hypot(s.x - k.sted.x, s.y - k.sted.y) > r && !(s.sti && s.sistMål && Math.hypot(s.sistMål[0] - k.sted.x, s.sistMål[1] - k.sted.y) < r)) continue;
         const v = (window.Tilfeldig ? Tilfeldig.verden() : .5) * 6.283; try { const p = ordre(s, L.x + Math.cos(v) * 30, L.y + Math.sin(v) * 30, true); if (p && p.catch) p.catch(() => {}); } catch (e) { /* laget står */ } }
     } catch (e) { /* uten lag */ } }
@@ -589,7 +589,13 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && åpen) vis(false); });
 
   // ---------- kartet: stedene i kontraktene ----------
+  // (11. des, Jonas r5 #1: merket var flyttet under bynavnet, og et marsjmål satt på merket havnet 420 m fra stedet – kontrakten røk)
+  // merker som er tegnet et annet sted enn stedet, huskes (kartets meter); window.KONTRAKT_SNAPP(X, Y) gir det ekte stedet når et trykk
+  // treffer et slikt merke
+  const MERKE_FLYTTET = [];
+  window.KONTRAKT_SNAPP = (X, Y) => { const q = MERKE_FLYTTET.find(o => Math.hypot(X - o.X, Y - o.Y) <= o.r); return q ? [q.sx, q.sy] : null; };
   KROKER.tegn.push((g, vx0, vy1) => {
+    MERKE_FLYTTET.length = 0;
     if (!S || !klar) return; const m = kam.m, P = (x, y) => [(x - vx0) / m, (vy1 - y) / m];
     g.save(); g.font = '600 12px "Cormorant Garamond", serif'; g.textAlign = 'center';
     // (R18-A) den første kontrakten vises i kartet også før den er tatt, så spilleren ser hvor det bærer
@@ -605,6 +611,7 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
         let nv2 = nv; if (!nv2 && typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted && typeof navnP === 'function') { for (const o of INFRA.tettsted) { const q = navnP(o); if (q && Math.hypot(q[0] - k.sted.x, q[1] - k.sted.y) < 12 * m + 40) { const [nx, ny] = P(q[0], q[1]); nv2 = [nx - 30, ny - 9, 60, 14]; break; } } }
         if (!nv && nv2) { y = nv2[1] + nv2[3] + r + 6; g.strokeStyle = 'rgba(217,164,65,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - r); g.stroke(); }
         if (nv) { y = nv[1] + nv[3] + r + 3; g.strokeStyle = 'rgba(217,164,65,.7)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - r); g.stroke(); g.fillStyle = '#d9a441'; g.beginPath(); g.arc(x0, y0, 2, 0, 7); g.fill(); } }
+      if (x !== x0 || y !== y0) MERKE_FLYTTET.push({ X: vx0 + x * m, Y: vy1 - y * m, r: 16 * m, sx: k.sted.x, sy: k.sted.y });
       g.strokeStyle = '#d9a441'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]);
       g.fillStyle = 'rgba(18,20,23,.7)'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
       g.fillStyle = '#d9a441'; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 5, y); g.lineTo(x, y + 6); g.lineTo(x - 5, y); g.closePath(); g.fill();

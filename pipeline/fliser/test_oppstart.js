@@ -57,10 +57,10 @@ ok(svg.startsWith('<svg') && svg.includes('Per b') && !svg.includes('<b>'), 'por
   const kyst = lagV(x => x < 1400, (x, y) => Math.abs(y - 1100) < 16), pk = O.startplasser(L, 4, 4, kyst);
   ok(pk.iVann === 0 && alle(pk).every(([x, y]) => klasse(kyst, x, y) !== 3), 'leir ved kysten: ingen i sjøen');
   ok(pk.kj.every(([x, y]) => Math.abs(y - 1100) < 16 && x < 1400), 'kjøretøyene står på vegen (på land, ikke på ferjestrekningen)');
-  ok(pk.lag.filter(([x, y]) => Math.abs(Math.hypot(x - L.x, y - L.y) - 380) < 40).length >= 2, 'lagene på landsiden står i ringen 380 m fra leiren');
+  ok(pk.lag.filter(([x, y]) => Math.abs(Math.hypot(x - L.x, y - L.y) - 220) < 40).length >= 2, 'lagene på landsiden står i ringen 220 m fra leiren');
   // bare land: som før (ringen), og ingen forskyvning
   const flat = lagV(() => true), pf = O.startplasser(L, 4, 4, flat);
-  ok(pf.lag.every(([x, y]) => Math.abs(Math.hypot(x - L.x, y - L.y) - 380) < 30), 'på flatt land står lagene i ringen som før');
+  ok(pf.lag.every(([x, y]) => Math.abs(Math.hypot(x - L.x, y - L.y) - 220) < 30), 'på flatt land står lagene i ringen som før');
   // en skrent (20 m på én rute) skiller leiren fra resten: lagene blir på leirens side
   const skrent = lagV(() => true); for (let j = 0; j < 80; j++) for (let i = 0; i < 80; i++) if (i >= 44) skrent.H[j * 80 + i] = 60;
   const ps = O.startplasser(L, 4, 0, skrent); ok(ps.lag.every(([x]) => x < 44 * 32), 'lagene settes ikke opp på en skrent leiren ikke når til fots');

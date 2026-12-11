@@ -247,7 +247,7 @@
   const fører = () => egen || (i === null ? null : K[i]);
   const egneNær = (R, bd) => { const u = R.ut; let best = null; for (const kj of rot.KJORETOY || []) { if (kj.side !== 'blå' || kj.sti || kj.oppdrag) continue; const d = Math.hypot(kj.x - u.cx - R.bane.x, kj.y - u.cy - R.bane.y); if (d < bd) { bd = d; best = kj; } } return best; };
   function innEgen(kj) { const R = r3(); if (!R || !R.fot || fører()) return false; egen = { type: 'bil', kj, X: kj.x, Y: kj.y, a: kj.retning - Math.PI / 2, v: 0, vx: 0, vy: 0, vz: 0, rotor: 0, hp: 1, alt: null, over: 0, motor: true };
-    kamA = R.fot.a = egen.a; R.fot.pitch = -.12; kamTid = 0; kamP = null; Gange.settFører(ramme, ['Brems', 'Gass']); document.body.classList.add('kjorer', 'kjorbil'); logg(`Du kjører ${kj.navn}. ${VW < 900 ? 'Styrespaken styrer og gir gass; «Gass» og «Brems» nede til høyre.' : 'W gass, S brems og rygg, A/D styrer. F går ut.'}`); return true; }
+    kamA = R.fot.a = egen.a; R.fot.pitch = -.12; kamTid = 0; kamP = null; Gange.settFører(ramme, ['Brems', 'Gass']); senkFart(); document.body.classList.add('kjorer', 'kjorbil'); logg(`Du kjører ${kj.navn}. ${VW < 900 ? 'Styrespaken styrer og gir gass; «Gass» og «Brems» nede til høyre.' : 'W gass, S brems og rygg, A/D styrer. F går ut.'}`); return true; }
   // SKADE OG REPARASJON: krasj og harde landinger sliter på kjøretøyet; under 15 % starter det ikke før det er reparert
   const REP = { bil: 4e5, heli: 2e6 }, repPris = k => Math.max(1e4, Math.round(REP[k.type] * (1 - k.hp) / 1e4) * 1e4);
   function skad(k, d) { if (k.kj) return; k.hp = Math.max(0, k.hp - d); if (k.hp < .15) { logg(`${NAVN[k.type]}${k.type === 'bil' ? 'en' : 'et'} er ødelagt og må repareres.`); if (k === fører() && (k.type === 'bil' || k.over < .5)) ut(true); } lagre(); }
@@ -257,7 +257,7 @@
   function lyd(k) { try { if (localStorage.getItem('riksbrudd-lyd') === 'av') { if (gain) gain.gain.value = 0; return; } if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); gain = ac.createGain(); const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; osc.type = 'sawtooth'; gain.gain.value = 0; osc.connect(f).connect(gain).connect(ac.destination); osc.start(); }
       if (!k) { gain.gain.value = 0; return; } const fart = k.type === 'bil' ? Math.abs(k.v) : Math.hypot(k.vx, k.vy); osc.frequency.value = k.type === 'bil' ? 48 + fart * 4.5 : 24 + k.rotor * 26 + fart * .3; gain.gain.value = k.type === 'bil' ? .05 + Math.min(.06, fart * .003) : .1 * k.rotor; } catch (e) { /* ingen lyd */ } }
   function inn(n) { const R = r3(); if (!R || !R.fot || !K[n]) return false; if (K[n].hp < .15) { logg(`${NAVN[K[n].type]}${K[n].type === 'bil' ? 'en' : 'et'} er ødelagt. Reparer ${K[n].type === 'bil' ? 'den' : 'det'} først.`); return false; } i = n; const k = K[n]; kamA = R.fot.a = k.a; R.fot.pitch = k.type === 'heli' ? -.22 : -.12; kamTid = 0; kamP = null; k.motor = true; if (k.type === 'heli') R.bane.avst = 2400;
-    Gange.settFører(ramme, k.type === 'heli' ? ['Ned', 'Opp'] : ['Brems', 'Gass']); document.body.classList.add('kjorer'); document.body.classList.toggle('kjorbil', k.type === 'bil');
+    Gange.settFører(ramme, k.type === 'heli' ? ['Ned', 'Opp'] : ['Brems', 'Gass']); senkFart(); document.body.classList.add('kjorer'); document.body.classList.toggle('kjorbil', k.type === 'bil');
     logg(k.type === 'bil' ? (VW < 900 ? 'Du kjører feltbilen: styrespaken styrer og gir gass. «Gass» og «Brems» nede til høyre (hold «Brems» når bilen står for å rygge).' : 'Du kjører feltbilen: W gass, S brems og rygg, A/D styrer, mellomrom håndbrekk. F går ut.')
       : (VW < 900 ? 'Du flyr helikopteret: vent til rotoren går, hold «Opp» for å lette. Styrespaken flyr fram og svinger, «Ned» lander. «Gå ut» når du står på bakken.' : 'Du flyr helikopteret: vent til rotoren går, mellomrom opp, C ned, W/S fram og bak, A/D svinger, Q/E sidelengs. F går ut når du står på bakken.'));
     return true; }
@@ -266,7 +266,7 @@
     if (k.type === 'heli' && !tving && R && R.ut && k.alt !== null && k.over > .3) { if (performance.now() - melding > 2500) { melding = performance.now(); logg('Land helikopteret før du går ut.'); } return false; }
     if (k.type === 'bil' && !tving && Math.abs(k.v) > 2) { if (!utEtterBrems) { utEtterBrems = true; logg('Bremser – du går ut når bilen står.'); } return false; }
     utEtterBrems = false;
-    k.motor = false; k.v = 0; k.vx = k.vy = 0; i = null; egen = null; lyd(null); Gange.settFører(null); document.body.classList.remove('kjorer', 'kjorbil'); pedal.gass = pedal.brems = false; lagre();
+    k.motor = false; k.v = 0; k.vx = k.vy = 0; i = null; egen = null; lyd(null); Gange.settFører(null); fartTilbake(); document.body.classList.remove('kjorer', 'kjorbil'); pedal.gass = pedal.brems = false; lagre();
     if (R && R.fot && R.ut && !tving) { const u = R.ut, x = k.X - u.cx, y = k.Y - u.cy, [fx, fy] = fram(k.a), kr = Gange.kropp(); R.bane.avst = 1000;
       // ut på venstre side (eller der det er fritt)
       let px = x - fy * 2.4, py = y + fx * 2.4; for (const [sx, sy] of [[-fy, fx], [fy, -fx], [-fx, -fy], [fx, fy]]) { const qx = x + sx * 2.6, qy = y + sy * 2.6; if (!(typeof hindring3d === 'function' && hindring3d(qx, qy))) { px = qx; py = qy; break; } }
@@ -372,6 +372,11 @@
   // (runde 10, brukerens bilde 3–5: «to knapper heter Brems», «Gå ut står midt i bildet over bilen») På telefonen får bilen sine
   // egne knapper i den samme raden nede til høyre som Huk/Hopp (#gangeknapper): «Gå ut», «Brems» (rygger når bilen står) og «Gass»,
   // med tydelige tegn. Huk/Hopp skjules mens du kjører bil (helikopteret bruker dem fortsatt som Ned/Opp).
+// (11. des, Jonas r5 #3: kjøringen gikk på 600× – 12:44 → 19:51 på sekunder) – når du setter deg bak rattet, går spillet på 1×; farten du
+// hadde kommer tilbake når du går ut (ikke i testene)
+let fartFørKjør = null;
+function senkFart() { if (navigator.webdriver || typeof tempo === 'undefined' || !(tempo > 1)) return; const b = document.querySelector('#sp2.på, #sp3.på, #sp4.på'); fartFørKjør = b ? b.id : null; const e = document.getElementById('sp1'); if (e) e.click(); if (typeof logg === 'function') logg('Farten er satt til 1× mens du kjører.'); }
+function fartTilbake() { const id = fartFørKjør; fartFørKjør = null; if (!id || navigator.webdriver || typeof tempo === 'undefined' || tempo !== 1) return; const e = document.getElementById(id); if (e) e.click(); }
   const pedal = { gass: false, brems: false };
   const IKON = { gass: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l7 8h-4v8H9v-8H5z" fill="currentColor"/></svg>',
     brems: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M9 9h6v6H9z" fill="currentColor"/></svg>',

@@ -266,7 +266,8 @@ body.krig #flytgruppe{ display:none; } body.spill #flytgruppe{ top:auto; bottom:
     // (kritikerløkka r3, Jonas: meldingen om 1× kom to ganger – «⏭ Senket farten …» og «⚠ Farten ble senket …») – ved automatisk
     // nedbremsing står bare lappen ved fartsknappene (visGrunn); kortet med «Vis»/«Spol videre» er for ⏭
     // (11. des, Jonas r3 #6: «⏭ stoppet uten synlig grunn – grunnen sto bare i loggen») – grunnen står også i lappen ved fartsknappene
-    if (hva === 'spol') { visKort('Stoppet: ' + t + '.', true, sted ? { x: sted.x, y: sted.y } : null); visGrunn(`Spolingen stoppet: ${tekst}.`, 12); }
+    // (Jonas r5 #7: stoppkortet og lappen sa det samme samtidig) – ved ⏭ står bare stoppkortet; lappen ved fartsknappene er for nedbremsing
+    if (hva === 'spol') { visKort('Stoppet: ' + t + '.', true, sted ? { x: sted.x, y: sted.y } : null); skjulGrunn(); }
     else visGrunn(`Farten ble senket til ${NAVN[mål]}: ${tekst}. Du kan sette den opp igjen.`);
     // (runde 8) står grunnen alt øverst i loggen («Røverne er snart framme (ca. 9 min).»), skrives den ikke en gang til
     const nyLinje = !(typeof loggLinjer !== 'undefined' && liste.every(h => loggLinjer.slice(0, 3).some(l => l.toLowerCase().includes(h.tekst.toLowerCase()))));
