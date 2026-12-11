@@ -160,8 +160,9 @@
     if (k.hentet && (!bærer || !levende(bærer))) return { tapt: true };
     if (!k.hentet) { const her = egneLag().find(q => Math.hypot(q.x - k.sted.x, q.y - k.sted.y) <= N.hent); if (her) { k.bærer = her.navn; bærer = her; k.hentet = true; lagre();
       // (11. des, Jonas r3 #1: laget sto igjen i byen uten radiokontakt til fristen gikk ut) – laget går hjem med personen av seg selv
-      const Sp0 = window.OppstartSpill && OppstartSpill.tilstand && OppstartSpill.tilstand(), Lh = Sp0 && Sp0.leir, hjem = !!(Lh && typeof ordre === 'function' && !her.ombord);
-      if (hjem) ordre(her, Lh.x, Lh.y, true);
+      const Sp0 = window.OppstartSpill && OppstartSpill.tilstand && OppstartSpill.tilstand(), Lh = Sp0 && Sp0.leir, hjem = !!(Lh && typeof ordre === 'function');
+      // (Ingrid r7 #2: laget sto 16 t i Tau med personen) – også et lag som sitter i bilen kjører hjem
+      if (hjem && her.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(her, Lh.x + 20, Lh.y + 20); if (her.avstigning) her.avstigning.navn = 'leiren'; } else if (hjem) { const p = ordre(her, Lh.x, Lh.y, true); if (p && p.catch) p.catch(() => {}); }
       logg(`${her.navn} har med seg ${k.person}${hjem ? ' og går hjem til leiren – da betaler ' + k.giver.navn : '. Ta vedkommende med til leiren'}.`); return { hentet: true }; } return {}; }
     return { i: !!(L && bærer && Math.hypot(bærer.x - L.x, bærer.y - L.y) <= N.leir), hentet: true };
   }
@@ -860,7 +861,7 @@ body.kort.nesteløft #skala, body.kort.nesteløft #nordpil, body.kort.nesteløft
   Object.assign(api, { fargeord, levertØyeblikk, start, vis, erÅpen: () => åpen, tilstand: () => S, sett: d => { S = SK.fraJSON(d) || S; settNavn(); tegn(true); }, ta, avslå, lever, avbryt, pris, nyeTilbud, steder,
     vurder, klar: klarTilLevering, steg: dt => { akk = 0; steg(Math.max(1, dt)); }, lagre, NØKKEL,
     klarbare, småOppdrag, veienVidere, oppdragTekst: o => ({ navn: oppdragNavn(o), gir: oppdragGir(o) }),
-    førsteKontrakt, lagerPlass, landLager, marsj, marsjListe: () => MARSJ, oppdragFor, forsvarVed, fred: byId => !!oppdragFor(byId), kontrakt: id => (S ? [...S.sider[ID].aktive, ...(S.sider[ID].ferdige || [])].find(k => k.id === id) || null : null), knappFor, fargeNavn, tråd: () => (S ? SK.trådSteg(S) : null), trådAktiv, kontraktIGang: () => !!(klar && S && S.sider[ID].aktive.some(k => !(window.Neste && Neste.avSegSelv ? Neste.avSegSelv(k) : k.type === 'kjøp'))), oppdaterTråd: tråd, lapp, følgLapp, har, nivå: nivåNå,
+    aktive: () => (S ? S.sider[ID].aktive.slice() : []), førsteKontrakt, lagerPlass, landLager, marsj, marsjListe: () => MARSJ, oppdragFor, forsvarVed, fred: byId => !!oppdragFor(byId), kontrakt: id => (S ? [...S.sider[ID].aktive, ...(S.sider[ID].ferdige || [])].find(k => k.id === id) || null : null), knappFor, fargeNavn, tråd: () => (S ? SK.trådSteg(S) : null), trådAktiv, kontraktIGang: () => !!(klar && S && S.sider[ID].aktive.some(k => !(window.Neste && Neste.avSegSelv ? Neste.avSegSelv(k) : k.type === 'kjøp'))), oppdaterTråd: tråd, lapp, følgLapp, har, nivå: nivåNå,
     rett: { kontraktTa: ta, kontraktAvslå: avslå, kontraktLever: id => lever(id), kontraktAvbryt: avbryt, kontraktPris: pris }, RIVALER, merke: (side, px) => (side === ID ? egetMerke(px || 40) : rivalMerke(side, px || 40)) });
   window.SelskapSpill = api;
 })();

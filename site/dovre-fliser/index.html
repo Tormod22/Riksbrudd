@@ -1085,7 +1085,9 @@ async function ordre(s, X, Y, stille) {
   if (d > MARSJ_MAKS) { if (!stille) logg(s.navn + ': for langt å gå i én marsj (over ' + MARSJ_MAKS / 1000 + ' km). Gi ordren i etapper.'); return; }
   // målet huskes (spill/strategi-visning.js: «tar det ikke herfra» bare om lag som er sendt mot tettstedet)
   s.sistMål = [X, Y];
-  if (!stille && s) s.ordreTid = tid;   // (Ingrid r2 #1) din egen ordre: krig-visning.js sender ikke laget hjem fra en by du har sendt det inn i
+  if (!stille && s) s.ordreTid = tid;
+  // (Jonas/Ingrid r7 #7) en ny ordre fra spilleren avbryter «Send hjem og oppløs» – ikke en radiosjekk (kanOrdreStille) eller en stille ordre
+  if (!stille && s && s.hjemOppløs) { delete s.hjemOppløs; logg(s.navn + ' oppløses ikke likevel – de følger den nye ordren.'); }   // (Ingrid r2 #1) din egen ordre: krig-visning.js sender ikke laget hjem fra en by du har sendt det inn i
   if (!stille && window.StrategiSpill && StrategiSpill.målVarsel) { try { const t = StrategiSpill.målVarsel(s, X, Y); if (t) logg(t); } catch (e) { /* uten krigskart */ } }
   s.planlegger = true; if (!stille) logg(s.navn + ': planlegger rute …');
   try {
@@ -4016,7 +4018,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/morgen-visning.js?v=df62133703"></script>
 <script src="/dovre-fliser/spill/forsvar-hjemme.js?v=6d9ba7e55b"></script>
 <script src="/dovre-fliser/spill/tropper.js?v=4f0169d4b7"></script>
-<script src="/dovre-fliser/spill/tropper-visning.js?v=1e4dc92655"></script>
+<script src="/dovre-fliser/spill/tropper-visning.js?v=cad040ebbd"></script>
 <script src="/dovre-fliser/spill/karakter.js?v=9ae01b2b6c"></script>
 <script src="/dovre-fliser/spill/lager-visning.js?v=ff0b87de2f"></script>
 <script src="/dovre-fliser/spill/strategi.js?v=abd1cc3152"></script>
@@ -4036,7 +4038,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/formasjon.js?v=2efb6ba6b7"></script>
 <script src="/dovre-fliser/spill/formasjon-visning.js?v=0139de1651"></script>
 <script src="/dovre-fliser/spill/krig.js?v=28489e3a4d"></script>
-<script src="/dovre-fliser/spill/krig-visning.js?v=b2bfd8bfd4"></script>
+<script src="/dovre-fliser/spill/krig-visning.js?v=b88941b8c5"></script>
 <script src="/dovre-fliser/spill/eskalering.js?v=cbce68f054"></script>
 <script src="/dovre-fliser/spill/eskalering-visning.js?v=63ffbc77a9"></script>
 <script src="/dovre-fliser/spill/krig3d.js?v=a9a4afbe8e"></script>
@@ -4055,12 +4057,12 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/eventyr-visning.js?v=220c130a82"></script>
 <script src="/dovre-fliser/spill/kommando.js?v=7d4d847042"></script>
 <script src="/dovre-fliser/spill/kommandoer.js?v=acc03520d0"></script>
-<script src="/dovre-fliser/spill/kommando-visning.js?v=868d91c35f"></script>
+<script src="/dovre-fliser/spill/kommando-visning.js?v=9d14209f45"></script>
 <script src="/dovre-fliser/spill/flerspiller.js?v=f2982426ac"></script>
 <script src="/dovre-fliser/spill/flerspiller-visning.js?v=06346eaee7"></script>
 <script src="/dovre-fliser/spill/nett-selskap.js?v=0a6d5d8469"></script>
 <script src="/dovre-fliser/spill/selskap.js?v=7f674967c2"></script>
-<script src="/dovre-fliser/spill/selskap-visning.js?v=434213e3ff"></script>
+<script src="/dovre-fliser/spill/selskap-visning.js?v=25c031939a"></script>
 <script src="/dovre-fliser/spill/vare.js?v=06144dc53c"></script>
 <script src="/dovre-fliser/spill/vare-visning.js?v=76804b0706"></script>
 <script src="/dovre-fliser/spill/firma.js?v=5b90fc2ca0"></script>

@@ -376,7 +376,9 @@
           // siste timen: lag uten radiokontakt går ut av seg selv (de vet om fristen), og lag du kan nå, får et varsel med navnet
           // (Ingrid r2 #1: «Vaktlaget tok Vikeså på egen hånd etter holdekontrakten») – det gjelder alle ledige lag, ikke bare dem uten radio;
           // et lag du selv har sendt inn i stedet etter oppdraget (s.sendtMot), blir der – da er det et forsøk på å ta det
-          if (F0.til - tid <= 60) for (const q of fredet) { if (q.sti || q.planlegger || q.sendtMot === by.e.id || (q.ordreTid || -1) > F0.til - R.vern.etterOppdrag) continue; const S = window.OppstartSpill && OppstartSpill.tilstand && OppstartSpill.tilstand(), L = S && S.leir;
+          // (Ingrid r7 #1: laget var sendt inn for kontrakten – s.sendtMot – og ble stående til bygdevernet drepte det) bare en ordre gitt
+          // ETTER leveringen holder laget der
+          if (F0.til - tid <= 60) for (const q of fredet) { if (q.sti || q.planlegger || (q.ordreTid || -1) > F0.til - R.vern.etterOppdrag) continue; const S = window.OppstartSpill && OppstartSpill.tilstand && OppstartSpill.tilstand(), L = S && S.leir;
             if (L && typeof ordre === 'function') { ordre(q, L.x, L.y, true); const kk2 = F0.kid !== undefined && window.SelskapSpill && SelskapSpill.kontrakt ? SelskapSpill.kontrakt(F0.kid) : null, over2 = !!(kk2 && kk2.status && kk2.status !== 'levert' && kk2.status !== 'aktiv'); logg(`${q.navn} går ut av ${by.e.navn} og hjem til leiren – ${over2 ? 'kontrakten er over' : 'jobben er gjort'}, og fristen fra bygdevernet går ut om under en time. Vil du ta stedet, send laget inn igjen.`); }
             else if (!(F0.varslet || (F0.varslet = {}))[q.navn]) { F0.varslet[q.navn] = true; logg(`${q.navn} må ut av ${by.e.navn} innen ${Math.max(1, Math.round(F0.til - tid))} min – ellers angriper bygdevernet.`); hend('kontakt', `${q.navn} må ut av ${by.e.navn} snart`); } } }
         if (!inne.length) continue; }

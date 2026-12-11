@@ -24,7 +24,7 @@
     utfør: (k, c, s) => { ordre(s, +k.x, +k.y, !!k.stille); return `${s.navn}: ordren er mottatt.`; },
     beskriv: (k, s) => `sender ${s.navn} av gårde` });
   K.registrer('stopp', { lag: true, sjekk: (k, c, s) => blå(s, c),
-    utfør: (k, c, s) => { s.sti = null; s.kø = null; s.køSlutt = null; s.køSiste = false; s.siktSkitten = true; panel(); skitten = true; return `${s.navn} står.`; },
+    utfør: (k, c, s) => { if (s.hjemOppløs) delete s.hjemOppløs; s.sti = null; s.kø = null; s.køSlutt = null; s.køSiste = false; s.siktSkitten = true; panel(); skitten = true; return `${s.navn} står.`; },
     beskriv: (k, s) => `stanser ${s.navn}` });
   K.registrer('speider', { lag: true, sjekk: (k, c, s) => blå(s, c),
     utfør: (k, c, s) => { s.speider = k.på === undefined ? !s.speider : !!k.på; s.siktSkitten = true; panel(); return `${s.navn}: ${s.speider ? 'speider (8 km sikt)' : 'vanlig lag (4 km sikt)'}.`; },

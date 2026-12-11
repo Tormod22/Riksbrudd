@@ -220,17 +220,52 @@
   const BEKREFT_MS = 6000; let spør = null;
   const kanOppløses = s => s.side === 'blå' && !s.karakter && !s.leirvakt && !s.ai && levende(s);
   function sendHjem(s) { const L = leir(); if (!L || !kanOppløses(s)) return false; if (vedLeir(s)) return !oppløs(s).feil;
-    if (s.ombord) gåAv(s); const v = tilfV() * 6.283; s.hjemOppløs = true;
+    // (Ingrid r7 #7: «Send hjem og oppløs» gikk gjennom uten radio, mens «Til leiren» var grå) – samme regel som annen ordre
+    if (!utenBil(s, () => kanOrdreStille(s))) { logg(`${s.navn} kan ikke få ordre nå – ingen radiokontakt.`); return false; }
+    if (s.ombord) gåAv(s); const v = tilfV() * 6.283; delete s.hjemOppløs;
     try { const p = ordre(s, L.x + Math.cos(v) * 30, L.y + Math.sin(v) * 30); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ordren feilet: laget blir stående */ }
+    // settes ETTER ordren: ordre() avbryter oppløsningen ved en ny ordre fra spilleren (Jonas/Ingrid r7 #7)
+    s.hjemOppløs = true;
     logg(`${s.navn} går hjem til leiren og oppløses når de er framme (en ny ordre avbryter det).`); if (valgt === s) visPanel(); return true; }
   KROKER.lagKnapper.push((s, H) => { if (!kanOppløses(s)) return; const n = TR.friske(s), nær = vedLeir(s), klar = spør && spør.s === s && performance.now() < spør.til;
     if (nær) { const b = knapp(klar ? `Bekreft: oppløs (${n} til leiren)` : 'Oppløs troppen', false, () => { if (spør && spør.s === s && performance.now() < spør.til) { spør = null; const r = oppløs(s); if (r.feil) logg(r.feil); if (window.LeirSpill && LeirSpill.visMeny) LeirSpill.visMeny(); return; }
         spør = { s, til: performance.now() + BEKREFT_MS }; logg(`Trykk «Bekreft» for å oppløse ${s.navn}: de ${n} som lever, går tilbake til arbeid i leiren (som «fri» i Folk)${s.utstyr || s.menn.some(m => m.valgt && m.valgt !== 'rifle') ? '. Kjøpte våpen og utstyr legges på lager i leiren – en ny tropp får dem gratis' : ''}.`); visPanel();
         setTimeout(() => { if (spør && spør.s === s && performance.now() >= spør.til) { spør = null; if (valgt === s) visPanel(); } }, BEKREFT_MS + 50); });
       b.id = 'opplosknapp'; b.title = 'De som lever, går tilbake til arbeid i leiren'; if (klar) b.classList.add('oppløs-klar'); H.appendChild(b); return; }
-    if (s.hjemOppløs) return; const b = knapp('Send hjem og oppløs', false, () => sendHjem(s)); b.id = 'opplosknapp'; b.title = `Troppen marsjerer hjem og oppløses innen ${R.nær} m fra leiren`; H.appendChild(b); });
+    if (s.hjemOppløs) return; const b = knapp('Send hjem og oppløs', false, () => sendHjem(s)); b.id = 'opplosknapp'; b.title = `Troppen marsjerer hjem og oppløses innen ${R.nær} m fra leiren`; if (!nær && !utenBil(s, () => kanOrdreStille(s))) { b.style.opacity = '.55'; b.title = `${s.navn} har ikke radiokontakt og kan ikke få ordre nå`; } H.appendChild(b); });
   KROKER.lagTekst.push(s => (s.hjemOppløs ? 'på vei hjem for å oppløses' : null));
-  KROKER.kanOrdre.push(s => { if (s.hjemOppløs) { delete s.hjemOppløs; logg(`${s.navn} oppløses ikke likevel – de følger den nye ordren.`); } return true; });
+  // ---------- (11. des, kritikkrunde 7: Ingrid #2, #5, #20) LAG UTEN RADIO SOM ER FERDIGE, GÅR HJEM ----------
+  // «Hentelaget sto 16 t i Tau med personen», «Hentelag 1 ble stående 20 t utenfor radio etter at det var framme». Et eget lag som står
+  // uten oppgave og uten radiokontakt i SELVHJEM.vent spillminutter, går (eller kjører) hjem selv, sier det i loggen og stopper ⏭.
+  // Ikke: lag i forsvar, garnison, nedgravd (en utpost du har satt), om bord på vei, i kamp (beskutt siste 30 min), ved et sted med en
+  // holdekontrakt som pågår, eller ved en kontraktbil som venter (eskorte). Claudes forslag: vent 60 min, minst 600 m fra leiren.
+  const SELVHJEM = { vent: 60, fra: 600, kamp: 30, hold: 700, bil: 400 };
+  let selvAkk = 0;
+  function bliIgjen(s) {
+    if (s.forsvar || s.garnisonHold || s.nedgravd || s.graver || s.hjemOppløs || s.jakt) return true;
+    if (s.beskuttTid !== undefined && tid - s.beskuttTid < SELVHJEM.kamp) return true;
+    const aktive = window.SelskapSpill && SelskapSpill.aktive ? SelskapSpill.aktive() : [];
+    for (const k of aktive) {
+      if (k.type === 'hold' && k.sted && Math.hypot(s.x - k.sted.x, s.y - k.sted.y) <= SELVHJEM.hold) return true;
+      if (k.type === 'eskorte') { const b = (window.KJORETOY || []).find(q => q.navn === k.bil); if (b && Math.hypot(s.x - b.x, s.y - b.y) <= SELVHJEM.bil) return true; } }
+    return false; }
+  KROKER.sim.push(dt => { selvAkk += dt; if (selvAkk < 1) return; selvAkk = 0;
+    if (navigator.webdriver && !(window.TropperSpill && TropperSpill.selvHjemTest)) return; selvHjemSteg(); });
+  function selvHjemSteg() { const L = leir(); if (!L) return 0; let n = 0;
+    for (const s of ENHETER) { if (s.side !== 'blå' || s.karakter || s.leirvakt || s.ai || s.spøkelse || !levende(s)) continue;
+      const opptatt = s.sti || s.planlegger || (s.kø && s.kø.length) || (s.ombord && (s.ombord.sti || s.ombord.rute)) || s.avstigning;
+      if (opptatt || Math.hypot(s.x - L.x, s.y - L.y) <= SELVHJEM.fra || kanOrdreStille(s) || bliIgjen(s)) { delete s.roFra; continue; }
+      // et forsøk som ikke førte laget hjem (ingen vei), prøves høyst hver tredje spilltime
+      if (s.selvHjemTid !== undefined && tid - s.selvHjemTid < 180) continue;
+      if (s.roFra === undefined) { s.roFra = tid; continue; }
+      if (tid - s.roFra < SELVHJEM.vent) continue;
+      delete s.roFra; s.selvHjemTid = tid; const X = L.x + 20, Y = L.y + 20;
+      if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y); if (s.avstigning) s.avstigning.navn = 'leiren'; }
+      else { try { const p = ordre(s, X, Y, true); if (p && p.catch) p.catch(() => {}); } catch (e) { continue; } }
+      const t = `${s.navn} har stått uten radiokontakt og uten oppgave i en time og går hjem til leiren`;
+      logg(t + '.'); n++; try { window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'annet', tekst: t, x: s.x, y: s.y } })); } catch (e) { /* uten flyt */ } }
+    return n; }
+  // (r7 #7) avbrytes nå i ordre() i index.html og ved Stopp – før slettet radiosjekkene (kanOrdre) oppløsningen
   let hjemAkk = 0;
   function hjemSteg() { let n = 0; for (const s of ENHETER.slice()) { if (!s.hjemOppløs) continue; if (!levende(s)) { delete s.hjemOppløs; continue; } if (vedLeir(s)) { delete s.hjemOppløs; const r = oppløsRett(s); if (r.feil) logg(r.feil); else n++; } } return n; }
   KROKER.sim.push(dt => { hjemAkk += dt; if (hjemAkk < .5) return; hjemAkk = 0; hjemSteg(); });
@@ -372,5 +407,5 @@ body.smal #tropppanel, body.kort #tropppanel{ left:0; right:0; top:auto; bottom:
     const boks = e('div', { klasse: 'tropper' }, e('small', { style: 'display:block;color:var(--ink-dim,#a99);margin-bottom:4px' }, 'Sett sammen egne tropper av folk fra leiren, med bevæpning og kjøretøy. Oppløs en tropp ved leiren for å få folkene hjem.'), k2('Lag ny tropp', åpne, { id: 'nytropp' }));
     for (const s of egne()) { const n = TR.friske(s), nær = vedLeir(s); boks.append(e('div', { klasse: 't' }, e('div', {}, e('b', {}, s.navn), e('small', {}, `${n} mann` + (s.fraFolk ? ' · egen tropp' : '') + (s.ombord ? ` · om bord i ${s.ombord.navn}` : '') + (nær ? '' : ' · ute'))), k2('Oppløs', () => { if (!confirm(`Oppløse ${s.navn}? De ${n} som lever, går tilbake til leiren.`)) return; const r = oppløs(s); if (r.feil) logg(r.feil); if (LeirSpill.visMeny) LeirSpill.visMeny(); }, nær ? { 'data-opplos': s.navn } : { disabled: '', title: `Må stå innen ${R.nær} m fra leiren` }))); }
     hode.append(boks); });
-  window.TropperSpill = { bilHjemTest: false, rett: { opprett: opprettRett, oppløs: oppløsRett, endre: brukEndringRett, gåOmBord: gåOmBordRett, gåAv: gåAvRett, bærer }, sendHjem, hjemSteg, opprett, oppløs, gåOmBord, gåAv, åpne, lukk, bærer, endre, brukEndring, settEndring: (i, v) => { nyVåpen[i] = v; }, settUtstyr: (u, på) => { if (på) nyUtstyr.add(u); else nyUtstyr.delete(u); }, endrePris: () => (endrer ? endrePris(endrer) : 0), brukMal, valg: () => ({ valgte: [...valgte], våpen: { ...våpen }, utstyr: [...utstyr], bil }) };
+  window.TropperSpill = { bilHjemTest: false, selvHjemTest: false, SELVHJEM, selvHjemSteg, rett: { opprett: opprettRett, oppløs: oppløsRett, endre: brukEndringRett, gåOmBord: gåOmBordRett, gåAv: gåAvRett, bærer }, sendHjem, hjemSteg, opprett, oppløs, gåOmBord, gåAv, åpne, lukk, bærer, endre, brukEndring, settEndring: (i, v) => { nyVåpen[i] = v; }, settUtstyr: (u, på) => { if (på) nyUtstyr.add(u); else nyUtstyr.delete(u); }, endrePris: () => (endrer ? endrePris(endrer) : 0), brukMal, valg: () => ({ valgte: [...valgte], våpen: { ...våpen }, utstyr: [...utstyr], bil }) };
 })();

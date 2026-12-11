@@ -239,6 +239,7 @@ const UNNTAK = [
   ['tropper-visning.js', 'OppstartSpill.betal(sum))) return { feil: `Ikke råd', 'betalingen inne i brukEndringRett – den rette funksjonen kommandoen troppUtstyr kaller'],
   ['tropper-visning.js', 'F.personer.push(p); } const i = ENHETER', 'de som lever, kommer tilbake i folket inne i oppløsRett'],
   ['tropper-visning.js', "const prøve = TR.opprett(VP, 'x')", 'bare et regnestykke for panelet (ildkraften til en prøvetropp) – endrer ingenting'],
+  ['tropper-visning.js', "navn: 'leiren', t: tid }; window.kjørTil(k, L.x, L.y)", 'simuleringen: en tropp som skal hjem, kjører bilen den har hentet (s.hjemMedBil) – ingen knapp'],
   ['kjoretoy-visning.js', 'async function kjørTil(', 'definisjonen av kjørTil, som kommandoen kjør kaller'],
   ['kjoretoy-visning.js', 'stoppRett: k => { Kjoretoy.stopp(k)', 'den rette funksjonen kommandoen kjørStopp kaller'],
 ];
