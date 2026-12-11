@@ -1906,8 +1906,15 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   alene ute; angrepsrapporten teller ikke deg blant de falne og sier helsa uten motsigelse; kanten i angrepsbanneret huskes per angrep;
   kontrakttråden teller ferdige bygg; overtakelse bekreftes igjen (storkjop fant ikke prisen i «kr24 senger» – mellomrom før <small>);
   helsebygg fra Matrikkelen (719/721/731 …) får innsiden for sin type; punktene i kartet tegnes også lenger ute (punkter-visning.js
-  KROKER.tegn); «Sett i gang en brakke» i opplæringen; frakt i Tropper ENESTE. IKKE RETTET: angrepsbanneret under panelene (bevisst),
-  plantegninger som blir liggende, etasjeknappene, «Kjør dit» som lovet 5 min og brukte 73.
+  KROKER.tegn); «Sett i gang en brakke» i opplæringen; frakt i Tropper ENESTE. Senere samme morgen: angrepsbanneret flytter seg til
+  høyre for et panel til venstre (forsvar-visning.js); bare huset du ser inn i får plantegning, med lys kant (plantegning-visning.js, fk);
+  etasjeknappene har 1. etasje og panelet sier «3 etasjer + kjeller» fra modellen (etasjer-visning.js); en kaserne i et stort bygg får én
+  seng per 40 m² gulv, høyst 120 (Overtak.REGLER.kaserneStor/maksKaserne, Claudes forslag); kontraktkortet advarer når stedet ligger
+  utenfor radioen fra leiren (radioAdvarsel i selskap-visning.js); kontraktmerket flyttes under et bynavn; leirvalget tegner de nyttige
+  byggene og punktene innen 3 km (forslag.nyttige); kaimerkene tegnes ikke oppå hverandre; «Send N lag – leiren står tom»; nordpila viker
+  for løftede varsler (body.nordvik). RADIOSJEKK UTEN BIVIRKNINGER: KROKER.kanOrdre-krokene kan skrive i loggen og AVBRYTE «Send hjem og
+  oppløs» (s.hjemOppløs) – en knapp som bare skal SPØRRE om laget har kontakt, bruker window.kanOrdreStille(s) (index.html), aldri
+  KROKER.kanOrdre.every direkte. IKKE RETTET: «Kjør dit» som lovet 5 min og brukte 73.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden
