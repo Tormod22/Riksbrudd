@@ -79,10 +79,22 @@
   function gåOmBordRett(s, k) { const f = TR.ombordFeil(s, k, Math.hypot(s.x - k.x, s.y - k.y), !!bærer(k)); if (f) { logg(`${s.navn}: ${f}`); return false; } s.ombord = k; s.sti = null; logg(`${s.navn} er om bord i ${k.navn}. Gi kjøretøyet ordre – troppen følger med.`); if (valgt === s) visPanel(); return true; }
   function gåAv(s) { if (!s.ombord) return; KOMMANDO({ type: 'gåAv', lag: KOMMANDO.nid(s) }); }
   // (kritikerløkka r2) går av der kjøretøyet står – er kjøretøyets plass ugyldig (NaN), der troppen sist var
-  function gåAvRett(s) { if (!s.ombord) return; const k = s.ombord; s.ombord = null; delete s.ombordNavn; delete s.kjørFeil;
+  function gåAvRett(s) { if (!s.ombord) return; const k = s.ombord; s.ombord = null; delete s.ombordNavn; delete s.kjørFeil; s.sistBil = k.navn;
     const p = Number.isFinite(k.x) && Number.isFinite(k.y) ? [k.x + 6, k.y + 4] : Number.isFinite(s.x) && Number.isFinite(s.y) ? [s.x, s.y] : s.sistGyldig || k.sistGyldig || [s.x, s.y]; s.x = p[0]; s.y = p[1]; s.siktSkitten = true; logg(`${s.navn} har gått av ${k.navn}.`); if (valgt === s) visPanel(); skitten = true; }
   KROKER.sim.push(() => { for (const s of ENHETER) { if (s.ombordNavn && !s.ombord) { const k = (window.KJORETOY || []).find(q => q.navn === s.ombordNavn && q.side === 'blå'); if (k) s.ombord = k; delete s.ombordNavn; }
       if (!s.ombord) continue; const k = s.ombord; if (!(window.KJORETOY || []).includes(k) || !levende(s)) { s.ombord = null; continue; } if (Number.isFinite(k.x) && Number.isFinite(k.y) && !(Math.hypot(s.x - k.x, s.y - k.y) <= 2)) { s.x = k.x; s.y = k.y; skitten = true; } s.sti = null; s.retning = k.retning || s.retning; } });
+  // (11. des, kritikkene: «speiderbilen blir stående igjen ved nødlageret uten melding») går troppen mer enn BIL_HJEM.fra meter fra kjøretøyet
+  // den gikk av, og står kjøretøyet ledig, kjører det hjem til leiren av seg selv – og loggen sier det. Claudes forslag. I testene bare med
+  // TropperSpill.bilHjemTest = true.
+  const BIL_HJEM = { fra: 600, leir: 300 }; let bilAkk = 0;
+  KROKER.sim.push(dt => { bilAkk += dt; if (bilAkk < 1) return; bilAkk = 0; if (navigator.webdriver && !(window.TropperSpill && TropperSpill.bilHjemTest)) return;
+    const L = leir(); if (!L || !window.KOMMANDO || !window.Kommando) return;
+    for (const s of ENHETER) { if (!s.sistBil || s.ombord) { if (s.ombord) delete s.sistBil; continue; }
+      const k = (window.KJORETOY || []).find(q => q.navn === s.sistBil && q.side === 'blå'); if (!k || !levende(s)) { delete s.sistBil; continue; }
+      if (k.sti || k.oppdrag || bærer(k) || ENHETER.some(e => e.hentBil === k.navn) || Math.hypot(s.x - k.x, s.y - k.y) <= BIL_HJEM.fra) continue;
+      delete s.sistBil; if (Math.hypot(k.x - L.x, k.y - L.y) <= BIL_HJEM.leir) continue;
+      const r = KOMMANDO({ type: 'kjør', kjøretøy: Kommando.nid(k, window.KJORETOY || []), x: L.x + 25, y: L.y - 15 });
+      if (r && r.ok !== false) logg(`${k.navn} kjører hjem til leiren – ${s.navn} gikk fra den.`); } });
   const ombordKrok = s => { if (!s.ombord) return true; logg(`${s.navn} sitter i ${s.ombord.navn}: trykk «Kjør dit», eller la troppen gå av først.`); return false; };
   KROKER.kanOrdre.push(ombordKrok);
   // (R17 funn 15) «Marsjer» heter «Kjør dit» når troppen sitter på (index.html), og ordren går til kjøretøyet: det kjører langs vegene
@@ -338,5 +350,5 @@ body.smal #tropppanel, body.kort #tropppanel{ left:0; right:0; top:auto; bottom:
     const boks = e('div', { klasse: 'tropper' }, e('small', { style: 'display:block;color:var(--ink-dim,#a99);margin-bottom:4px' }, 'Sett sammen egne tropper av folk fra leiren, med bevæpning og kjøretøy. Oppløs en tropp ved leiren for å få folkene hjem.'), k2('Lag ny tropp', åpne, { id: 'nytropp' }));
     for (const s of egne()) { const n = TR.friske(s), nær = vedLeir(s); boks.append(e('div', { klasse: 't' }, e('div', {}, e('b', {}, s.navn), e('small', {}, `${n} mann` + (s.fraFolk ? ' · egen tropp' : '') + (s.ombord ? ` · om bord i ${s.ombord.navn}` : '') + (nær ? '' : ' · ute'))), k2('Oppløs', () => { if (!confirm(`Oppløse ${s.navn}? De ${n} som lever, går tilbake til leiren.`)) return; const r = oppløs(s); if (r.feil) logg(r.feil); if (LeirSpill.visMeny) LeirSpill.visMeny(); }, nær ? { 'data-opplos': s.navn } : { disabled: '', title: `Må stå innen ${R.nær} m fra leiren` }))); }
     hode.append(boks); });
-  window.TropperSpill = { rett: { opprett: opprettRett, oppløs: oppløsRett, endre: brukEndringRett, gåOmBord: gåOmBordRett, gåAv: gåAvRett, bærer }, sendHjem, hjemSteg, opprett, oppløs, gåOmBord, gåAv, åpne, lukk, bærer, endre, brukEndring, settEndring: (i, v) => { nyVåpen[i] = v; }, settUtstyr: (u, på) => { if (på) nyUtstyr.add(u); else nyUtstyr.delete(u); }, endrePris: () => (endrer ? endrePris(endrer) : 0), brukMal, valg: () => ({ valgte: [...valgte], våpen: { ...våpen }, utstyr: [...utstyr], bil }) };
+  window.TropperSpill = { bilHjemTest: false, rett: { opprett: opprettRett, oppløs: oppløsRett, endre: brukEndringRett, gåOmBord: gåOmBordRett, gåAv: gåAvRett, bærer }, sendHjem, hjemSteg, opprett, oppløs, gåOmBord, gåAv, åpne, lukk, bærer, endre, brukEndring, settEndring: (i, v) => { nyVåpen[i] = v; }, settUtstyr: (u, på) => { if (på) nyUtstyr.add(u); else nyUtstyr.delete(u); }, endrePris: () => (endrer ? endrePris(endrer) : 0), brukMal, valg: () => ({ valgte: [...valgte], våpen: { ...våpen }, utstyr: [...utstyr], bil }) };
 })();
