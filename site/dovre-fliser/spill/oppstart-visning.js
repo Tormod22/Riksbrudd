@@ -357,6 +357,8 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
   // Måler terrenget rundt stedet (Leirvalg.REGLER.radius) og viser advarslene i banneret – bare hvis forslaget fortsatt står
   async function vurderSted(x, y, h, kai) {
     const R = Leirvalg.REGLER.radius, f = forslag;
+    // nyttige bygg i nærheten hentes samtidig med terrenget (under)
+    const nbP = window.HusfunksjonSpill && HusfunksjonSpill.nærHer ? HusfunksjonSpill.nærHer(x, y, 3000).catch(() => []) : Promise.resolve([]);
     let v = null; try { v = await lagVindu([x - R, y - R, x + R, y + R], true); } catch (e) { v = null; }
     if (!velger || forslag !== f) return;
     // (runde 8) helling: får de første byggene plass på flat, tørr grunn? (vinduet over dekker søket: radius 2500 m)
@@ -368,6 +370,10 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     // (R17 funn 9) avstanden til tettstedets omriss – før til rektangelet rundt, så faktalinja kunne si «Ålgård/Figgjo 0 m»
     const by = nærTettsted(x, y);
     const vu = Leirvalg.vurder(m, { h, tregrense: tg, by }), HL = window.Helling;
+    // (11. des) nyttige bygg innen 3 km (sykehus, brannstasjon, bensinstasjon …) – venter høyst 4 s på hus-flisene
+    try { const nb = window.HusfunksjonSpill && HusfunksjonSpill.nærHer ? await Promise.race([nbP, new Promise(r => setTimeout(() => r([]), 4000))]) : [];
+      if (!velger || forslag !== f) return;
+      if (nb.length) vu.fakta.push('nyttige bygg innen 3 km: ' + nb.map(q => `${q.navn} ${q.d < 1000 ? Math.round(q.d / 10) * 10 + ' m' : (q.d / 1000).toFixed(1).replace('.', ',') + ' km'}`).join(', ')); } catch (e) { /* uten byggene */ }
     // grunnen der leiren står (flat / skrå med grunnmur) står først i faktalinja; går det ikke, kan leiren ikke bekreftes her
     let stopp = null, flytt = null;
     if (fl && fl.ok && fl.r && HL) {

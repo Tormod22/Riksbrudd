@@ -82,5 +82,17 @@
   KROKER.sim.push(dt => { kobl(); akk += dt; if (akk < 1) return; const d = akk; akk = 0; minutt(d); });
   window.addEventListener('riksbrudd-spill', () => { kobl(); oppdater(true); for (const q of A) meldt.add(q.i); });
 
-  window.HusfunksjonSpill = { samlet, aktive: () => { oppdater(true); return A.slice(); }, oppdater: () => oppdater(true), kobl, steg: dt => { kobl(); minutt(dt); }, målt: () => ({ ...målt }) };
+  // (11. des, kritikken: «leirvalget nevner ikke nyttige bygg i nærheten») bygg med en funksjon innen r meter fra (x, y), nærmeste per
+  // funksjon: [{ navn, f, d }] (høyst seks, nærmest først). Leser hus-flisene (z13); svarer [] når de ikke finnes.
+  async function nærHer(x, y, r = 3000) {
+    if (typeof hentFlis !== 'function' || typeof span !== 'function' || !window.Husfunksjon || typeof LAGFILER === 'undefined' || !LAGFILER || !LAGFILER.hus) return [];
+    const HF = window.Husfunksjon, z = 13, sp = span(z), [x0, y0, x1, y1] = flisområde([x - r, y - r, x + r, y + r], z), best = {};
+    const fl = []; for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) fl.push(hentFlis('hus', z, tx, ty).then(t => [tx, ty, t]).catch(() => [tx, ty, null]));
+    for (const [tx, ty, t] of await Promise.all(fl)) { if (!t || !t.hus) continue; const minx = G.x0 + tx * sp, maxy = G.y0 - ty * sp, k = sp / 4096;
+      for (const o of t.hus.obj) { const mt = o.e.mt || HF.fraType(o.e.t), f = mt ? HF.av(mt) : null; if (!f || !o.deler[0] || !o.deler[0][0]) continue;
+        const [a, b] = o.deler[0][0], X = minx + a * k, Y = maxy - b * k, d = Math.hypot(X - x, Y - y); if (d > r || (best[f] && best[f].d <= d)) continue;
+        best[f] = { f, d, navn: (window.Bygningstype && Bygningstype.navn(o.e)) || HF.FUNKSJON[f].navn }; } }
+    return Object.values(best).sort((a, b) => a.d - b.d).slice(0, 6);
+  }
+  window.HusfunksjonSpill = { nærHer, samlet, aktive: () => { oppdater(true); return A.slice(); }, oppdater: () => oppdater(true), kobl, steg: dt => { kobl(); minutt(dt); }, målt: () => ({ ...målt }) };
 })();

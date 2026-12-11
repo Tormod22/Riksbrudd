@@ -122,7 +122,11 @@
   // teksten om hva et trekk krever: «trenger minst 35 mann (69 for full fart) – dere har 12»
   // (runde 13, kritiker G/H: «trenger 5 mann» i Krig, men «det trengs minst 3 mann, dere har 1» i loggen – to tall for det samme.) Nå står
   // det ene tallet som avgjør om stedet kan tas (minst – under det står inntaket stille) først, og tallet for full fart i parentes.
-  const kravTekst = t => (!t.minst ? '' : `trenger minst ${t.minst} mann` + (t.minst < t.mann ? ` (${t.mann} for full fart)` : '') + (t.nok ? '' : ` – dere har ${t.har}`));
+  // (11. des, kritikken: Sviland sto med både «minst 2 mann (4 for full fart)» og «send minst 6 mann») er stedet forsvart av flere enn
+  // inntaket krever, står forsvaret i det samme tallet
+  const kravTekst = t => { const f = Math.round(t.forsvar || 0), a = anbefalt(t.minst, f);
+    if (f > 0 && a > (t.minst || 0)) return `trenger minst ${a} mann (forsvart av ca. ${f})` + (t.har != null && t.har < a ? ` – dere har ${t.har}` : '');
+    return !t.minst ? '' : `trenger minst ${t.minst} mann` + (t.minst < t.mann ? ` (${t.mann} for full fart)` : '') + (t.nok ? '' : ` – dere har ${t.har}`); };
   // mennene i lagene som sendes, mot kravet: { har, minst, mann, nok (≥ minst), full (≥ mann), tekst } – «4 av 5 for full fart: tar stedet saktere»
   // (runde 14, kritiker I: «4 av 7 for full fart – tar stedet, men saktere» om en by som 36 mann forsvarte) forsvar = kjent forsvar i mann
   // (bygdevern, fiender sett eller anslått). Er forsvaret minst like stort som laget, står det «for svakt» og aldri «tar stedet».
