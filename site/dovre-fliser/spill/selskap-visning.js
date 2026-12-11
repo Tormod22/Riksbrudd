@@ -469,6 +469,12 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
       if (MARSJ.size > 60) MARSJ.delete(MARSJ.keys().next().value);
     } catch (e) { MARSJ.set(nø, { feil: true, venter: false, ingen: false, km: d / 1000, timer: d / 1000 / 3 }); }
   }
+  function radioAdvarsel(k) {
+    try { const Kr = window.Kontrollrom, L = Sp() && Sp().leir; if (!Kr || !Kr.rekkevidde || !k.sted || !L || !(window.KontrollromSpill && KontrollromSpill.på && KontrollromSpill.på())) return null;
+      const d = Math.hypot(k.sted.x - L.x, k.sted.y - L.y), m = KontrollromSpill.mast(), felt = Kr.rekkevidde('felt', m), hånd = Kr.rekkevidde('hånd', m);
+      if (d > felt) return `Utenfor radioen fra leiren (${Kr.km(d)} – feltradioen når ${Kr.km(felt)}): der får laget ingen nye ordre, så det må klare seg og gå hjem selv`;
+      if (d > hånd) return `Lenger enn håndradioen når (${Kr.km(d)}) – gi troppen feltradio, ellers får den ingen nye ordre der`;
+    } catch (e) { /* uten radio */ } return null; }
   function tilbudKort(k) {
     if (erVare(k)) return VS().kort(k, false, { marsj: k.type === 'lever' ? marsj(k) : null, låst: SK.kravFor(k).nivå > nivåNå().nr });
     const igjen = Math.max(0, k.utløper - tid), går = igjen >= 60 ? `${Math.round(igjen / 60)} t` : `${Math.round(igjen)} min`;
@@ -476,6 +482,8 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
     const kt = SK.kanTa(k, har(k), S.sider[ID]), K = SK.kravFor(k), låst = K.nivå > nivåNå().nr;
     // (r3) marsjen: kan fristen holdes? ellers ⚠ i stedet for ✓
     { const m = marsj(k); if (m && !m.venter && !m.feil) { const mv = SK.marsjVurdering(k, m); if (mv.advarsel) kt.advarsel = [...(kt.advarsel || []), mv.advarsel]; } }
+    // (11. des, Jonas r3 #1: laget mistet radioen i Mosjøen og kom aldri hjem) stedet utenfor radioen fra leiren: si det før dere tar kontrakten
+    { const r = radioAdvarsel(k); if (r) kt.advarsel = [...(kt.advarsel || []), r]; }
     const adv = kt.advarsel && kt.advarsel.length;
     const kravLinje = k.første ? `<div class="rad"><span class="krav ok">Din første kontrakt – vi viser deg hvert steg.</span></div>`
       : `<div class="rad"><span class="krav${kt.ok && !adv ? ' ok' : ''}"${adv ? ' data-svak="1"' : ''}>${kt.ok && adv ? '⚠ ' + esc(kt.advarsel.join('. ')) + (kt.advarsel.some(t => /For svakt/.test(t)) ? ' – samme vurdering som i Krig. Send et sterkere lag.' : '.') : kt.ok ? '✓ Dere har det som trengs' : 'Krever ' + esc(kt.mangler.join(' og '))}${SK.kravKort(k) && kt.ok && !adv ? ' (' + esc(SK.kravKort(k)) + ')' : ''}</span></div>`;
