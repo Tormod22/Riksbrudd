@@ -252,8 +252,16 @@
     try { localStorage.setItem(NØKKEL, JSON.stringify(pakk({ tid, vær: rot.VaerSpill ? VaerSpill.S : null, lag: egneLag(), kjøretøy: egneKj(), leir: S.leir,
       tettsteder: rot.TETTSTEDER || null, infra: rot.INFRA_TILSTAND || null, olje: rot.OLJE && OLJE.BASER[0] ? OLJE.BASER[0].beholdning : null,
       fiender: fiendeLag(), minne: rot.AI && AI.minne ? AI.minne : null, stillinger: rot.STILLINGER || [], rng: rot.Tilfeldig ? Tilfeldig.lagre() : null,
-      baser: rot.OLJE && OLJE.BASER ? OLJE.BASER : [], minefelt: rot.MINEFELT || [], droner: rot.DRONER || [] }))); sistOk = Date.now(); return true; } catch (e) { sistFeil = Date.now(); return false; }
+      baser: rot.OLJE && OLJE.BASER ? OLJE.BASER : [], minefelt: rot.MINEFELT || [], droner: rot.DRONER || [] }))); lagreDeg(S.leir); sistOk = Date.now(); return true; } catch (e) { sistFeil = Date.now(); return false; }
   }
+  // (15. des) KARAKTERENS PLASS: karakterlaget lagres ikke med lagene (kontrollrommet setter det inn ved leiren hver gang siden lastes),
+  // så den som hadde gått to kilometer til et hus i kartet, sto hjemme i leiren igjen etter en omlasting. Plassen skrives i en egen
+  // liten nøkkel («riksbrudd-deg», per leir) og settes tilbake i les() – ikke lenger unna enn DEG_MAKS fra leiren.
+  const DEG_NØKKEL = 'riksbrudd-deg', DEG_MAKS = 60000, degLag = () => ENHETER.find(s => s.side === 'blå' && s.karakter && !s.spøkelse);
+  function lagreDeg(L) { const s = degLag(); if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return; try { localStorage.setItem(DEG_NØKKEL, JSON.stringify({ leir: Math.round(L.x) + ',' + Math.round(L.y), x: Math.round(s.x * 10) / 10, y: Math.round(s.y * 10) / 10 })); } catch (e) { /* fullt eller sperret */ } }
+  function lesDeg(L) { const s = degLag(); if (!s) return false; let d = null; try { d = JSON.parse(localStorage.getItem(DEG_NØKKEL) || 'null'); } catch (e) { d = null; }
+    if (!d || d.leir !== Math.round(L.x) + ',' + Math.round(L.y) || !Number.isFinite(d.x) || !Number.isFinite(d.y) || Math.hypot(d.x - L.x, d.y - L.y) > DEG_MAKS) return false;
+    s.x = d.x; s.y = d.y; s.sti = null; s.siktSkitten = true; return true; }
   function les() {
     const S = spill(); if (!S || !S.leir) return false; let d = null;
     try { d = fraJSON(localStorage.getItem(NØKKEL), S.leir); } catch (e) { d = null; }
@@ -262,6 +270,7 @@
     tid = Math.max(d.tid, klokkeLest(S.leir));
     if (d.vær && rot.VaerSpill) { Object.assign(VaerSpill.S, d.vær); VaerSpill.straks(); }
     if (d.rng !== null && rot.Tilfeldig) Tilfeldig.les(d.rng);
+    try { lesDeg(S.leir); } catch (e) { /* uten karakter */ }
     settTilbake(d.lag, egneLag(), brukLag, q => { const s = q.ingeniør && rot.nyttIngeniørlag ? nyttIngeniørlag(q.navn, q.x, q.y) : nyttLag(q.navn, q.x, q.y, 'blå', !!q.speider); if (!ENHETER.includes(s)) ENHETER.push(s); return s; });
     settTilbake(d.kjøretøy, egneKj(), brukKj, q => { if (!rot.Kjoretoy || !Kjoretoy.TYPER[q.type] || !(q.antall >= 1)) return null;
       try { const k = Kjoretoy.ny({ navn: q.navn, type: q.type, antall: Math.min(40, Math.round(q.antall)), x: q.x, y: q.y, retning: q.retning || 0 }); KJORETOY.push(k); return k; } catch (e) { return null; } });

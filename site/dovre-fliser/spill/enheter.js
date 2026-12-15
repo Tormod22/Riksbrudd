@@ -75,7 +75,7 @@
     const R = REGLER.artilleri, d = Math.hypot(mål[0] - kj.x, mål[1] - kj.y);
     if (kj.sti) return { feil: 'Rakettartilleriet må stå i ro for å skyte.' };
     if ((kj.lader || 0) > 0) return { feil: `Lader om: ${Math.ceil(kj.lader / 60)} min igjen.` };
-    if (d > R.rekkevidde) return { feil: `For langt: ${(d / 1000).toFixed(1)} km (høyst ${R.rekkevidde / 1000} km).` };
+    if (d > R.rekkevidde) return { feil: `For langt: ${(d / 1000).toFixed(1).replace('.', ',')} km (høyst ${String(R.rekkevidde / 1000).replace('.', ',')} km).` };
     if (d < R.minimum) return { feil: `For nær: minst ${R.minimum / 1000} km.` };
     const s = R.spredning[observert ? 0 : 1], v = rng() * 2 * Math.PI, r = s * Math.sqrt(-2 * Math.log(1 - rng() * .999)) * .6;
     kj.lader = R.ladetid;
