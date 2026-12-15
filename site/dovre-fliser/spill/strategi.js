@@ -63,7 +63,9 @@
     let leder = null; for (const [s, m] of Object.entries(st.sider)) if (!leder || m.andel > st.sider[leder].andel) leder = s;
     const forTidlig = Number.isFinite(tid) && tid < (R.tidligst || 0);
     const vinner = leder && !forTidlig && st.byer >= R.minSeier && st.sider[leder].andel >= R.seier ? leder : null;
-    return { vinner, leder, forTidlig, fra: R.tidligst || 0, fare: Object.entries(st.sider).filter(([s, m]) => s !== 'blå' && st.byer >= R.minSeier && m.andel >= R.fare && m.andel < R.seier).map(([s]) => s) };
+    return { vinner, leder, forTidlig, fra: R.tidligst || 0, // (15. des) før R.tidligst varsles det heller ikke om at en motstander nærmer seg seier: startstillingen (en motstander som holder
+    // den største byen fra første minutt) ga «holder nå 45 % – de vinner ved 60 %» kl. 06:00 den første dagen
+    fare: forTidlig ? [] : Object.entries(st.sider).filter(([s, m]) => s !== 'blå' && st.byer >= R.minSeier && m.andel >= R.fare && m.andel < R.seier).map(([s]) => s) };
   }
   // Hvor langt et tettsted «rår»: brukes til å farge kartet rundt det.
   const rekkevidde = folk => Math.min(9000, 1800 + 45 * Math.sqrt(Math.max(0, folk)));

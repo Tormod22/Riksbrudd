@@ -10,6 +10,9 @@
 :root{ --bg:#1a1710; --ink:#e7dcc3; --ink-dim:#a69b82; --rule:#5b5140; --hover:#f0d79a; --panel:rgba(22,18,12,.94); color-scheme:dark; }
 html,body{ height:100%; margin:0; }
 body{ background:var(--bg); color:var(--ink); font-family:"Cormorant Garamond",Georgia,serif; overflow:hidden; font-size:15px; }
+/* (15. des) Mens skriptene lastes (over 300 filer), tar siden ikke imot trykk: et trykk i kartet før alt var lastet, kunne åpne
+   lagpanelet og gi «KOMMANDO is not defined» på knappene. Klassen tas bort ved DOMContentLoaded (eller etter 20 s). */
+body.lastes{ pointer-events:none; cursor:progress; }
 body::before{ content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg); }
 #c{ display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
 #c.drar{ cursor:grabbing; }
@@ -60,7 +63,8 @@ button:hover{ border-color:var(--hover); } button:focus-visible{ outline:2px sol
 @media (max-width:600px){ .stats{ gap:2px 10px; padding:6px 9px; } .stats b{ font-size:16px; } #logg{ width:160px; font-size:12.5px; } .menn{ grid-template-columns:1fr; } }
 </style>
 </head>
-<body>
+<body class="lastes">
+<script>(() => { const ferdig = () => document.body.classList.remove('lastes'); document.addEventListener('DOMContentLoaded', ferdig); setTimeout(ferdig, 20000); })();</script>
 <canvas id="c"></canvas>
 <canvas id="c3" class="lag3d" hidden></canvas><canvas id="c3o" class="lag3d" hidden></canvas>
 <div class="papir"></div>
@@ -134,7 +138,7 @@ function skjulMelding(type) {
   window.addEventListener('unhandledrejection', e => vis(e.reason && e.reason.message || String(e.reason))); })();
 </script>
 <script src="/dovre-fliser/lib/pmtiles-4.3.0.js"></script>
-<script src="/dovre-fliser/kartflis.js?v=7da2faf62a"></script>
+<script src="/dovre-fliser/kartflis.js?v=75c3b7fa7a"></script>
 <script src="/dovre-fliser/terreng.js?v=0c83ac7342"></script>
 <script src="/dovre-fliser/spill/simulering.js?v=dc4a0c87ec"></script>
 <script src="/dovre-fliser/spill/riksgrense.js?v=7a24da0c27"></script>
@@ -272,7 +276,7 @@ let ARB = null, arbId = 0; const ARB_VENT = new Map();
 function startArbeider(filer, release, riksgrense = null) {
   if (!HAR_OFFSCREEN || typeof Worker === 'undefined') return;
   try {
-    const w = new Worker('/dovre-fliser/kartflis-arbeider.js?v=3421346c72');
+    const w = new Worker('/dovre-fliser/kartflis-arbeider.js?v=c32f11e758');
     w.onmessage = ({ data: m }) => {
       if (m.type === 'bytes') { STAT.byte += m.n; STAT.req += m.req; if (m.kilde) STAT.kilde = m.kilde; tegnHud(); nettOk(); return; }
       if (m.type === 'feil') { visFeil(new Error(m.melding)); return; }
@@ -3896,7 +3900,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/helling.js?v=6733ad01d0"></script>
 <script src="/dovre-fliser/spill/helling-visning.js?v=55533490bc"></script>
 <script src="/dovre-fliser/spill/kontrollrom.js?v=6ce39614a9"></script>
-<script src="/dovre-fliser/spill/leir-visning.js?v=dba85d5f40"></script>
+<script src="/dovre-fliser/spill/leir-visning.js?v=759fe828d5"></script>
 <script src="/dovre-fliser/spill/varelager.js?v=9debd674ad"></script>
 <script src="/dovre-fliser/spill/varelager-visning.js?v=9f7cf1e313"></script>
 <script src="/dovre-fliser/spill/ting.js?v=0850527911"></script>
@@ -4032,7 +4036,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/tropper-visning.js?v=591103d47a"></script>
 <script src="/dovre-fliser/spill/karakter.js?v=9ae01b2b6c"></script>
 <script src="/dovre-fliser/spill/lager-visning.js?v=ff0b87de2f"></script>
-<script src="/dovre-fliser/spill/strategi.js?v=abd1cc3152"></script>
+<script src="/dovre-fliser/spill/strategi.js?v=cdc139afef"></script>
 <script src="/dovre-fliser/spill/strategi-visning.js?v=81bf0856af"></script>
 <script src="/dovre-fliser/spill/viktigebygg.js?v=17cf133bde"></script>
 <script src="/dovre-fliser/spill/storkjop.js?v=9b3d658f8a"></script>
@@ -4045,7 +4049,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/grense3d.js?v=ff4307ef73"></script>
 <script src="/dovre-fliser/spill/omraade.js?v=3e83faf5fb"></script>
 <script src="/dovre-fliser/spill/samfunn.js?v=7e4bcb8778"></script>
-<script src="/dovre-fliser/spill/samfunn-visning.js?v=0304004bcb"></script>
+<script src="/dovre-fliser/spill/samfunn-visning.js?v=9549aa75a2"></script>
 <script src="/dovre-fliser/spill/formasjon.js?v=2efb6ba6b7"></script>
 <script src="/dovre-fliser/spill/formasjon-visning.js?v=0139de1651"></script>
 <script src="/dovre-fliser/spill/krig.js?v=28489e3a4d"></script>
@@ -4073,7 +4077,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/flerspiller-visning.js?v=06346eaee7"></script>
 <script src="/dovre-fliser/spill/nett-selskap.js?v=0a6d5d8469"></script>
 <script src="/dovre-fliser/spill/selskap.js?v=f68631d375"></script>
-<script src="/dovre-fliser/spill/selskap-visning.js?v=6d7b7b2c2f"></script>
+<script src="/dovre-fliser/spill/selskap-visning.js?v=87861ec764"></script>
 <script src="/dovre-fliser/spill/vare.js?v=06144dc53c"></script>
 <script src="/dovre-fliser/spill/vare-visning.js?v=76804b0706"></script>
 <script src="/dovre-fliser/spill/firma.js?v=5b90fc2ca0"></script>

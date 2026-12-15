@@ -30,6 +30,10 @@ assert.strictEqual(S.trusler('blå', O, eierAv, () => 1, []).length, 0);
   const st = S.stilling(byer, id => (id === 1 ? 'rød' : null));
   assert.equal(S.utfall(st).vinner, 'rød', 'uten tid: som før'); assert.equal(S.utfall(st, S.REGLER, 600).vinner, null, 'dag 1: ingen vinner');
   assert(S.utfall(st, S.REGLER, 600).forTidlig && S.utfall(st, S.REGLER, 3 * 1440 + 1).vinner === 'rød', 'etter tre døgn: vinner');
+  // (15. des) heller ikke varsel om fare den første tida: startstillingen er ikke en framrykking
+  { const st2 = S.stilling([{ id: 'p', folk: 5000 }, { id: 'q', folk: 3000 }, { id: 'r', folk: 2000 }], id => (id === 'p' ? 'rød' : null));
+    assert.strictEqual(st2.sider.rød.andel, .5); assert.deepStrictEqual(S.utfall(st2, S.REGLER, 600).fare, [], 'dag 1: ingen fare-varsel');
+    assert.deepStrictEqual(S.utfall(st2, S.REGLER, 3 * 1440 + 1).fare, ['rød'], 'etter tre døgn: varsel'); assert.deepStrictEqual(S.utfall(st2).fare, ['rød'], 'uten tid: som før'); }
   const tre = { x: 0, y: 0, navn: 'Kritikerlaget', lag: { menn: [{ hp: 1 }, { hp: 1 }, { hp: 1 }] } };
   const T = S.trekk('blå', byer, () => null, [tre], []), stor = T.find(t => t.by.id === 1), liten = T.find(t => t.by.id === 2);
   assert(stor.mann >= 60 && stor.minst >= 30 && !stor.nok && stor.har === 3, 'storbyen: for få');

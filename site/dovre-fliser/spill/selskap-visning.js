@@ -246,7 +246,11 @@
     // (Neste.avSegSelv: kjøpsavtale, Gråfjell kjører) viker for en kontrakt som trenger dere, og for ledige tilbud
     const selv = window.Neste && Neste.avSegSelv ? Neste.avSegSelv : (k => k.type === 'kjøp'), akt = S.sider[ID].aktive.slice().sort((a, b) => a.frist - b.frist);
     // (Ingrid r8 #8: lappen ba om å sende et lag som alt var på vei) – v.påVei = navnet på et eget lag som går eller kjører mot stedet
-    function påVeiMot(ak) { const p = ak.sted; if (!p) return null; const q = egneLag().find(s => !s.karakter && s.sistMål && Math.hypot(s.sistMål[0] - p.x, s.sistMål[1] - p.y) <= 1500 && Math.hypot(s.x - p.x, s.y - p.y) > 400 && (s.sti || s.planlegger || (s.ombord && (s.ombord.sti || s.avstigning)))); return q ? q.navn : null; };
+    function påVeiMot(ak) { const p = ak.sted; if (!p) return null; const L0 = Sp() && Sp().leir;
+      // (15. des) et lag på vei HJEM regnes ikke som «på vei til» stedet: når stedet ligger nær leiren (nødlageret 900 m unna), var
+      // hjemordren også «innen 1500 m av stedet» – målet må ligge nærmere stedet enn leiren
+      const motSted = m => Math.hypot(m[0] - p.x, m[1] - p.y) <= 1500 && (!L0 || Math.hypot(m[0] - p.x, m[1] - p.y) < Math.hypot(m[0] - L0.x, m[1] - L0.y));
+      const q = egneLag().find(s => !s.karakter && s.sistMål && motSted(s.sistMål) && Math.hypot(s.x - p.x, s.y - p.y) > 400 && (s.sti || s.planlegger || (s.ombord && (s.ombord.sti || s.avstigning)))); return q ? q.navn : null; };
     const lappK = ak => { const v = { ...vurder(ak), påVei: påVeiMot(ak) }; return { tekst: SK.lappFor(ak, v, tid) + ' · ' + SK.fristTekst(ak, tid), pek: klarTilLevering(ak) || erVare(ak) ? 'selskap' : 'kart', k: ak, hjelp: SK.kravTekst(ak) }; };
     const ak = akt.find(k => !selv(k)); if (ak) return lappK(ak);
     { const v = veienVidere(); if (v) return v; }

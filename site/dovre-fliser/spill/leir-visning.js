@@ -549,6 +549,10 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
     }
     const B = LB.BYGG[p.type];
     if (B.linje && p.punkter.length < 2) { visBanner(p.punkter.length ? 'Trykk der neste punkt skal være.' : `Trykk der ${B.veg ? 'vegen' : 'gjerdet'} skal begynne.`); skisse3d(); skitten = true; return; }
+    // (15. des) ikke noe sted valgt ennå (Rutenett / Inntil naboen / Fortsett / Snu trykket før første trykk i kartet): før ble bygget
+    // sjekket rundt punktet (0, 0), kartfliser utenfor nettet ble bestilt («tile x/y outside zoom level bounds»), og etter tre slike
+    // feil kom «Får ikke hentet kartdata» – uten at noe var galt med nettet
+    if (!B.linje && (p.x === null || p.y === null)) { visBanner(`${B.navn}: trykk der bygget skal ${p.flytt || p.pid ? 'flyttes' : 'stå'}.`); skisse3d(); skitten = true; return; }
     juster(p); const b = sp(p);
     const punkter = B.linje ? LB.gjerdePunkter(p.punkter, p.lukket) : [...LB.hjørner(b), [b.x, b.y]], v = await kartFor(punkter);
     if (plassering !== p) return;
