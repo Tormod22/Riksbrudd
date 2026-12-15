@@ -119,11 +119,13 @@
     if (G && !nær && G.valg(d).type === 'forLangt') { rad.id = 'hus2d'; const l = document.createElement('small');
       l.textContent = `Huset ligger ${(d / 1000).toFixed(1).replace('.', ',')} km fra karakteren din – for langt å gå i ett strekk. Velg karakteren i kartet og gi en marsjordre nærmere først.`;
       rad.append(l); H.append(rad); return; }
+    // (15. des) etter «Sikre huset» sto panelet uendret (ingen «Hvil her»/«Sov her» før huset ble trykket på nytt): vis huset igjen
+    const visIgjen = () => { try { if (typeof rot.visByggVed === 'function') rot.visByggVed(X, Y); } catch (e) { /* panelet er borte */ } };
     rad.id = 'hus2d'; const lett = LeteSpill.lett().has(h.i), P = h.P, tf = rot.OverlevSpill && OverlevSpill.tilflukt ? OverlevSpill.tilflukt(h.i) : null;
     if (!lett) rad.append(kn('Let gjennom huset' + tur, () => gåTil(h, () => let2d(h), 'Du går til huset for å lete …'), 'let2dknapp'));
     else if (LeteSpill.plassTil(LeteSpill.restAv(P))) rad.append(kn('Hent det som ligger igjen' + tur, () => gåTil(h, () => LeteSpill.hent(P, { i2d: true })), 'hent2dknapp'));
     if (rot.OverlevSpill && OverlevSpill.sikre2d) {
-      if (!tf) rad.append(kn('Sikre huset (3 m³ tre)' + tur, () => gåTil(h, () => { OverlevSpill.sikre2d({ i: h.i, x: h.X, y: h.Y, kl: h.kl }); }), 'sikre2dknapp'));
+      if (!tf) rad.append(kn('Sikre huset (3 m³ tre)' + tur, () => gåTil(h, () => { OverlevSpill.sikre2d({ i: h.i, x: h.X, y: h.Y, kl: h.kl }); visIgjen(); }), 'sikre2dknapp'));
       else { rad.append(kn('Hvil her' + tur, () => gåTil(h, () => OverlevSpill.hvil(h.i)), 'hvil2dknapp'));
         if (rot.EventyrSpill && EventyrSpill.sov2d) rad.append(kn('Sov her' + tur, () => gåTil(h, () => EventyrSpill.sov2d()), 'sov2dknapp')); } }
     const lapp = document.createElement('small'); lapp.textContent = lett ? 'Gjennomsøkt.' + (tf ? ' Sikret tilfluktssted.' : '') : 'Karakteren din går dit i kartet og leter – du trenger ikke 3D.'; rad.append(lapp);

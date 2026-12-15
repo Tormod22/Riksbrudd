@@ -2093,7 +2093,17 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   har sett). I to av tre gjennomspillinger flyttet lagene seg 450–520 m foran røverne og ble tatt utenfor skyttergravene (2 falne,
   4 ute av kamp, mot 1 såret der de sto); det tar ca. en spilltime å grave seg ned igjen. Når de flytter, sier loggen og banneret
   kanten de faktisk flytter mot (kantFor(v), låsen byttes) – før: «kommer fra nord – flytter dit» og så «går i stilling mot øst».
-  LAGRES IKKE: karakterlagets plass og ammunisjon (kontrollrommet setter karakteren inn ved leiren etter lasting).
+  (16) SPILL I 2D, karakteren ved et hus: karakterens ring i kartet dekker huset han står ved (treffområdet for lag er stort), så et
+  trykk på huset valgte bare ham – «Sikre huset», «Hvil her» og «Ta over huset» kunne ikke nås for huset du nettopp hadde gått til.
+  Spill2D.S.her (settes i gåTil, lagres i «riksbrudd-spill2d») gir knappen «Huset du står ved» (#hus2dher) i karakterens lagpanel;
+  etter «Sikre huset» vises huspanelet på nytt (visIgjen), så «Hvil her» og «Sov her» står der. KARAKTERENS PLASS LAGRES:
+  lagring.js skriver «riksbrudd-deg» ({ leir, x, y }) og les() setter karakteren der (høyst 60 km fra leiren) – før sto han i
+  leiren igjen etter hver omlasting. Lagmålerne i panelet (panelpynt.js) vises bare når tittelen er det valgte lagets navn (de sto i
+  huspanelet). En reise som stopper i kartet sier hvorfor (FlytSpill.fartGrunn) og «Trykk på målet igjen …» (gange.js).
+  (17) Fristen for motstanderne (tidligstRival) gjelder alle tre veiene til seier (Seier.alle): «vunnet på gjenoppbygging» kom dag 9.
+  (18) Røvernes bytte: «12 m³ tømmer» (før «12 tømmer»). PRØVD UTEN FUNN: gå til et hus i kartet og let (mat, penger, ting til lageret),
+  sikre, hvil, plantegningen med «Ta over huset som …», tekstskann av alle paneler og faner på dag 10 (ingen «undefined»/«NaN»).
+  LAGRES IKKE: karakterlagets ammunisjon (s.ammo; våpenet i sekken lagres av utstyr.js).
   KONTROLL 15. des (etter alt over): SJEKK_DEL=rask PC 162 ok + 1 FEIL («krig», lik på utgangspunktet når 3D er av: «speidere advares»,
   «rapport», «etterretning»), mobil 162 ok + samme «krig». Regeltestene 185 av 185, stubtestene ok.
   MINNE: kjør bare én tung ting om gangen her (sjekk.js sammen med andre nettlesersider ga «Target crashed»).
