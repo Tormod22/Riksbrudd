@@ -36,6 +36,22 @@ module.exports = {
         krev(patruljeKutt(fi, L, 1500) === true && fi.sti && fi.sti.length === 2, 'patruljens rute ble ikke kuttet 1 km fra leiren');
         const ute = { x: L.x + 3000, y: L.y, seg: 0, sti: [[L.x + 3000, L.y], [L.x + 3000, L.y + 4000]] }; krev(patruljeKutt(ute, L, 1500) === false && ute.sti.length === 2, 'en rute langt fra leiren ble kuttet');
         const inne = { x: L.x + 500, y: L.y, seg: 0, sti: [[L.x + 500, L.y], [L.x + 900, L.y], [L.x + 2500, L.y]] }; krev(patruljeKutt(inne, L, 1500) === false, 'en patrulje som alt står nær, fikk ikke gå ut'); }
+      // 7. hjemordren fra spillet selv når laget ikke har radio og en ledig bil står like ved: laget går om bord OG bilen får ordren
+      // (før: laget gikk om bord, radiosjekken avviste kjøreordren, og laget ble sittende i bilen for godt)
+      { const S7 = window.OppstartSpill && OppstartSpill.tilstand(), L7 = S7 && S7.leir, s = ENHETER.find(q => q.side === 'blå' && !q.karakter && !q.leirvakt && !q.ai && !q.spøkelse && levende(q) && !q.ombord);
+        const k = typeof KJORETOY !== 'undefined' && KJORETOY.find(q => q.side === 'blå' && q.type === 'speiderbil' && !q.oppdrag && !ENHETER.some(e => e.ombord === q));
+        if (L7 && s && k && window.HJEM_STILLE && typeof window.kjørTil === 'function') {
+          const før = { sx: s.x, sy: s.y, sti: s.sti, kx: k.x, ky: k.y, menn: s.menn, sistMål: s.sistMål, avst: s.avstigning }, ekteKjør = window.kjørTil, loggFør = window.logg; let kjørt = null;
+          const utenRadio = q => q !== s; KROKER.kanOrdre.push(utenRadio); window.kjørTil = (kj, x, y) => { kjørt = { kj, x, y }; return Promise.resolve(true); }; window.logg = () => {};
+          try { s.x = L7.x + 4000; s.y = L7.y + 1200; s.sti = null; k.x = s.x + 15; k.y = s.y; if (s.menn.length > 4) s.menn = s.menn.slice(0, 4);
+            krev(!kanOrdreStille(s), 'prøvelaget (7) har fortsatt radiokontakt');
+            const r = HJEM_STILLE(s); await new Promise(q => setTimeout(q, 60));
+            krev(r === true && s.ombord === k, 'laget gikk ikke om bord i bilen som sto 15 m unna');
+            krev(!!kjørt && kjørt.kj === k && Math.hypot(kjørt.x - L7.x, kjørt.y - L7.y) < 100, 'bilen fikk ikke kjøreordre hjem når laget ikke har radio (laget blir sittende i bilen)');
+            krev(!!s.avstigning && s.avstigning.navn === 'leiren', 'avstigningen heter ikke «leiren»');
+          } finally { window.kjørTil = ekteKjør; window.logg = loggFør; KROKER.kanOrdre.splice(KROKER.kanOrdre.indexOf(utenRadio), 1);
+            delete s.ombord; delete s.ombordNavn; delete s.avstigning; if (før.avst) s.avstigning = før.avst; s.menn = før.menn; s.x = før.sx; s.y = før.sy; s.sti = før.sti; s.sistMål = før.sistMål; k.x = før.kx; k.y = før.ky; delete k.sti; delete k.rute; }
+        } else d.hoppet7 = 'ingen ledig speiderbil eller lag'; }
       // 6. høyere terreng: uten høyde under laget (kartflisen ikke lastet) finnes det ikke «høyere terreng like ved»
       krev(Number.isFinite(null) === false && isFinite(null) === true, 'selvtest');
       return d; });
