@@ -415,7 +415,7 @@
     try { if (!d || typeof d !== 'object' || d.versjon !== 1 || !Array.isArray(d.firmaer)) return null;
       const F = ny(d.leir); F.firmaer = [];
       for (const q of d.firmaer) { if (!q || !q.navn) continue; const f = nyttFirma(String(q.navn), { ny: !!q.ny });
-        for (const k of ['bransje', 'hjem', 'konkurs', 'fast', 'felles', 'vern', 'eier', 'rival']) if (q[k] !== undefined) f[k] = q[k];
+        for (const k of ['bransje', 'hjem', 'konkurs', 'fast', 'felles', 'vern', 'eier', 'rival', 'eier0']) if (q[k] !== undefined) f[k] = q[k];
         for (const k of ['helse', 'holdning', 'levert', 'brutt', 'handel', 'handelDøgn', 'vernDøgn', 'fra']) f[k] = tall(q[k], f[k]);
         if (Array.isArray(q.behov)) f.behov = q.behov.map(String); if (q.tilbudt && typeof q.tilbudt === 'object') f.tilbudt = { ...q.tilbudt };
         f.helse = klem(f.helse, 0, 100); f.holdning = klem(f.holdning, 0, 100); F.firmaer.push(f); }

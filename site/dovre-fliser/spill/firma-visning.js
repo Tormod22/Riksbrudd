@@ -85,9 +85,16 @@
   function krig() {
     const K = {};
     for (const f of Fi.aktive(F)) { if (!f.hjem) continue; let d = Infinity, kamp = false;
-      for (const s of lag()) { if (!fiendtlig(s) || !lever(s)) continue; const a = Math.hypot(s.x - f.hjem.x, s.y - f.hjem.y); if (a < d) d = a; if (a < 3000 && s.beskuttTid !== undefined && nåMin() - s.beskuttTid < 1440) kamp = true; }
       let eier = null; if (f.hjem.id != null && window.Garnison && typeof TETTSTEDER !== 'undefined') { try { eier = Garnison.tilstand(TETTSTEDER, f.hjem.id).eier; } catch (e) { eier = null; } }
-      K[f.navn] = { fiendeEier: eier === 'rød' || eier === 'grønn', fiendeKm: d / 1000, kamp }; }
+      // (15. des, gjennomspilling: fem firmaer gikk konkurs samme natt på dag 7 uten at spilleren hadde gjort noe – de holdt til i
+      // byene motstanderne har hatt fra start, og tapte 7 + 4 poeng i døgnet for «fiende eier byen» og «fiende innen 3 km»). Firmaet
+      // husker hvem som holdt hjemstedet da spillet begynte (f.eier0): den eieren er hverdagen, ikke krig. Tapet kommer når byen
+      // skifter eier, når ANDRE fiender står nær, og når det er kamp der.
+      if (f.eier0 === undefined) f.eier0 = eier || '';
+      const hverdag = !!eier && eier === f.eier0;
+      for (const s of lag()) { if (!fiendtlig(s) || !lever(s)) continue; const a = Math.hypot(s.x - f.hjem.x, s.y - f.hjem.y);
+        if (a < 3000 && s.beskuttTid !== undefined && nåMin() - s.beskuttTid < 1440) kamp = true; if (hverdag && s.side === eier) continue; if (a < d) d = a; if (a < 3000 && s.beskuttTid !== undefined && nåMin() - s.beskuttTid < 1440) kamp = true; }
+      K[f.navn] = { fiendeEier: (eier === 'rød' || eier === 'grønn') && !hverdag, fiendeKm: d / 1000, kamp }; }
     return K;
   }
   function avtaleByer() { const ut = [], ids = new Set(); try { const BS = window.ByavtaleSpill, T = BS && BS.tilstand ? BS.tilstand() : null; if (!T || !T.byer) return { ut, ids };
