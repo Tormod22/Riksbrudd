@@ -242,7 +242,9 @@ html body.gaar.kort #alarm > span:first-child small{ display:none; } html body.g
     if (!r.i3d && typeof kam !== 'undefined') { if (Math.abs(kar.x - kam.x) > VW * kam.m * .3 || Math.abs(kar.y - kam.y) > VH * kam.m * .3) { kam.x = kar.x; kam.y = kar.y; } skitten = true; }
     const p = `${Math.round(k * r.min)} av ${r.min} min`; if (r.p.textContent !== p) r.p.textContent = p; r.i.style.width = Math.round(k * 100) + '%';
     // noe skjedde (spolingen ble senket av spillet: fienden i sikte, alarm …): stopp der du er kommet
-    if (!r.tilbake && tempo !== r.tempo && tempo !== 0) { slutt(true, 'Reisen stoppet underveis – noe skjedde (se meldingene). Du går videre selv herfra.'); return; }
+    if (!r.tilbake && tempo !== r.tempo && tempo !== 0) { // (15. des) i kartet (2D) går du ikke «videre selv»: si hva som senket farten når spillet vet det, og hva du gjør nå
+      const grunn = window.FlytSpill && FlytSpill.fartGrunn ? String(FlytSpill.fartGrunn() || '').replace(/^⚠\s*/, '').replace(/\s*Du kan sette den opp igjen\.?$/, '') : '';
+      slutt(true, `Reisen stoppet underveis – ${grunn ? grunn.charAt(0).toLowerCase() + grunn.slice(1).replace(/\.$/, '') : 'noe skjedde (se meldingene)'}. ${r.i3d ? 'Du går videre selv herfra.' : 'Trykk på målet igjen for å gå resten av vegen.'}`); return; }
     // satt på pause underveis (av deg eller spillet) i over 2 s: stopp der du er kommet
     if (tempo === 0 && !r.tilbake) { if (!r.pauseFra) r.pauseFra = performance.now(); else if (performance.now() - r.pauseFra > 2000) { slutt(true, 'Reisen stoppet: spillet står på pause. Du går videre selv herfra.'); return; } } else r.pauseFra = 0;
     // framme: farten tilbake med en gang (før gikk 600× videre til kortet hadde stått i minVis sekunder – en tur på 2 min ble 15)
