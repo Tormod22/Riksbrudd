@@ -582,8 +582,9 @@
       return v.fiender ? `Fiender ved ${st} – rydd dem bort (holdt ${h} t ${m} min av ${k.hold} t)` : v.lag ? `Hold ${st}: ${h} t ${m} min av ${k.hold} t` : `Send et lag (${kravFor(k).menn}+) til ${st} og hold stedet`; }
     // (Jonas r6 #10: «Kjør Tankbilen til Solsletta til Solsletta») – bilen heter nå «Tankbilen for <oppdragsgiver>» (selskap-visning.js lagBil)
     // (15. des) eskorten trenger eskorte (selskap-visning.js): uten et eget lag ved bilen sier lappen hva som mangler
+    // (15. des) v.kjører = bilen har en rute nå: lappen sa «Kjør lastebilen til Sand» hele vegen mens den alt kjørte dit
     if (k.type === 'eskorte' && !v.i && v.utenEskorte) return `Få et eget lag om bord i ${k.bil || 'bilen'} (eller innen 600 m) – da kjører den til ${st}`;
-    if (k.type === 'eskorte') return v.i ? `Lever: ${k.last === 'tankbil' ? 'tankbilen' : 'lastebilen'} er framme i ${st}` : `Kjør ${k.bil || 'bilen'} til ${st}` + (Number.isFinite(v.igjen) ? ` (${v.igjen >= 1000 ? (Math.round(v.igjen / 100) / 10).toString().replace('.', ',') + ' km' : Math.round(v.igjen) + ' m'} igjen)` : '');
+    if (k.type === 'eskorte') return v.i ? `Lever: ${k.last === 'tankbil' ? 'tankbilen' : 'lastebilen'} er framme i ${st}` : (v.kjører ? `${k.bil || 'Bilen'} kjører til ${st}` : `Kjør ${k.bil || 'bilen'} til ${st}`) + (Number.isFinite(v.igjen) ? ` (${v.igjen >= 1000 ? (Math.round(v.igjen / 100) / 10).toString().replace('.', ',') + ' km' : Math.round(v.igjen) + ' m'} igjen)` : '');
     if (k.type === 'rydd') return v.i ? `Lever: sperra ved ${st} er slått ut` : `Slå ut vegsperra ved ${st}`;
     if (k.type === 'forsyning') return k.hentet ? 'Ta nødlageret med hjem til leiren' : `Send en tropp til ${st} og hent nødlageret`;
     return k.hentet ? `Ta ${k.person} med til leiren` : `Hent ${k.person} i ${st}`;
