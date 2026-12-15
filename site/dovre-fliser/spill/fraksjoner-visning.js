@@ -109,6 +109,15 @@
   // fredTid i velg) skyter motstandernes lag ikke på dine lag før dine har skutt på dem (beskutt siste 30 min). Røvere og poster som før.
   const leirFred = () => { if (navigator.webdriver && !AI.test) return false; const f = window.SPILLREGLER && SPILLREGLER.faktor && SPILLREGLER.faktor.fiende || 1; return tid < Math.max(4, Math.min(10, Math.round(7 / f))) * 1440; };
   AI.leirFred = leirFred;
+  // (15. des, gjennomspilling: Vaktlaget kom til Sand for en kontrakt, åpnet selv ild mot Ravnsunds lag der – krigskartet sa «fredstid …
+  // ingen kamp om byen før det» – havnet i kamp med 36 mann og mistet en mann) – så lenge motstanderne ikke tar tettsteder
+  // (regionFred), åpner heller ikke dine lag ild mot lagene deres. Er en av partene beskutt siste 30 min (du skjøt selv, eller en
+  // stridsvogn gjorde det), gjelder det ikke. Røvere, poster og vegsperrer som før. Sies én gang per lag.
+  const holdtIld = new WeakSet();
+  KROKER.ild.push((a, b) => { if (!a || !b || a.side !== 'blå' || !b.ai || b.raid || b.post || b.sperre || b.kontrakt || !regionFred()) return 1;
+    if ((a.beskuttTid !== undefined && tid - a.beskuttTid < 30) || (b.beskuttTid !== undefined && tid - b.beskuttTid < 30)) return 1;
+    if (!holdtIld.has(a) && !a.karakter) { holdtIld.add(a); logg(`${a.navn} ser ${b.navn}, men holder ilden: det er fredstid, og de skyter ikke først.`); }
+    return 0; });
   KROKER.ild.push((a, b) => { if (!a || !b || !a.ai || a.raid || a.post || b.side !== 'blå' || !leirFred()) return 1; return a.beskuttTid !== undefined && tid - a.beskuttTid < 30 ? 1 : 0; });
   // et døgn etter fredstiden (Fraksjoner.REGLER.storEtter) tar de bare tettsteder ett lag kan ta
   const småFørst = () => { if (navigator.webdriver && !AI.test) return false; const f = window.SPILLREGLER && SPILLREGLER.faktor && SPILLREGLER.faktor.fiende || 1; return tid < (F.fredDøgn(f) + R.storEtter) * 1440; };

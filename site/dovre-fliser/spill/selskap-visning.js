@@ -190,7 +190,7 @@
     // (Ingrid r5 #3) et lag inne i tettstedet holder det, også når det står lenger enn N.hold fra midten
     if (k.type === 'hold') { const lag = egneLag().filter(q => Math.hypot(q.x - k.sted.x, q.y - k.sted.y) <= N.hold || iTettstedet(k, q)), fi = fiender().some(q => Math.hypot(q.x - k.sted.x, q.y - k.sted.y) <= N.hold);
       return { i: lag.length > 0 && !fi, lag: lag.length, fiender: fi }; }
-    if (k.type === 'rydd') { const sp = sperreFor(k); return { i: !sp || !levende(sp) }; }
+    if (k.type === 'rydd') { const sp = sperreFor(k); return { i: !!k.slått || (!!sp && !levende(sp)) }; }
     // forsyning (den første kontrakten, R18-A): et eget lag henter forsyningene ved stedet og tar dem med hjem
     if (k.type === 'forsyning') { let bær = k.bærer ? ENHETER.find(q => q.navn === k.bærer && q.side === ID) : null;
       if (k.hentet && (!bær || !levende(bær))) return { tapt: true };
@@ -281,6 +281,10 @@
     if (st && fk && st.id === 'neste' && !SK.bruttTekst(fk)) { const v = veienVidere(); if (v) return { ...v, steg: st.id, hjelp: st.tekst(fk, knappFor()) }; }
     // (Jonas r9 #5: «Send troppen til låven» mens bilen alt kjørte dit)
     if (st && fk && st.id === 'send') { const pv = påVeiMot(fk); if (pv) return { tekst: `${pv} er på vei til ${fk.sted.navn}`, pek: 'kart', k: fk, steg: st.id, hjelp: st.tekst(fk, knappFor()) }; }
+    // (15. des, gjennomspilling: to nye kontrakter var tatt og lagene på vei, men lappen sto på «Bygg noe for pengene») – i de to siste
+    // stegene av tråden (bygg, ta neste) går en kontrakt som er i gang og trenger dere, foran
+    if (st && (st.id === 'bygg' || st.id === 'neste')) { const selv0 = window.Neste && Neste.avSegSelv ? Neste.avSegSelv : (k => k.type === 'kjøp');
+      const a0 = S.sider[ID].aktive.slice().sort((p, q) => p.frist - q.frist).find(k => k !== fk && !selv0(k)); if (a0) return lappK(a0); }
     if (st && fk) return { tekst: st.lapp(fk), pek: st.id === 'send' || st.id === 'hjem' ? 'kart' : st.pek, k: fk, steg: st.id, hjelp: st.tekst(fk, knappFor()) };
     // (ut8-kr-ro, kritikken: lappen sto et døgn på «Kjøpsavtale: tømmer kommer hvert døgn (1 av 5)») en avtale som går av seg selv
     // (Neste.avSegSelv: kjøpsavtale, Gråfjell kjører) viker for en kontrakt som trenger dere, og for ledige tilbud
@@ -290,8 +294,9 @@
       // (15. des) et lag på vei HJEM regnes ikke som «på vei til» stedet: når stedet ligger nær leiren (nødlageret 900 m unna), var
       // hjemordren også «innen 1500 m av stedet» – målet må ligge nærmere stedet enn leiren
       const motSted = m => Math.hypot(m[0] - p.x, m[1] - p.y) <= 1500 && (!L0 || Math.hypot(m[0] - p.x, m[1] - p.y) < Math.hypot(m[0] - L0.x, m[1] - L0.y));
-      const q = egneLag().find(s => !s.karakter && s.sistMål && motSted(s.sistMål) && Math.hypot(s.x - p.x, s.y - p.y) > 400 && (s.sti || s.planlegger || (s.ombord && (s.ombord.sti || s.avstigning)))); return q ? q.navn : null; };
-    const lappK = ak => { const v = { ...vurder(ak), påVei: påVeiMot(ak) }; return { tekst: SK.lappFor(ak, v, tid) + ' · ' + SK.fristTekst(ak, tid), pek: klarTilLevering(ak) || erVare(ak) ? 'selskap' : 'kart', k: ak, hjelp: SK.kravTekst(ak) }; };
+      // (15. des: de siste 400 m sa lappen «Send troppen til låven» mens troppen ennå gikk dit) – på vei helt til den er framme
+      const q = egneLag().find(s => !s.karakter && s.sistMål && motSted(s.sistMål) && Math.hypot(s.x - p.x, s.y - p.y) > 60 && (s.sti || s.planlegger || (s.ombord && (s.ombord.sti || s.avstigning)))); return q ? q.navn : null; };
+    function lappK(ak) { const v = { ...vurder(ak), påVei: påVeiMot(ak) }; return { tekst: SK.lappFor(ak, v, tid) + ' · ' + SK.fristTekst(ak, tid), pek: klarTilLevering(ak) || erVare(ak) ? 'selskap' : 'kart', k: ak, hjelp: SK.kravTekst(ak) }; }
     const ak = akt.find(k => !selv(k)); if (ak) return lappK(ak);
     { const v = veienVidere(); if (v) return v; }
     const n = S.tilbud.filter(q => SK.kanTa(q, har(), S.sider[ID]).ok).length;
@@ -426,7 +431,12 @@ body.kort #levertkort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }`;
   function steg(dt) {
     if (!klar || !S || gjest()) return; akk += dt; if (akk < 1) return; const d = akk; akk = 0;
     // en sperre for en aktiv rydd-kontrakt som ikke finnes etter omlasting, settes ut igjen (fiendens lag lagres ikke)
-    for (const k of S.sider[ID].aktive) { if (k.type === 'rydd' && !k.slått && !sperreFor(k)) { if (k.sperreSatt) k.slått = true; else { lagSperre(k); k.sperreSatt = true; } }
+    // (15. des, gjennomspilling: etter en omlasting ble «Rydd vegsperra» betalt med 2,5 mill. kr uten at noen hadde vært der – en sperre
+    // som manglet, ble regnet som slått ut). Nå: k.slått settes når sperra faktisk er slått ut (og lagres med kontrakten), k.sperreIgjen
+    // husker hvor mange som står igjen, og en sperre som mangler uten å være slått, settes ut igjen med så mange.
+    for (const k of S.sider[ID].aktive) { if (k.type === 'rydd') { const sp = sperreFor(k);
+        if (sp) { const n = sp.menn.filter(m => m.hp >= 1).length; if (!levende(sp)) k.slått = true; else if (k.sperreIgjen !== n) k.sperreIgjen = n; }
+        else if (!k.slått) { const ny = lagSperre(k); k.sperreSatt = true; if (ny && ny.menn && Number.isFinite(k.sperreIgjen) && k.sperreIgjen >= 1 && k.sperreIgjen < ny.menn.length) ny.menn.length = k.sperreIgjen; } }
       if (k.type === 'eskorte' && !bilFor(k) && !k.bilSatt) { lagBil(k); k.bilSatt = true; } }
     // (R2-løkka, koordinatoren: rivalens angrepslag kunne bli stående i et tettsted og sperre det) et angreps-/bakholdslag forsvinner når
     // kontrakten ikke lenger er aktiv (levert, brutt, utløpt, avbrutt – også etter en omlasting), eller når det har stått i 6 spilltimer

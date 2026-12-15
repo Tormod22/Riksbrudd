@@ -52,8 +52,20 @@ module.exports = {
           } finally { window.kjørTil = ekteKjør; window.logg = loggFør; KROKER.kanOrdre.splice(KROKER.kanOrdre.indexOf(utenRadio), 1);
             delete s.ombord; delete s.ombordNavn; delete s.avstigning; if (før.avst) s.avstigning = før.avst; s.menn = før.menn; s.x = før.sx; s.y = før.sy; s.sti = før.sti; s.sistMål = før.sistMål; k.x = før.kx; k.y = før.ky; delete k.sti; delete k.rute; }
         } else d.hoppet7 = 'ingen ledig speiderbil eller lag'; }
+      // 8. en vegsperre som mangler etter omlasting (fiendens lag lagres ikke), settes ut igjen – kontrakten er ikke «levert» av det
+      { const A = window.SelskapSpill, S8 = A && A.tilstand && A.tilstand(), L8 = window.OppstartSpill && OppstartSpill.tilstand() && OppstartSpill.tilstand().leir, akt = S8 && S8.sider && S8.sider.blå && S8.sider.blå.aktive;
+        if (akt && L8 && A.steg && A.vurder) { const k = { id: 'kx15des', type: 'rydd', status: 'aktiv', giver: { slag: 'bygd', navn: 'Prøvebygda' }, sted: { x: L8.x + 5200, y: L8.y + 300, navn: 'prøvestedet' }, betaling: 0, bot: 0, tatt: tid, frist: tid + 5000, utløper: tid + 5000, sperreSatt: true, sperreIgjen: 4 };
+          const n0 = ENHETER.length, loggFør = window.logg; window.logg = () => {}; akt.push(k);
+          try { A.steg(1); const sp = ENHETER.find(e => e.kontrakt === k.id && e.sperre);
+            krev(!!sp && !k.slått, 'sperra som manglet, ble ikke satt ut igjen (kontrakten ble regnet som ryddet)');
+            krev(!sp || sp.menn.filter(m => m.hp >= 1).length === 4, 'sperra kom ikke tilbake med de fire som sto igjen');
+            krev(A.vurder(k).i === false, 'kontrakten regnes som ryddet mens sperra står');
+            if (sp) { for (const m of sp.menn) m.hp = 0; krev(A.vurder(k).i === true, 'kontrakten regnes ikke som ryddet når sperra er slått ut'); }
+          } finally { window.logg = loggFør; const i = akt.indexOf(k); if (i >= 0) akt.splice(i, 1); for (let j = ENHETER.length - 1; j >= 0; j--) if (ENHETER[j].kontrakt === k.id) ENHETER.splice(j, 1); if (A.lagre) A.lagre(); }
+          krev(ENHETER.length === n0, 'prøvesperra ble stående igjen');
+        } else d.hoppet8 = 'ingen selskapstilstand'; }
       // 6. høyere terreng: uten høyde under laget (kartflisen ikke lastet) finnes det ikke «høyere terreng like ved»
       krev(Number.isFinite(null) === false && isFinite(null) === true, 'selvtest');
       return d; });
-    return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : `fliser utenfor nettet gir ingen feil, skissen uten sted venter på et trykk${d.hoppet ? ' (' + d.hoppet + ')' : ''}, siden er åpen for trykk, ingen varsel før dag 4, patruljens rute kuttes før leiren${d.hoppet7 ? ' (7 hoppet over: ' + d.hoppet7 + ')' : ', hjemordren når bilen uten radio'}`, data: d };
+    return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : `fliser utenfor nettet gir ingen feil, skissen uten sted venter på et trykk${d.hoppet ? ' (' + d.hoppet + ')' : ''}, siden er åpen for trykk, ingen varsel før dag 4, patruljens rute kuttes før leiren${d.hoppet7 ? ' (7 hoppet over: ' + d.hoppet7 + ')' : ', hjemordren når bilen uten radio'}${d.hoppet8 ? ' (8 hoppet over: ' + d.hoppet8 + ')' : ', sperra settes ut igjen etter omlasting'}`, data: d };
   } };
