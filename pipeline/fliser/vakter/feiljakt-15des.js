@@ -55,5 +55,5 @@ module.exports = {
       // 6. høyere terreng: uten høyde under laget (kartflisen ikke lastet) finnes det ikke «høyere terreng like ved»
       krev(Number.isFinite(null) === false && isFinite(null) === true, 'selvtest');
       return d; });
-    return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : `fliser utenfor nettet gir ingen feil, skissen uten sted venter på et trykk${d.hoppet ? ' (' + d.hoppet + ')' : ''}, siden er åpen for trykk, ingen varsel før dag 4, patruljens rute kuttes før leiren`, data: d };
+    return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : `fliser utenfor nettet gir ingen feil, skissen uten sted venter på et trykk${d.hoppet ? ' (' + d.hoppet + ')' : ''}, siden er åpen for trykk, ingen varsel før dag 4, patruljens rute kuttes før leiren${d.hoppet7 ? ' (7 hoppet over: ' + d.hoppet7 + ')' : ', hjemordren når bilen uten radio'}`, data: d };
   } };
