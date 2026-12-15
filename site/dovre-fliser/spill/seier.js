@@ -26,7 +26,7 @@
       { id: 'gjenoppbygging', navn: 'Gjenoppbygging', kort: 'du har bygget landet opp igjen', mål: 'strøm, hele bruer og ingen sult i tettstedene du holder' },
     ],
     // MAKT: andel og minste antall tettsteder hentes fra Strategi.REGLER (seier .6, minSeier 3, tidligst 3 døgn); dette er reserven
-    makt: { seier: .6, minSeier: 3, tidligst: 3 * 1440 },
+    makt: { seier: .6, minSeier: 3, tidligst: 3 * 1440, tidligstRival: 9 * 1440 },
     penger: {
       mål: 250e6,            // kr: selskapet må være verdt minst så mye (startkassa er 40 mill.)
       tidligst: 3 * 1440,    // spillminutter: ingen vinner før det har gått tre døgn (som krigen)
@@ -59,12 +59,14 @@
   // Gir { fremdrift 0–1, nådd, andel, mangler }
   function makt(st, side, tid, SR) {
     const R = { ...REGLER.makt, ...(SR || {}) }, m = st && st.sider && st.sider[side];
-    const andel = m ? tall(m.andel) : 0, byer = st ? tall(st.byer) : 0, forTidlig = Number.isFinite(tid) && tid < tall(R.tidligst);
+    // (15. des) en motstander avgjør ikke på makt før R.tidligstRival (Strategi.REGLER: 9 døgn); spilleren som før
+    const frist = side !== 'blå' && tall(R.tidligstRival) > tall(R.tidligst) ? tall(R.tidligstRival) : tall(R.tidligst);
+    const andel = m ? tall(m.andel) : 0, byer = st ? tall(st.byer) : 0, forTidlig = Number.isFinite(tid) && tid < frist;
     const nådd = byer >= R.minSeier && andel >= R.seier && !forTidlig;
     const mangler = [];
     if (byer < R.minSeier) mangler.push(`Området har bare ${byer} ${byer === 1 ? 'tettsted' : 'tettsteder'} (minst ${R.minSeier})`);
     if (andel < R.seier) mangler.push(`${prosent(andel)} % av folket – trenger ${prosent(R.seier)} %`);
-    if (forTidlig) mangler.push(`Avgjøres tidligst dag ${Math.floor(R.tidligst / 1440) + 1}`);
+    if (forTidlig) mangler.push(`Avgjøres tidligst dag ${Math.floor(frist / 1440) + 1}`);
     return { fremdrift: nådd ? 1 : Math.min(.99, klem(R.seier > 0 ? andel / R.seier : 0)), nådd, andel, mangler };
   }
 

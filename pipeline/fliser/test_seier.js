@@ -76,5 +76,9 @@ for (const vei of ['makt', 'penger', 'gjenoppbygging']) for (const side of ['bl�
 sjekk(/Har styrer regionen/.test(S.avis('makt', 'blå', N, { andel: .6 }).overskrift) && /Ravnsund og Mosevakt/.test(S.avis('makt', 'blå', N, { andel: .6 }).ingress), 'avis-tekst');
 sjekk(S.mill(253e6) === '253 mill. kr' && S.mill(12.34e6) === '12,3 mill. kr', 'mill');
 
+// (15. des) en motstander avgjør ikke på makt før tidligstRival (9 døgn) – med og uten Strategi.REGLER; spilleren etter tre døgn som før
+{ const stR = St.stilling(byer, id => ({ 1: 'rød', 2: 'blå', 3: null })[id]);
+  for (const SR of [St.REGLER, undefined]) { const tidlig = S.makt(stR, 'rød', 4 * D, SR), sent = S.makt(stR, 'rød', 9 * D + 1, SR);
+    sjekk(!tidlig.nådd && tidlig.mangler.some(t => /tidligst dag 10/.test(t)) && sent.nådd, 'makt: motstanderen vinner ikke før dag 10 ' + JSON.stringify(tidlig)); } }
 console.log(feil ? `${feil} FEIL` : 'test_seier: alt ok');
 process.exit(feil ? 1 : 0);

@@ -275,7 +275,9 @@ body.kort.smal #varsler button small{ display:none; } body.kort.smal #varsler bu
     if (meg.length > 1) andre.push({ i: meg[0].i, k: 'fare', t: 'Du er ' + meg.map(b => b.t.slice(6)).join(', '), s: 'drikk, spis og hvil – trykk for Deg', f: meg[0].f });
     else andre.push(...meg);
     return andre; }
-  function tegnVarsler() { { const åpen = ['leirmeny', 'folkmeny', 'hjelp', 'lagmeny'].some(id => $(id) && $(id).classList.contains('på')) && VW < 1500; varsler.style.display = åpen ? 'none' : ''; }
+  function tegnVarsler() { {
+      // (15. des) også Krig, Tropper, Selskapet, Deg, Region, Samfunn, Verden og Sjø står til venstre: brikkene stakk halvt fram over panelet
+      const åpen = (['leirmeny', 'folkmeny', 'hjelp', 'lagmeny', 'krig', 'tropppanel', 'karakterark', 'region', 'samfunnmeny', 'verdenpanel', 'sjopanel', 'selskap'].some(id => $(id) && $(id).classList.contains('på'))) && VW < 1500; varsler.style.display = åpen ? 'none' : ''; }
     if ($('oppstart') && $('oppstart').classList.contains('på')) { if (brikkeNøkkel) { varsler.innerHTML = ''; brikkeNøkkel = ''; } return; }
     const alle = samle(brikker()), samlet = forSpiller() && document.body.classList.contains('kort') && alle.length > 1, åpne = samlet && performance.now() < varslerÅpne;
     const B = samlet && !åpne ? alle.slice(0, 1) : alle, nøkkel = B.map(b => b.k + b.t + b.s).join('|') + (samlet ? '|+' + alle.length + (åpne ? 'å' : '') : ''); if (nøkkel === brikkeNøkkel) return; if (window.pekerNede && pekerNede(varsler)) return; brikkeNøkkel = nøkkel; varsler.innerHTML = ''; varsler.classList.toggle('åpne', åpne);

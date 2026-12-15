@@ -29,7 +29,10 @@ assert.strictEqual(S.trusler('blå', O, eierAv, () => 1, []).length, 0);
 { const byer = [{ id: 1, navn: 'Storby', x: 17000, y: 0, folk: 235000 }, { id: 2, navn: 'Liten', x: 9000, y: 0, folk: 6700 }, { id: 3, navn: 'Vatne', x: 0, y: 7000, folk: 2000 }];
   const st = S.stilling(byer, id => (id === 1 ? 'rød' : null));
   assert.equal(S.utfall(st).vinner, 'rød', 'uten tid: som før'); assert.equal(S.utfall(st, S.REGLER, 600).vinner, null, 'dag 1: ingen vinner');
-  assert(S.utfall(st, S.REGLER, 600).forTidlig && S.utfall(st, S.REGLER, 3 * 1440 + 1).vinner === 'rød', 'etter tre døgn: vinner');
+  // (15. des) en motstander kåres først etter tidligstRival (9 døgn); mellom tre og ni døgn står den som fare. Spilleren som før.
+  assert(S.utfall(st, S.REGLER, 600).forTidlig && S.utfall(st, S.REGLER, 3 * 1440 + 1).vinner === null && S.utfall(st, S.REGLER, 3 * 1440 + 1).fare[0] === 'rød', 'etter tre døgn: motstanderen er en fare, ikke vinner');
+  assert(S.utfall(st, S.REGLER, S.REGLER.tidligstRival + 1).vinner === 'rød' && S.utfall(st, S.REGLER, S.REGLER.tidligstRival + 1).fare.length === 0, 'etter ni døgn: motstanderen vinner');
+  { const stB = S.stilling(byer, id => (id === 1 ? 'blå' : null)); assert(S.utfall(stB, S.REGLER, 3 * 1440 + 1).vinner === 'blå', 'spilleren vinner etter tre døgn som før'); }
   // (15. des) heller ikke varsel om fare den første tida: startstillingen er ikke en framrykking
   { const st2 = S.stilling([{ id: 'p', folk: 5000 }, { id: 'q', folk: 3000 }, { id: 'r', folk: 2000 }], id => (id === 'p' ? 'rød' : null));
     assert.strictEqual(st2.sider.rød.andel, .5); assert.deepStrictEqual(S.utfall(st2, S.REGLER, 600).fare, [], 'dag 1: ingen fare-varsel');

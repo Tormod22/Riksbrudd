@@ -20,6 +20,10 @@
     // (19. nov, kritikken: «Ravnsund har overtaket – 69 %» kom kl. 14 dag 1) ingen vinner før det har gått så mange spillminutter
     // (3 døgn – motstanderne samler seg de første 2,5, se Fraksjoner.REGLER.regionFred). Claudes forslag.
     tidligst: 3 * 1440,
+    // (15. des, gjennomspilling: «Ravnsund har vunnet på makt» dag 4 kl. 17 – de tok Sauda fra Mosevakt, og Sauda alene er nesten
+    // halve folketallet i området; spilleren hadde nettopp tatt sitt første tettsted) en MOTSTANDER kåres ikke til vinner før det har
+    // gått så mange spillminutter (9 døgn = fra dag 10). Varselet «holder nå 45 %» kommer som før. Claudes forslag.
+    tidligstRival: 9 * 1440,
     // (R1-løkka 26. nov, kritikken: «forslag nr. 1 er Otta – rett etter at fire mann ble utslettet der») et sted der et eget lag nylig ble
     // slått ut (innen «radius» meter, de siste «tid» spillminuttene), trekkes ned («faktor» på poengene) og står etter de andre. Claudes forslag.
     tap: { radius: 3000, tid: 1440, faktor: .2 },
@@ -61,11 +65,11 @@
   // tid (spillminutter, valgfri): før R.tidligst er det ingen vinner (fra: når en vinner tidligst kan kåres)
   function utfall(st, R = REGLER, tid) {
     let leder = null; for (const [s, m] of Object.entries(st.sider)) if (!leder || m.andel > st.sider[leder].andel) leder = s;
-    const forTidlig = Number.isFinite(tid) && tid < (R.tidligst || 0);
-    const vinner = leder && !forTidlig && st.byer >= R.minSeier && st.sider[leder].andel >= R.seier ? leder : null;
+    const forTidlig = Number.isFinite(tid) && tid < (R.tidligst || 0), rivalTidlig = Number.isFinite(tid) && leder !== 'blå' && tid < (R.tidligstRival || 0);
+    const vinner = leder && !forTidlig && !rivalTidlig && st.byer >= R.minSeier && st.sider[leder].andel >= R.seier ? leder : null;
     return { vinner, leder, forTidlig, fra: R.tidligst || 0, // (15. des) før R.tidligst varsles det heller ikke om at en motstander nærmer seg seier: startstillingen (en motstander som holder
     // den største byen fra første minutt) ga «holder nå 45 % – de vinner ved 60 %» kl. 06:00 den første dagen
-    fare: forTidlig ? [] : Object.entries(st.sider).filter(([s, m]) => s !== 'blå' && st.byer >= R.minSeier && m.andel >= R.fare && m.andel < R.seier).map(([s]) => s) };
+    fare: forTidlig ? [] : Object.entries(st.sider).filter(([s, m]) => s !== 'blå' && st.byer >= R.minSeier && m.andel >= R.fare && (m.andel < R.seier || rivalTidlig)).map(([s]) => s) };
   }
   // Hvor langt et tettsted «rår»: brukes til å farge kartet rundt det.
   const rekkevidde = folk => Math.min(9000, 1800 + 45 * Math.sqrt(Math.max(0, folk)));
