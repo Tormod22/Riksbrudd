@@ -126,7 +126,13 @@
     // (kritikerløkka r2) Leirvakta som alt står, flytter også når kanten skifter
     if (vaktStår) { const p = plasser.find(q => !brukt.has(q)); if (p) { vakt.forsvar = p; if (Math.hypot(vakt.x - p.x, vakt.y - p.y) > 12) ordre(vakt, p.x, p.y, true); } } øv = !!øvelse && !røvere().length; settFør = !øv && !røvere().length;
     if (!snap) snap = { fiender: røvere().length, egne: ENHETER.filter(e => e.side === 'blå' && !e.karakter).reduce((a, s) => a + s.menn.filter(m => m.hp >= 1).length, 0), falne: ENHETER.filter(e => e.side === 'blå' && !e.karakter).reduce((a, s) => a + s.menn.filter(m => m.hp <= 0).length, 0), bygg: window.LeirSpill && LeirSpill.tilstand() ? LeirSpill.tilstand().bygg.map(b => [b.id, b.hp]) : [] };
-    logg(`${øvelse ? 'Øvelse' : 'Forsvar'}: ${fordelt.length} lag går i stilling ` + (Number.isFinite(v) ? `mot ${FO.retning(v)}` : 'rundt leiren (kanten er ukjent til røverne drar ut)') + (fordelt.some(q => q.plass.voll) ? ' – bak sandsekkvollene først' : '') + (lv ? `, og Leirvakta (${lv.menn.length} fra vakta) tar opp våpen` : '') + '. De holder stillingen til angrepet er over.'); vis(); skitten = true;
+    // (15. des) «Forsvar: 0 lag går i stilling mot sørvest. De holder stillingen …» sa ingenting: uten lag og uten Leirvakt sies det at
+    // ingen er hjemme, og med bare Leirvakta er det den som går i stilling
+    { const pre = øvelse ? 'Øvelse' : 'Forsvar', hvor = Number.isFinite(v) ? `mot ${FO.retning(v)}` : 'rundt leiren (kanten er ukjent til røverne drar ut)', voll = fordelt.some(q => q.plass.voll) ? ' – bak sandsekkvollene først' : '', slutt = '. De holder stillingen til angrepet er over.';
+      if (!fordelt.length && !lv && !vaktStår) logg(`${pre}: ingen lag er hjemme til å forsvare leiren – send et lag hjem, eller sett folk på vakt.`);
+      else if (!fordelt.length) logg(`${pre}: Leirvakta${lv ? ` (${lv.menn.length} fra vakta) tar opp våpen og` : ''} går i stilling ${hvor}${slutt}`);
+      else logg(`${pre}: ${fordelt.length === 1 ? 'ett' : fordelt.length} lag går i stilling ${hvor}${voll}` + (lv ? `, og Leirvakta (${lv.menn.length} fra vakta) tar opp våpen` : '') + slutt); }
+    vis(); skitten = true;
     return { lag: fordelt.length, sendt, vakt: lv ? lv.menn.length : 0, voller: fordelt.filter(q => q.plass.voll).length }; }
   // angrepet er over (eller øvelsen oppheves): reglene tilbake, Leirvakta går hjem, rapport
   // (runde 12) de falne i Leirvakta går ut av folket før laget tas bort (FolkSpill.falne i folk-visning.js) – ellers sto de i Folk med helse 15 %
@@ -239,6 +245,9 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     // kanten på nytt fra det de ser (Jonas r4 #12: banneret «fra nord», stopplappen «sett 600 m nordøst»)
     const samlet = kj.length >= 2 && kandL.length >= 2 && !/ og /.test(kanter);
     if (!kantLås || kantLås.id !== A.id || (/ og /.test(kanter) && !/ og /.test(kantLås.tekst)) || (samlet && / og /.test(kantLås.tekst)) || kantLås.tekst === 'ukjent kant' || (kj.length && !kantLås.sett)) kantLås = { id: A.id, tekst: kanter, sett: kj.length > 0 }; kanter = kantLås.tekst;
+    // (15. des) rapporten etter bølgen sier kanten røverne faktisk ble sett fra (før: kanten fra varselet – «fra vest» etter at banneret
+    // hadde sagt «de kommer fra nordøst og sørvest»)
+    if (fra && kantLås.sett && kantLås.tekst && kantLås.tekst !== 'ukjent kant') fra.kantSett = kantLås.tekst;
     const overskrift = A.røvere ? `Angrep: ${n === 1 ? 'ett røverlag' : n + ' røverlag'} fra ${kanter}` : `Angrep: ${A.navn} med ${n === 1 ? 'ett lag' : n + ' lag'} fra ${kanter}`;
     let tekst, kort;
     if (iLeiren) { tekst = 'i leiren' + (strid ? ` · i ildkamp med ${strid.navn}` : iKampUsett ? ' · ildkamp (ikke sett ennå)' : ''); kort = strid || iKampUsett ? 'i leiren · ildkamp' : 'i leiren'; }
@@ -355,7 +364,7 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     // karakteren: truffet når helsa eller mannen i karakterlaget gikk ned underveis (selv om det er leget igjen)
     let karakter = null; if (F0.kar) { const k0 = F0.kar, k = karNå(), ned = (k0.hp !== null && (k0.minHp ?? k0.hp) < k0.hp - .5) || (k0.lag !== null && (k0.minLag ?? k0.lag) < k0.lag - .01);
       if (ned) karakter = { navn: k.navn || k0.navn, hp: k.hp, min: k0.minHp ?? null, falt: k.lag !== null && k.lag <= 0 }; }
-    return { falne, sårede, skadet, ødelagt, fiender: F0.lag.length, fienderUte: ute, skadetNavn, ødelagtNavn, skadetBygg, kom: F0.kom || '', deresFalne, deresSåret, karakter,
+    return { falne, sårede, skadet, ødelagt, fiender: F0.lag.length, fienderUte: ute, skadetNavn, ødelagtNavn, skadetBygg, kom: (F0.kom || '').replace(/ mann fra [^.]*$/, m => (F0.kantSett ? ' mann fra ' + F0.kantSett : m)), deresFalne, deresSåret, karakter,
       falneNavn: N.falne.length === falne ? N.falne : null, sårNavn: N.sår.length === sårede ? N.sår : null }; }
   // (runde 14, kritiker J: «kampen har begynt» og «slått tilbake» kom samme spillminutt) – rapporten kommer tidligst KAMP.minst
   // spillminutter etter at kampen om leiren begynte; til da venter den (ventRapport), og sluttAvSeg gir ingen egen
@@ -484,7 +493,7 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     const nær = A.lag.some(e => Math.hypot(e.x - L.x, e.y - L.y) <= AUTO.nær); if (!spolt.has(A.id) && !nær) return null;
     autoGjort.add(A.id); const hvem = A.røvere ? 'Røverne' : A.navn;
     logg(spolt.has(A.id) ? `${hvem} kom mens du spolte: lagene hjemme forsvarer leiren av seg selv (som «Forsvar leiren»).` : `${hvem} er nesten i leiren: lagene hjemme forsvarer den av seg selv (som «Forsvar leiren»).`);
-    const r = sett(false); if (r && !r.lag && !r.vakt) logg('Ingen lag er hjemme til å forsvare leiren – send et lag hjem, eller sett folk på vakt.'); return r; }
+    const r = sett(false); return r; }
   // ---------- kartet: pil fra røverne mot leiren, og stillingene ----------
   KROKER.tegn.push((g, vx0, vy1) => { const L = leir(); if (!L) return; const m = kam.m, sx = X => (X - vx0) / m, sy = Y => (vy1 - Y) / m; g.save();
     for (const e of røvere()) { if (!synlig(e)) continue; const x0 = sx(e.x), y0 = sy(e.y), x1 = sx(L.x), y1 = sy(L.y), d = Math.hypot(x1 - x0, y1 - y0); if (d < 30) continue; const ux = (x1 - x0) / d, uy = (y1 - y0) / d, l = Math.min(d - 16, 90);
