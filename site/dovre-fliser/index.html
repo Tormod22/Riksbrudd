@@ -1251,6 +1251,11 @@ function tegnLag(g, proj, mPer) {
         g.beginPath(); g.arc(a, b, r, 0, 6.283); if (q.hp < 1) { g.lineWidth = 1.6; g.strokeStyle = g.fillStyle; g.stroke(); } else { g.fill(); g.stroke(); } }
         if (window.Etikett) Etikett.hinder(a - r, b - r, 2 * r, 2 * r); topp = Math.min(topp, b - r);
       });
+    } else if (!levendeAlle(s)) {
+      // (15. des) et lag der alle er falt, tegnes som et lite, dempet kors – ikke som et lagsymbol med navn. Zoomet ut så det falne
+      // Vaktlaget og Hentelaget ut som to lag som sto ved leiren, mens de levende lagene bare sto i «Leiren: 2 lag».
+      const r = 4.5; g.strokeStyle = 'rgba(20,16,10,.7)'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(px - r, py - r); g.lineTo(px + r, py + r); g.moveTo(px + r, py - r); g.lineTo(px - r, py + r); g.stroke();
+      g.strokeStyle = s === valgt ? '#f0d79a' : 'rgba(205,195,170,.8)'; g.lineWidth = 1.5; g.stroke();
     } else if (window.Merker) { // lagsymbol fra det felles merkesettet (18. nov): eget = rektangel, fiende = rute på spissen
       const v = { forhold: Merker.forhold(s.side), slag: 'lag', farge: sidefarge(s.side, 'farge'), valgt: s === valgt }; Merker.tegn(g, px, py, v);
       // RUNDE 6 (kritikken: røvernes merke lå gjemt under egne navn): fiendens merke tegnes på nytt over alle navn
@@ -1261,10 +1266,12 @@ function tegnLag(g, proj, mPer) {
       g.strokeStyle = '#e7dcc3'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px - r, py - r * .7); g.lineTo(px + r, py + r * .7); g.moveTo(px + r, py - r * .7); g.lineTo(px - r, py + r * .7); g.stroke();
     }
     if (!navnSynlig(s)) continue;
+    // (15. des) falne lag har ikke navn i kartet zoomet ut (bare når laget er valgt); nær står «(falt)» etter navnet
+    const falt = !levendeAlle(s); if (falt && s !== valgt && m >= 1.6) continue;
     g.font = '600 13px "Cormorant Garamond",serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(20,16,10,.85)';
     // RUNDE 6: viktigheten avgjør hvem som får plassen (fiender > valgt > egne lag > kjøretøy > bygg og steder)
     const P = window.Etikett && Etikett.REGLER.prio, pr = P ? (s.side !== 'blå' ? P.fiende : s === valgt ? P.valgt : P.egne) : 0;
-    const ty0 = isFinite(topp) ? Math.min(py - 14, topp - 5) : py - (m < 1.6 ? Math.max(14, 30 / m) : 16), ty = window.Etikett ? Etikett.tekst(g, s.navn, px, ty0, -1, pr) : ty0; g.strokeText(s.navn, px, ty); g.fillStyle = '#e7dcc3'; g.fillText(s.navn, px, ty);
+    const ty0 = isFinite(topp) ? Math.min(py - 14, topp - 5) : py - (m < 1.6 ? Math.max(14, 30 / m) : 16), navnT = falt ? s.navn + ' (falt)' : s.navn, ty = window.Etikett ? Etikett.tekst(g, navnT, px, ty0, -1, falt && P ? P.sted : pr) : ty0; g.strokeText(navnT, px, ty); g.fillStyle = falt ? 'rgba(231,220,195,.62)' : '#e7dcc3'; g.fillText(navnT, px, ty);
   }
   if (modus === 'marsj' && peker) { const q = proj(peker[0], peker[1]); if (!q) return; const [a, b] = q; g.strokeStyle = '#f0d79a'; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 9, 0, 6.283); g.stroke(); }
 }
@@ -1314,7 +1321,8 @@ function trykkPå(cx, cy) {
   // (R17 funn 15) en tropp om bord: ordren går til kjøretøyet (window.OMBORD_ORDRE i tropper-visning.js)
   if (modus === 'marsj' && valgt) { modus = null; if (valgt.ombord && window.OMBORD_ORDRE && OMBORD_ORDRE(valgt, X, Y)) { visPanel(); return; } if (KROKER.kanOrdre.every(f => f(valgt))) KOMMANDO({ type: 'ordre', lag: KOMMANDO.nid(valgt), x: X, y: Y }); visPanel(); return; }
   let best = null, bd = 28;
-  for (const s of ENHETER) { if (VIS.taake && !synlig(s)) continue; const d = Math.hypot(s.x - X, s.y - Y) / kam.m; if (d < bd) { bd = d; best = s; } }
+  // (15. des) et falt lag må treffes nøyere (halv avstand), så det ikke tar trykket fra et levende lag som står like ved
+  for (const s of ENHETER) { if (VIS.taake && !synlig(s)) continue; const d = Math.hypot(s.x - X, s.y - Y) / kam.m * (levendeAlle(s) ? 1 : 2); if (d < bd) { bd = d; best = s; } }
   valgt = best; modus = null; visPanel(); skitten = true; if (best) requestAnimationFrame(() => friAvPanel(best));
   // (11. des, kritikken: «trykk på sykehuset gir alltid panelet for Levanger») et bygg går foran flatene (tettsted, magasin, felt) når
   // kartet er så nært at byggene synes; treffer trykket ikke et bygg, kommer flaten som før
