@@ -577,6 +577,11 @@ window.HJELP_TILLEGG = [
 "Kom i gang"
 ],
 [
+"Eskorte: bilen kjører bare med et lag",
+"I en eskortekontrakt kjører sjåføren bare når et eget lag følger bilen: om bord i den, eller innen 600 m (til fots eller i sitt eget kjøretøy). Enklest: velg laget ved bilen, trykk «Gå om bord» og så «Kjør dit» på målet. Gir du bilen ordre uten eskorte, husker den målet og kjører av seg selv når et lag er på plass. Blir eskorten liggende mer enn 1,5 km bak, stopper bilen og venter. Karakteren din alene teller ikke som eskorte. Når bilen er levert, står laget igjen ved målet: vil du ha skyss hjem, la laget kjøre sin egen bil like ved kontraktbilen i stedet for å sitte på.",
+"Lag og strid"
+],
+[
 "Flanke og rygg",
 "Lagene vender en veg. Skyter du på et lag fra siden eller bakfra, treffer du mye bedre. Et lag som står stille, snur seg sakte mot den som skyter – så angrip fra to kanter.",
 "Lag og strid"

@@ -340,7 +340,7 @@
   function kravTekst(k) {
     const N = REGLER.nær;
     { const T = REGLER.TYPER[k.type]; if (T && T.krav) return T.krav(k); }
-    if (k.type === 'eskorte') return `${k.giver.navn} trenger ${k.last === 'tankbil' ? 'diesel' : 'varer'} fram. Bilen står ved ${k.fra.navn}. Kjør den til ${k.sted.navn} (innen ${N.fram} m) før fristen. Mister du bilen, er kontrakten brutt.`
+    if (k.type === 'eskorte') return `${k.giver.navn} trenger ${k.last === 'tankbil' ? 'diesel' : 'varer'} fram. Bilen står ved ${k.fra.navn}. Kjør den til ${k.sted.navn} (innen ${N.fram} m) før fristen – sjåføren kjører bare med et eget lag om bord eller like ved. Mister du bilen, er kontrakten brutt.`
       + (k.fare && k.fare.length ? ` Obs: ${k.fare.map(q => q.navn).join(' og ')} holdes av et annet selskap – regn med kamp der.` : '')
       + (k.risiko === 'bakhold' ? ' Det er meldt om bakhold langs ruta: send et lag med bilen eller i forkant. Derfor betaler jobben godt.'
         : k.risiko === 'rolig' ? ' Ruta regnes som rolig, så betalingen er lav.' : '');
@@ -581,7 +581,9 @@
     if (k.type === 'hold') { const h = Math.floor(tall(k.framdrift) / 60), m = Math.round(tall(k.framdrift) % 60);
       return v.fiender ? `Fiender ved ${st} – rydd dem bort (holdt ${h} t ${m} min av ${k.hold} t)` : v.lag ? `Hold ${st}: ${h} t ${m} min av ${k.hold} t` : `Send et lag (${kravFor(k).menn}+) til ${st} og hold stedet`; }
     // (Jonas r6 #10: «Kjør Tankbilen til Solsletta til Solsletta») – bilen heter nå «Tankbilen for <oppdragsgiver>» (selskap-visning.js lagBil)
-    if (k.type === 'eskorte') return v.i ? `Lever: tankbilen er framme i ${st}` : `Kjør ${k.bil || 'bilen'} til ${st}` + (Number.isFinite(v.igjen) ? ` (${v.igjen >= 1000 ? (Math.round(v.igjen / 100) / 10).toString().replace('.', ',') + ' km' : Math.round(v.igjen) + ' m'} igjen)` : '');
+    // (15. des) eskorten trenger eskorte (selskap-visning.js): uten et eget lag ved bilen sier lappen hva som mangler
+    if (k.type === 'eskorte' && !v.i && v.utenEskorte) return `Få et eget lag om bord i ${k.bil || 'bilen'} (eller innen 600 m) – da kjører den til ${st}`;
+    if (k.type === 'eskorte') return v.i ? `Lever: ${k.last === 'tankbil' ? 'tankbilen' : 'lastebilen'} er framme i ${st}` : `Kjør ${k.bil || 'bilen'} til ${st}` + (Number.isFinite(v.igjen) ? ` (${v.igjen >= 1000 ? (Math.round(v.igjen / 100) / 10).toString().replace('.', ',') + ' km' : Math.round(v.igjen) + ' m'} igjen)` : '');
     if (k.type === 'rydd') return v.i ? `Lever: sperra ved ${st} er slått ut` : `Slå ut vegsperra ved ${st}`;
     if (k.type === 'forsyning') return k.hentet ? 'Ta nødlageret med hjem til leiren' : `Send en tropp til ${st} og hent nødlageret`;
     return k.hentet ? `Ta ${k.person} med til leiren` : `Hent ${k.person} i ${st}`;

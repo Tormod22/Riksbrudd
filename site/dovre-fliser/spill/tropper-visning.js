@@ -97,6 +97,8 @@
     const L = leir(); if (!L || !window.KOMMANDO || !window.Kommando) return;
     for (const s of ENHETER) { if (!s.sistBil || s.ombord) { if (s.ombord) delete s.sistBil; continue; }
       const k = (window.KJORETOY || []).find(q => q.navn === s.sistBil && q.side === 'blå'); if (!k || !levende(s)) { delete s.sistBil; continue; }
+      // (15. des) en kontraktbil (eskorten, spill/selskap-visning.js) kjører aldri «hjem» til leiren når laget går av den
+      if (k.kontrakt) { delete s.sistBil; delete k.venterPå; continue; }
       if (k.sti || k.oppdrag || bærer(k) || ENHETER.some(e => e.hentBil === k.navn)) { delete k.venterPå; continue; }
       // (11. des, Jonas r4 #5: «speiderbilen kjørte hjem uten troppen») – bilen venter på troppen så lenge den er på vei til et mål i nærheten
       // (der vegen sluttet), og kjører hjem når troppen går hjem eller er langt unna. Bilpanelet sier hvem den venter på.
