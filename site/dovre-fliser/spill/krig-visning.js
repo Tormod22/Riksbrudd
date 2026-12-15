@@ -146,7 +146,7 @@
     const n = ilive(e); if (!til) til = egne().sort((a, b) => avst(a, e) - avst(b, e))[0];
     if (til && n) til.fanger = { n: ((til.fanger && til.fanger.n) || 0) + n, side: e.side };
     window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'fanger', tekst: e.navn + ' gir seg' } })); 
-    logg(`${e.navn} gir seg${grunn ? ': ' + grunn : ''}. ${til && n ? `${til.navn} tar ${n} ${n === 1 ? 'fange' : 'fanger'} – ta dem med til leiren.` : ''}`);
+    logg(`${e.navn} gir seg${grunn ? ': ' + grunn : ''}. ${til && n ? `${til.navn} tar ${n} ${n === 1 ? 'fange' : 'fanger'} – ta ${n === 1 ? 'fangen' : 'dem'} med til leiren.` : ''}`);
     const i = ENHETER.indexOf(e); e.ombord = null; e.sti = null; e.overgitt = true;
     // de fire første lagene har faste plasser i lista (patruljen er nr. 4): de blir stående som tomme lag
     if (i > 3) ENHETER.splice(i, 1); else for (const m of e.menn) m.hp = 0;

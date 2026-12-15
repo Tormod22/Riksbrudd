@@ -90,6 +90,13 @@
   const kommerFra = e => { const L = leir(); return e.innfart || (FO.innfart && L && FO.innfart(e.sti, L, e.seg || 0)) || e.fra || e; };
   const retn = v => (Number.isFinite(v) ? FO.retning(v) : 'ukjent kant');
   let kantLås = null;
+  // himmelretningene rundt kompasset; nabo(p, q) = 45° fra hverandre
+  const NABO = ['øst', 'nordøst', 'nord', 'nordvest', 'vest', 'sørvest', 'sør', 'sørøst'];
+  const nabo = (p, q) => { const i = NABO.indexOf(p), j = NABO.indexOf(q); return i >= 0 && j >= 0 && (Math.abs(i - j) === 1 || Math.abs(i - j) === 7); };
+  // kanten som alt er meldt for angrepet når retningen v er den samme eller nabohimmelretningen (loggen sa «kommer fra nordvest –
+  // lagene flytter stillingene dit» og så «går i stilling mot vest»), ellers retningen selv
+  const kantFor = v => { const r = FO.retning(v), k = kantLås && kantLås.tekst; return k && !/ og /.test(k) && (k === r || nabo(k, r)) && (tid - (kantLås.t || 0) < 720) ? k : r; };
+
   // den siste egne observasjonen av angriperne i dette angrepet (kartet, radioen, etterretningen, eller det banneret selv så): { x, y, tid }
   function sisteObs(r) { let s = null; const t0 = fra && Number.isFinite(fra.t) ? fra.t - 1 : -Infinity;
     for (const e of r) { const q = sistSettAv(e); if (q && q.tid >= t0 && q.tid <= tid && (!s || q.tid > s.tid)) s = q; }
@@ -128,7 +135,7 @@
     if (!snap) snap = { fiender: røvere().length, egne: ENHETER.filter(e => e.side === 'blå' && !e.karakter).reduce((a, s) => a + s.menn.filter(m => m.hp >= 1).length, 0), falne: ENHETER.filter(e => e.side === 'blå' && !e.karakter).reduce((a, s) => a + s.menn.filter(m => m.hp <= 0).length, 0), bygg: window.LeirSpill && LeirSpill.tilstand() ? LeirSpill.tilstand().bygg.map(b => [b.id, b.hp]) : [] };
     // (15. des) «Forsvar: 0 lag går i stilling mot sørvest. De holder stillingen …» sa ingenting: uten lag og uten Leirvakt sies det at
     // ingen er hjemme, og med bare Leirvakta er det den som går i stilling
-    { const pre = øvelse ? 'Øvelse' : 'Forsvar', hvor = Number.isFinite(v) ? `mot ${FO.retning(v)}` : 'rundt leiren (kanten er ukjent til røverne drar ut)', voll = fordelt.some(q => q.plass.voll) ? ' – bak sandsekkvollene først' : '', slutt = '. De holder stillingen til angrepet er over.';
+    { const pre = øvelse ? 'Øvelse' : 'Forsvar', hvor = Number.isFinite(v) ? `mot ${kantFor(v)}` : 'rundt leiren (kanten er ukjent til røverne drar ut)', voll = fordelt.some(q => q.plass.voll) ? ' – bak sandsekkvollene først' : '', slutt = '. De holder stillingen til angrepet er over.';
       if (!fordelt.length && !lv && !vaktStår) logg(`${pre}: ingen lag er hjemme til å forsvare leiren – send et lag hjem, eller sett folk på vakt.`);
       else if (!fordelt.length) logg(`${pre}: Leirvakta${lv ? ` (${lv.menn.length} fra vakta) tar opp våpen og` : ''} går i stilling ${hvor}${slutt}`);
       else logg(`${pre}: ${fordelt.length === 1 ? 'ett' : fordelt.length} lag går i stilling ${hvor}${voll}` + (lv ? `, og Leirvakta (${lv.menn.length} fra vakta) tar opp våpen` : '') + slutt); }
@@ -244,7 +251,10 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     // to kanter som noen ser samle seg til én, gir én kant igjen (ikke «to kanter» resten av angrepet); første gang noen ser røverne, regnes
     // kanten på nytt fra det de ser (Jonas r4 #12: banneret «fra nord», stopplappen «sett 600 m nordøst»)
     const samlet = kj.length >= 2 && kandL.length >= 2 && !/ og /.test(kanter);
-    if (!kantLås || kantLås.id !== A.id || (/ og /.test(kanter) && !/ og /.test(kantLås.tekst)) || (samlet && / og /.test(kantLås.tekst)) || kantLås.tekst === 'ukjent kant' || (kj.length && !kantLås.sett)) kantLås = { id: A.id, tekst: kanter, sett: kj.length > 0 }; kanter = kantLås.tekst;
+    // (15. des, gjennomspilling: varselet sa «fra sørvest», forsvaret gikk «mot sørvest», rapporten sa «fra vest») – ser noen røverne i
+    // nabohimmelretningen til den som alt er meldt, beholdes den meldte: 45° er ikke en ny kant
+    if (kantLås && kantLås.id === A.id && kj.length && !kantLås.sett && nabo(kantLås.tekst, kanter)) kantLås.sett = true;
+    if (!kantLås || kantLås.id !== A.id || (/ og /.test(kanter) && !/ og /.test(kantLås.tekst)) || (samlet && / og /.test(kantLås.tekst)) || kantLås.tekst === 'ukjent kant' || (kj.length && !kantLås.sett)) kantLås = { t: tid, id: A.id, tekst: kanter, sett: kj.length > 0 }; kanter = kantLås.tekst;
     // (15. des) rapporten etter bølgen sier kanten røverne faktisk ble sett fra (før: kanten fra varselet – «fra vest» etter at banneret
     // hadde sagt «de kommer fra nordøst og sørvest»)
     if (fra && kantLås.sett && kantLås.tekst && kantLås.tekst !== 'ukjent kant') fra.kantSett = kantLås.tekst;
@@ -434,7 +444,11 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     if (settMeldt !== A.id) { const L = leir(), kj = L ? A.lag.filter(q => kjent(q)) : [];
       if (kj.length) { settMeldt = A.id; const e = kj.slice().sort((a, b) => Math.hypot(a.x - L.x, a.y - L.y) - Math.hypot(b.x - L.x, b.y - L.y))[0], d = Math.hypot(e.x - L.x, e.y - L.y), hvem = A.røvere ? 'røverne' : A.navn;
         // (11. des, Jonas r4 #12: banneret sa «fra nord», lappen «nordøst» samtidig) – samme kant som banneret når den er låst for angrepet
-        const kantNå = kantLås && kantLås.id === A.id && kantLås.tekst && kantLås.tekst !== 'ukjent kant' ? kantLås.tekst : null;
+        const kantNå0 = kantLås && kantLås.id === A.id && kantLås.tekst && kantLås.tekst !== 'ukjent kant' ? kantLås.tekst : null;
+        // (15. des, gjennomspilling: «sett 970 m fra leiren, de kommer fra øst» mens radioen sa «900 m nordvest») – står de et helt annet
+        // sted enn kanten som er meldt, sier meldingen hvor de er, og banneret får den kanten
+        const her = FO.retning(Math.atan2(e.y - L.y, e.x - L.x)); let kantNå = kantNå0;
+        if (kantNå && d > R.mot.inne && !/ og /.test(kantNå) && kantNå !== her && !nabo(kantNå, her)) { kantNå = null; kantLås = { t: tid, id: A.id, tekst: her, sett: true }; }
         const txt = d <= R.mot.inne ? `${hvem} er sett inne i leiren` : kantNå ? `${hvem} er sett ${km(d)} fra leiren, de kommer fra ${kantNå}` : `${hvem} er sett ${km(d)} ${FO.retning(Math.atan2(e.y - L.y, e.x - L.x))} for leiren`;
         logg(txt.charAt(0).toUpperCase() + txt.slice(1) + (satt ? '.' : ' – trykk «Forsvar leiren».')); hend('alarm', txt, e.x, e.y); } }
     // (kritikerløkka r1) din karakter står ute: én linje i loggen og hendelsen «alarm» når angrepet er i gang, og én til når angriperne er nær deg
@@ -443,6 +457,8 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     // senest ca. 10 min før de er framme (Trussel.VARSEL.snart): farten ned og et varsel til – én gang per angrep (sjekkes hvert spillminutt)
     snartAkk += dt; if (snartAkk < 1 || snartMeldt === A.id) return; snartAkk = 0;
     const V = window.Spillet && Spillet.Trussel && Spillet.Trussel.VARSEL, st = status(); if (!V || !st || st.min === null || st.min > V.snart || st.iLeiren || (st.sett && st.nær <= R.mot.inne * .5)) return;
+    // (15. des) røvere som venter på mørket (krig-visning.js venterNatt), er ikke «snart framme» – loggen hadde nettopp sagt at de venter
+    if ((A.lag || []).some(e => e.venterNatt)) return;
     snartMeldt = A.id; const hvem = A.røvere ? 'røverne' : A.navn, txt = st.sett || st.sist ? `${hvem} er snart framme (ca. ${Math.max(1, Math.round(st.min))} min)` : `${hvem} kan være framme snart (ikke sett ennå)`;
     logg(txt.charAt(0).toUpperCase() + txt.slice(1) + (satt ? '.' : ' – trykk «Forsvar leiren».')); hend('alarm', txt); });
 
@@ -567,7 +583,7 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
       if (!s.sti && s.skyterPå && s.skyterPå.size && q.meter <= R.mot.skyter) continue;
       if (performance.now() - (s.motTid || 0) < 4000 || !kanStille(s)) continue;
       s.motHerjer = q.fi.navn; s.motMål = q.mål; s.motTid = performance.now(); ordre(s, q.mål.x, q.mål.y, true); navn.push(s.navn); }
-    if (navn.length && !motMeldt) { motMeldt = true; logg(`${inne.some(e => e.raid) ? 'Røverne' : 'Fienden'} er inne i leiren! ${navn.join(', ')} går mot dem.`); } }
+    if (navn.length && !motMeldt) { motMeldt = true; logg(`${inne.some(e => e.raid) ? 'Røverne' : 'Fienden'} er inne i leiren! ${navn.length < 2 ? navn.join('') : navn.slice(0, -1).join(', ') + ' og ' + navn[navn.length - 1]} går mot dem.`); } }
   // røverne er ute av leiren (eller angrepet er over): lagene i forsvarsstilling går tilbake dit
   function motFerdig() { motMeldt = false; for (const s of ENHETER) { if (!s.motMål) continue; const gikk = motVår(s); delete s.motHerjer; delete s.motMål; delete s.motTid; if (gikk && s.forsvar && levende(s) && Math.hypot(s.x - s.forsvar.x, s.y - s.forsvar.y) > 12) ordre(s, s.forsvar.x, s.forsvar.y, true); } }
 

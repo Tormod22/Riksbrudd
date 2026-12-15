@@ -2044,6 +2044,16 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   KONTROLLEN PÅ DENNE SKYMASKINEN: hele sjekk.js stopper med «Target crashed» i byggesett-vakta i 3D (minnegrensen – også på
   utgangspunktet b51b05d, altså ikke en feil i spillet). Brukt i stedet: SJEKK_DEL=rask (2D-delen + vaktene) i en kopi av site/ og
   pipeline/ – 161 ok og 1 FEIL («krig», som feiler likt på utgangspunktet når 3D er av) – og SJEKK_VAKTER=<navn> for enkeltvakter.
+  SENERE SAMME MORGEN (15. des): desimalkomma i sju meldinger («3,2 m³ betong» – bruk toLocaleString('nb-NO') eller .replace('.', ',')
+  på tall i tekst); «Markedet i dag» ga «undefined · på hylla» for tømmer/flis/ved (vareNavn i spillet-visning.js); lag «fant 122 m
+  høyere terreng like ved» der kartet ikke var lastet – isFinite(null) er true, bruk Number.isFinite på høyder fra kartet
+  (strid-visning.js høyereNær, eventyr-visning.js); patruljens rute kuttes før den kommer innen 1500 m av leiren (patruljeKutt i
+  index.html, PATRULJE_NÆR; ikke i testene); kontrakttråden regnes straks «Ta kontrakten» trykkes; angrepets kant: ser noen røverne
+  i nabohimmelretningen (45°) til den som alt er meldt, beholdes den meldte (NABO i forsvar-visning.js – varselet sa «sørvest»,
+  rapporten «vest»). Vakta ut8-kr-hus feilet på telefon også på utgangspunktet: trykket som åpner huset velger en bærende vegg
+  (HusEndring.S.valgt/varsel, ikke Plantegning2D.S.valgt) og gir en ekstra rad – vakta nullstiller valget før radene telles.
+  KONTROLL 15. des: SJEKK_DEL=rask PC 162 ok + 1 FEIL («krig», lik på utgangspunktet når 3D er av), mobil 161 ok + «krig».
+  MINNE: kjør bare én tung ting om gangen her (sjekk.js sammen med andre nettlesersider ga «Target crashed»).
   IKKE GJORT / SETT MEN IKKE RETTET: retningene i bølgene skifter fortsatt underveis (varsel → sett → flytter stillingene), bare
   rapporten er rettet; karakterlagets ammunisjon lagres ikke; en marsj på 0,9 km i skog ble anslått til 1,3 t; panelet Selskapet tegnes
   på nytt først etter et par sekunder når «Ta kontrakten» er trykket (steg 1-boksen står imens).

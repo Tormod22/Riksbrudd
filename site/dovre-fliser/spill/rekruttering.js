@@ -122,7 +122,7 @@
     const H = [], borte = S.søkere.filter(s => s.går <= tid); if (borte.length) { S.søkere = S.søkere.filter(s => s.går > tid);
       H.push(borte.length === 1 ? `${borte[0].navn} ventet ikke lenger og tok jobb et annet sted.` : `${borte.length} søkere ventet ikke lenger og tok jobb et annet sted.`); }
     if (S.lokk && tid >= S.lokk.frist) { const l = S.lokk, p = F.personer.find(q => q.id === l.id); S.lokk = null;
-      if (p) { FR.fjern(F, p.id); F.borte = (F.borte || 0) + 1; H.push(`${p.navn} har gått over til ${l.navn} (du svarte ikke på tilbudet).`); } }
+      if (p) { FR.fjern(F, p.id); F.borte = (F.borte || 0) + 1; (F.over = F.over || {})[p.navn] = l.navn; H.push(`${p.navn} har gått over til ${l.navn} (du svarte ikke på tilbudet).`); } }
     return H;
   }
   // ---------- ansette ----------
@@ -165,7 +165,8 @@
     const l = S.lokk; if (!l) return { feil: 'Ingen tilbud å svare på.' }; const p = F.personer.find(q => q.id === l.id); S.lokk = null;
     if (!p) return { tekst: 'Personen er ikke lenger i leiren.' };
     if (valg === 'tillegg') { p.lønn = l.lønn; p.lojal = Math.min(1, (p.lojal ?? .6) + REGLER.lokk.lojalPluss); return { tekst: `${p.navn} blir: lønna er nå ${LB.kroner(l.lønn)} i døgnet.`, person: p }; }
-    FR.fjern(F, p.id); F.borte = (F.borte || 0) + 1; return { tekst: `${p.navn} har gått over til ${l.navn}.`, borte: p };
+    // F.over: hvem som gikk over til hvem – døgnoppgjøret (forsvar-oppgjor.js) sier det i stedet for «fordi moralen var for lav»
+    FR.fjern(F, p.id); F.borte = (F.borte || 0) + 1; (F.over = F.over || {})[p.navn] = l.navn; return { tekst: `${p.navn} har gått over til ${l.navn}.`, borte: p };
   }
   // ---------- egenskapene i arbeidet ----------
   // faktor på tempoet for personen på oppgaven o; time = klokka (0–24) i spillet

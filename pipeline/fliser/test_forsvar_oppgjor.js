@@ -35,4 +35,8 @@ ok(O.tekst(null, nå) === null, 'uten bilde fra i går: ingenting');
   const a = O2.tekst(før, nå), b = O2.tekst(før, nå, { utenTropp: true });
   if (!/gikk inn i Speidertropp 1/.test(a.tekst) || /Speidertropp|ikke lenger/.test(b.tekst)) { console.error('FEIL utenTropp:', a.tekst, '|', b.tekst); process.exit(1); }
   console.log('ok   utenTropp: ' + b.tekst); }
+// (15. des) en som tok et tilbud fra et annet selskap, «gikk over til» det – ikke «forlot gjengen fordi moralen var for lav»
+{ const O3 = require('../../site/dovre-fliser/spill/forsvar-oppgjor.js'), før = { navn: ['Liv Kvam', 'Per Lie', 'Ola Dahl'], borte: 0, tid: 0 }, nå = { navn: ['Per Lie'], borte: 2, over: { 'Liv Kvam': 'Mosevakt' }, tid: 1440 };
+  const t = O3.tekst(før, nå).tekst; if (!/Liv Kvam gikk over til Mosevakt/.test(t) || !/Ola Dahl forlot gjengen fordi moralen var for lav/.test(t) || /Liv Kvam forlot/.test(t)) { console.error('FEIL gikk over:', t); process.exit(1); }
+  console.log('ok   gikk over til et annet selskap: ' + t); }
 console.log(feil ? `${feil} FEIL` : 'alle tester ok'); process.exit(feil ? 1 : 0);

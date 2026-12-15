@@ -14,5 +14,5 @@ ok(F.nivå(0) === 0 && F.nivå(30) === 1 && F.nivå(120) === 2 && F.nivå(1000) 
 const menn = [{ navn: 'A', hp: 1, erf: 29 }, { navn: 'B', hp: .5, erf: 29 }, { navn: 'C', hp: 0, erf: 29 }, { navn: 'D', hp: 1 }];
 const opp = F.lær(menn, 1); ok(opp.length === 1 && opp[0].navn === 'A' && opp[0].nivå === 'Erfaren', 'A ble erfaren'); ok(menn[1].erf === 29.5 && menn[2].erf === 29 && menn[3].erf === 1, 'sårede lærer halvparten, falne ingenting');
 ok(Math.abs(F.erfFaktor(menn) - (1.08 + 1) / 2) < 1e-9, 'snittet av de friske'); ok(F.erfFaktor([]) === 1 && F.erfFaktor([{ hp: 1, erf: 400 }]) === 1.28, 'ytterpunktene');
-ok(F.erfTekst(menn) === '1 erfaren' && F.erfTekst([{ hp: 1 }]) === 'rekrutter' && F.erfTekst([{ hp: 1, erf: 400 }, { hp: 1, erf: 130 }]) === '1 elite, 1 veteran', 'tekst'); ok(F.ferdighet(130) === .12 && F.ferdighet(0) === 0, 'ferdighet hjem');
+ok(F.erfTekst(menn) === '1 erfaren' && F.erfTekst([{ hp: 1 }]) === 'rekrutter' && F.erfTekst([{ hp: 1, erf: 400 }, { hp: 1, erf: 130 }]) === '1 elite, 1 veteran' && F.erfTekst([{ hp: 1, erf: 40 }, { hp: 1, erf: 50 }, { hp: 1, erf: 130 }, { hp: 1, erf: 140 }]) === '2 veteraner, 2 erfarne', 'tekst'); ok(F.ferdighet(130) === .12 && F.ferdighet(0) === 0, 'ferdighet hjem');
 console.log(`ok   formasjoner og erfaring: ${n} sjekker`);
