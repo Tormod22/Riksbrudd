@@ -2096,7 +2096,8 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   (16) SPILL I 2D, karakteren ved et hus: karakterens ring i kartet dekker huset han står ved (treffområdet for lag er stort), så et
   trykk på huset valgte bare ham – «Sikre huset», «Hvil her» og «Ta over huset» kunne ikke nås for huset du nettopp hadde gått til.
   Spill2D.S.her (settes i gåTil, lagres i «riksbrudd-spill2d») gir knappen «Huset du står ved» (#hus2dher) i karakterens lagpanel;
-  etter «Sikre huset» vises huspanelet på nytt (visIgjen), så «Hvil her» og «Sov her» står der. KARAKTERENS PLASS LAGRES:
+  etter «Sikre huset» vises huspanelet på nytt (visIgjen), så «Hvil her» og «Sov her» står der; på telefon står 2D-knappene (Let, Sikre,
+  Hvil) først i huspanelet (de lå under folden i knappefeltet som ruller). KARAKTERENS PLASS LAGRES:
   lagring.js skriver «riksbrudd-deg» ({ leir, x, y }) og les() setter karakteren der (høyst 60 km fra leiren) – før sto han i
   leiren igjen etter hver omlasting. Lagmålerne i panelet (panelpynt.js) vises bare når tittelen er det valgte lagets navn (de sto i
   huspanelet). En reise som stopper i kartet sier hvorfor (FlytSpill.fartGrunn) og «Trykk på målet igjen …» (gange.js).

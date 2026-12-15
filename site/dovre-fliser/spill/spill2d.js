@@ -129,7 +129,8 @@
       else { rad.append(kn('Hvil her' + tur, () => gåTil(h, () => OverlevSpill.hvil(h.i)), 'hvil2dknapp'));
         if (rot.EventyrSpill && EventyrSpill.sov2d) rad.append(kn('Sov her' + tur, () => gåTil(h, () => EventyrSpill.sov2d()), 'sov2dknapp')); } }
     const lapp = document.createElement('small'); lapp.textContent = lett ? 'Gjennomsøkt.' + (tf ? ' Sikret tilfluktssted.' : '') : 'Karakteren din går dit i kartet og leter – du trenger ikke 3D.'; rad.append(lapp);
-    H.append(rad);
+    // (15. des) på telefon ruller knappefeltet: «Let gjennom huset» og «Sikre huset» lå under folden – der står de først
+    if (document.body.classList.contains('smal') || document.body.classList.contains('kort')) H.prepend(rad); else H.append(rad);
   }
   const visBygg0 = typeof rot.visByggVed === 'function' ? rot.visByggVed : null;
   if (visBygg0) rot.visByggVed = async function (X, Y) { const ok = await visBygg0(X, Y); if (ok) { try { await husKnapper(X, Y); } catch (e) { console.warn('hus i 2D:', e); } } return ok; };
