@@ -372,7 +372,10 @@
   (window.LEIR_MENY = window.LEIR_MENY || []).push((hode, { el: e, knapp }) => { if (!klar) return;
     // markedet (i fanen Lager: overskriften begynner med «Materialer»)
     if (M && GRUNN) { hode.append(e('h3', { 'data-fane': 'lager' }, 'Markedet i dag')); const NAVN = { tre: 'Tre (m³)', betong: 'Betong (m³)', stål: 'Stål (t)', diesel: 'Diesel (liter)', mat: 'Mat (rasjon)' };
-      for (const v of Marked.VARER) { const en = Marked.endring(M, v); hode.append(e('div', { klasse: 'markedrad' }, e('span', {}, NAVN[v] + (knapt() ? ` · ${Marked.kan(M, v, 1e9) > 0 ? 'på hylla: ' + String(Marked.kan(M, v, 1e9)).replace('.', ',') : 'TOMT'}` : '')), e('span', { klasse: en > 1 ? 'opp' : en < -1 ? 'ned' : '' }, `${kr(Marked.kjøpspris(M, v, GRUNN[v], dyrt()))} ${en > 1 ? '↑' : en < -1 ? '↓' : '→'} ${en > 0 ? '+' : ''}${en} %`))); }
+      // (15. des) tømmer, flis og ved kom inn i markedet uten navn her: raden het «undefined · på hylla: 53,8». Navnet tas fra
+      // materiallista (Leir.MATERIALER) når varen ikke står i NAVN.
+      const vareNavn = v => { if (NAVN[v]) return NAVN[v]; const m = window.Leir && Leir.MATERIALER && Leir.MATERIALER[v]; return m && m.navn ? `${m.navn} (${m.enhet || 'm³'})` : v.charAt(0).toUpperCase() + v.slice(1); };
+      for (const v of Marked.VARER) { const en = Marked.endring(M, v); hode.append(e('div', { klasse: 'markedrad' }, e('span', {}, vareNavn(v) + (knapt() ? ` · ${Marked.kan(M, v, 1e9) > 0 ? 'på hylla: ' + String(Marked.kan(M, v, 1e9)).replace('.', ',') : 'TOMT'}` : '')), e('span', { klasse: en > 1 ? 'opp' : en < -1 ? 'ned' : '' }, `${kr(Marked.kjøpspris(M, v, GRUNN[v], dyrt()))} ${en > 1 ? '↑' : en < -1 ? '↓' : '→'} ${en > 0 ? '+' : ''}${en} %`))); }
       hode.append(e('small', {}, knapt() ? 'Prisene flytter seg hver dag, og hyllene fylles sakte: det du kjøper tomt i dag, er borte til det kommer mer. Du får omtrent halve kjøpsprisen når du selger. Hogst, riving og tettsteder gir det samme uten å koste penger.'
         : `Prisene flytter seg hver dag. Du får ${Math.round(Marked.SALG * 100)} % av dagens pris når du selger – kjøp billig og selg dyrt.`)); }
     // oppdrag og trussel står ØVERST i fanen Mål (flyttes foran overskriften «Mål» til slutt), vennene nederst
