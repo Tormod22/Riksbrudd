@@ -59,7 +59,7 @@
   function kanBære(m, innKg = 0) {
     const v = vekt(m);
     if (v > REGLER.maksKg) return { ok: false, grunn: `${cap(navn(m.type))} veier ca. ${v} kg – for tungt å bære alene.` };
-    if (innKg > REGLER.innhold) return { ok: false, grunn: `Ta ut det meste først: det ligger ${Math.round(innKg * 10) / 10} kg i ${navn(m.type)} (høyst ${REGLER.innhold} kg kan følge med).` };
+    if (innKg > REGLER.innhold) return { ok: false, grunn: `Ta ut det meste først: det ligger ${String(Math.round(innKg * 10) / 10).replace('.', ',')} kg i ${navn(m.type)} (høyst ${REGLER.innhold} kg kan følge med).` };
     return { ok: true, kg: v + innKg, stor: stor(m) };
   }
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);

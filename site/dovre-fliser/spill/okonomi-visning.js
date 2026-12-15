@@ -81,7 +81,7 @@
     document.getElementById('psub').textContent = `${Math.floor(b.beholdning).toLocaleString('nb-NO')} t olje` + (b.kø.length ? ` · bygger ${b.kø.length}` : '');
     const H = document.getElementById('handl'); H.innerHTML = '';
     for (const type of Object.keys(R.pris)) {
-      const kn = knapp(`${R.navn[type]} (${R.pris[type]} t)`, false, () => { const r = Okonomi.bygg(b, type); logg(r.feil ? b.navn + ': ' + r.feil : `${b.navn}: bygger ${R.navn[type].toLowerCase()} (${Math.round(R.byggetid[type] / 3600 * 10) / 10} t).`); visBase(b); visTeller(); });
+      const kn = knapp(`${R.navn[type]} (${R.pris[type]} t)`, false, () => { const r = Okonomi.bygg(b, type); logg(r.feil ? b.navn + ': ' + r.feil : `${b.navn}: bygger ${R.navn[type].toLowerCase()} (${String(Math.round(R.byggetid[type] / 3600 * 10) / 10).replace('.', ',')} t).`); visBase(b); visTeller(); });
       if (b.beholdning < R.pris[type]) { kn.disabled = true; kn.style.opacity = '.5'; kn.title = 'For lite olje'; } H.appendChild(kn);
     }
     for (const f of window.BASE_PANEL || []) f(b, H);   // andre moduler (S6: «Send drone …»)

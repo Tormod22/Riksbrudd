@@ -526,7 +526,7 @@
         for (const [n, v] of Object.entries(inn.varer)) {
           if (n === 'diesel') { const p = Math.max(0, Math.min(v, Leir.kapasitet(L) - (L.drivstoff || 0))); L.drivstoff = (L.drivstoff || 0) + p; if (p < v - .5) igjen.push(`${Math.round(v - p)} l diesel (tankene er fulle)`); }
           else if (n === 'mat') { if (Fo) Fo.mat += v; }
-          else { const p = Leir.leggInn(L, n, v); if (p < v - .05) igjen.push(`${Math.round((v - p) * 10) / 10} ${REGLER.varer[n]} (lageret er fullt)`); }
+          else { const p = Leir.leggInn(L, n, v); if (p < v - .05) igjen.push(`${String(Math.round((v - p) * 10) / 10).replace('.', ',')} ${REGLER.varer[n]} (lageret er fullt)`); }
         }
         try { LeirSpill.lagre(); if (LeirSpill.visMeny) LeirSpill.visMeny(); } catch (e) { /* ok */ }
         return { igjen };

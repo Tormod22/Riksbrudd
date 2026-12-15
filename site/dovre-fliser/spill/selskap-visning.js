@@ -451,7 +451,9 @@ body.kort #levertkort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }`;
   function ta(id) {
     if (!S) return { ok: false }; const r = SK.godta(S, ID, id, tid, null, har()); if (!r.ok) { melding = r.grunn; tegn(true); if (!åpen) logg(r.grunn); return r; }
     const k = r.k; if (k.type === 'rydd') { lagSperre(k); k.sperreSatt = true; } if (k.type === 'eskorte') { lagBil(k); k.bilSatt = true; }
-    logg(erVare(k) && k.type !== 'lever' ? `Avtale inngått: ${k.tittel}.` : `Kontrakt tatt: ${k.tittel}. Frist om ${k.timer} timer.`); if (k.storlia && VS()) VS().storliaTatt(k); melding = ''; lagre(); skitten = true; tegn(true); return r;
+    logg(erVare(k) && k.type !== 'lever' ? `Avtale inngått: ${k.tittel}.` : `Kontrakt tatt: ${k.tittel}. Frist om ${k.timer} timer.`); if (k.storlia && VS()) VS().storliaTatt(k); melding = ''; lagre(); skitten = true;
+    // (15. des) tråden («Første kontrakt · steg 1 av 6») oppdateres før panelet tegnes – ellers sto «Ta din første kontrakt» et par sekunder etter at den var tatt
+    try { tråd(); } catch (e) { /* neste takt */ } tegn(true); return r;
   }
   function avslå(id) { if (!S) return false; const n = S.tilbud.length; S.tilbud = S.tilbud.filter(k => k.id !== id); lagre(); tegn(true); return S.tilbud.length < n; }
   // lever(id, tving): leverer straks når kravet er oppfylt (tving: bare for prøver)

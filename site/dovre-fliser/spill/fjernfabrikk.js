@@ -161,8 +161,8 @@
     const camp = ctx.camp || null;
     if (!F.frakt && camp) startFrakt(F, camp, ctx);
     const fm = fraktSteg(F, camp, dt);
-    if (fm && fm.fase === 'til') { const t = Object.entries(fm.levert).map(([v, m]) => `${Math.round(m * 10) / 10} m³ ${v}`).join(', '); if (t) ut.melding.push(`Frakten fra fabrikken er framme i leiren: ${t}.`); }
-    if (fm && fm.fase === 'fra') ut.melding.push('Frakten er tilbake ved fabrikken' + (Object.keys(fm.fikk).length ? ' med ' + Object.entries(fm.fikk).map(([v, m]) => v === 'diesel' ? `${Math.round(m)} l diesel` : `${Math.round(m * 10) / 10} m³ ${v}`).join(', ') : '') + '.');
+    if (fm && fm.fase === 'til') { const t = Object.entries(fm.levert).map(([v, m]) => `${String(Math.round(m * 10) / 10).replace('.', ',')} m³ ${v}`).join(', '); if (t) ut.melding.push(`Frakten fra fabrikken er framme i leiren: ${t}.`); }
+    if (fm && fm.fase === 'fra') ut.melding.push('Frakten er tilbake ved fabrikken' + (Object.keys(fm.fikk).length ? ' med ' + Object.entries(fm.fikk).map(([v, m]) => v === 'diesel' ? `${Math.round(m)} l diesel` : `${String(Math.round(m * 10) / 10).replace('.', ',')} m³ ${v}`).join(', ') : '') + '.');
     // 5) fiender nær fabrikken skader maskinene; røvere tar varer fra et lager uten vakt
     if (ctx.fiender > 0) for (const b of M) { const s = Lb.skad(F.L, b.id, REGLER.skade * ctx.fiender * dt / 60); if (s && s.ødelagt) ut.melding.push(`${(Lb.BYGG[b.type] || {}).navn || b.type} er ødelagt av fiender!`); }
     const R = REGLER.røvere, verdier = varer(F).ut.reduce((s, v) => s + (F.L.lager[v] || 0), 0);
