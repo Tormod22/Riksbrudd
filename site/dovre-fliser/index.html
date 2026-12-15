@@ -1233,7 +1233,7 @@ function tegnLag(g, proj, mPer) {
     for (let j = i + 1; j < spøk.length; j++) { const o = spøk[j]; if (!o.brukt && Math.hypot(o.a - q.a, o.b - q.b) < 40) { o.brukt = true; n++; t = Math.max(t, o.t); } }
     // RUNDE 6: «sist sett» er en fiende – navnet plasseres først (Etikett), og merket tegnes på nytt over alle navn
     g.font = 'italic 12px "Cormorant Garamond",serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(231,220,195,.8)';
-    const tS = (n > 1 ? n + ' lag · ' : '') + 'sist sett ' + klokkeslett(t), yS = window.Etikett ? Etikett.tekst(g, tS, q.a, q.b - 13, -1, Etikett.REGLER.prio.fiende) : q.b - 13; g.fillText(tS, q.a, yS); }
+    const tS = (n > 1 ? n + ' lag · ' : '') + 'sist sett ' + klokkeMedDag(t), yS = window.Etikett ? Etikett.tekst(g, tS, q.a, q.b - 13, -1, Etikett.REGLER.prio.fiende) : q.b - 13; g.fillText(tS, q.a, yS); }
   for (const s of ENHETER) {
     if (VIS.taake && !synlig(s)) continue;
     // KROKER.skjul (K3): egne lag du ikke vet hvor er nå, tegnes «sist meldt» av kontrollrom-visning.js
@@ -1311,6 +1311,8 @@ function navnSynlig(o) { return !(kam.m > NAVN_UTE && o !== valgt && o.side === 
 // (runde 13, kritiker G: «Fjordvakta · 3 lag» med to lag – karakteren ble telt med) karakteren din og Leirvakta er ikke lag her
 function leirTillegg() { if (!(kam.m > NAVN_UTE)) return ''; const lag = ENHETER.filter(e => e.side === 'blå' && !e.karakter && !e.leirvakt && e !== valgt && levende(e) && vedLeiren(e)).length, kj = (window.KJORETOY || []).filter(k => k.side === 'blå' && k !== valgt && vedLeiren(k)).length;
   return lag || kj ? ' · ' + [lag ? lag + ' lag' : '', kj ? kj + ' kjøretøy' : ''].filter(Boolean).join(', ') : ''; }
+// (15. des) klokkeslett med dag når det ikke er i dag: «sist sett 13:23» sto i kartet seks døgn etter (dagen skifter kl. 06, som dagboka)
+function klokkeMedDag(t) { const d = Math.floor(t / (24 * TIME)), nå = Math.floor(tid / (24 * TIME)); return (d === nå ? '' : d === nå - 1 ? 'i går ' : 'dag ' + (d + 1) + ' · ') + klokkeslett(t); }
 function klokkeslett(t) { const h = 6 + t / TIME; return String(Math.floor(h % 24)).padStart(2, '0') + ':' + String(Math.floor(h % 1 * 60)).padStart(2, '0'); }
 
 // MÅLVALG (kritikerløkka 26. nov, Jonas på telefon: «trykket på leiren åpnet leirpanelet i stedet for å sette mål»): mens du velger mål
@@ -3928,7 +3930,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/hyller.js?v=adefc108cc"></script>
 <script src="/dovre-fliser/spill/tinglager-visning.js?v=dea0c37017"></script>
 <script src="/dovre-fliser/spill/hyller-visning.js?v=2081e2e3e9"></script>
-<script src="/dovre-fliser/spill/folk-visning.js?v=881db68322"></script>
+<script src="/dovre-fliser/spill/folk-visning.js?v=d4e7241860"></script>
 <script src="/dovre-fliser/spill/jobber.js?v=42ab9dde90"></script>
 <script src="/dovre-fliser/spill/jobber-visning.js?v=8d34530b86"></script>
 <script src="/dovre-fliser/spill/rekruttering.js?v=cfe4b6a882"></script>
@@ -4078,7 +4080,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/krig3d.js?v=a9a4afbe8e"></script>
 <script src="/dovre-fliser/spill/kaier.js?v=e1a5cdd875"></script>
 <script src="/dovre-fliser/spill/verden.js?v=917c1a57a4"></script>
-<script src="/dovre-fliser/spill/verden-visning.js?v=b2b89bd6ac"></script>
+<script src="/dovre-fliser/spill/verden-visning.js?v=a68a915301"></script>
 <script src="/dovre-fliser/spill/kameravakt.js?v=6bfaeabf6b"></script>
 <script src="/dovre-fliser/spill/sjo.js?v=6a39e2e5c2"></script>
 <script src="/dovre-fliser/spill/sjo-visning.js?v=862cff5deb"></script>
