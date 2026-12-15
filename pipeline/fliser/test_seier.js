@@ -61,7 +61,11 @@ H = S.holdt(H, [['a', 'blå']], 500); sjekk(H.a.fra === 100, 'holdt: samme eier 
 H = S.holdt(H, [['a', 'rød']], 900); sjekk(H.a.eier === 'rød' && H.a.fra === 900, 'holdt: ny eier');
 
 // ---------- alle, nye, husk, lagring ----------
-const A = S.alle({ tid: t, st, SR: St.REGLER, verdier: { blå: 10e6, rød: 300e6, grønn: 1 }, byer: B });
+// (15. des) fristen for motstanderne (tidligstRival, 9 døgn) gjelder alle veiene: før den er rød «nesten», etter den har rød vunnet
+{ const tidlig = S.alle({ tid: t, st, SR: St.REGLER, verdier: { blå: 10e6, rød: 300e6, grønn: 1 }, byer: B });
+  sjekk(t < 9 * D && !tidlig.rød.penger.nådd && tidlig.rød.penger.mangler.some(m => /tidligst dag 10/.test(m)) && tidlig.blå.makt.nådd, 'alle: motstanderen vinner ikke på penger før dag 10 (t = ' + t + ')'); }
+const tSent = Math.max(t, 9 * D + 1);
+const A = S.alle({ tid: tSent, st, SR: St.REGLER, verdier: { blå: 10e6, rød: 300e6, grønn: 1 }, byer: B });
 sjekk(A.blå.makt.nådd && A.rød.penger.nådd && A.blå.gjenoppbygging.nådd && !A.grønn.makt.nådd, 'alle');
 sjekk(S.nådd(A).map(q => q.side + ':' + q.vei).join() === 'blå:makt,blå:gjenoppbygging,rød:penger', 'nådd ' + JSON.stringify(S.nådd(A)));
 let T = S.ny('1,2'), n = S.nye(T, A);

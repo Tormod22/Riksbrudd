@@ -162,6 +162,11 @@
       penger: penger(inn.verdier || {}, s, inn.tid, REGLER.penger, inn.børs),
       gjenoppbygging: gjenoppbygging(inn.byer || [], s, { tid: inn.tid, sult: !!(inn.sult && inn.sult[s]) }),
     };
+    // (15. des, gjennomspilling: «Ravnsund har vunnet på gjenoppbygging» dag 9 kl. 12) – fristen for motstanderne (tidligstRival, 9 døgn)
+    // gjelder alle tre veiene, ikke bare makt: en vei som er nådd før fristen, står som «nesten» med fristen som mangel
+    const frist = tall((inn.SR && inn.SR.tidligstRival) || REGLER.makt.tidligstRival);
+    if (Number.isFinite(inn.tid) && inn.tid < frist) for (const s of REGLER.SIDER) { if (s === 'blå') continue;
+      for (const v of ['penger', 'gjenoppbygging']) { const r = ut[s][v]; if (r && r.nådd) { r.nådd = false; r.fremdrift = Math.min(.99, tall(r.fremdrift)); (r.mangler = r.mangler || []).push(`Avgjøres tidligst dag ${Math.floor(frist / 1440) + 1}`); } } }
     return ut;
   }
   // de veiene som er nådd: [{ side, vei }] – din side først, så makt, penger, gjenoppbygging
