@@ -1046,6 +1046,17 @@ function patruljeMål(fi, nr) {
   const bx = p[0] - L.x, by = p[1] - L.y, vx = bx - ax, vy = by - ay, vv = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, -(ax * vx + ay * vy) / vv));
   if (Math.hypot(ax + vx * t, ay + vy * t) < N) { const v = Math.atan2(ay, ax) + (nr % 2 ? .6 : -.6); return [L.x + Math.cos(v) * PATRULJE_AVSTAND, L.y + Math.sin(v) * PATRULJE_AVSTAND]; }
   return p; }
+// (15. des) ikke bare luftlinja: RUTA patruljen får (langs veger og rundt vann) kan svinge inn mot leiren – i en lang gjennomspilling
+// gikk patruljen 1 060–1 090 m fra leiren to ganger på ett døgn («Vakta melder …», spolingen stoppet, lagene flyttet seg). Når en ny
+// rute er lagt, kuttes den der den kommer nærmere leiren enn PATRULJE_NÆR (Claudes tall), så patruljen stopper før og får neste punkt.
+const PATRULJE_NÆR = PATRULJE_AVSTAND * .6;
+function patruljeKutt(fi, L, nær = PATRULJE_NÆR) { if (!fi || !Array.isArray(fi.sti) || !L) return false;
+  if (Math.hypot(fi.x - L.x, fi.y - L.y) < nær) return false;   // står den alt innenfor, skal den få gå ut igjen
+  for (let i = Math.max(1, (fi.seg || 0) + 1); i < fi.sti.length; i++) if (Math.hypot(fi.sti[i][0] - L.x, fi.sti[i][1] - L.y) < nær) {
+    if (i - (fi.seg || 0) < 2) { fi.sti = null; fi.siktSkitten = true; } else fi.sti.length = i; return true; }
+  return false; }
+KROKER.sim.push(() => { const fi = PATRULJELAG; if (navigator.webdriver || !fi || !fi.sti || fi.patruljeRute === fi.sti) return; fi.patruljeRute = fi.sti;
+  const L = window.OppstartSpill && OppstartSpill.tilstand() && OppstartSpill.tilstand().leir; if (L) patruljeKutt(fi, L); });
 // SIMULERINGEN (22. nov, R16-B): marsjen, patruljen og kamprunden regnes i spill/simulering.js (uten DOM, virker i Node).
 // Her sendes det den trenger fra siden inn; det som viser noe (panelet, skitten, SKUDD), gjøres i tilbakekallene.
 let SIMULERING = null;
@@ -4031,7 +4042,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/panelpynt.js?v=24c1113d34"></script>
 <script src="/dovre-fliser/spill/foto.js?v=f0352506d3"></script>
 <script src="/dovre-fliser/spill/strid.js?v=76235e3a9c"></script>
-<script src="/dovre-fliser/spill/strid-visning.js?v=72681b0a22"></script>
+<script src="/dovre-fliser/spill/strid-visning.js?v=5216f18d3b"></script>
 <script src="/dovre-fliser/spill/forsvar.js?v=221c365d74"></script>
 <script src="/dovre-fliser/spill/forsvar-visning.js?v=e2adf3e6a9"></script>
 <script src="/dovre-fliser/spill/forsvar-kamp.js?v=675e69e201"></script>
@@ -4077,7 +4088,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/anleggsarbeid-visning.js?v=7d4760b39c"></script>
 <script src="/dovre-fliser/spill/kameravakt-visning.js?v=d2ab71ec89"></script>
 <script src="/dovre-fliser/spill/eventyr.js?v=b9ddcc2dc2"></script>
-<script src="/dovre-fliser/spill/eventyr-visning.js?v=220c130a82"></script>
+<script src="/dovre-fliser/spill/eventyr-visning.js?v=dd195d3185"></script>
 <script src="/dovre-fliser/spill/kommando.js?v=7d4d847042"></script>
 <script src="/dovre-fliser/spill/kommandoer.js?v=acc03520d0"></script>
 <script src="/dovre-fliser/spill/kommando-visning.js?v=9d14209f45"></script>

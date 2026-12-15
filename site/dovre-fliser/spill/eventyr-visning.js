@@ -116,7 +116,7 @@ body.smal #evpanel, body.kort #evpanel{ left:0; right:0; top:auto; bottom:0; tra
   // gi hunden en rasjon fra sekken
   function matHund() { const t = ting(); if (!t) return false; const g = E.Hund.mat(T.hund, t); if (g) { logg(g); return false; } delete meldt.hundSulten; lagreSekk(); lagre(); logg(`${T.hund.navn} fikk en rasjon og logrer.`); return true; }
   // temperaturen der du står: værets temperatur, 0,6 °C kaldere per 100 m over leiren (som i spill/verden.js)
-  function tempHer() { const v = rot.VAER, t = v ? (v.regel && isFinite(v.regel.temp) ? v.regel.temp : v.temp) : null; if (!isFinite(t) || t === null) return null; const p = deg(), S = spill(); if (!p || !S || !S.leir || typeof hoydeVed !== 'function') return t; const dh = hoydeVed(p.x, p.y) - hoydeVed(S.leir.x, S.leir.y); return isFinite(dh) ? t - Math.max(0, dh) * .006 : t; }
+  function tempHer() { const v = rot.VAER, t = v ? (v.regel && isFinite(v.regel.temp) ? v.regel.temp : v.temp) : null; if (!isFinite(t) || t === null) return null; const p = deg(), S = spill(); if (!p || !S || !S.leir || typeof hoydeVed !== 'function') return t; const hp = hoydeVed(p.x, p.y), hl = hoydeVed(S.leir.x, S.leir.y), dh = Number.isFinite(hp) && Number.isFinite(hl) ? hp - hl : NaN; return Number.isFinite(dh) ? t - Math.max(0, dh) * .006 : t; }
   const sykestue = () => { const L = rot.LeirSpill && LeirSpill.tilstand(); return !!(L && rot.Leir && L.bygg.some(b => b.type === 'sykestue' && (Leir.virker ? Leir.virker(b) : Leir.ferdig(b)))); };
 
   // ---------- håndverk ----------

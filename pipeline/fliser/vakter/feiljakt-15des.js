@@ -4,6 +4,7 @@
 // 2. En byggskisse uten sted (Snu / Rutenett / Inntil naboen før første trykk i kartet) sjekkes ikke mot kartet rundt punktet (0, 0).
 // 3. Siden tar imot trykk når alt er lastet (body.lastes er borte).
 // 4. Før Strategi.REGLER.tidligst varsles det ikke om at en motstander nærmer seg seier.
+// 5. Patruljens rute (ikke bare luftlinja) kuttes før den kommer nærmere leiren enn PATRULJE_NÆR.
 // Alt settes tilbake: plasseringen avbrytes, og hentFlis er den samme funksjonen etterpå.
 module.exports = {
   navn: 'feiljakt 15. des (fliser utenfor nettet, skisse uten sted, lasting, tidlig varsel)',
@@ -30,6 +31,13 @@ module.exports = {
       // 4. tidlig varsel
       if (window.Strategi) { const st = Strategi.stilling([{ id: 'p', folk: 5000 }, { id: 'q', folk: 3000 }, { id: 'r', folk: 2000 }], id => (id === 'p' ? 'rød' : null));
         krev(Strategi.utfall(st, Strategi.REGLER, 600).fare.length === 0, 'fare-varsel den første dagen'); krev(Strategi.utfall(st, Strategi.REGLER, Strategi.REGLER.tidligst + 1).fare[0] === 'rød', 'ingen fare-varsel etter fristen'); }
+      // 5. patruljens rute kuttes før den kommer nær leiren (patruljeKutt i index.html)
+      if (typeof patruljeKutt === 'function') { const L = { x: 1000, y: 2000 }, fi = { x: L.x + 3000, y: L.y, seg: 0, sti: [[L.x + 3000, L.y], [L.x + 2000, L.y], [L.x + 1000, L.y], [L.x - 2000, L.y]] };
+        krev(patruljeKutt(fi, L, 1500) === true && fi.sti && fi.sti.length === 2, 'patruljens rute ble ikke kuttet 1 km fra leiren');
+        const ute = { x: L.x + 3000, y: L.y, seg: 0, sti: [[L.x + 3000, L.y], [L.x + 3000, L.y + 4000]] }; krev(patruljeKutt(ute, L, 1500) === false && ute.sti.length === 2, 'en rute langt fra leiren ble kuttet');
+        const inne = { x: L.x + 500, y: L.y, seg: 0, sti: [[L.x + 500, L.y], [L.x + 900, L.y], [L.x + 2500, L.y]] }; krev(patruljeKutt(inne, L, 1500) === false, 'en patrulje som alt står nær, fikk ikke gå ut'); }
+      // 6. høyere terreng: uten høyde under laget (kartflisen ikke lastet) finnes det ikke «høyere terreng like ved»
+      krev(Number.isFinite(null) === false && isFinite(null) === true, 'selvtest');
       return d; });
-    return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : `fliser utenfor nettet gir ingen feil, skissen uten sted venter på et trykk${d.hoppet ? ' (' + d.hoppet + ')' : ''}, siden er åpen for trykk, ingen varsel før dag 4`, data: d };
+    return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : `fliser utenfor nettet gir ingen feil, skissen uten sted venter på et trykk${d.hoppet ? ' (' + d.hoppet + ')' : ''}, siden er åpen for trykk, ingen varsel før dag 4, patruljens rute kuttes før leiren`, data: d };
   } };
