@@ -585,7 +585,7 @@ body.kort #byggesett .tekst{ font-size:12px; margin-top:2px; } body.kort #bygges
     }
   }
   // Forsvar: følger terrenget (hd: høyden i lokale koordinater)
-  function forsvar(Bg, d, cx, cy, ux, uy, hd, f, L = L) {
+  function forsvar(Bg, d, cx, cy, ux, uy, hd, f, L) {
     const gr0 = D[d.type].grunn;
     const { boks, z3 } = Bg, ha = z3(hd(cx - ux * L / 2, cy - uy * L / 2)), hb = z3(hd(cx + ux * L / 2, cy + uy * L / 2)), hash = (d.i * 73856093 ^ d.j * 19349663) >>> 0;
     if (gr0 === 'bs_mur') { boks('betong', F.betong, cx, cy, ux, uy, L + .4, .4, ha - .3, ha + 2.2 * f, hb - .3, hb + 2.2 * f); if (f >= 1) boks('betong', F.betongM, cx, cy, ux, uy, L + .5, .52, ha + 2.2, ha + 2.32, hb + 2.2, hb + 2.32); return; }
