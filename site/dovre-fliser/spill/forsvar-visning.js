@@ -491,14 +491,19 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   // Stillingene ble satt mot startstedet (eller før noen visste noe), men ruta eller vaktene viser at røverne kommer fra en annen kant: da
   // flytter lagene stillingene dit – så lenge ingen er i ildkamp og røverne ikke er for nær. Claudes forslag: SNU.grense (radianer) = 60°,
   // SNU.nær = meter røverne må være unna, SNU.maks = ganger per angrep, SNU.vent = spillminutter mellom hver gang.
-  const SNU = { grense: Math.PI / 3, nær: 350, maks: 3, vent: 10 };
+  // (15. des, tre gjennomspillinger: i de to der lagene flyttet stillingene mens røverne var 450–520 m unna, ble de tatt på vei ut av
+  // skyttergravene – 2 falne og 4 ute av kamp mot 1 såret der de sto. Det tar ca. en spilltime å grave seg ned igjen, og røverne går
+  // ca. 1,2 km på den tida.) SNU.nær er derfor 900 m (før 350), og den gjelder alle røverne, ikke bare dem noen har sett.
+  const SNU = { grense: Math.PI / 3, nær: 900, maks: 3, vent: 10 };
   function snuForsvar(A) { if (!satt || øv || !A || !auto() || !FO.ulik) return false; const L = leir(); if (!L) return false;
     if (omSatt.id !== A.id) omSatt = { id: A.id, n: 0, t: -1e9 };
     if (omSatt.n >= SNU.maks || tid - omSatt.t < SNU.vent || A.lag.some(e => e.planlegger)) return false;
     const v = retningMotFienden(); if (!Number.isFinite(v) || !FO.ulik(v, settV, SNU.grense)) return false;
-    if (A.lag.some(e => iStrid(e)) || A.lag.some(e => kjent(e) && Math.hypot(e.x - L.x, e.y - L.y) < SNU.nær)) return false;
+    if (A.lag.some(e => iStrid(e)) || A.lag.some(e => levende(e) && Math.hypot(e.x - L.x, e.y - L.y) < SNU.nær)) return false;
     // (Ingrid r7 #8, Jonas r7 #8: banneret sa «fra sørøst», loggen «fra sørvest» om samme bølge) – loggen bruker kanten banneret viser
-    const kt = kantLås && kantLås.id === A.id && kantLås.tekst && kantLås.tekst !== 'ukjent kant' ? kantLås.tekst : FO.retning(v);
+    // (15. des, gjennomspilling: «Røverne kommer fra nord – lagene flytter stillingene dit» og så «går i stilling mot øst») – stillingene
+    // flyttes mot v; loggen og banneret sier den kanten (den låste beholdes bare når den er den samme eller nabohimmelretningen)
+    const kt = kantFor(v); if (!(kantLås && kantLås.id === A.id && kantLås.tekst === kt)) kantLås = { t: tid, id: A.id, tekst: kt, sett: !!(kantLås && kantLås.id === A.id && kantLås.sett) };
     omSatt.n++; omSatt.t = tid; logg(`${A.røvere ? 'Røverne' : A.navn} kommer fra ${kt} – lagene flytter stillingene dit.`); sett(false); return true; }
   // ---------- (runde 12) LEIREN FORSVARES AV SEG SELV NÅR DU SPOLER ----------
   // PC-kritiker F: «Den andre bølgen tapte jeg fordi den kom mens jeg spolte, og "Forsvar leiren" må trykkes manuelt» (67-krig-dag3.png).

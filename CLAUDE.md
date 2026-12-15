@@ -2089,6 +2089,10 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   (14) «Røverne er sett …» høyst én gang i timen (settTid) – kom to ganger med ulik ordlyd i samme minutt. PRØVD UTEN FUNN: eskorten
   fra Sauda til Sand med lag om bord (levert og betalt), kjøring 13 km (anslag 12 min, brukt 12), ta et nøytralt tettsted med bil
   (garnison, radio i byen, rekrutt), lagre på plass 1 og laste inn (likt, bortsett fra at fiendens lag planlegger ruta på nytt).
+  (15) FORSVARET FLYTTER IKKE STILLINGENE NÅR RØVERNE ER NÆR: SNU.nær = 900 m (før 350), og alle røverne teller (ikke bare dem noen
+  har sett). I to av tre gjennomspillinger flyttet lagene seg 450–520 m foran røverne og ble tatt utenfor skyttergravene (2 falne,
+  4 ute av kamp, mot 1 såret der de sto); det tar ca. en spilltime å grave seg ned igjen. Når de flytter, sier loggen og banneret
+  kanten de faktisk flytter mot (kantFor(v), låsen byttes) – før: «kommer fra nord – flytter dit» og så «går i stilling mot øst».
   LAGRES IKKE: karakterlagets plass og ammunisjon (kontrollrommet setter karakteren inn ved leiren etter lasting).
   KONTROLL 15. des (etter alt over): SJEKK_DEL=rask PC 162 ok + 1 FEIL («krig», lik på utgangspunktet når 3D er av: «speidere advares»,
   «rapport», «etterretning»), mobil 162 ok + samme «krig». Regeltestene 185 av 185, stubtestene ok.
