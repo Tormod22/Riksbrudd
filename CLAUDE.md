@@ -2007,6 +2007,46 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   (rapportStår), og morgenmøtet (haster) venter mens du plasserer eller velger marsjmål (hasteOk/hasteKø i samfunn-visning.js); på telefon
   tones nederste kant av knappefeltet i lagpanelet bort og mannskapslista står under en strek. Tester: test_selskap.js. IKKE RETTET:
   eskorten uten behov for eskorte, eskortelaget som ikke når bilen i en by, retningene i bølgene, lagpanelet som åpner seg selv ved levering.
+  FEILJAKT 15. DES (brukeren: «jobb selvstendig med å fikse feil og forbedre spillet uten min input frem til klokken 12:00»; ny skyøkt uten
+  scratchpad – verktøyene ligger ikke i repoet, men framgangsmåten står her). TRE MÅTER SOM FANT FEIL: (1) LANG GJENNOMSPILLING på
+  /rogaland med ekte data (dev.py, webdriver av) i 600× der en liten bot svarer på kortene og skriver loggen med spillklokka til en fil –
+  les fila etter rare tekster; (2) «APE»: tusenvis av tilfeldige trykk på synlige knapper (frø, svarteliste for Nytt spill/Last/3D), der
+  window.onerror, unhandledrejection, console.error og console.warn samles og skrives med de siste trykkene; (3) VANDRER: hvert panel og
+  hver fane åpnes, og hver knapp trykkes én gang (og ett nivå til). I tillegg ESLint på tvers av alle skriptene (no-undef med alle
+  globale navn samlet, no-dupe-keys, no-use-before-define i samme omfang) – koden var ren, ett funn (standardverdi «L = L»).
+  En nettleser som blir stående mellom kommandoene: et lite Node-skript som eier Playwright-siden og tar imot kode over HTTP.
+  FUNN OG RETTINGER: (a) «FÅR IKKE HENTET KARTDATA» UTEN NETTFEIL – en byggskisse uten sted (Rutenett / Inntil naboen / Fortsett / Snu
+  trykket før første trykk i kartet) ble sjekket rundt punktet (0, 0); kartfliser utenfor flisnettet ga pmtiles-feilen «tile x/y outside
+  zoom level bounds», som ble telt som nettfeil (KF.feil) og etter tre ganger ga meldingen. Trolig årsaken til brukerens melding 14. nov.
+  Nå: leir-visning.js prøv() venter på et sted, og kartflis.js hentFlis svarer «ingen data» for fliser utenfor nettet (flisINett).
+  (b) TRYKK FØR ALT ER LASTET – over 300 skript lastes etter hovedskriptet; et trykk i kartet imens åpnet lagpanelet og ga «KOMMANDO is
+  not defined». body.lastes (pointer-events: none) til DOMContentLoaded, høyst 20 s. (c) «Mosevakt holder nå 45 % – de vinner ved 60 %»
+  kl. 06:00 dag 1: Strategi.utfall gir ingen fare før R.tidligst. (d) Neste-lappen sa «X er på vei til låven» mens laget gikk HJEM
+  (målet må ligge nærmere stedet enn leiren, påVeiMot). (e) Kortsvar i loggen: «ta Linn sin side» (bare første bokstav liten).
+  (f) Budbærerkortet: «Neste bølge ventes om ca. 4 timer. 11 timer.» – mønsteret stoppet ved punktumet i «ca.» (VERN_SETNING).
+  (g) Bølgerapporten sier kanten røverne ble SETT fra (fra.kantSett), ikke kanten fra varselet. (h) «Forsvar: 0 lag går i stilling»
+  skrives ikke; ett lag = «ett lag», bare Leirvakta = «Leirvakta … går i stilling». (i) FALNE LAG: et lag der alle er falt, blir aldri
+  tatt ut av ENHETER (det er minnet om dem) – zoomet ut ble de tegnet som vanlige lagsymbol med navn ved leiren. Nå et lite, dempet kors
+  uten navn (nær: «Navn (falt)»), og de tar ikke trykket fra et levende lag (halv treffavstand). Husk levendeAlle(s) når du går
+  gjennom egne lag. (j) Værbrikka sier fra om en byge i 3D («Skyet, 13 °C · regnbyge» – spill/luft3d.js BYGE ga regn rundt kameraet
+  mens statuslinja sa «Skyet»). (k) «500 t olje» ved terminalene vises først når leiren er lagt og kartet er under 120 m per punkt.
+  (l) Granatene laget har igjen (s.granater) lagres med spillet. (m) Varselbrikke «Lageret er fullt» mens materialer venter ute.
+  ESKORTEN TRENGER ESKORTE (15. des; Ingrid r7–r9 kalte det «Feil» tre ganger: tankbilen kjørte 32 km alene og ble betalt). I
+  selskap-visning.js: ESKORTE = { nær: 600, maks: 1500 } (Claudes forslag). Kontraktbilen får bare kjøreordre når et eget lag (ikke
+  karakteren, ikke Leirvakta) er om bord eller innen 600 m – ellers husker den målet (b.eskMål) og kjører selv når laget er på plass
+  (eskorteSteg i KROKER.sim, window.kjørTil er pakket inn én gang). Er eskorten over 1,5 km bak mens bilen kjører, stopper den og venter
+  (sies første gang og høyst hver andre spilltime; stopper ⏭). Status i kontraktkortet («Eskorte: Vaktlaget (om bord)» / «Mangler
+  eskorte …»), i bilpanelet (KJ_TEKST) og i Neste-lappen (v.utenEskorte i Selskap.lappFor). Et lag om bord går av når bilen leveres
+  (rydd), og kontraktbilen kjører aldri «hjem» til leiren (BIL_HJEM i tropper-visning.js hopper over k.kontrakt). OMLASTING: lagringen
+  tar ikke med b.kontrakt – bilFor(k) merker bilen på nytt (før ble eskortebilen stående igjen som spillerens egen lastebil etter
+  leveringen). I testene (navigator.webdriver) er regelen AV til SelskapSpill.eskorteTest = true. VAKTER: vakter/eskorte-15des.js og
+  vakter/feiljakt-15des.js. Hjelpeemnet «Eskorte: bilen kjører bare med et lag».
+  KONTROLLEN PÅ DENNE SKYMASKINEN: hele sjekk.js stopper med «Target crashed» i byggesett-vakta i 3D (minnegrensen – også på
+  utgangspunktet b51b05d, altså ikke en feil i spillet). Brukt i stedet: SJEKK_DEL=rask (2D-delen + vaktene) i en kopi av site/ og
+  pipeline/ – 161 ok og 1 FEIL («krig», som feiler likt på utgangspunktet når 3D er av) – og SJEKK_VAKTER=<navn> for enkeltvakter.
+  IKKE GJORT / SETT MEN IKKE RETTET: retningene i bølgene skifter fortsatt underveis (varsel → sett → flytter stillingene), bare
+  rapporten er rettet; karakterlagets ammunisjon lagres ikke; en marsj på 0,9 km i skog ble anslått til 1,3 t; panelet Selskapet tegnes
+  på nytt først etter et par sekunder når «Ta kontrakten» er trykket (steg 1-boksen står imens).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

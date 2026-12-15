@@ -302,4 +302,9 @@ body.kort #ressursvalg{ bottom:calc(6px + env(safe-area-inset-bottom,0px)); padd
   window.addEventListener('riksbrudd-spill', startSpill);
   window.RessursSpill = { tilstand: () => R, sett: n => { R = n; oppdaterBort(); lagre(); }, startVelg, trykk, prøv, start, visJobb, lukk, velg: () => velg, lagre, les,
     skogAndel, ryddHogst, krok3d, sisteU: (cx, cy) => sisteU.find(u => cx === undefined || (u.cx === cx && u.cy === cy)) || null, ruinTrekanter: u => { const m = ruiner(u, r3()); if (!m) return 0; const n = m.geometry.attributes.position.count / 3; m.geometry.dispose(); return n; }, sjekk3d: () => ({ nett: nett.length, stubber: (r3() && r3().ut && r3().ut.stubber || []).length / 3, ruiner: nett.some(m => m.userData.ruin) }) };
+  // (15. des, Jonas r9 #14: «meldt 41 ganger uten at jeg så det – aldri et kort eller en varselbrikke») – mens materialer venter ute fordi
+  // lageret er fullt, står det en brikke øverst til venstre (spill/narhud.js, VARSEL_TILLEGG); trykk = Leir → Lager
+  (window.VARSEL_TILLEGG = window.VARSEL_TILLEGG || []).push(() => { try { if (!R || !Array.isArray(R.jobber)) return []; const n = R.jobber.filter(j => j && j.meldtFullt).length; if (!n) return [];
+    return [{ i: 'container', k: '', t: 'Lageret er fullt', s: (n === 1 ? 'materialer venter ute' : `materialer venter ${n} steder`) + ' – bygg lager eller selg', f: () => { const m = document.getElementById('leirmeny'), k = document.getElementById('leirknapp'); if (m && k && !m.classList.contains('på')) k.click(); if (window.LeirSpill && LeirSpill.fane) LeirSpill.fane('lager'); } }]; } catch (e) { return []; } });
+
 })();
