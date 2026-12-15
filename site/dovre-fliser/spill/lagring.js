@@ -52,7 +52,9 @@
   // Setter laget slik det ble lagret. Laget står stille (ordren er ikke lagret), og sikten regnes på nytt.
   function brukLag(s, d) {
     s.x = tall(d.x, s.x); s.y = tall(d.y, s.y); s.sti = null; s.steg = null; s.seg = 0; s.prog = 0; s.timerIgjen = 0; s.siktSkitten = true;
-    if (Array.isArray(d.menn) && d.menn.length) s.menn = d.menn.filter(m => m && m.navn).map(m => ({ navn: String(m.navn), rolle: String(m.rolle || 'rifle'), hp: mellom(tall(m.hp, 1), 0, 1), loy: tall(m.loy, .8), ...(m.person && typeof m.person === 'object' ? { person: m.person } : {}), ...(typeof m.valgt === 'string' ? { valgt: m.valgt } : {}), ...(m.erf > 0 ? { erf: +m.erf } : {}) }));
+    // (15. des) falt: true for dem som alt var falt da spillet ble lagret – ellers meldte folk-visning.js «… er falt. Ta farvel» på nytt
+    // etter hver omlasting når spillet sto på pause lenger enn den stille stunden etter lasting
+    if (Array.isArray(d.menn) && d.menn.length) s.menn = d.menn.filter(m => m && m.navn).map(m => ({ navn: String(m.navn), rolle: String(m.rolle || 'rifle'), hp: mellom(tall(m.hp, 1), 0, 1), loy: tall(m.loy, .8), ...(m.person && typeof m.person === 'object' ? { person: m.person } : {}), ...(typeof m.valgt === 'string' ? { valgt: m.valgt } : {}), ...(m.erf > 0 ? { erf: +m.erf } : {}), ...(tall(m.hp, 1) <= 0 ? { falt: true } : {}) }));
     if (d.fraFolk) s.fraFolk = true; if (d.utstyr && typeof d.utstyr === 'object') s.utstyr = d.utstyr; if (typeof d.formasjon === 'string') s.formasjon = d.formasjon; if (d.ombord) s.ombordNavn = String(d.ombord);
     s.leder = mellom(Math.round(tall(d.leder, 0)), 0, Math.max(0, s.menn.length - 1));
     if (d.ammo !== undefined) s.ammo = mellom(tall(d.ammo, 1), 0, 1); if (Number.isFinite(d.granater)) s.granater = mellom(Math.round(d.granater), 0, 12);
