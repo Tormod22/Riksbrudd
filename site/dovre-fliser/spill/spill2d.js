@@ -70,8 +70,8 @@
   const S = { reist: 0, leir: '' };
   const NØKKEL_S = 'riksbrudd-spill2d';
   const leirId = () => { const s = rot.OppstartSpill && OppstartSpill.tilstand(); return s && s.leir ? Math.round(s.leir.x) + ',' + Math.round(s.leir.y) : ''; };
-  function last() { const id = leirId(); try { const d = JSON.parse(localStorage.getItem(NØKKEL_S) || 'null'); S.reist = d && d.leir === id ? +d.reist || 0 : 0; } catch (e) { S.reist = 0; } S.leir = id; }
-  const lagre = () => { try { localStorage.setItem(NØKKEL_S, JSON.stringify({ leir: S.leir, reist: Math.round(S.reist) })); } catch (e) { /* sperret */ } };
+  function last() { const id = leirId(); S.her = null; try { const d = JSON.parse(localStorage.getItem(NØKKEL_S) || 'null'); S.reist = d && d.leir === id ? +d.reist || 0 : 0; const h = d && d.leir === id ? d.her : null; if (h && Number.isFinite(h.X) && Number.isFinite(h.Y) && Array.isArray(h.a) && Number.isFinite(h.r)) S.her = { X: h.X, Y: h.Y, a: [+h.a[0], +h.a[1]], r: h.r }; } catch (e) { S.reist = 0; } S.leir = id; }
+  const lagre = () => { try { localStorage.setItem(NØKKEL_S, JSON.stringify({ leir: S.leir, reist: Math.round(S.reist), her: S.her || undefined })); } catch (e) { /* sperret */ } };
   rot.addEventListener('riksbrudd-spill', () => setTimeout(last, 0));
 
   // ---------- leting, sikring og henting fra kartet ----------
@@ -82,6 +82,9 @@
   function gåTil(h, fn, tittel) {
     const k = karakter(), G = rot.Gaavalg; if (!k || !G || !rot.Gange) return false;
     if (k.ombord) { logg('Gå av kjøretøyet først.'); return false; }
+    // (15. des) huset du står ved, huskes (S.her): karakterens ring i kartet dekker huset, så et trykk på huset ga bare karakteren –
+    // «Sikre huset», «Hvil her» og «Ta over huset» kunne ikke nås for huset du nettopp hadde gått til. Lagpanelet ditt får «Huset du står ved».
+    const husk = () => { S.her = { X: h.X, Y: h.Y, a: [h.P[0][0] + (h.X - h.P[0][0]) * .2, h.P[0][1] + (h.Y - h.P[0][1]) * .2], r: REGLER.nær + Math.sqrt(h.A) / 2 + 12 }; lagre(); }, fn0 = fn; fn = () => { husk(); fn0(); };
     if (ved(h, k)) { fn(); return true; }
     const [tx, ty] = G.utenfor(h.P, k.x, k.y, G.REGLER.inn.ute), d = Math.hypot(tx - k.x, ty - k.y);
     if (G.valg(d).type === 'forLangt') { logg(`Det er ${(d / 1000).toFixed(1).replace('.', ',')} km dit – for langt å gå i ett strekk. Send karakteren nærmere først.`); return false; }
@@ -133,6 +136,8 @@
   if (typeof KROKER !== 'undefined' && KROKER.lagKnapper) KROKER.lagKnapper.push((s, H) => {
     if (!s.karakter || s.side !== 'blå' || !rot.EventyrSpill || !EventyrSpill.karPos) return; const p = EventyrSpill.karPos(); if (!p) return;
     const sl = rot.OppstartSpill && OppstartSpill.tilstand(), iLeir = !!(sl && sl.leir && Math.hypot(p.x - sl.leir.x, p.y - sl.leir.y) < 150);
+    // huset du står ved (S.her fra gåTil): åpner huspanelet med Let, Sikre, Hvil, Ta over …
+    if (S.her && Math.hypot(S.her.X - p.x, S.her.Y - p.y) <= S.her.r && typeof rot.visByggVed === 'function') H.appendChild(kn('Huset du står ved', async () => { const h = S.her; if (!(await rot.visByggVed(h.X, h.Y)) && !(await rot.visByggVed(h.a[0], h.a[1]))) logg('Fant ikke huset i kartet her – zoom inn og trykk på det.'); }, 'hus2dher'));
     const nr = EventyrSpill.nærFelle(p);
     if (nr >= 0) H.appendChild(kn('Sjekk fella', () => { EventyrSpill.sjekkFelle(nr); }, 'felle2dsjekk'));
     else if (EventyrSpill.harFelle() && !iLeir) H.appendChild(kn('Sett ut snarefelle', async () => { const skog = await skogVed(p.x, p.y); EventyrSpill.settFelle({ x: p.x, y: p.y, skog }); }, 'felle2dknapp'));

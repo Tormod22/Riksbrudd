@@ -303,5 +303,10 @@
   "Hvorfor tar ikke laget byen?",
   "Krig viser kjent forsvar i mann før du sender et lag, og fredstiden (motstanderne slåss ikke om byer de første døgnene). Er forsvaret større enn laget, er Send rød. Står et lag ved et sted det ikke kan ta, skriver loggen hvorfor og spolingen stopper.",
   "Lag og strid"
+ ],
+ [
+  "Når har en motstander vunnet?",
+  "Du kan vinne fra dag 4. En motstander kåres ikke til vinner før dag 10, uansett vei (makt, penger eller gjenoppbygging). Er de over grensa før det, står det i loggen og i krigskartet: «Over grensa: holder de dette til dag 10, har de vunnet». Ta et tettsted fra dem før fristen, så er de under igjen.",
+  "Lag og strid"
  ]
 ]

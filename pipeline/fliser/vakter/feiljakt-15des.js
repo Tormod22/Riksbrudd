@@ -64,8 +64,17 @@ module.exports = {
           } finally { window.logg = loggFør; const i = akt.indexOf(k); if (i >= 0) akt.splice(i, 1); for (let j = ENHETER.length - 1; j >= 0; j--) if (ENHETER[j].kontrakt === k.id) ENHETER.splice(j, 1); if (A.lagre) A.lagre(); }
           krev(ENHETER.length === n0, 'prøvesperra ble stående igjen');
         } else d.hoppet8 = 'ingen selskapstilstand'; }
+      // 9. «Huset du står ved» i karakterens lagpanel (Spill2D.S.her settes når karakteren går til et hus i kartet)
+      { const k = ENHETER.find(q => q.karakter && q.side === 'blå' && levende(q)), L9 = window.OppstartSpill && OppstartSpill.tilstand() && OppstartSpill.tilstand().leir;
+        if (k && L9 && window.Spill2D && Spill2D.S && window.EventyrSpill && EventyrSpill.karPos) { const før = { her: Spill2D.S.her, valgt, x: k.x, y: k.y, pos: på3d };
+          try { if (typeof på3d !== 'undefined' && på3d) { d.hoppet9 = '3D er på'; } else { k.x = L9.x + 900; k.y = L9.y + 400; Spill2D.S.her = { X: k.x + 10, Y: k.y + 5, a: [k.x + 8, k.y + 4], r: 30 }; valgt = k; visPanel(); await new Promise(q => setTimeout(q, 60));
+              krev(!!document.getElementById('hus2dher'), 'karakterens panel mangler «Huset du står ved» når han står ved et hus');
+              Spill2D.S.her = { X: k.x + 400, Y: k.y, a: [k.x + 400, k.y], r: 30 }; visPanel(); await new Promise(q => setTimeout(q, 60));
+              krev(!document.getElementById('hus2dher'), '«Huset du står ved» vises 400 m fra huset'); }
+          } finally { Spill2D.S.her = før.her; k.x = før.x; k.y = før.y; valgt = før.valgt; visPanel(); }
+        } else d.hoppet9 = 'ingen karakter eller Spill2D'; }
       // 6. høyere terreng: uten høyde under laget (kartflisen ikke lastet) finnes det ikke «høyere terreng like ved»
       krev(Number.isFinite(null) === false && isFinite(null) === true, 'selvtest');
       return d; });
-    return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : `fliser utenfor nettet gir ingen feil, skissen uten sted venter på et trykk${d.hoppet ? ' (' + d.hoppet + ')' : ''}, siden er åpen for trykk, ingen varsel før dag 4, patruljens rute kuttes før leiren${d.hoppet7 ? ' (7 hoppet over: ' + d.hoppet7 + ')' : ', hjemordren når bilen uten radio'}${d.hoppet8 ? ' (8 hoppet over: ' + d.hoppet8 + ')' : ', sperra settes ut igjen etter omlasting'}`, data: d };
+    return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : `fliser utenfor nettet gir ingen feil, skissen uten sted venter på et trykk${d.hoppet ? ' (' + d.hoppet + ')' : ''}, siden er åpen for trykk, ingen varsel før dag 4, patruljens rute kuttes før leiren${d.hoppet7 ? ' (7 hoppet over: ' + d.hoppet7 + ')' : ', hjemordren når bilen uten radio'}${d.hoppet8 ? ' (8 hoppet over: ' + d.hoppet8 + ')' : ', sperra settes ut igjen etter omlasting'}${d.hoppet9 ? ' (9 hoppet over: ' + d.hoppet9 + ')' : ', «Huset du står ved»'}`, data: d };
   } };

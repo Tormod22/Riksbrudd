@@ -497,6 +497,11 @@ window.HJELP_TILLEGG = [
 "I 3D"
 ],
 [
+"Huset du står ved",
+"Når karakteren din har gått til et hus i kartet, dekker ringen hans huset, og et trykk der velger ham. Velg karakteren og trykk «Huset du står ved» – da kommer huset opp med Let gjennom, Sikre huset, Hvil her og Ta over huset. Plassen hans i kartet huskes når du laster spillet på nytt.",
+"I 3D"
+],
+[
 "Navn i kartet",
 "Navnene i kartet legger seg der det er plass, og de viktigste får plassen først: fiender, så det du har valgt, så lagene dine, kjøretøyene og til sist bygg og steder. Merkene ligger alltid over navnene. Er det for trangt, skjules de minst viktige – zoom inn for å se alle.",
 "Lag og strid"
@@ -889,6 +894,11 @@ window.HJELP_TILLEGG = [
 [
 "Hvorfor tar ikke laget byen?",
 "Krig viser kjent forsvar i mann før du sender et lag, og fredstiden (motstanderne slåss ikke om byer de første døgnene). Er forsvaret større enn laget, er Send rød. Står et lag ved et sted det ikke kan ta, skriver loggen hvorfor og spolingen stopper.",
+"Lag og strid"
+],
+[
+"Når har en motstander vunnet?",
+"Du kan vinne fra dag 4. En motstander kåres ikke til vinner før dag 10, uansett vei (makt, penger eller gjenoppbygging). Er de over grensa før det, står det i loggen og i krigskartet: «Over grensa: holder de dette til dag 10, har de vunnet». Ta et tettsted fra dem før fristen, så er de under igjen.",
 "Lag og strid"
 ],
 [
