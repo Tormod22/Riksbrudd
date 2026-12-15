@@ -99,4 +99,9 @@ ok(LG.fraJSON('{"versjon":99}', leir) === null && LG.fraJSON('ødelagt', leir) =
   const k3 = { navn: 'Kolonne 1', type: 'lastebil', antall: 1, x: 0, y: 0, målLagret: [1, 1] }; LG.brukKj(k3, g.kjøretøy[0]); ok(!k3.målLagret, 'og kolonnen står da stille som før');
   const rar = LG.fraJSON(JSON.stringify({ ...LG.pakk({ tid: 1, leir }), minefelt: [{ navn: 'x', x: 'a' }, null, 7], droner: 'tull', baser: [{ navn: 'B', kø: [{ type: '<script>', igjen: 5 }] }] }), leir);
   ok(rar && rar.minefelt.length === 0 && rar.droner.length === 0 && rar.baser[0].kø.length === 0, 'ødelagte felt i lagringen hoppes over'); }
+// (15. des) granatene laget har igjen følger med i lagringen
+{ const L = LG, s = { navn: 'Gr', x: 1, y: 2, menn: [{ navn: 'A', rolle: 'rifle', hp: 1, loy: .8 }], granater: 1 }, d = L.pakkLag(s), n = { x: 0, y: 0, menn: [] };
+  L.brukLag(n, JSON.parse(JSON.stringify(d))); if (d.granater !== 1 || n.granater !== 1) feil++;
+  const u = { x: 0, y: 0, menn: [] }; L.brukLag(u, JSON.parse(JSON.stringify(L.pakkLag({ navn: 'Uten', x: 1, y: 2, menn: [{ navn: 'B', rolle: 'rifle', hp: 1, loy: .8 }] }))));
+  if (u.granater !== undefined) feil++; ok(d.granater === 1 && n.granater === 1 && u.granater === undefined, 'granatene laget har igjen lagres (og et lag uten talte granater får ikke et tall)'); }
 console.log(feil ? `${feil} FEIL` : 'Alle testene for lagring.js er ok'); process.exit(feil ? 1 : 0);

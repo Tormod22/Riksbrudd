@@ -38,6 +38,8 @@
     if (s.fraFolk) d.fraFolk = true; if (s.utstyr) d.utstyr = s.utstyr; if (s.formasjon && s.formasjon !== 'kile') d.formasjon = s.formasjon; if (s.ombord && s.ombord.navn) d.ombord = s.ombord.navn;   // egne tropper (spill/tropper.js)
     if (s.speider) d.speider = true; if (s.ingeniør) d.ingeniør = true; if (s.nedgravd) d.nedgravd = true;
     if (s.radio) d.radio = s.radio; if (s.ammo !== undefined) d.ammo = +(+s.ammo).toFixed(3);
+    // (15. des) granatene laget har igjen (spill/bakkekamp.js Lagkamp: s.granater) – før var beltet fullt igjen etter hver omlasting
+    if (Number.isFinite(s.granater)) d.granater = Math.max(0, Math.round(s.granater));
     if (s.strid) d.strid = s.strid;   // stridsreglene og bevæpningen (spill/strid.js)
     if (s.fanger && s.fanger.n > 0) d.fanger = { n: s.fanger.n, side: s.fanger.side }; if (s.bakhold) d.bakhold = true; if (s.krig) d.krig = s.krig;   // spill/krig-visning.js
     // (18. nov) ordren i gang: målet for marsjen. Fiendens lag: siden, og for AI-lagene hva de holdt på med.
@@ -53,7 +55,7 @@
     if (Array.isArray(d.menn) && d.menn.length) s.menn = d.menn.filter(m => m && m.navn).map(m => ({ navn: String(m.navn), rolle: String(m.rolle || 'rifle'), hp: mellom(tall(m.hp, 1), 0, 1), loy: tall(m.loy, .8), ...(m.person && typeof m.person === 'object' ? { person: m.person } : {}), ...(typeof m.valgt === 'string' ? { valgt: m.valgt } : {}), ...(m.erf > 0 ? { erf: +m.erf } : {}) }));
     if (d.fraFolk) s.fraFolk = true; if (d.utstyr && typeof d.utstyr === 'object') s.utstyr = d.utstyr; if (typeof d.formasjon === 'string') s.formasjon = d.formasjon; if (d.ombord) s.ombordNavn = String(d.ombord);
     s.leder = mellom(Math.round(tall(d.leder, 0)), 0, Math.max(0, s.menn.length - 1));
-    if (d.ammo !== undefined) s.ammo = mellom(tall(d.ammo, 1), 0, 1);
+    if (d.ammo !== undefined) s.ammo = mellom(tall(d.ammo, 1), 0, 1); if (Number.isFinite(d.granater)) s.granater = mellom(Math.round(d.granater), 0, 12);
     if (d.radio) s.radio = d.radio; if (d.nedgravd) s.nedgravd = true;
     if (d.strid && typeof d.strid === 'object') { s.strid = d.strid; delete s.bevSatt; }
     if (Array.isArray(d.mål) && Number.isFinite(d.mål[0]) && Number.isFinite(d.mål[1])) s.målLagret = [d.mål[0], d.mål[1]]; else delete s.målLagret;
