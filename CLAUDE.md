@@ -2075,7 +2075,23 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   «sist sett dag 3 · 13:23» (klokkeMedDag), lønna avrundet i Folk, brent mark ikke kullsvart langt ute (dekning per rute etter
   målestokk i verden-visning.js). SETT, IKKE RETTET: motstanderen kan «vinne på makt» alt dag 7 når spilleren ikke gjør noe (Sauda
   alene er over halve folketallet i området ved denne leiren); retningene i en bølge som faktisk går rundt leiren.
-  KONTROLL 15. des: SJEKK_DEL=rask PC 162 ok + 1 FEIL («krig», lik på utgangspunktet når 3D er av), mobil 161 ok + «krig».
+  SCENARIOSPILL, DEL 2 (15. des): (9) SEIER FOR MOTSTANDERNE: Strategi.REGLER.tidligstRival = 9 døgn (også i Seier.REGLER.makt) – en
+  motstander kåres ikke til vinner på makt før dag 10 (spilleren fra dag 4 som før). Målt: «Ravnsund har vunnet på makt» dag 4 kl. 17
+  og dag 7 i to gjennomspillinger (de tok Sauda fra Mosevakt; Sauda er nesten halve folketallet rundt denne leiren). Er de over 60 %
+  før fristen, står de som «fare», loggen sier «… over grensa på 60 %. Holder de det til dag 10, har de vunnet» (meldt.over, én gang,
+  stopper ⏭), og krigskartet har linja «Over grensa: …» under stolpen. Claudes tall. (10) selvHjem (lag uten radio går hjem etter en
+  time): bliIgjen() holder også lag som TAR tettstedet de står i (t.inntar) og lag i kamp med bygdevernet (s.vernKampTid settes hver
+  runde i krig-visning.js); grunnen logges FØR «kjører med … og går av ved leiren», og «er om bord … Gi kjøretøyet ordre» sies ikke
+  når spillet selv setter laget i bilen (gåOmBordRett(s, k, stille)). (11) lagring.js: menn med hp 0 får falt: true ved lasting –
+  ellers ble «X er falt. Ta farvel» meldt på nytt etter hver omlasting når spillet sto på pause. (12) Varselbrikkene øverst til
+  venstre skjules bak alle panelene som står til venstre (Krig, Tropper, Selskapet, Deg, Region, Samfunn, Verden, Sjø), ikke bare
+  Leir og Folk. (13) Neste-lappen for eskorte: «Lastebilen … kjører til Sand (n km igjen)» mens bilen har en rute (v.kjører).
+  (14) «Røverne er sett …» høyst én gang i timen (settTid) – kom to ganger med ulik ordlyd i samme minutt. PRØVD UTEN FUNN: eskorten
+  fra Sauda til Sand med lag om bord (levert og betalt), kjøring 13 km (anslag 12 min, brukt 12), ta et nøytralt tettsted med bil
+  (garnison, radio i byen, rekrutt), lagre på plass 1 og laste inn (likt, bortsett fra at fiendens lag planlegger ruta på nytt).
+  LAGRES IKKE: karakterlagets plass og ammunisjon (kontrollrommet setter karakteren inn ved leiren etter lasting).
+  KONTROLL 15. des (etter alt over): SJEKK_DEL=rask PC 162 ok + 1 FEIL («krig», lik på utgangspunktet når 3D er av: «speidere advares»,
+  «rapport», «etterretning»), mobil 162 ok + samme «krig». Regeltestene 185 av 185, stubtestene ok.
   MINNE: kjør bare én tung ting om gangen her (sjekk.js sammen med andre nettlesersider ga «Target crashed»).
   IKKE GJORT / SETT MEN IKKE RETTET: retningene i bølgene skifter fortsatt underveis (varsel → sett → flytter stillingene), bare
   rapporten er rettet; karakterlagets ammunisjon lagres ikke; en marsj på 0,9 km i skog ble anslått til 1,3 t; panelet Selskapet tegnes
