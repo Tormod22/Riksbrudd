@@ -414,7 +414,7 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   // ---------- (runde 8) KAMPEN SKAL SYNES: ⏭ stopper når kampen begynner, og når de er snart framme ----------
   // PC-kritikeren: «etter én spoling sto det: alle 1 røverlag er slått ut» – spolingen gikk forbi hele kampen. Første gang et av lagene dine
   // og en angriper skyter på hverandre i et angrep: en linje i loggen og hendelsen «alarm» (flyt.js stopper spolingen og går ned til 1×).
-  let kampMeldt = '', snartMeldt = '', snartAkk = 0, kampUte = '', settMeldt = '', uteMeldt = '', uteNærMeldt = '';
+  let kampMeldt = '', snartMeldt = '', snartAkk = 0, kampUte = '', settMeldt = '', settTid = -1e9, uteMeldt = '', uteNærMeldt = '';
   // (runde 14, kritiker J: kampen om leiren var avgjort på ett spillminutt) Claudes forslag: nær = meter – under dette fra leiren senkes
   // farten (før første skudd); innled = spillminutter etter at kampen om leiren begynte der begge sider skyter med faktoren «ild» (de søker
   // dekning, avstanden er stor) – kampen varer lenger; minst = spillminutter fra «kampen har begynt» til rapporten («slått tilbake»)
@@ -441,8 +441,10 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
         logg(txt.charAt(0).toUpperCase() + txt.slice(1) + '.'); hend('alarm', txt, kjent(q) ? q.x : undefined, kjent(q) ? q.y : undefined); } }
     // (runde 13, kritiker G: «hele kampen skjedde mens ⏭ spolte») første gang noen ser angriperne: en linje i loggen og hendelsen «alarm» –
     // ⏭ stopper og farten går ned til 1×, og kortet har «Vis» (flyt.js). Én gang per angrep.
-    if (settMeldt !== A.id) { const L = leir(), kj = L ? A.lag.filter(q => kjent(q)) : [];
-      if (kj.length) { settMeldt = A.id; const e = kj.slice().sort((a, b) => Math.hypot(a.x - L.x, a.y - L.y) - Math.hypot(b.x - L.x, b.y - L.y))[0], d = Math.hypot(e.x - L.x, e.y - L.y), hvem = A.røvere ? 'røverne' : A.navn;
+    // (15. des, gjennomspilling: «Røverne er sett 2,2 km nordvest for leiren.» og «… 2,2 km fra leiren, de kommer fra nordvest.» i samme
+    // minutt) – høyst én slik melding i timen, også om angrepet skulle få ny id underveis
+    if (settMeldt !== A.id && !(tid - settTid >= 0 && tid - settTid < 60)) { const L = leir(), kj = L ? A.lag.filter(q => kjent(q)) : [];
+      if (kj.length) { settMeldt = A.id; settTid = tid; const e = kj.slice().sort((a, b) => Math.hypot(a.x - L.x, a.y - L.y) - Math.hypot(b.x - L.x, b.y - L.y))[0], d = Math.hypot(e.x - L.x, e.y - L.y), hvem = A.røvere ? 'røverne' : A.navn;
         // (11. des, Jonas r4 #12: banneret sa «fra nord», lappen «nordøst» samtidig) – samme kant som banneret når den er låst for angrepet
         const kantNå0 = kantLås && kantLås.id === A.id && kantLås.tekst && kantLås.tekst !== 'ukjent kant' ? kantLås.tekst : null;
         // (15. des, gjennomspilling: «sett 970 m fra leiren, de kommer fra øst» mens radioen sa «900 m nordvest») – står de et helt annet

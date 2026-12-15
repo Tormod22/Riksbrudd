@@ -2052,6 +2052,29 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   i nabohimmelretningen (45°) til den som alt er meldt, beholdes den meldte (NABO i forsvar-visning.js – varselet sa «sørvest»,
   rapporten «vest»). Vakta ut8-kr-hus feilet på telefon også på utgangspunktet: trykket som åpner huset velger en bærende vegg
   (HusEndring.S.valgt/varsel, ikke Plantegning2D.S.valgt) og gir en ekstra rad – vakta nullstiller valget før radene telles.
+  SCENARIOSPILL (15. des formiddag – det som fant mest): spill én tur som en spiller ville gjort (API-kall for trykkene, 60×, logg og
+  Neste-lapp skrevet ut med spillminuttet) og last siden på nytt midt i. FUNN OG RETTINGER: (1) et lag uten radio som dro hjem av seg
+  selv (selvHjemSteg/HJEM_STILLE) og gikk om bord i en bil like ved, ble SITTENDE I BILEN – OMBORD_ORDRE spurte radiokrokene og avviste
+  kjøreordren. OMBORD_ORDRE(s, X, Y, stille, hvor): stille = ordren kommer fra spillet selv (ingen radiosjekk), hvor = «leiren» i
+  teksten. (2) «Rydd vegsperra» ble levert og betalt (2,5 mill.) rett etter en OMLASTING uten at noen hadde vært der: sperra er et
+  fiendelag (lagres ikke), og en sperre som manglet ble regnet som slått. Nå: k.slått settes når sperra faktisk er slått ut,
+  k.sperreIgjen husker hvor mange som står, en manglende sperre settes ut igjen, og vurder() krever k.slått eller en død sperre.
+  REGEL: alt en kontrakt/et oppdrag setter ut i ENHETER/KJORETOY (sperre, post, eskortebil, angrepslag) må kunne settes ut igjen etter
+  omlasting – «finnes ikke» betyr aldri «ferdig». (3) FREDSTID BEGGE VEIER: så lenge AI.regionFred() gjelder (motstanderne tar ikke
+  tettsteder ennå), åpner heller ikke dine lag ild mot lagene deres (KROKER.ild i fraksjoner-visning.js; ikke røvere, poster,
+  vegsperrer; ikke når en av partene er beskutt siste 30 min) – et lag sendt til Sand for en kontrakt startet selv en kamp mot 36 mann.
+  Hjelpeemnet «Fredstid: ingen skyter først». (4) Neste-lappen: «på vei til …» helt til troppen er framme (før byttet den tilbake til
+  «Send troppen» de siste 400 m), og i trådens to siste steg (bygg, ta neste) går en kontrakt som er i gang foran. lappK er en
+  funksjonsdeklarasjon (brukes før den står i koden). (5) FIRMAENE: firma-visning.js krig() – f.eier0 = hvem som holdt firmaets
+  hjemsted da spillet begynte; den eieren er hverdagen (ingen «fiende eier byen» −7 og «fiende innen 3 km» −4 i døgnet for eierens
+  egne lag). Før gikk alle firmaene i motstandernes hjembyer konkurs innen dag 7 uten at spilleren gjorde noe (Storlia Tømmer også).
+  Tapet kommer når byen skifter eier, når andre fiender står nær, og når det er kamp der. Claudes valg. (6) Døgnoppgjøret: «X gikk
+  over til Mosevakt» (F.over[navn] fra rekruttering.js) i stedet for «forlot gjengen fordi moralen var for lav». (7) Radiomastens
+  avlytting sier det samme om det samme laget høyst hver tolvte spilltime. (8) Småtekster: «ta fangen med», «Begge røverlagene»,
+  «Vaktlaget og Vaktlag 2 går mot dem», «laget har nå 2 veteraner, 2 erfarne», røvere som venter på mørket er ikke «snart framme»,
+  «sist sett dag 3 · 13:23» (klokkeMedDag), lønna avrundet i Folk, brent mark ikke kullsvart langt ute (dekning per rute etter
+  målestokk i verden-visning.js). SETT, IKKE RETTET: motstanderen kan «vinne på makt» alt dag 7 når spilleren ikke gjør noe (Sauda
+  alene er over halve folketallet i området ved denne leiren); retningene i en bølge som faktisk går rundt leiren.
   KONTROLL 15. des: SJEKK_DEL=rask PC 162 ok + 1 FEIL («krig», lik på utgangspunktet når 3D er av), mobil 161 ok + «krig».
   MINNE: kjør bare én tung ting om gangen her (sjekk.js sammen med andre nettlesersider ga «Target crashed»).
   IKKE GJORT / SETT MEN IKKE RETTET: retningene i bølgene skifter fortsatt underveis (varsel → sett → flytter stillingene), bare

@@ -255,7 +255,7 @@
   }
 
   // ---------- etterretning ----------
-  let radioAkk = 0;
+  let radioAkk = 0; const sambandSagt = new Map();
   function etterretning(min, L) {
     for (const e of fiender()) if (synlig(e)) K.meld(T.etter, { navn: e.navn, side: e.side, x: e.x, y: e.y, t: tid, kilde: 'sett', hva: e.ai && e.ai.tekst ? e.ai.tekst : '' });
     K.rydd(T.etter, tid);
@@ -265,7 +265,11 @@
     const LS = window.LeirSpill && LeirSpill.tilstand(); if (!LS || !LS.bygg.some(b => b.type === 'radiomast' && Leir.virker(b)) || (window.SPILLREGLER && SPILLREGLER.har('ingenRadio'))) return;
     for (const e of fiender()) { if (!e.ai || !e.ai.tekst || synlig(e)) continue; const p = K.oppfang(e, L, rng); if (!p) continue;
       K.meld(T.etter, { navn: e.navn, side: e.side, x: p.x, y: p.y, t: tid, kilde: 'radio', hva: e.ai.tekst, varer: R.etterretning.radioVarer });
-      logg(`Radiomasten fanget opp samband: ${e.navn} ${e.ai.tekst}. Omtrentlig sted er merket i kartet.`); skitten = true; break; }
+      // (15. des, gjennomspilling: «Ravnsunds 2. lag garnison i Sand» sju ganger på to døgn) – merket i kartet fornyes hver gang, men
+      // loggen sier det samme om det samme laget høyst hver tolvte spilltime
+      { const nøkkel = e.navn + '|' + e.ai.tekst, sist = sambandSagt.get(nøkkel); if (sist === undefined || tid - sist >= 720 || tid < sist) { sambandSagt.set(nøkkel, tid);
+        logg(`Radiomasten fanget opp samband: ${e.navn} ${e.ai.tekst}. Omtrentlig sted er merket i kartet.`); } }
+      skitten = true; break; }
   }
   // dronene i kameravakta: en drone i lufta varsler om lag den ser
   function droner() {
