@@ -489,7 +489,7 @@
     const lag = ENHETER.filter(e => e.raid === Tr.aktiv && levende(e)); if (!lag.length) return;
     let V = T.raid[Tr.aktiv];
     if (!V) { if (lag.some(e => e.planlegger)) return; const id = K.røverVariant(Tr.aktiv, K.klokkeTime(tid), lag.length, navigator.webdriver ? undefined : Math.floor(tid / 1440));
-      V = { id, t: tid }; T.raid = { [Tr.aktiv]: V }; if (K.VARIANTER[id].tekst) logg(K.VARIANTER[id].tekst);
+      V = { id, t: tid }; T.raid = { [Tr.aktiv]: V }; if (K.VARIANTER[id].tekst && !(id === 'natt' && Tr.varsletNatt === Tr.aktiv)) logg(K.VARIANTER[id].tekst);
       if (id === 'to') for (const e of lag.slice(Math.ceil(lag.length / 2))) { const nx = 2 * L.x - e.x, ny2 = 2 * L.y - e.y;
         lagVindu([nx - 200, ny2 - 200, nx + 200, ny2 + 200], false).then(v => { if (Terreng.verdi(v, v.K, nx, ny2, 3) === 3 || !levende(e)) return; e.x = nx; e.y = ny2; e.sti = null; e.siktSkitten = true; ordre(e, L.x + (rng() - .5) * 80, L.y + (rng() - .5) * 80, true); skitten = true; }).catch(() => {}); }
       if (id === 'natt') { V.til = tid + R.røvere.venterHøyst; for (const e of lag) { e.sti = null; e.nattsikt = true; e.venterNatt = true; e.siktSkitten = true; } }
@@ -498,7 +498,7 @@
         if (mål) { V.bygg = mål.id; V.lag = e.navn = `Sabotører ${Tr.aktiv}`; ordre(e, mål.x, mål.y, true); } else V.id = 'rett'; }
       lagre(); return; }
     ventere = V.id === 'natt' && !V.gått ? lag : [];
-    if (V.id === 'natt' && !V.gått && (K.natt(K.klokkeTime(tid)) >= .5 || tid >= V.til)) { V.gått = true; ventere = []; logg('Røverne kommer i mørket!'); for (const e of lag) { e.venterNatt = false; } for (const e of lag) ordre(e, L.x + (rng() - .5) * 80, L.y + (rng() - .5) * 80, true); lagre(); }
+    if (V.id === 'natt' && !V.gått && (K.natt(K.klokkeTime(tid)) >= .5 || tid >= V.til)) { V.gått = true; ventere = []; logg(K.natt(K.klokkeTime(tid)) >= .5 ? 'Røverne kommer i mørket!' : 'Røverne har ventet lenge nok – nå kommer de!'); for (const e of lag) { e.venterNatt = false; } for (const e of lag) ordre(e, L.x + (rng() - .5) * 80, L.y + (rng() - .5) * 80, true); lagre(); }
     if (V.id === 'sabotasje') { const e = lag.find(q => q.navn === V.lag), LS = window.LeirSpill && LeirSpill.tilstand(), b = LS && LS.bygg.find(q => q.id === V.bygg); if (!e) return;
       if (!V.gjort && b && Math.hypot(e.x - b.x, e.y - b.y) <= R.røvere.sabotasje) { V.gjort = true; const r = Leir.skade(LS, b.id, R.røvere.skade), navn = (Leir.BYGG[b.type] || {}).navn || 'et bygg';
         logg(`Sabotasje! Røverne har ${r === 'ødelagt' ? 'ødelagt' : 'skadet'} ${navn.toLowerCase()} i leiren og stikker av.`); if (LeirSpill.lagre) LeirSpill.lagre(); if (LeirSpill.oppdater3d) LeirSpill.oppdater3d();

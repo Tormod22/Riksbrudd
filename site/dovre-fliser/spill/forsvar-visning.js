@@ -223,7 +223,8 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     // har snudd (Forsvar.monoton). Første gang de er sett, og når de har snudd, gjelder det nye anslaget. Ser ingen dem, står det ingen
     // minutter i banneret – bare når de trolig kommer (Forsvar.når), regnet fra ruta deres når den finnes.
     if (!est || est.id !== A.id) est = { id: A.id, v: null, t: tid, minNær: Infinity, sett: false };
-    if (kj.length || sist) { const dNå = kj.length ? nær : Math.hypot(sist.x - L.x, sist.y - L.y), snudd = FO.harSnudd(est.minNær, dNå, r.every(e => e.trekker || e.flykter)), umulig = !!(FO.umulig && est.v !== null && FO.umulig(Math.max(0, est.v - (tid - est.t)), dNå)), nytt = est.v === null || (kj.length && !est.sett) || snudd || umulig;
+    const venterAlle = r.length > 0 && r.every(e => e.venterNatt), gårNå = !!est.ventet && !venterAlle; est.ventet = venterAlle;
+    if (kj.length || sist) { const dNå = kj.length ? nær : Math.hypot(sist.x - L.x, sist.y - L.y), snudd = FO.harSnudd(est.minNær, dNå, r.every(e => e.trekker || e.flykter)), umulig = !!(FO.umulig && est.v !== null && FO.umulig(Math.max(0, est.v - (tid - est.t)), dNå)), nytt = est.v === null || (kj.length && !est.sett) || snudd || umulig || gårNå;
       // (står de stille eller venter på mørket, teller anslaget ikke ned – men det går heller ikke opp)
       const står = kj.length > 0 && kj.every(e => !e.sti || e.venterNatt), m = FO.monoton(est.v === null ? null : { v: est.v, t: står ? tid : est.t }, rå, tid, nytt);
       if (kj.length) { const q = kj.reduce((a, e) => (Math.hypot(e.x - L.x, e.y - L.y) < Math.hypot(a.x - L.x, a.y - L.y) ? e : a)); est.sistSett = { x: q.x, y: q.y, tid }; } est.v = m ? m.v : null; est.t = tid; est.minNær = snudd ? dNå : Math.min(est.minNær, dNå); if (kj.length) est.sett = true; }
@@ -231,7 +232,9 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     // gang i de første RUTE_FRIST spillminuttene etter at de startet (luftlinja sa «5–10 min», ruta over fjellet «5 timer»); senere kan det
     // bare minke, som når de er sett
     else { const harRute = r.some(e => e.sti && e.timerIgjen > 0), tidlig = r.some(e => Number.isFinite(e.startTid) && tid - e.startTid < RUTE_FRIST);
-      const m = FO.monoton(est.v === null ? null : { v: est.v, t: est.t }, rå, tid, est.v === null || (harRute && !est.rute && tidlig));
+      // (20. des, prøvespilling: røverne ventet åtte timer på mørket uten å bli sett, anslaget telte ned imens, og tre minutter etter at
+      // de gikk, sto det «kan være framme snart» – de var en time unna) – mens alle venter, står anslaget stille, og når de går, regnes det på nytt
+      const m = FO.monoton(est.v === null ? null : { v: est.v, t: venterAlle ? tid : est.t }, rå, tid, est.v === null || gårNå || (harRute && !est.rute && tidlig));
       est.v = m ? m.v : null; est.t = tid; if (harRute) est.rute = true; }
     const varInne = r.some(e => (e.inne || 0) > 0) || !!(sist && Math.hypot(sist.x - L.x, sist.y - L.y) <= R.mot.inne);
     // (Ingrid r2 #4: «sist sett 1,0 km N … kan være framme når som helst» mens røverne skjøt inne i leiren) – røvere ved leiren som er i

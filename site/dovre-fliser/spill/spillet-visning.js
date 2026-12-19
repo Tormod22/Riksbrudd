@@ -81,8 +81,14 @@
     // (19. nov, etter kritikken) angrepsbanneret sier det samme (retning, avstand, anslag) – på telefon sto beskjeden tre steder samtidig,
     // så den går bare til loggen her, ikke i et eget varsel midt på skjermen
     // (kritikerløkka r1, Ingrid: tre ulike tider i banneret og loggen) – loggen sier det samme som banneret: når de trolig er framme (Forsvar.når)
-    const FO = window.Forsvar, når = FO && FO.når ? FO.når(tid, tid + min) : null;
-    logg(Trussel.varsel(nr, nye.length, s) + (når ? ` De er ${når.replace(/^trolig /, 'trolig framme ')}.` : ` Ventet om ca. ${Math.max(5, Math.round(min / 5) * 5)} min.`) + (Trussel.PLAN_TEKST && Trussel.PLAN_TEKST[plan] ? ' ' + Trussel.PLAN_TEKST[plan] : '')); skitten = true; meny(); return true; }
+    // (20. des, prøvespilling: varselet sa «trolig framme ca. kl. 10–13», og i samme minutt «de venter – de kommer når det blir mørkt»)
+    // Røvere som kommer til å vente på mørket (Krig.røverVariant – samme regel som krig-visning.js bruker rett etterpå), venter til
+    // skumringen eller høyst R.røvere.venterHøyst: varselet regner ventetida med og sier at de venter, og krig-visning.js tier (T.varsletNatt)
+    const Kr = window.Krig, KS = window.KrigSpill; let vent = 0;
+    if (Kr && Kr.røverVariant && KS && KS.auto && KS.auto() && Kr.røverVariant(nr, Kr.klokkeTime(tid), nye.length, navigator.webdriver ? undefined : Math.floor(tid / 1440)) === 'natt') {
+      const N = Kr.REGLER.natt, t0 = Kr.klokkeTime(tid), tilMørket = (((N.kveld - N.skumring / 2 - t0) % 24) + 24) % 24; vent = Math.min(tilMørket * 60, Kr.REGLER.røvere.venterHøyst); T.varsletNatt = nr; skriv('riksbrudd-trussel', T); }
+    const FO = window.Forsvar, når = FO && FO.når ? FO.når(tid, tid + vent + min) : null;
+    logg(Trussel.varsel(nr, nye.length, s) + (vent && når ? ` De har stoppet i terrenget og venter på mørket – de er ${når.replace(/^trolig /, 'trolig framme ')}.` : når ? ` De er ${når.replace(/^trolig /, 'trolig framme ')}.` : ` Ventet om ca. ${Math.max(5, Math.round(min / 5) * 5)} min.`) + (Trussel.PLAN_TEKST && Trussel.PLAN_TEKST[plan] ? ' ' + Trussel.PLAN_TEKST[plan] : '')); skitten = true; meny(); return true; }
   // (kritikerløkka r2) OMVEIEN: framme ved punktet (eller stått stille nær det) – videre mot leiren
   KROKER.sim.push(() => { if (!klar || !T || !T.aktiv || !auto() || !S() || !S().leir) return; const leir = S().leir;
     for (const e of ENHETER) if (e.omvei && e.raid === T.aktiv && levende(e) && !e.planlegger && !e.trekker && !e.flykter) { const d = Math.hypot(e.x - e.omvei.x, e.y - e.omvei.y);
@@ -317,7 +323,7 @@
       if (v.folk > 0) { const r = l && FR ? FR.rekrutter(f, l, () => true) : {}; ut = r.person ? ` ${r.person.navn} er blitt med i gjengen.` : ' Det var ingen ledig seng, så vandreren gikk videre.'; } }
     // (runde 14) et valg kan ha sin egen setning i loggen (summen i kassa)
     if (h.valg[i].logg) ut += ' ' + h.valg[i].logg;
-    logg(`${String(h.tekst(å.navn, å.navn2, Number.isFinite(å.kl) ? å.kl : ((6 + tid / 60) % 24 + 24) % 24)).replace(/[.!]\s*$/, '')} – ${h.valg[i].t.replace(/ \(.*\)$/, '').toLowerCase()}.${ut}`); H.åpen = null; const w = 18 + tilfV() * 10; H.nesteSpill = tid + w * 60; H.nesteEkte = ekte + (14 + tilfV() * 8) * 60; skriv('riksbrudd-hendelser', H);
+    logg(`${String(h.tekst(å.navn, å.navn2, Number.isFinite(å.kl) ? å.kl : ((6 + tid / 60) % 24 + 24) % 24)).replace(/[.!]\s*$/, '')}. Dere svarte: «${h.valg[i].t.replace(/ \(.*\)$/, '')}».${ut}`); H.åpen = null; const w = 18 + tilfV() * 10; H.nesteSpill = tid + w * 60; H.nesteEkte = ekte + (14 + tilfV() * 8) * 60; skriv('riksbrudd-hendelser', H);
     if (window.LeirSpill && LeirSpill.lagre) LeirSpill.lagre(); visHendelse(); meny(); }
   // kortkøen (samfunn-visning.js): ett kort om gangen, med pause mellom
   // (kritikerløkka r3, Ingrid: resultatet av røverangrepet og hendelseskortet lå oppå hverandre) – et nytt kort venter til rapporten er lukket

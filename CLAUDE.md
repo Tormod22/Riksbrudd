@@ -2186,6 +2186,13 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   TRAKTOR MED TILHENGER: fargetall 200+ i u.hus.biler = Biler3d-typen «traktorhenger» (hus3d: omtrent hver tredje traktor ved låver
   med halv lengde over 9,5 m). MITRALJØSE på røvernes pickup ved røverposten (slaget «mitr» i sperre3d.js). VAKT
   vakter/modeller3-20des.js («forlatte tog og fly»). Tallene er Claudes forslag.
+  RØVERE SOM VENTER PÅ MØRKET (20. des, prøvespilling): varselet sa «trolig framme ca. kl. 10–13» og i samme minutt «de venter til det
+  blir mørkt». spillet-visning.js spør nå Krig.røverVariant når bølgen settes ut: venter de (varianten «natt»: til skumringen kl. 21:15
+  eller høyst Krig.REGLER.røvere.venterHøyst = 8 t), sier varselet «De har stoppet i terrenget og venter på mørket – de er trolig framme
+  i natt (ca. kl. 21–00)» med ventetida regnet med, og krig-visning.js tier (T.varsletNatt). Anslaget i banneret står stille mens alle
+  venter og regnes på nytt når de går (est.ventet/gårNå i forsvar-visning.js – før kom «kan være framme snart» en time for tidlig).
+  Kommer de før det er mørkt: «Røverne har ventet lenge nok – nå kommer de!». KORTSVAR I LOGGEN står i anførselstegn («… glede seg til.
+  Dere svarte: «Ja – bruk 10 rasjoner».») – både samfunnskortene og hendelseskortene.
   KRIG-VAKTA: fulgte ikke 15. des-regelen tidligstRival (rettet), og leser nå loggen etter
   LoggDemp.nullstill() – en melding som en annen vakt alt hadde skrevet på samme klokkeslett, ble dempet (spill/loggdemp.js).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
