@@ -192,9 +192,13 @@ function mvt(b) {
 }
 
 // ---------- flis-hurtigminne ----------
+const flisINett = (z, x, y) => { const n = 2 ** z; return Number.isInteger(z) && z >= 0 && x >= 0 && y >= 0 && x < n && y < n; };
 const RÅ = new Map();
 const FLIS_VENTER = {};
 function hentFlis(lag, z, x, y) {
+  // (15. des) en flis utenfor flisnettet finnes ikke: svar «ingen data» uten å spørre kartfila. pmtiles kaster ellers «tile x/y outside
+  // zoom level bounds», som ble telt som en nettfeil (KF.feil) og etter tre ganger ga «Får ikke hentet kartdata»
+  if (!flisINett(z, x, y)) return Promise.resolve(null);
   const k = lag + '/' + z + '/' + x + '/' + y;
   if (!RÅ.has(k)) {
     // FLIS_VENTER teller fliser som er bestilt og ikke ferdig lest, per lag (vises i fremdriftskortet for 3D)

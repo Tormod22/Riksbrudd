@@ -146,7 +146,7 @@
     const n = ilive(e); if (!til) til = egne().sort((a, b) => avst(a, e) - avst(b, e))[0];
     if (til && n) til.fanger = { n: ((til.fanger && til.fanger.n) || 0) + n, side: e.side };
     window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'fanger', tekst: e.navn + ' gir seg' } })); 
-    logg(`${e.navn} gir seg${grunn ? ': ' + grunn : ''}. ${til && n ? `${til.navn} tar ${n} ${n === 1 ? 'fange' : 'fanger'} – ta dem med til leiren.` : ''}`);
+    logg(`${e.navn} gir seg${grunn ? ': ' + grunn : ''}. ${til && n ? `${til.navn} tar ${n} ${n === 1 ? 'fange' : 'fanger'} – ta ${n === 1 ? 'fangen' : 'dem'} med til leiren.` : ''}`);
     const i = ENHETER.indexOf(e); e.ombord = null; e.sti = null; e.overgitt = true;
     // de fire første lagene har faste plasser i lista (patruljen er nr. 4): de blir stående som tomme lag
     if (i > 3) ENHETER.splice(i, 1); else for (const m of e.menn) m.hp = 0;
@@ -255,7 +255,7 @@
   }
 
   // ---------- etterretning ----------
-  let radioAkk = 0;
+  let radioAkk = 0; const sambandSagt = new Map();
   function etterretning(min, L) {
     for (const e of fiender()) if (synlig(e)) K.meld(T.etter, { navn: e.navn, side: e.side, x: e.x, y: e.y, t: tid, kilde: 'sett', hva: e.ai && e.ai.tekst ? e.ai.tekst : '' });
     K.rydd(T.etter, tid);
@@ -265,7 +265,11 @@
     const LS = window.LeirSpill && LeirSpill.tilstand(); if (!LS || !LS.bygg.some(b => b.type === 'radiomast' && Leir.virker(b)) || (window.SPILLREGLER && SPILLREGLER.har('ingenRadio'))) return;
     for (const e of fiender()) { if (!e.ai || !e.ai.tekst || synlig(e)) continue; const p = K.oppfang(e, L, rng); if (!p) continue;
       K.meld(T.etter, { navn: e.navn, side: e.side, x: p.x, y: p.y, t: tid, kilde: 'radio', hva: e.ai.tekst, varer: R.etterretning.radioVarer });
-      logg(`Radiomasten fanget opp samband: ${e.navn} ${e.ai.tekst}. Omtrentlig sted er merket i kartet.`); skitten = true; break; }
+      // (15. des, gjennomspilling: «Ravnsunds 2. lag garnison i Sand» sju ganger på to døgn) – merket i kartet fornyes hver gang, men
+      // loggen sier det samme om det samme laget høyst hver tolvte spilltime
+      { const nøkkel = e.navn + '|' + e.ai.tekst, sist = sambandSagt.get(nøkkel); if (sist === undefined || tid - sist >= 720 || tid < sist) { sambandSagt.set(nøkkel, tid);
+        logg(`Radiomasten fanget opp samband: ${e.navn} ${e.ai.tekst}. Omtrentlig sted er merket i kartet.`); } }
+      skitten = true; break; }
   }
   // dronene i kameravakta: en drone i lufta varsler om lag den ser
   function droner() {
@@ -389,7 +393,8 @@
       // en avtale gjelder bare dine lag; har vernet gitt opp eller gjort avtale, slipper alle inn
       if (T.vern[id] > 0) vernAktive.push({ by, inne }); }
     vernAkk += min; if (vernAkk < Terreng.KAMPRUNDE_MIN) return; vernAkk = 0;
-    for (const { by, inne } of vernAktive) { const id = by.e.id, s = inne[Math.floor(rng() * inne.length)], r = K.vernRunde(T.vern[id], inne.reduce((v, q) => v + friske(q), 0), rng), blå = inne.some(q => q.side === 'blå');
+    for (const { by, inne } of vernAktive) { for (const q of inne) if (q.side === 'blå') q.vernKampTid = tid;
+      const id = by.e.id, s = inne[Math.floor(rng() * inne.length)], r = K.vernRunde(T.vern[id], inne.reduce((v, q) => v + friske(q), 0), rng), blå = inne.some(q => q.side === 'blå');
       if (r.motLaget && window.S6) S6.treffPå(s, r.motLaget, 'av bygdevernet'); T.vern[id] -= r.motVernet;
       if (T.vern[id] <= 0) { T.vern[id] = 0; const F = window.FolkSpill && FolkSpill.tilstand(); if (blå && F) F.moral = Math.max(0, F.moral - R.vern.moral);
         if (blå) { logg(`Bygdevernet i ${by.e.navn} har gitt opp. Folk i leiren liker det dårlig (moral −${R.vern.moral}).`); hend('annet', `Bygdevernet i ${by.e.navn} har gitt opp`); } else if (inne.some(synlig)) logg(`${fnavn(inne[0].side)} har knust bygdevernet i ${by.e.navn}.`); }
@@ -645,10 +650,10 @@
     if (!E.length) boks.append(e('small', {}, 'Ingen meldinger om fienden ennå. Speidere, droner, en radiomast og fanger du avhører, gir etterretning.'));
     (window.DRONER || []).forEach((d, i) => rad(d.navn, d.fase === 'flyr' ? 'på veg til målet' : 'over målet – varsler om lag den ser', kn('Se gjennom', () => api.seDrone(i), { 'data-krig': 'drone' })));
     if (window.AI && AI.fred) for (const side of AI.sider) { const på = (T.fred[side] || 0) > tid;
-      rad(`Våpenhvile med ${fnavn(side)}`, på ? `varer ${Math.round((T.fred[side] - tid) / 60 * 10) / 10} t til` : `${kr(api.fredPris(side))} for ${R.fred.varer / 60} timer – de lar deg være, så du kan ta den andre`,
+      rad(`Våpenhvile med ${fnavn(side)}`, på ? `varer ${String(Math.round((T.fred[side] - tid) / 60 * 10) / 10).replace('.', ',')} t til` : `${kr(api.fredPris(side))} for ${R.fred.varer / 60} timer – de lar deg være, så du kan ta den andre`,
         på ? kn('Bryt', () => api.brytFred(side), { 'data-krig': 'bryt-' + side }) : kn('Avtal', () => api.fred(side), { 'data-krig': 'fred-' + side })); }
     for (const by of byer()) { const n = T.vern[by.e.id]; if (n > 0) rad(`Bygdevernet i ${by.e.navn}`, `${n} mann holder stedet`, kn(`Avtale (${kr(K.vernPris(by.e.folk))})`, () => (window.StrategiSpill && StrategiSpill.avtale ? StrategiSpill.avtale(by.e.id) : api.vernAvtale(by.e.id)), { 'data-krig': 'vern' }));
-      const b = T.beleiring[by.e.id]; if (b !== undefined) rad(`Beleiring av ${by.e.navn}`, `${Math.round(b / 60 * 10) / 10} t – ${K.beleiringNå(b) === 'svekket' ? 'garnisonen er svekket' : 'garnisonen holder ennå'}`); }
+      const b = T.beleiring[by.e.id]; if (b !== undefined) rad(`Beleiring av ${by.e.navn}`, `${String(Math.round(b / 60 * 10) / 10).replace('.', ',')} t – ${K.beleiringNå(b) === 'svekket' ? 'garnisonen er svekket' : 'garnisonen holder ennå'}`); }
     hode.append(boks);
   });
 

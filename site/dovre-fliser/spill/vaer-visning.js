@@ -45,8 +45,15 @@
       skitten = true;
     }
     knappÅ.textContent = 'Årstid: ' + V.årstidNavn; knappV.textContent = 'Vær: ' + (S.låst ? V.navn : 'automatisk (' + V.navn.toLowerCase() + ')');
-    document.getElementById('sVaer').textContent = `${V.navnNå || V.navn}, ${V.temp} °C`; document.getElementById('sAar').textContent = V.årstidNavn.toLowerCase();
+    document.getElementById('sVaer').textContent = værTekst(V); document.getElementById('sAar').textContent = V.årstidNavn.toLowerCase();
   }
+  // (15. des) en byge som driver over deg i 3D (spill/luft3d.js, window.BYGE) står i værbrikka: «Skyet, 13 °C · regnbyge». Før regnet
+  // det rundt kameraet mens statuslinja sa «Skyet» eller «Klart».
+  function bygeNå(V) { const B = window.BYGE; if (!B || typeof på3d === 'undefined' || !på3d) return '';
+    if (B.snø > .02 && !(V.snø > .02)) return 'snøbyge'; if (B.regn > .02 && !(V.regn > .02)) return 'regnbyge'; return ''; }
+  function værTekst(V) { const b = bygeNå(V); return `${V.navnNå || V.navn}, ${V.temp} °C` + (b ? ' · ' + b : ''); }
+  let sistByge = '';
+  (window.Takt && Takt.intervall ? Takt.intervall : (f, ms) => setInterval(f, ms))(() => { const V = window.VAER, e = document.getElementById('sVaer'); if (!V || !e || V.temp === undefined) return; const b = bygeNå(V); if (b === sistByge) return; sistByge = b; e.textContent = værTekst(V); }, 1000);
 
   // ---------- 2D: snøen i kartflisene ----------
   // (R19-1) kartflisene (kartflis.js) maler snøen inn med samme regel som 3D (spill/snodekke.js), etter høyden og helningen i flisen.

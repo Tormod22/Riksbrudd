@@ -32,7 +32,9 @@
   function erfFaktor(menn) { let s = 0, n = 0; for (const m of menn || []) if (m.hp >= 1) { s += ERFARING.bonus[nivå(m.erf || 0)]; n++; } return n ? s / n : 1; }
   // ett minutt i kamp: alle som lever, lærer (sårede halvparten). Gir navnene på dem som gikk opp et nivå.
   function lær(menn, minutter = 1) { const opp = []; for (const m of menn || []) { if (!(m.hp > 0)) continue; const før = nivå(m.erf || 0); m.erf = (m.erf || 0) + minutter * (m.hp >= 1 ? 1 : .5); const nå = nivå(m.erf); if (nå > før) opp.push({ navn: m.navn, nivå: NIVÅ[nå] }); } return opp; }
-  const erfTekst = menn => { const L = (menn || []).filter(m => m.hp > 0); if (!L.length) return ''; const t = [0, 0, 0, 0]; for (const m of L) t[nivå(m.erf || 0)]++; const d = []; for (let i = 3; i >= 1; i--) if (t[i]) d.push(`${t[i]} ${NIVÅ[i].toLowerCase()}`); return d.length ? d.join(', ') : 'rekrutter'; };
+  // flertall i teksten («4 erfarne», ikke «4 erfaren»)
+  const FLERE = ['rekrutter', 'erfarne', 'veteraner', 'elite'];
+  const erfTekst = menn => { const L = (menn || []).filter(m => m.hp > 0); if (!L.length) return ''; const t = [0, 0, 0, 0]; for (const m of L) t[nivå(m.erf || 0)]++; const d = []; for (let i = 3; i >= 1; i--) if (t[i]) d.push(`${t[i]} ${t[i] === 1 ? NIVÅ[i].toLowerCase() : FLERE[i]}`); return d.length ? d.join(', ') : 'rekrutter'; };
   // Én ildrunde (18. nov): erfaringen telles per kamprunde laget skjøt eller ble beskutt, ikke per minutt på klokka –
   // da går den like fort uansett spillfart. Én runde = RUNDE_MIN minutter erfaring (kamprunden varer fem spillminutter).
   const RUNDE_MIN = 5, runde = menn => lær(menn, RUNDE_MIN);

@@ -227,7 +227,7 @@
   const lagerplass = L => GRUNNLAGER + L.bygg.reduce((s, b) => s + effekt(b).lager, 0) + (lagerplass.ekstra ? lagerplass.ekstra(L) || 0 : 0);
   const harMat = (L, mat) => Object.entries(mat).every(([k, v]) => (L.lager[k] || 0) + 1e-9 >= v);
   const trekk = (L, mat) => { for (const [k, v] of Object.entries(mat)) { L.lager[k] = Math.max(0, (L.lager[k] || 0) - v); varer(L, k, 'brukt'); } };
-  const manglerTekst = (L, mat) => Object.entries(mat).filter(([k, v]) => (L.lager[k] || 0) < v).map(([k, v]) => `${Math.ceil((v - (L.lager[k] || 0)) * 10) / 10} ${MATERIALER[k].enhet} ${MATERIALER[k].navn.toLowerCase()}`).join(', ');
+  const manglerTekst = (L, mat) => Object.entries(mat).filter(([k, v]) => (L.lager[k] || 0) < v).map(([k, v]) => `${String(Math.ceil((v - (L.lager[k] || 0)) * 10) / 10).replace('.', ',')} ${MATERIALER[k].enhet} ${MATERIALER[k].navn.toLowerCase()}`).join(', ');
   function kjøpMateriale(L, type, mengde, betal) {
     const plass = Math.max(0, lagerplass(L) - (L.lager[type] || 0)), m = Math.min(mengde, Math.floor(plass * 10) / 10);
     if (m <= 0) return { feil: 'Lageret er fullt: bygg lagertelt eller containere.' };

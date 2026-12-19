@@ -38,6 +38,8 @@
     if (s.fraFolk) d.fraFolk = true; if (s.utstyr) d.utstyr = s.utstyr; if (s.formasjon && s.formasjon !== 'kile') d.formasjon = s.formasjon; if (s.ombord && s.ombord.navn) d.ombord = s.ombord.navn;   // egne tropper (spill/tropper.js)
     if (s.speider) d.speider = true; if (s.ingeniør) d.ingeniør = true; if (s.nedgravd) d.nedgravd = true;
     if (s.radio) d.radio = s.radio; if (s.ammo !== undefined) d.ammo = +(+s.ammo).toFixed(3);
+    // (15. des) granatene laget har igjen (spill/bakkekamp.js Lagkamp: s.granater) – før var beltet fullt igjen etter hver omlasting
+    if (Number.isFinite(s.granater)) d.granater = Math.max(0, Math.round(s.granater));
     if (s.strid) d.strid = s.strid;   // stridsreglene og bevæpningen (spill/strid.js)
     if (s.fanger && s.fanger.n > 0) d.fanger = { n: s.fanger.n, side: s.fanger.side }; if (s.bakhold) d.bakhold = true; if (s.krig) d.krig = s.krig;   // spill/krig-visning.js
     // (18. nov) ordren i gang: målet for marsjen. Fiendens lag: siden, og for AI-lagene hva de holdt på med.
@@ -50,10 +52,12 @@
   // Setter laget slik det ble lagret. Laget står stille (ordren er ikke lagret), og sikten regnes på nytt.
   function brukLag(s, d) {
     s.x = tall(d.x, s.x); s.y = tall(d.y, s.y); s.sti = null; s.steg = null; s.seg = 0; s.prog = 0; s.timerIgjen = 0; s.siktSkitten = true;
-    if (Array.isArray(d.menn) && d.menn.length) s.menn = d.menn.filter(m => m && m.navn).map(m => ({ navn: String(m.navn), rolle: String(m.rolle || 'rifle'), hp: mellom(tall(m.hp, 1), 0, 1), loy: tall(m.loy, .8), ...(m.person && typeof m.person === 'object' ? { person: m.person } : {}), ...(typeof m.valgt === 'string' ? { valgt: m.valgt } : {}), ...(m.erf > 0 ? { erf: +m.erf } : {}) }));
+    // (15. des) falt: true for dem som alt var falt da spillet ble lagret – ellers meldte folk-visning.js «… er falt. Ta farvel» på nytt
+    // etter hver omlasting når spillet sto på pause lenger enn den stille stunden etter lasting
+    if (Array.isArray(d.menn) && d.menn.length) s.menn = d.menn.filter(m => m && m.navn).map(m => ({ navn: String(m.navn), rolle: String(m.rolle || 'rifle'), hp: mellom(tall(m.hp, 1), 0, 1), loy: tall(m.loy, .8), ...(m.person && typeof m.person === 'object' ? { person: m.person } : {}), ...(typeof m.valgt === 'string' ? { valgt: m.valgt } : {}), ...(m.erf > 0 ? { erf: +m.erf } : {}), ...(tall(m.hp, 1) <= 0 ? { falt: true } : {}) }));
     if (d.fraFolk) s.fraFolk = true; if (d.utstyr && typeof d.utstyr === 'object') s.utstyr = d.utstyr; if (typeof d.formasjon === 'string') s.formasjon = d.formasjon; if (d.ombord) s.ombordNavn = String(d.ombord);
     s.leder = mellom(Math.round(tall(d.leder, 0)), 0, Math.max(0, s.menn.length - 1));
-    if (d.ammo !== undefined) s.ammo = mellom(tall(d.ammo, 1), 0, 1);
+    if (d.ammo !== undefined) s.ammo = mellom(tall(d.ammo, 1), 0, 1); if (Number.isFinite(d.granater)) s.granater = mellom(Math.round(d.granater), 0, 12);
     if (d.radio) s.radio = d.radio; if (d.nedgravd) s.nedgravd = true;
     if (d.strid && typeof d.strid === 'object') { s.strid = d.strid; delete s.bevSatt; }
     if (Array.isArray(d.mål) && Number.isFinite(d.mål[0]) && Number.isFinite(d.mål[1])) s.målLagret = [d.mål[0], d.mål[1]]; else delete s.målLagret;
@@ -248,8 +252,16 @@
     try { localStorage.setItem(NØKKEL, JSON.stringify(pakk({ tid, vær: rot.VaerSpill ? VaerSpill.S : null, lag: egneLag(), kjøretøy: egneKj(), leir: S.leir,
       tettsteder: rot.TETTSTEDER || null, infra: rot.INFRA_TILSTAND || null, olje: rot.OLJE && OLJE.BASER[0] ? OLJE.BASER[0].beholdning : null,
       fiender: fiendeLag(), minne: rot.AI && AI.minne ? AI.minne : null, stillinger: rot.STILLINGER || [], rng: rot.Tilfeldig ? Tilfeldig.lagre() : null,
-      baser: rot.OLJE && OLJE.BASER ? OLJE.BASER : [], minefelt: rot.MINEFELT || [], droner: rot.DRONER || [] }))); sistOk = Date.now(); return true; } catch (e) { sistFeil = Date.now(); return false; }
+      baser: rot.OLJE && OLJE.BASER ? OLJE.BASER : [], minefelt: rot.MINEFELT || [], droner: rot.DRONER || [] }))); lagreDeg(S.leir); sistOk = Date.now(); return true; } catch (e) { sistFeil = Date.now(); return false; }
   }
+  // (15. des) KARAKTERENS PLASS: karakterlaget lagres ikke med lagene (kontrollrommet setter det inn ved leiren hver gang siden lastes),
+  // så den som hadde gått to kilometer til et hus i kartet, sto hjemme i leiren igjen etter en omlasting. Plassen skrives i en egen
+  // liten nøkkel («riksbrudd-deg», per leir) og settes tilbake i les() – ikke lenger unna enn DEG_MAKS fra leiren.
+  const DEG_NØKKEL = 'riksbrudd-deg', DEG_MAKS = 60000, degLag = () => ENHETER.find(s => s.side === 'blå' && s.karakter && !s.spøkelse);
+  function lagreDeg(L) { const s = degLag(); if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return; try { localStorage.setItem(DEG_NØKKEL, JSON.stringify({ leir: Math.round(L.x) + ',' + Math.round(L.y), x: Math.round(s.x * 10) / 10, y: Math.round(s.y * 10) / 10 })); } catch (e) { /* fullt eller sperret */ } }
+  function lesDeg(L) { const s = degLag(); if (!s) return false; let d = null; try { d = JSON.parse(localStorage.getItem(DEG_NØKKEL) || 'null'); } catch (e) { d = null; }
+    if (!d || d.leir !== Math.round(L.x) + ',' + Math.round(L.y) || !Number.isFinite(d.x) || !Number.isFinite(d.y) || Math.hypot(d.x - L.x, d.y - L.y) > DEG_MAKS) return false;
+    s.x = d.x; s.y = d.y; s.sti = null; s.siktSkitten = true; return true; }
   function les() {
     const S = spill(); if (!S || !S.leir) return false; let d = null;
     try { d = fraJSON(localStorage.getItem(NØKKEL), S.leir); } catch (e) { d = null; }
@@ -258,6 +270,7 @@
     tid = Math.max(d.tid, klokkeLest(S.leir));
     if (d.vær && rot.VaerSpill) { Object.assign(VaerSpill.S, d.vær); VaerSpill.straks(); }
     if (d.rng !== null && rot.Tilfeldig) Tilfeldig.les(d.rng);
+    try { lesDeg(S.leir); } catch (e) { /* uten karakter */ }
     settTilbake(d.lag, egneLag(), brukLag, q => { const s = q.ingeniør && rot.nyttIngeniørlag ? nyttIngeniørlag(q.navn, q.x, q.y) : nyttLag(q.navn, q.x, q.y, 'blå', !!q.speider); if (!ENHETER.includes(s)) ENHETER.push(s); return s; });
     settTilbake(d.kjøretøy, egneKj(), brukKj, q => { if (!rot.Kjoretoy || !Kjoretoy.TYPER[q.type] || !(q.antall >= 1)) return null;
       try { const k = Kjoretoy.ny({ navn: q.navn, type: q.type, antall: Math.min(40, Math.round(q.antall)), x: q.x, y: q.y, retning: q.retning || 0 }); KJORETOY.push(k); return k; } catch (e) { return null; } });

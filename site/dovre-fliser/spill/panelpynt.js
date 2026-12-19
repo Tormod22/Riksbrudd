@@ -23,7 +23,10 @@
           if (i < deler.length - 1) { const s = document.createElement('span'); s.className = 'skille'; s.textContent = ' · '; sub.appendChild(s); } });
       }
       // målere for et valgt lag
-      const s = typeof valgt !== 'undefined' && valgt && valgt.menn && panel.classList.contains('på') ? valgt : null;
+      // (15. des) bare når panelet faktisk viser det valgte laget: huspanelet («Fjøs eller låve») sto med «Styrke 0 av 3 · Ammunisjon 72 %»
+      // fra et lag som var valgt i bakgrunnen
+      const tittel = (document.getElementById('pnavn') || {}).textContent || '';
+      const s = typeof valgt !== 'undefined' && valgt && valgt.menn && panel.classList.contains('på') && (!valgt.navn || tittel.indexOf(valgt.navn) >= 0) ? valgt : null;
       // (playtest 10. des) uten radiokontakt vet du ikke styrken nå – ingen målere (lagpanelet sier «uten radiokontakt»)
       if (!s || (s.side === 'blå' && typeof KROKER !== 'undefined' && KROKER.skjul && KROKER.skjul.some(f => f(s)))) { maal.classList.remove('på'); return; }
       // (11. des, Jonas r2 #18: «STYRKE 3 AV 3» med én såret) – stolpen er de friske; sårede (hp under 1) står for seg

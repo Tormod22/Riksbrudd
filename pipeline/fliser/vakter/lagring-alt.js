@@ -31,6 +31,8 @@ module.exports = {
         const rv = nyttLag('Røvere 9.1', L.x + 900, L.y + 300, 'rød'); rv.raid = 9; rv.fra = { x: L.x + 2500, y: L.y + 800 }; rv.startTid = tid; ENHETER.push(rv);
         T.aktiv = 9; T.bølge = 9; TrusselLagringSpill.lagre();
         const id = Math.round(L.x) + ',' + Math.round(L.y); localStorage.setItem('riksbrudd-trussel', JSON.stringify({ leir: id, d: { ...T } })); ut.angrep = true; }
+      // 5) (15. des) karakterens plass i kartet: karakterlaget lagres ikke med lagene, plassen ligger i «riksbrudd-deg»
+      { const deg = ENHETER.find(q => q.side === 'blå' && q.karakter); if (deg) { window.__lagringAltFør.deg = { s: deg, x: deg.x, y: deg.y, sti: deg.sti }; deg.sti = null; deg.x = L.x + 777; deg.y = L.y + 333; ut.deg = [deg.x, deg.y]; } }
       // lagre alt (også K1, så den nye fanen laster dette spillet)
       // testsiden går videre mens fanen lastes: den skal ikke lagre over (kolonnen kan bli framme imens, og da er ordren borte)
       window.__lagringAltFør.aktiv = LagringSpill.aktiv(); LagringSpill.av(false); OppstartSpill.lagre(); ut.lagret = LagringSpill.lagre(); LagringSpill.av(true);
@@ -60,6 +62,7 @@ module.exports = {
           ut.røvere = ENHETER.some(e => e.raid === 9 && e.navn === 'Røvere 9.1' && levende(e));
           ut.kjInfo = k ? { målLagret: k.målLagret || null, oppdrag: !!k.oppdrag, x: Math.round(k.x), y: Math.round(k.y) } : null;
           ut.logg = (typeof loggLinjer !== 'undefined' ? loggLinjer : []).slice(0, 6).map(l => String(l.tekst || l).slice(0, 120));
+          { const deg = ENHETER.find(q => q.side === 'blå' && q.karakter); ut.deg = deg ? [Math.round(deg.x), Math.round(deg.y)] : null; }
           ut.aktiv = window.SpilletSpill && SpilletSpill.T ? SpilletSpill.T().aktiv : null;
           // fanen skal ikke skrive over testsidens lagring når den lukkes
           LagringSpill.av(true); return ut;
@@ -73,15 +76,15 @@ module.exports = {
       if (window.MINEFELT) { MINEFELT.length = 0; MINEFELT.push(...F.mf); } if (window.DRONER) { DRONER.length = 0; DRONER.push(...F.dr); }
       if (F.kø && OLJE.BASER[0]) OLJE.BASER[0].kø = F.kø;
       if (F.kj) { const { k, x, y, sti, retning } = F.kj; k.x = x; k.y = y; k.sti = sti; k.retning = retning; k.framme = false; delete k.målLagret; }
-      ENHETER.length = 0; ENHETER.push(...F.enheter);
+      ENHETER.length = 0; ENHETER.push(...F.enheter); if (F.deg) { F.deg.s.x = F.deg.x; F.deg.s.y = F.deg.y; F.deg.s.sti = F.deg.sti; }
       if (F.T && window.SpilletSpill) { const T = SpilletSpill.T(); T.aktiv = F.T.aktiv; T.bølge = F.T.bølge; }
       for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && /^riksbrudd-/.test(k) && !(k in F.rå)) localStorage.removeItem(k); }
       for (const [k, v] of Object.entries(F.rå)) localStorage.setItem(k, v);
       LagringSpill.av(!F.aktiv); skitten = true;
     });
     const e = etter || {}, nær = (a, b) => a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < 60;
-    const ok = !før.feil.length && !feilet && før.lagret && e.kj && e.kjSti && nær(e.kjMål, før.kjMål) && e.mine && e.drone && e.kø && (!før.angrep || (e.røvere && e.aktiv === 9));
+    const ok = !før.feil.length && !feilet && før.lagret && e.kj && e.kjSti && nær(e.kjMål, før.kjMål) && e.mine && e.drone && e.kø && (!før.angrep || (e.røvere && e.aktiv === 9)) && (!før.deg || nær(e.deg, før.deg));
     return { ok, data: { før, etter, feilet },
-      tekst: `etter omlasting i ny fane: kjøreordre ${e.kjSti ? 'planlagt på nytt' : 'MANGLER'}, minefelt ${!!e.mine}, drone ${!!e.drone}, bestilling på basen ${!!e.kø}, røverne i bølge 9 ${!!e.røvere}` };
+      tekst: `etter omlasting i ny fane: kjøreordre ${e.kjSti ? 'planlagt på nytt' : 'MANGLER'}, minefelt ${!!e.mine}, drone ${!!e.drone}, bestilling på basen ${!!e.kø}, røverne i bølge 9 ${!!e.røvere}, karakterens plass ${før.deg ? (e.deg && Math.hypot(e.deg[0] - før.deg[0], e.deg[1] - før.deg[1]) < 60 ? 'der den sto' : 'FLYTTET til ' + JSON.stringify(e.deg)) : 'ikke prøvd'}` };
   },
 };

@@ -43,7 +43,11 @@
     if (typeof INFRA !== 'undefined' && INFRA && INFRA.tettsted && window.Garnison && typeof TETTSTEDER !== 'undefined') for (const b of INFRA.tettsted) { if (b.bb[2] < s.x - 30000 || b.bb[0] > s.x + 30000 || b.bb[3] < s.y - 30000 || b.bb[1] > s.y + 30000) continue; if (Garnison.tilstand(TETTSTEDER, b.e.id).eier !== 'blå') continue;
       const x = (b.bb[0] + b.bb[2]) / 2, y = (b.bb[1] + b.bb[3]) / 2, d = Math.hypot(x - s.x, y - s.y); if (!best || d < best.d) best = { x, y, navn: b.e.navn, d }; }
     return best; }
-  function høyereNær(s) { const h0 = hoydeVed(s.x, s.y); if (!isFinite(h0)) return null; let best = null; for (const r of [70, S.INITIATIV.søk]) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r, h = hoydeVed(x, y); if (isFinite(h) && (!best || h > best.h)) best = { x, y, h }; }
+  // (15. des) hoydeVed gir null der kartflisen ikke er lastet, og isFinite(null) er sann: laget «fant» 122 m høyere terreng 150 m unna
+  // (bakken under laget ble regnet som 0 moh.) og gikk ut av leiren. Nå Number.isFinite, og ikke når kartet er så langt ute at høydene
+  // er grovere enn 40 m per punkt (da sier ikke 70 m til siden noe).
+  function høyereNær(s) { if (typeof res === 'function' && typeof niva === 'function' && res(niva()) > 40) return null;
+    const h0 = hoydeVed(s.x, s.y); if (!Number.isFinite(h0)) return null; let best = null; for (const r of [70, S.INITIATIV.søk]) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r, h = hoydeVed(x, y); if (Number.isFinite(h) && (!best || h > best.h)) best = { x, y, h }; }
     return best ? { ...best, vinn: best.h - h0 } : null; }
   // Laget spør selv om det kan ta ordre (eget initiativ, hvert steg): krokene skal da ikke skrive i loggen. Før sto
   // «ingen radiokontakt – ordren når ikke fram» på nytt og på nytt for et lag uten kontakt.

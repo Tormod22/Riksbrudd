@@ -87,6 +87,9 @@ const T = ctx.T, KF = T.KF;
   modus = 'ok'; const t2 = await T.hentFlis('vektor', z, x, y);
   ok(t2 && Object.keys(t2).length > 0, 'nettet tilbake: samme flis hentes på nytt og kommer (' + (t2 ? Object.keys(t2).join(', ') : 'ingenting') + ')');
   ok(KF.feil === før + 1, 'ingen nye feil etter at nettet kom tilbake');
+  // (15. des) en flis utenfor flisnettet (bygg sjekket rundt punktet 0, 0) er «ingen data», ikke en nettfeil
+  { const f0 = KF.feil, m0 = meldt.length, u = [await T.hentFlis('vektor', 13, 390, 18164), await T.hentFlis('vektor', 13, -1, 5), await T.hentFlis('vektor', -1, 0, 0), await T.hentFlis('vektor', 13, NaN, 5)];
+    ok(u.every(t => t === null) && KF.feil === f0 && meldt.length === m0, 'fliser utenfor flisnettet gir ingen data og ingen feilmelding'); }
   // uten oppryddingen (rensLager) blir laget borte til siden lastes på nytt – sjekk at testen ville oppdaget det
   { ny(); T.RÅ.clear(); const rens = ctx.rensLager; vm.runInContext('var _rens = rensLager; rensLager = () => {};', ctx);
     modus = 'brudd'; await T.hentFlis('vektor', z, x, y); await new Promise(r => setTimeout(r, 20)); modus = 'ok'; const t3 = await T.hentFlis('vektor', z, x, y);

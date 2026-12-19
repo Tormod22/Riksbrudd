@@ -81,7 +81,7 @@
 
   // ---------- om bord ----------
   function gåOmBord(s, k) { return KOMMANDO({ type: 'omBord', lag: KOMMANDO.nid(s), kjøretøy: nidKj(k) }).ok; }
-  function gåOmBordRett(s, k) { const f = TR.ombordFeil(s, k, Math.hypot(s.x - k.x, s.y - k.y), !!bærer(k)); if (f) { logg(`${s.navn}: ${f}`); return false; } s.ombord = k; s.sti = null; logg(`${s.navn} er om bord i ${k.navn}. Gi kjøretøyet ordre – troppen følger med.`); if (valgt === s) visPanel(); return true; }
+  function gåOmBordRett(s, k, stille) { const f = TR.ombordFeil(s, k, Math.hypot(s.x - k.x, s.y - k.y), !!bærer(k)); if (f) { if (!stille) logg(`${s.navn}: ${f}`); return false; } s.ombord = k; s.sti = null; if (!stille) logg(`${s.navn} er om bord i ${k.navn}. Gi kjøretøyet ordre – troppen følger med.`); if (valgt === s) visPanel(); return true; }
   function gåAv(s) { if (!s.ombord) return; KOMMANDO({ type: 'gåAv', lag: KOMMANDO.nid(s) }); }
   // (kritikerløkka r2) går av der kjøretøyet står – er kjøretøyets plass ugyldig (NaN), der troppen sist var
   function gåAvRett(s) { if (!s.ombord) return; const k = s.ombord; s.ombord = null; delete s.ombordNavn; delete s.kjørFeil; s.sistBil = k.navn;
@@ -97,6 +97,8 @@
     const L = leir(); if (!L || !window.KOMMANDO || !window.Kommando) return;
     for (const s of ENHETER) { if (!s.sistBil || s.ombord) { if (s.ombord) delete s.sistBil; continue; }
       const k = (window.KJORETOY || []).find(q => q.navn === s.sistBil && q.side === 'blå'); if (!k || !levende(s)) { delete s.sistBil; continue; }
+      // (15. des) en kontraktbil (eskorten, spill/selskap-visning.js) kjører aldri «hjem» til leiren når laget går av den
+      if (k.kontrakt) { delete s.sistBil; delete k.venterPå; continue; }
       if (k.sti || k.oppdrag || bærer(k) || ENHETER.some(e => e.hentBil === k.navn)) { delete k.venterPå; continue; }
       // (11. des, Jonas r4 #5: «speiderbilen kjørte hjem uten troppen») – bilen venter på troppen så lenge den er på vei til et mål i nærheten
       // (der vegen sluttet), og kjører hjem når troppen går hjem eller er langt unna. Bilpanelet sier hvem den venter på.
@@ -119,14 +121,16 @@
   // (R17 funn 15) «Marsjer» heter «Kjør dit» når troppen sitter på (index.html), og ordren går til kjøretøyet: det kjører langs vegene
   // så nær målet som det kommer, og troppen går av der (s.avstigning – strategi-visning.js lar den gå av når kjøretøyet står).
   // Svarer true når ordren er tatt hånd om (også når den ble avvist, f.eks. uten radiokontakt).
-  window.OMBORD_ORDRE = (s, X, Y) => { s.sistMål = [X, Y];
+  // (15. des) stille = ordren kommer fra spillet selv (HJEM_STILLE: laget drar hjem uten radiokontakt): da spørres ikke radiokrokene –
+  // før gikk laget om bord i bilen, ordren ble avvist fordi laget ikke hadde radio, og de ble sittende i bilen for godt
+  window.OMBORD_ORDRE = (s, X, Y, stille, hvor) => { s.sistMål = [X, Y];
     const k = s && s.ombord; if (!k) return false;
-    if (!KROKER.kanOrdre.filter(f => f !== ombordKrok).every(f => f(s))) return true;
+    if (!stille && !KROKER.kanOrdre.filter(f => f !== ombordKrok).every(f => f(s))) return true;
     if (!Number.isFinite(X) || !Number.isFinite(Y)) return true;
-    delete s.kjørFeil; s.avstigning = { x: X, y: Y, navn: 'målet', t: tid };
+    delete s.kjørFeil; s.avstigning = { x: X, y: Y, navn: hvor || 'målet', t: tid };
     if (!window.KOMMANDO || !window.Kommando) return false;
     KOMMANDO({ type: 'kjør', kjøretøy: Kommando.nid(k, window.KJORETOY || []), x: X, y: Y });
-    logg(`${s.navn} kjører med ${k.navn} og går av ved målet.`); skitten = true; return true; };
+    logg(`${s.navn} kjører med ${k.navn} og går av ved ${hvor || 'målet'}.`); skitten = true; return true; };
   // (kritikerløkka 26. nov, Jonas på telefon: «Kjør dit» + trykk i kartet ga bare «… trykk «Kjør dit»»). Med berøring tok marsjkroken i
   // flyt.js trykket først (bekreftelsen «Gå / Avbryt»), og den spør KROKER.kanOrdre – der stopper ombordKrok enhver ordre til en tropp om
   // bord. Denne kroken ligger foran og sender målet til kjøretøyet (OMBORD_ORDRE), både i 2D og 3D.
@@ -193,7 +197,7 @@
       // (Jonas r9 #3: laget sto ved Speiderbil 1, 835 m fra leiren, men gikk til fots) – en ledig bil innen 300 m: laget går til den og kjører hjem
       else { let nær = null, nd = 300; for (const k of biler()) { if (bærer(k)) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d < nd && TR.friske(s) <= TR.plass(k)) { nd = d; nær = k; } }
         if (nær) { s.hjemMedBil = true; s.hjemMedBilTid = tid; logg(`${s.navn} går til ${nær.navn} (${Math.round(nd)} m) og kjører hjem.`); hentBil(s, nær).then(ok => { if (!ok) delete s.hjemMedBil; }); if (typeof visPanel === 'function') visPanel(); return; } } }
-    if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y); if (s.avstigning) s.avstigning.navn = 'leiren'; }
+    if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y, false, 'leiren'); }
     else KOMMANDO({ type: 'ordre', lag: KOMMANDO.nid(s), x: X, y: Y });
     if (typeof visPanel === 'function') visPanel(); }
   KROKER.lagKnapper.push((s, H) => { if (s.side !== 'blå' || s.karakter || s.leirvakt || !leir() || vedLeir(s) || s.spøkelse) return;
@@ -250,11 +254,11 @@
   function hjemStille(s) { const L = leir(); if (!L || !s) return false; const X = L.x + 20, Y = L.y + 20;
     // (Jonas r8 #3: bilen kjørte tom hjem mens laget gikk 3–4 km, bilen sto 6 m unna) – står en ledig bil innen R.bord, går laget om bord
     if (!s.ombord && Math.hypot(s.x - L.x, s.y - L.y) > 600) { let best = null, bd = R.bord; for (const k of biler()) { if (bærer(k) || k.oppdrag) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d <= bd && TR.friske(s) <= TR.plass(k)) { bd = d; best = k; } }
-      if (best) { const r = gåOmBordRett(s, best); if (r && r.feil) { /* går til fots */ } }
+      if (best) { gåOmBordRett(s, best, true); }
       // (Ingrid r9 #12: bilen sto 160 m unna, men laget gikk 1,1 km hjem) – en ledig bil innen 300 m: laget går til den og kjører hjem
       else { let nær = null, nd = 300; for (const k of biler()) { if (bærer(k) || k.oppdrag) continue; const d = Math.hypot(s.x - k.x, s.y - k.y); if (d < nd && TR.friske(s) <= TR.plass(k)) { nd = d; nær = k; } }
         if (nær && !s.hentBil) { s.hjemMedBil = true; s.hjemMedBilTid = tid; hentBil(s, nær).then(ok => { if (!ok) { delete s.hjemMedBil; const p = ordre(s, X, Y, true); if (p && p.catch) p.catch(() => {}); } }); return true; } } }
-    if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y); if (s.avstigning) s.avstigning.navn = 'leiren'; return true; }
+    if (s.ombord && window.OMBORD_ORDRE) { OMBORD_ORDRE(s, X, Y, true, 'leiren'); return true; }
     try { const p = ordre(s, X, Y, true); if (p && p.catch) p.catch(() => {}); return true; } catch (e) { return false; } }
   window.HJEM_STILLE = hjemStille;
   // ---------- (11. des, kritikkrunde 7: Ingrid #2, #5, #20) LAG UTEN RADIO SOM ER FERDIGE, GÅR HJEM ----------
@@ -267,6 +271,11 @@
   function bliIgjen(s) {
     if (s.forsvar || s.garnisonHold || s.nedgravd || s.graver || s.hjemOppløs || s.jakt) return true;
     if (s.beskuttTid !== undefined && tid - s.beskuttTid < SELVHJEM.kamp) return true;
+    // (15. des) kamp mot bygdevernet (krig-visning.js setter vernKampTid hver runde) er også kamp
+    if (s.vernKampTid !== undefined && tid - s.vernKampTid >= 0 && tid - s.vernKampTid < SELVHJEM.kamp) return true;
+    // (15. des) et lag som er i ferd med å ta tettstedet det står i (store steder tar timer), blir til det er gjort
+    try { const by = window.GarnisonSpill && GarnisonSpill.byFor ? GarnisonSpill.byFor(s) : null, t = by && typeof TETTSTEDER !== 'undefined' ? TETTSTEDER.get(by.e.id) : null;
+      if (t && t.inntar && t.inntar.side === s.side) return true; } catch (e) { /* uten tettsteder */ }
     const aktive = window.SelskapSpill && SelskapSpill.aktive ? SelskapSpill.aktive() : [];
     for (const k of aktive) {
       if (k.type === 'hold' && k.sted && Math.hypot(s.x - k.sted.x, s.y - k.sted.y) <= SELVHJEM.hold) return true;
@@ -284,9 +293,10 @@
       // (Ingrid r8 #11: «en time uten oppgave» 14 min etter leveringen) – tida regnes fra en kontrakt ved stedet ble levert
       { const lv = window.SelskapSpill && SelskapSpill.levertVed ? SelskapSpill.levertVed(s.x, s.y, 1500) : -Infinity; if (lv > s.roFra) s.roFra = lv; }
       if (tid - s.roFra < SELVHJEM.vent) continue;
-      delete s.roFra; s.selvHjemTid = tid; if (!hjemStille(s)) continue;
+      // (15. des) grunnen sies FØR «… kjører med lastebilen og går av ved leiren» (før kom den sist)
+      delete s.roFra; s.selvHjemTid = tid;
       const t = `${s.navn} har stått uten radiokontakt og uten oppgave i en time og går hjem til leiren`;
-      logg(t + '.'); n++; try { window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'annet', tekst: t, x: s.x, y: s.y } })); } catch (e) { /* uten flyt */ } }
+      logg(t + '.'); if (!hjemStille(s)) continue; n++; try { window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'annet', tekst: t, x: s.x, y: s.y } })); } catch (e) { /* uten flyt */ } }
     return n; }
   // (r7 #7) avbrytes nå i ordre() i index.html og ved Stopp – før slettet radiosjekkene (kanOrdre) oppløsningen
   let hjemAkk = 0;

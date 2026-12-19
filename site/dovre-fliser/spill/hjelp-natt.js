@@ -442,6 +442,11 @@ window.HJELP_TILLEGG = [
 "Lag og strid"
 ],
 [
+"Fredstid: ingen skyter først",
+"De første døgnene (til motstanderne begynner å ta tettsteder) åpner verken lagene deres eller dine lag ild mot hverandre. Et lag du sender inn i en by de holder, sier fra at det holder ilden. Røvere, røverposter og vegsperrer er ikke med i dette – dem slåss lagene mot som vanlig. Blir et lag beskutt, svarer det.",
+"Lag og strid"
+],
+[
 "Patruljer i fredstid",
 "De første døgnene angriper ikke motstanderne leiren. Ser du en av patruljene deres, stopper spolingen én gang med «fiendens patrulje – fredstid, angriper ikke».",
 "Lag og strid"
@@ -489,6 +494,11 @@ window.HJELP_TILLEGG = [
 [
 "Jakt til fots",
 "Skyter du et dyr når du er langt fra leiren, bærer du kjøttet selv: det som får plass i sekken, blir rasjoner. Nær leiren bæres alt hjem som før.",
+"I 3D"
+],
+[
+"Huset du står ved",
+"Når karakteren din har gått til et hus i kartet, dekker ringen hans huset, og et trykk der velger ham. Velg karakteren og trykk «Huset du står ved» – da kommer huset opp med Let gjennom, Sikre huset, Hvil her og Ta over huset. Plassen hans i kartet huskes når du laster spillet på nytt.",
 "I 3D"
 ],
 [
@@ -575,6 +585,11 @@ window.HJELP_TILLEGG = [
 "Neste-lappen",
 "Lappen «Neste» over knappene nederst sier alltid hva den aktive kontrakten venter på, med fristen. Trykk på den for å gå dit eller åpne panelet. Uten aktive kontrakter sier den hvor mange tilbud som står ledige.",
 "Kom i gang"
+],
+[
+"Eskorte: bilen kjører bare med et lag",
+"I en eskortekontrakt kjører sjåføren bare når et eget lag følger bilen: om bord i den, eller innen 600 m (til fots eller i sitt eget kjøretøy). Enklest: velg laget ved bilen, trykk «Gå om bord» og så «Kjør dit» på målet. Gir du bilen ordre uten eskorte, husker den målet og kjører av seg selv når et lag er på plass. Blir eskorten liggende mer enn 1,5 km bak, stopper bilen og venter. Karakteren din alene teller ikke som eskorte. Når bilen er levert, står laget igjen ved målet: vil du ha skyss hjem, la laget kjøre sin egen bil like ved kontraktbilen i stedet for å sitte på.",
+"Lag og strid"
 ],
 [
 "Flanke og rygg",
@@ -879,6 +894,11 @@ window.HJELP_TILLEGG = [
 [
 "Hvorfor tar ikke laget byen?",
 "Krig viser kjent forsvar i mann før du sender et lag, og fredstiden (motstanderne slåss ikke om byer de første døgnene). Er forsvaret større enn laget, er Send rød. Står et lag ved et sted det ikke kan ta, skriver loggen hvorfor og spolingen stopper.",
+"Lag og strid"
+],
+[
+"Når har en motstander vunnet?",
+"Du kan vinne fra dag 4. En motstander kåres ikke til vinner før dag 10, uansett vei (makt, penger eller gjenoppbygging). Er de over grensa før det, står det i loggen og i krigskartet: «Over grensa: holder de dette til dag 10, har de vunnet». Ta et tettsted fra dem før fristen, så er de under igjen.",
 "Lag og strid"
 ],
 [

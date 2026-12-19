@@ -96,7 +96,7 @@
       for (const k of Object.keys(l)) { const m = Math.floor((l[k] || 0) * H.lager * 10) / 10; if (m > 0) ut.lager[k] = m; }
       return ut; },
     // byttet som tekst: «640 000 kr, 3 m³ tre, 50 l diesel og 4 rasjoner»
-    bytteTekst(b) { const d = [], tall = v => Math.round(v).toLocaleString('nb-NO'), ENH = { tre: 'm³ tre', betong: 'm³ betong', stål: 't stål' };
+    bytteTekst(b) { const d = [], tall = v => Math.round(v).toLocaleString('nb-NO'), ENH = { tre: 'm³ tre', betong: 'm³ betong', stål: 't stål', tømmer: 'm³ tømmer', flis: 'm³ flis', ved: 'm³ ved' };
       if (b.penger > 0) d.push(tall(b.penger) + ' kr'); for (const [k, v] of Object.entries(b.lager || {})) if (v > 0) d.push(String(v).replace('.', ',') + ' ' + (ENH[k] || k));
       if (b.diesel > 0) d.push(tall(b.diesel) + ' l diesel'); if (b.mat > 0) d.push(b.mat + (b.mat === 1 ? ' rasjon' : ' rasjoner'));
       return d.length ? (d.length > 1 ? d.slice(0, -1).join(', ') + ' og ' + d[d.length - 1] : d[0]) : 'ingenting'; },

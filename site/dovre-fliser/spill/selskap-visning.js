@@ -111,7 +111,10 @@
   // ---------- det som legges ut i verden når en kontrakt tas ----------
   const egneLag = () => ENHETER.filter(s => s.side === ID && levende(s) && !s.karakter);
   const fiender = () => ENHETER.filter(s => s.side !== ID && levende(s));
-  const bilFor = k => (k.bil ? KJORETOY.find(q => q.navn === k.bil && q.side === ID) : null);
+  // (15. des) bilen merkes med kontrakten på nytt når den er funnet på navnet: lagringen (spill/lagring.js) tar ikke med b.kontrakt, så
+  // etter en omlasting var eskortebilen en vanlig lastebil – den ble stående igjen som spillerens egen etter leveringen
+  const bilFor = k => { if (!k.bil) return null; const b = KJORETOY.find(q => q.navn === k.bil && q.side === ID) || null;
+    if (b && !b.kontrakt && k.type === 'eskorte' && k.bilSatt) b.kontrakt = k.id; return b; };
   const sperreFor = k => ENHETER.find(s => s.kontrakt === k.id && s.sperre);
   // mann i vegsperra: de levende når laget står, ellers seks (laget settes ut når kontrakten tas)
   const sperreMann = k => { const sp = sperreFor(k); if (sp) return sp.menn.filter(m => m.hp >= 1).length; return k.slått ? 0 : 6; };
@@ -133,11 +136,48 @@
   function rydd(k) {
     for (let i = ENHETER.length - 1; i >= 0; i--) if (ENHETER[i].kontrakt === k.id && (ENHETER[i].sperre || ENHETER[i].angrepslag)) ENHETER.splice(i, 1);
     // (ut3-varekontrakt) bare bilen kontrakten selv satte ut (eskorten) – aldri spillerens egen lastebil som kjører en levering
-    const b = bilFor(k); if (b && b.kontrakt === k.id) { const i = KJORETOY.indexOf(b); if (i >= 0) KJORETOY.splice(i, 1); }
+    const b = bilFor(k); if (b && b.kontrakt === k.id) {
+      // (15. des) et lag som sitter i bilen når den leveres (eller går tapt), går av først – ellers ble det sittende i en bil som ikke finnes
+      for (const q of ENHETER) if (q.ombord === b) { try { if (window.TropperSpill && TropperSpill.rett && TropperSpill.rett.gåAv) TropperSpill.rett.gåAv(q); } catch (e) { /* settes av under */ } if (q.ombord === b) q.ombord = null; delete q.sistBil; delete q.avstigning; }
+      const i = KJORETOY.indexOf(b); if (i >= 0) KJORETOY.splice(i, 1); }
     if (erVare(k)) VS().ferdig(k);
     skitten = true;
   }
 
+  // ---------- (15. des) ESKORTEN TRENGER ESKORTE ----------
+  // Tre kritikkrunder (Ingrid r7–r9, «Feil»): «tankbilen kjørte 32 km alene, og kontrakten ble betalt – ordet eskorte betyr ingenting».
+  // Nå kjører kontraktbilen bare når et eget lag følger den: om bord i bilen, eller innen ESKORTE.nær meter (til fots eller i sitt eget
+  // kjøretøy). Blir eskorten liggende mer enn ESKORTE.maks bak, stopper bilen og venter, og den kjører videre av seg selv når laget er
+  // på plass igjen. Karakteren alene og Leirvakta teller ikke. Tallene er Claudes forslag. I testene (navigator.webdriver) er alt som før
+  // til SelskapSpill.eskorteTest = true.
+  const ESKORTE = { nær: 600, maks: 1500 };
+  const eskortePå = () => !navigator.webdriver || api.eskorteTest === true;
+  const eskorteKontrakt = b => (b && S ? S.sider[ID].aktive.find(k => k.type === 'eskorte' && k.bilSatt && (k.id === b.kontrakt || (k.bil === b.navn && b.side === ID))) || null : null);
+  function eskorteVed(b, r) { for (const q of egneLag()) { if (q.leirvakt || q.spøkelse) continue; const p = q.ombord || q; if (Math.hypot(p.x - b.x, p.y - b.y) <= r) return q; } return null; }
+  // kjørTil (spill/kjoretoy-visning.js) pakkes inn én gang: en eskortebil uten eskorte får ikke ordren, men husker målet (b.eskMål)
+  function koblEskorte() { const ekte = window.kjørTil; if (typeof ekte !== 'function' || ekte.eskorte) return;
+    const ny = function (kj, X, Y) { const k = eskortePå() ? eskorteKontrakt(kj) : null;
+      if (k && Number.isFinite(X) && Number.isFinite(Y)) {
+        if (!eskorteVed(kj, ESKORTE.nær)) { kj.eskMål = [X, Y]; const tekst = `sjåføren kjører ikke uten eskorte. Få et eget lag om bord i bilen, eller innen ${ESKORTE.nær} m – da kjører den av seg selv.`;
+          if (!(performance.now() - (kj.eskSagt || -1e9) < 20000)) { kj.eskSagt = performance.now(); logg(`${kj.navn}: ${tekst}`); } sistHtml = ''; skitten = true; return Promise.resolve({ feil: tekst, eskorte: true }); }
+        kj.eskSiste = [X, Y]; delete kj.eskMål; }
+      return ekte.apply(this, arguments); };
+    ny.eskorte = true; window.kjørTil = ny; }
+  let eskSist = 0;
+  function eskorteSteg() { if (!S || !eskortePå()) return; const nå = performance.now(); if (nå - eskSist < 600) return; eskSist = nå; koblEskorte();
+    for (const k of S.sider[ID].aktive) { if (k.type !== 'eskorte' || k.status !== 'aktiv') continue; const b = bilFor(k); if (!b || !(b.antall >= 1)) continue;
+      if (b.sti && !eskorteVed(b, ESKORTE.maks)) { const m = b.eskSiste || [k.sted.x, k.sted.y]; try { Kjoretoy.stopp(b); } catch (e) { b.sti = null; } b.eskMål = m;
+        // sies første gang og ellers høyst hver andre spilltime (et lag til fots gir stopp og start hele vegen)
+        if (!(tid - (k.eskVentSagt ?? -1e9) < 120)) { k.eskVentSagt = tid; logg(`${b.navn} stopper og venter på eskorten: ingen egne lag innen ${meter(ESKORTE.maks)}. Den kjører videre når et lag er innen ${ESKORTE.nær} m – raskest er det å la laget sitte på i bilen.`);
+          try { window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'annet', tekst: `${b.navn} venter på eskorten` } })); } catch (e) { /* gammel nettleser */ } }
+        skitten = true; }
+      else if (!b.sti && b.eskMål && !b.eskStarter && eskorteVed(b, ESKORTE.nær)) { const m = b.eskMål, e = eskorteVed(b, ESKORTE.nær); delete b.eskMål; b.eskStarter = true;
+        if (!(tid - (k.eskKlarSagt ?? -1e9) < 120)) { k.eskKlarSagt = tid; logg(`${e.navn} eskorterer – ${b.navn} kjører.`); }
+        Promise.resolve().then(() => window.kjørTil(b, m[0], m[1])).catch(() => {}).then(() => { delete b.eskStarter; }); } } }
+  (window.KJ_TEKST = window.KJ_TEKST || []).push(k => (k.eskMål && !k.sti && eskortePå() && eskorteKontrakt(k) ? `venter på eskorten: et eget lag om bord, eller innen ${ESKORTE.nær} m` : null));
+  // statuslinja i kontraktkortet
+  function eskorteStatus(k, b) { if (!eskortePå() || !b) return ''; const e = eskorteVed(b, ESKORTE.nær) || (b.sti ? eskorteVed(b, ESKORTE.maks) : null);
+    return e ? ` Eskorte: ${e.navn}${e.ombord === b ? ' (om bord)' : ''}.` : ` Mangler eskorte: bilen kjører bare med et eget lag om bord eller innen ${ESKORTE.nær} m.`; }
   // ---------- er kravet oppfylt? ----------
   // gir { i, tapt, hentet, andel } til Selskap.steg (se reglene)
   function vurder(k) {
@@ -146,11 +186,11 @@
     if (k.type === 'eskorte') { const b = bilFor(k); if (!b || !(b.antall >= 1)) return { tapt: true };
       const hele = Math.hypot(k.sted.x - k.fra.x, k.sted.y - k.fra.y) || 1, igjen = Math.hypot(k.sted.x - b.x, k.sted.y - b.y);
       // (Ingrid r7 #3: målet lå 279 m fra der vegen slutter, kravet var 200 m) – inne i tettstedet er bilen også framme
-      return { i: igjen <= N.fram || iTettstedet(k, b), andel: Math.max(0, Math.min(1, 1 - igjen / hele)), igjen }; }
+      return { i: igjen <= N.fram || iTettstedet(k, b), andel: Math.max(0, Math.min(1, 1 - igjen / hele)), igjen, kjører: !!(b.sti || b.rute), utenEskorte: eskortePå() && !b.sti && !eskorteVed(b, ESKORTE.nær) }; }
     // (Ingrid r5 #3) et lag inne i tettstedet holder det, også når det står lenger enn N.hold fra midten
     if (k.type === 'hold') { const lag = egneLag().filter(q => Math.hypot(q.x - k.sted.x, q.y - k.sted.y) <= N.hold || iTettstedet(k, q)), fi = fiender().some(q => Math.hypot(q.x - k.sted.x, q.y - k.sted.y) <= N.hold);
       return { i: lag.length > 0 && !fi, lag: lag.length, fiender: fi }; }
-    if (k.type === 'rydd') { const sp = sperreFor(k); return { i: !sp || !levende(sp) }; }
+    if (k.type === 'rydd') { const sp = sperreFor(k); return { i: !!k.slått || (!!sp && !levende(sp)) }; }
     // forsyning (den første kontrakten, R18-A): et eget lag henter forsyningene ved stedet og tar dem med hjem
     if (k.type === 'forsyning') { let bær = k.bærer ? ENHETER.find(q => q.navn === k.bærer && q.side === ID) : null;
       if (k.hentet && (!bær || !levende(bær))) return { tapt: true };
@@ -241,13 +281,22 @@
     if (st && fk && st.id === 'neste' && !SK.bruttTekst(fk)) { const v = veienVidere(); if (v) return { ...v, steg: st.id, hjelp: st.tekst(fk, knappFor()) }; }
     // (Jonas r9 #5: «Send troppen til låven» mens bilen alt kjørte dit)
     if (st && fk && st.id === 'send') { const pv = påVeiMot(fk); if (pv) return { tekst: `${pv} er på vei til ${fk.sted.navn}`, pek: 'kart', k: fk, steg: st.id, hjelp: st.tekst(fk, knappFor()) }; }
+    // (15. des, gjennomspilling: to nye kontrakter var tatt og lagene på vei, men lappen sto på «Bygg noe for pengene») – i de to siste
+    // stegene av tråden (bygg, ta neste) går en kontrakt som er i gang og trenger dere, foran
+    if (st && (st.id === 'bygg' || st.id === 'neste')) { const selv0 = window.Neste && Neste.avSegSelv ? Neste.avSegSelv : (k => k.type === 'kjøp');
+      const a0 = S.sider[ID].aktive.slice().sort((p, q) => p.frist - q.frist).find(k => k !== fk && !selv0(k)); if (a0) return lappK(a0); }
     if (st && fk) return { tekst: st.lapp(fk), pek: st.id === 'send' || st.id === 'hjem' ? 'kart' : st.pek, k: fk, steg: st.id, hjelp: st.tekst(fk, knappFor()) };
     // (ut8-kr-ro, kritikken: lappen sto et døgn på «Kjøpsavtale: tømmer kommer hvert døgn (1 av 5)») en avtale som går av seg selv
     // (Neste.avSegSelv: kjøpsavtale, Gråfjell kjører) viker for en kontrakt som trenger dere, og for ledige tilbud
     const selv = window.Neste && Neste.avSegSelv ? Neste.avSegSelv : (k => k.type === 'kjøp'), akt = S.sider[ID].aktive.slice().sort((a, b) => a.frist - b.frist);
     // (Ingrid r8 #8: lappen ba om å sende et lag som alt var på vei) – v.påVei = navnet på et eget lag som går eller kjører mot stedet
-    function påVeiMot(ak) { const p = ak.sted; if (!p) return null; const q = egneLag().find(s => !s.karakter && s.sistMål && Math.hypot(s.sistMål[0] - p.x, s.sistMål[1] - p.y) <= 1500 && Math.hypot(s.x - p.x, s.y - p.y) > 400 && (s.sti || s.planlegger || (s.ombord && (s.ombord.sti || s.avstigning)))); return q ? q.navn : null; };
-    const lappK = ak => { const v = { ...vurder(ak), påVei: påVeiMot(ak) }; return { tekst: SK.lappFor(ak, v, tid) + ' · ' + SK.fristTekst(ak, tid), pek: klarTilLevering(ak) || erVare(ak) ? 'selskap' : 'kart', k: ak, hjelp: SK.kravTekst(ak) }; };
+    function påVeiMot(ak) { const p = ak.sted; if (!p) return null; const L0 = Sp() && Sp().leir;
+      // (15. des) et lag på vei HJEM regnes ikke som «på vei til» stedet: når stedet ligger nær leiren (nødlageret 900 m unna), var
+      // hjemordren også «innen 1500 m av stedet» – målet må ligge nærmere stedet enn leiren
+      const motSted = m => Math.hypot(m[0] - p.x, m[1] - p.y) <= 1500 && (!L0 || Math.hypot(m[0] - p.x, m[1] - p.y) < Math.hypot(m[0] - L0.x, m[1] - L0.y));
+      // (15. des: de siste 400 m sa lappen «Send troppen til låven» mens troppen ennå gikk dit) – på vei helt til den er framme
+      const q = egneLag().find(s => !s.karakter && s.sistMål && motSted(s.sistMål) && Math.hypot(s.x - p.x, s.y - p.y) > 60 && (s.sti || s.planlegger || (s.ombord && (s.ombord.sti || s.avstigning)))); return q ? q.navn : null; };
+    function lappK(ak) { const v = { ...vurder(ak), påVei: påVeiMot(ak) }; return { tekst: SK.lappFor(ak, v, tid) + ' · ' + SK.fristTekst(ak, tid), pek: klarTilLevering(ak) || erVare(ak) ? 'selskap' : 'kart', k: ak, hjelp: SK.kravTekst(ak) }; }
     const ak = akt.find(k => !selv(k)); if (ak) return lappK(ak);
     { const v = veienVidere(); if (v) return v; }
     const n = S.tilbud.filter(q => SK.kanTa(q, har(), S.sider[ID]).ok).length;
@@ -382,7 +431,12 @@ body.kort #levertkort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }`;
   function steg(dt) {
     if (!klar || !S || gjest()) return; akk += dt; if (akk < 1) return; const d = akk; akk = 0;
     // en sperre for en aktiv rydd-kontrakt som ikke finnes etter omlasting, settes ut igjen (fiendens lag lagres ikke)
-    for (const k of S.sider[ID].aktive) { if (k.type === 'rydd' && !k.slått && !sperreFor(k)) { if (k.sperreSatt) k.slått = true; else { lagSperre(k); k.sperreSatt = true; } }
+    // (15. des, gjennomspilling: etter en omlasting ble «Rydd vegsperra» betalt med 2,5 mill. kr uten at noen hadde vært der – en sperre
+    // som manglet, ble regnet som slått ut). Nå: k.slått settes når sperra faktisk er slått ut (og lagres med kontrakten), k.sperreIgjen
+    // husker hvor mange som står igjen, og en sperre som mangler uten å være slått, settes ut igjen med så mange.
+    for (const k of S.sider[ID].aktive) { if (k.type === 'rydd') { const sp = sperreFor(k);
+        if (sp) { const n = sp.menn.filter(m => m.hp >= 1).length; if (!levende(sp)) k.slått = true; else if (k.sperreIgjen !== n) k.sperreIgjen = n; }
+        else if (!k.slått) { const ny = lagSperre(k); k.sperreSatt = true; if (ny && ny.menn && Number.isFinite(k.sperreIgjen) && k.sperreIgjen >= 1 && k.sperreIgjen < ny.menn.length) ny.menn.length = k.sperreIgjen; } }
       if (k.type === 'eskorte' && !bilFor(k) && !k.bilSatt) { lagBil(k); k.bilSatt = true; } }
     // (R2-løkka, koordinatoren: rivalens angrepslag kunne bli stående i et tettsted og sperre det) et angreps-/bakholdslag forsvinner når
     // kontrakten ikke lenger er aktiv (levert, brutt, utløpt, avbrutt – også etter en omlasting), eller når det har stått i 6 spilltimer
@@ -407,7 +461,9 @@ body.kort #levertkort{ top:calc(var(--topp,44px) + 4px); font-size:13px; }`;
   function ta(id) {
     if (!S) return { ok: false }; const r = SK.godta(S, ID, id, tid, null, har()); if (!r.ok) { melding = r.grunn; tegn(true); if (!åpen) logg(r.grunn); return r; }
     const k = r.k; if (k.type === 'rydd') { lagSperre(k); k.sperreSatt = true; } if (k.type === 'eskorte') { lagBil(k); k.bilSatt = true; }
-    logg(erVare(k) && k.type !== 'lever' ? `Avtale inngått: ${k.tittel}.` : `Kontrakt tatt: ${k.tittel}. Frist om ${k.timer} timer.`); if (k.storlia && VS()) VS().storliaTatt(k); melding = ''; lagre(); skitten = true; tegn(true); return r;
+    logg(erVare(k) && k.type !== 'lever' ? `Avtale inngått: ${k.tittel}.` : `Kontrakt tatt: ${k.tittel}. Frist om ${k.timer} timer.`); if (k.storlia && VS()) VS().storliaTatt(k); melding = ''; lagre(); skitten = true;
+    // (15. des) tråden («Første kontrakt · steg 1 av 6») oppdateres før panelet tegnes – ellers sto «Ta din første kontrakt» et par sekunder etter at den var tatt
+    try { tråd(); } catch (e) { /* neste takt */ } tegn(true); return r;
   }
   function avslå(id) { if (!S) return false; const n = S.tilbud.length; S.tilbud = S.tilbud.filter(k => k.id !== id); lagre(); tegn(true); return S.tilbud.length < n; }
   // lever(id, tving): leverer straks når kravet er oppfylt (tving: bare for prøver)
@@ -529,7 +585,7 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
     if (erVare(k)) return VS().kort(k, true, { marsj: k.type === 'lever' ? marsj(k) : null });
     const klarNå = klarTilLevering(k), v = vurder(k); let status = '', andel = 0;
     if (k.type === 'hold') { andel = k.framdrift / (k.hold * 60); status = `Holdt ${Math.floor(k.framdrift / 60)} t ${Math.round(k.framdrift % 60)} min av ${k.hold} t` + (v.fiender ? ' – fiender ved stedet, tida står' : v.lag ? ' – laget holder stedet' : nærHold(k)); }
-    else if (k.type === 'eskorte') { andel = v.andel || 0; status = v.tapt ? 'Bilen er borte.' : `${esc(k.bil || 'Bilen')}: ${meter(v.igjen || 0)} igjen. Velg bilen i kartet og gi den ordre.`; }
+    else if (k.type === 'eskorte') { andel = v.andel || 0; status = v.tapt ? 'Bilen er borte.' : `${esc(k.bil || 'Bilen')}: ${meter(v.igjen || 0)} igjen. Velg bilen i kartet og gi den ordre.` + esc(eskorteStatus(k, bilFor(k))); }
     else if (k.type === 'rydd') { status = v.i ? 'Sperra er slått ut.' : 'Sperra står. Send et lag.'; andel = v.i ? 1 : 0; }
     // (R2-løkka, kritikken: «venter ved låven sørøst for leiren.» uten subjekt) den første kontrakten har ingen person – det er nødlageret som venter
     else if (k.type === 'forsyning') { status = k.hentet ? `${esc(k.bærer || 'Troppen')} bærer nødlageret – ta det med hjem til leiren.` : `Nødlageret venter i ${esc(k.sted.navn)}.`; andel = k.hentet ? (v.i ? 1 : .5) : 0; }
@@ -690,6 +746,7 @@ body.kort #selskap{ left:calc(8px + env(safe-area-inset-left,0px)); right:calc(8
       g.fillStyle = 'rgba(18,20,23,.88)'; g.fillRect(lx - w / 2, ly + 14, w, 17); g.fillStyle = '#a9c27a'; g.fillText(t, lx, ly + 27); }
   }
   KROKER.sim.push(dt => { try { steg(dt); } catch (e) { console.error('selskap', e); } });
+  KROKER.sim.push(() => { try { eskorteSteg(); } catch (e) { console.error('eskorte', e); } });
   // sprengte bruer, kraftverk og dammer gjør selskapet mer hardhendt (spill/odeleggelse-visning.js kaller KROKER.ødelagt)
   if (KROKER.ødelagt) KROKER.ødelagt.push((o, hva) => { if (S && hva === 'ødelegg') { SK.hardhendt(S, ID, SK.REGLER.sprengt); lagre(); } });
 
@@ -882,5 +939,6 @@ body.kort.nesteløft #skala, body.kort.nesteløft #nordpil, body.kort.nesteløft
     klarbare, småOppdrag, veienVidere, oppdragTekst: o => ({ navn: oppdragNavn(o), gir: oppdragGir(o) }),
     aktive: () => (S ? S.sider[ID].aktive.slice() : []), levertVed: (x, y, r) => { let t = -Infinity; if (S) for (const k of S.sider[ID].ferdige || []) if (k.status === 'levert' && Number.isFinite(k.ferdig) && k.sted && Math.hypot(k.sted.x - x, k.sted.y - y) <= r) t = Math.max(t, k.ferdig); return t; }, nyligLevert: (byId, min) => !!(S && byId != null && (S.sider[ID].ferdige || []).some(k => k.status === 'levert' && Number.isFinite(k.ferdig) && tid - k.ferdig < min && k.giver && (k.giver.by === byId || (k.sted && k.sted.by === byId)))), førsteKontrakt, lagerPlass, landLager, marsj, marsjListe: () => MARSJ, oppdragFor, forsvarVed, fred: byId => !!oppdragFor(byId), kontrakt: id => (S ? [...S.sider[ID].aktive, ...(S.sider[ID].ferdige || [])].find(k => k.id === id) || null : null), knappFor, fargeNavn, tråd: () => (S ? SK.trådSteg(S) : null), trådAktiv, kontraktIGang: () => !!(klar && S && S.sider[ID].aktive.some(k => !(window.Neste && Neste.avSegSelv ? Neste.avSegSelv(k) : k.type === 'kjøp'))), oppdaterTråd: tråd, lapp, følgLapp, har, nivå: nivåNå,
     rett: { kontraktTa: ta, kontraktAvslå: avslå, kontraktLever: id => lever(id), kontraktAvbryt: avbryt, kontraktPris: pris }, RIVALER, merke: (side, px) => (side === ID ? egetMerke(px || 40) : rivalMerke(side, px || 40)) });
+  api.ESKORTE = ESKORTE; api.eskorteVed = eskorteVed; api.eskorteSteg = () => { eskSist = 0; eskorteSteg(); };
   window.SelskapSpill = api;
 })();

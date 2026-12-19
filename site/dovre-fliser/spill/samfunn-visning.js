@@ -191,12 +191,14 @@ body.kort #samfunnmeny{ top:calc(var(--topp,44px) + 4px); bottom:calc(6px + env(
     else { const T = SR.kortTekst(S, f, c, ktx()); kort.append(el('h3', {}, T.tittel), el('p', {}, T.tekst)); T.valg.forEach((v, i) => { const b = knapp(v.t, () => svarKort(i), { 'data-valg': String(i) }); b.disabled = !v.kan; kort.append(b); }); }
     kort.classList.add('på');
   }
+  // (15. des) bare første bokstav gjøres liten, så navn i valget beholder stor forbokstav («ta Linn sin side», ikke «ta linn sin side»)
+  const litenForbokstav = t => (t ? t.charAt(0).toLowerCase() + t.slice(1) : '');
   function ferdigKort() { S.kort = null; sistKort = ''; lagre(); visKort(); vis(); if (window.FolkSpill) FolkSpill.vis(); }
   function svarFlykt(id) { const c = S.kort; if (!c || c.type !== 'flyktninger') return; const u = SR.flyktSvar(S, F(), c, id, ktx(), r()); if (u.feil) { logg(u.feil); return; }
     si(u.tekst); for (const p of u.nye) si(`${p.navn} (${p.yrke}) er med i gjengen` + (p.spes ? ` – en ${SR.SPES[p.spes].navn.toLowerCase()}!` : '.')); ferdigKort(); }
   function svarSpion(v) { const c = S.kort; if (!c || c.type !== 'spion') return; si(SR.dom(S, F(), c.id, v).tekst); ferdigKort(); }
   function svarKort(i) { const c = S.kort; if (!c || c.type !== 'kort') return; const T = SR.kortTekst(S, F(), c, ktx()), u = SR.kortSvar(S, F(), c, i, ktx(), r()); if (u.feil) { logg(u.feil); return; }
-    if (u.penger > 0 && window.OppstartSpill) OppstartSpill.gi(u.penger); si(`${T.tekst} – ${T.valg[i].t.replace(/ \(.*\)$/, '').toLowerCase()}. ${u.tekst}`); ferdigKort(); }
+    if (u.penger > 0 && window.OppstartSpill) OppstartSpill.gi(u.penger); si(`${T.tekst.replace(/[.!]\s*$/, '')} – ${litenForbokstav(T.valg[i].t.replace(/ \(.*\)$/, ''))}. ${u.tekst}`); ferdigKort(); }
   // et kort nå (brukes av hendelsene i spillet-visning.js, av testene og av vakten). type: 'flyktninger' | 'kort' | id-en til et kort
   function nyttKort(type) {
     const f = F(); if (!S || !f || S.kort) return false;

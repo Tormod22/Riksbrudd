@@ -46,7 +46,12 @@ module.exports = {
           // telefon: én rad, «Mer» viser resten
           if (innerWidth <= 700) {
             const rader = () => [...V.children].filter(r => r.classList.contains('rad') && getComputedStyle(r).display !== 'none').length;
-            ut.raderFør = rader(); ok(ut.raderFør === 1, `på telefon skal husvinduet være én rad (var ${ut.raderFør})`);
+            // (15. des) trykket som åpnet huset, valgte også veggen under punktet (HusEndring: «det du har valgt, vises alltid») – valget
+            // tas bort før radene telles, ellers er det to rader uten at noe er galt
+            { const HE = window.HusEndring; const hadde = P2.S.valgt || (HE && HE.S && (HE.S.valgt || HE.S.varsel));
+              if (HE && HE.S) { HE.S.valgt = null; HE.S.varsel = null; }
+              if (hadde) { P2.S.valgt = null; P2.visVelger(); await vent(120); } }
+            ut.raderFør = rader(); ok(ut.raderFør === 1, `på telefon skal husvinduet være én rad (var ${ut.raderFør}: ${[...V.children].filter(r => r.classList.contains('rad') && getComputedStyle(r).display !== 'none').map(r => (r.id || r.className) + ' «' + r.textContent.trim().slice(0, 70) + '»').join(' | ')})`);
             const mer = V.querySelector('[data-h=mer]'); ok(!!mer && getComputedStyle(mer).display !== 'none', 'ingen «Mer» på telefon');
             if (mer) { mer.click(); await vent(50); ut.raderEtter = rader(); ok(ut.raderEtter > 1 && /Ta over|Riv/.test(V.innerText), '«Mer» viste ikke resten: ' + ut.raderEtter);
               V.querySelector('[data-h=mer]').click(); await vent(30); }

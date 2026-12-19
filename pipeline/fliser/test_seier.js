@@ -61,7 +61,11 @@ H = S.holdt(H, [['a', 'blå']], 500); sjekk(H.a.fra === 100, 'holdt: samme eier 
 H = S.holdt(H, [['a', 'rød']], 900); sjekk(H.a.eier === 'rød' && H.a.fra === 900, 'holdt: ny eier');
 
 // ---------- alle, nye, husk, lagring ----------
-const A = S.alle({ tid: t, st, SR: St.REGLER, verdier: { blå: 10e6, rød: 300e6, grønn: 1 }, byer: B });
+// (15. des) fristen for motstanderne (tidligstRival, 9 døgn) gjelder alle veiene: før den er rød «nesten», etter den har rød vunnet
+{ const tidlig = S.alle({ tid: t, st, SR: St.REGLER, verdier: { blå: 10e6, rød: 300e6, grønn: 1 }, byer: B });
+  sjekk(t < 9 * D && !tidlig.rød.penger.nådd && tidlig.rød.penger.mangler.some(m => /tidligst dag 10/.test(m)) && tidlig.blå.makt.nådd, 'alle: motstanderen vinner ikke på penger før dag 10 (t = ' + t + ')'); }
+const tSent = Math.max(t, 9 * D + 1);
+const A = S.alle({ tid: tSent, st, SR: St.REGLER, verdier: { blå: 10e6, rød: 300e6, grønn: 1 }, byer: B });
 sjekk(A.blå.makt.nådd && A.rød.penger.nådd && A.blå.gjenoppbygging.nådd && !A.grønn.makt.nådd, 'alle');
 sjekk(S.nådd(A).map(q => q.side + ':' + q.vei).join() === 'blå:makt,blå:gjenoppbygging,rød:penger', 'nådd ' + JSON.stringify(S.nådd(A)));
 let T = S.ny('1,2'), n = S.nye(T, A);
@@ -76,5 +80,9 @@ for (const vei of ['makt', 'penger', 'gjenoppbygging']) for (const side of ['bl�
 sjekk(/Har styrer regionen/.test(S.avis('makt', 'blå', N, { andel: .6 }).overskrift) && /Ravnsund og Mosevakt/.test(S.avis('makt', 'blå', N, { andel: .6 }).ingress), 'avis-tekst');
 sjekk(S.mill(253e6) === '253 mill. kr' && S.mill(12.34e6) === '12,3 mill. kr', 'mill');
 
+// (15. des) en motstander avgjør ikke på makt før tidligstRival (9 døgn) – med og uten Strategi.REGLER; spilleren etter tre døgn som før
+{ const stR = St.stilling(byer, id => ({ 1: 'rød', 2: 'blå', 3: null })[id]);
+  for (const SR of [St.REGLER, undefined]) { const tidlig = S.makt(stR, 'rød', 4 * D, SR), sent = S.makt(stR, 'rød', 9 * D + 1, SR);
+    sjekk(!tidlig.nådd && tidlig.mangler.some(t => /tidligst dag 10/.test(t)) && sent.nådd, 'makt: motstanderen vinner ikke før dag 10 ' + JSON.stringify(tidlig)); } }
 console.log(feil ? `${feil} FEIL` : 'test_seier: alt ok');
 process.exit(feil ? 1 : 0);

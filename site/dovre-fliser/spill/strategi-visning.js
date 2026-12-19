@@ -555,7 +555,10 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
     f.append(el('div', { klasse: 'maal' }, scenarioTeller() ? 'Krigen: hold ' : 'Mål: hold ', el('b', {}, S.prosent(R.seier) + ' %'), ` av folket i ${st.byer === 1 ? 'det ene tettstedet' : `de ${st.byer} tettstedene`} i området (${Math.round(T.byer.radius / 1000)} km rundt leiren). Du har `, el('b', {}, S.prosent(st.sider.blå.andel) + ' %'), '.' + (T.ut.forTidlig ? ` Krigen avgjøres tidligst dag ${Math.floor(T.ut.fra / 1440) + 1}.` : '')));
     for (const side of ['blå', 'rød', 'grønn']) { const m = st.sider[side]; if (!m) continue;
       f.append(el('div', { klasse: 'side', 'data-side': side }, el('div', { klasse: 'n' }, el('b', {}, side === 'blå' ? fraksjon('blå').navn + ' (du)' : fraksjon(side).navn), el('small', {}, `${m.byer} tettsted${m.byer === 1 ? '' : 'er'} · ${S.prosent(m.andel)} %`)),
-        el('div', { klasse: 'stolpe' }, el('i', { style: `width:${Math.min(100, m.andel * 100)}%; background:${sidefarge(side, 'lys')}` }), el('u', { style: `left:${R.seier * 100}%` })), ...tillegg('side', side))); }
+        el('div', { klasse: 'stolpe' }, el('i', { style: `width:${Math.min(100, m.andel * 100)}%; background:${sidefarge(side, 'lys')}` }), el('u', { style: `left:${R.seier * 100}%` })),
+        // (15. des) over grensa, men for tidlig til å kåres: si når det avgjøres
+        ...(side !== 'blå' && m.andel >= R.seier && st.byer >= R.minSeier && auto() && typeof tid === 'number' && tid < (R.tidligstRival || 0) ? [el('div', { klasse: 'over', style: 'color:#e8a48a;font-size:13px' }, `Over grensa: holder de dette til dag ${Math.floor(R.tidligstRival / 1440) + 1}, har de vunnet.`)] : []),
+        ...tillegg('side', side))); }
     f.append(el('div', { klasse: 'side' }, el('div', { klasse: 'n' }, el('span', {}, 'Ingen (nøytralt)'), el('small', {}, `${st.nøytral.byer} tettsted${st.nøytral.byer === 1 ? '' : 'er'} · ${S.prosent(st.nøytral.andel)} %`))));
     // valgt tettsted
     if (valgtBy) { const b = valgtBy, e = eierAv(b.id), t = T.trekk.find(q => q.by.id === b.id), g = garnison(b.id), strøm = true, olje = G.rate(b.folk, G.REGLER.produksjon, strøm), fs = G.rate(b.folk, G.REGLER.forsterkning, strøm);
@@ -721,7 +724,12 @@ body.kort #krig h3{ margin:8px 0 2px; } body.kort #krig .rad{ padding:3px 0; } b
     // (runde 13) radiodekningen med terrenget regnes ut på forhånd for forslagene og det valgte stedet, så «Neste trekk» og advarselen har den klar
     if (åpen && auto() && KR()) { let ny = 0; for (const p of [...T.trekk.slice(0, 4).map(t => t.by), ...(valgtBy ? [valgtBy] : [])]) if (terrengKjent(p) === undefined && ny++ < 2) terrengSjekk(p).then(() => { sist = ''; vis(false); }); }
     vis(false); if (!auto()) return; const R = S.REGLER;
-    for (const s of T.ut.fare) if (!meldt.fare[s]) { meldt.fare[s] = true; lagre(); logg(`${fraksjon(s).navn} holder nå ${S.prosent(T.st.sider[s].andel)} % av folket i området – de vinner ved ${S.prosent(R.seier)} %. Åpne krigskartet (Krig).`); }
+    for (const s of T.ut.fare) { const over = T.st.sider[s].andel >= R.seier;
+      // (15. des) over seiersgrensa før motstanderne kan kåres (R.tidligstRival): eget varsel med fristen – én gang
+      if (over && !(meldt.over || (meldt.over = {}))[s]) { meldt.over[s] = true; meldt.fare[s] = true; lagre(); const dag = Math.floor((R.tidligstRival || R.tidligst || 0) / 1440) + 1;
+        logg(`${fraksjon(s).navn} holder nå ${S.prosent(T.st.sider[s].andel)} % av folket i området – over grensa på ${S.prosent(R.seier)} %. Holder de det til dag ${dag}, har de vunnet. Åpne krigskartet (Krig).`);
+        try { window.dispatchEvent(new CustomEvent('riksbrudd-hendelse', { detail: { type: 'annet', tekst: `${fraksjon(s).navn} er over seiersgrensa – de vinner dag ${dag} om ingen tar noe fra dem` } })); } catch (e) { /* uten flyt */ } }
+      else if (!over && !meldt.fare[s]) { meldt.fare[s] = true; lagre(); logg(`${fraksjon(s).navn} holder nå ${S.prosent(T.st.sider[s].andel)} % av folket i området – de vinner ved ${S.prosent(R.seier)} %. Åpne krigskartet (Krig).`); } }
     for (const s of Object.keys(meldt.fare)) if (!T.ut.fare.includes(s) && T.st.sider[s] && T.st.sider[s].andel < R.fare - .05) { delete meldt.fare[s]; lagre(); }
     // (28. nov, pakke «seier») avslutningen for makt – og for de to andre veiene – vises av spill/seier-visning.js (SeierSpill), ikke her
     const gamleKort = !window.SeierSpill;

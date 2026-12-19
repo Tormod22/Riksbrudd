@@ -559,7 +559,10 @@
     g.save();
     // brent mark og brann
     if (BRENT.length || BRANNER.length) { const px = Math.max(1.5, r / m), d = px;
-      g.fillStyle = 'rgba(28,24,20,.55)'; for (const c of BRENT) if (inne(c.x, c.y, d)) g.fillRect(sx(c.x - c.r), sy(c.y + c.r), px, px);
+      // (15. des) langt ute er rutene mindre enn de 1,5 punktene de tegnes med og ligger oppå hverandre – brent mark ble kullsvarte
+      // flekker i krigskartet. Dekningen per rute senkes så summen blir den samme (.55) uansett målestokk.
+      const lagN = Math.max(1, (px / (r / m)) ** 2);
+      g.fillStyle = `rgba(28,24,20,${(1 - Math.pow(.45, 1 / lagN)).toFixed(4)})`; for (const c of BRENT) if (inne(c.x, c.y, d)) g.fillRect(sx(c.x - c.r), sy(c.y + c.r), px, px);
       const blaff = .6 + .25 * Math.sin(performance.now() / 180);
       for (const c of BRANNER) if (inne(c.x, c.y, d)) { g.fillStyle = `rgba(255,${90 + Math.round(110 * W.hash(Math.round(c.x * 3 + c.y * 7 + performance.now() / 500)))},20,${blaff})`; g.fillRect(sx(c.x - c.r), sy(c.y + c.r), px, px); }
       if (BRANNER.length && m > 6) { let x = 0, y = 0; for (const c of BRANNER) { x += c.x; y += c.y; } x /= BRANNER.length; y /= BRANNER.length; g.font = 'bold 13px "Cormorant Garamond",serif'; g.textAlign = 'center'; g.fillStyle = '#ffb347'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3; g.strokeText('BRANN', sx(x), sy(y) - 8); g.fillText('BRANN', sx(x), sy(y) - 8); }

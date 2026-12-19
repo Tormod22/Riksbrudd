@@ -81,7 +81,7 @@
     document.getElementById('psub').textContent = `${Math.floor(b.beholdning).toLocaleString('nb-NO')} t olje` + (b.kø.length ? ` · bygger ${b.kø.length}` : '');
     const H = document.getElementById('handl'); H.innerHTML = '';
     for (const type of Object.keys(R.pris)) {
-      const kn = knapp(`${R.navn[type]} (${R.pris[type]} t)`, false, () => { const r = Okonomi.bygg(b, type); logg(r.feil ? b.navn + ': ' + r.feil : `${b.navn}: bygger ${R.navn[type].toLowerCase()} (${Math.round(R.byggetid[type] / 3600 * 10) / 10} t).`); visBase(b); visTeller(); });
+      const kn = knapp(`${R.navn[type]} (${R.pris[type]} t)`, false, () => { const r = Okonomi.bygg(b, type); logg(r.feil ? b.navn + ': ' + r.feil : `${b.navn}: bygger ${R.navn[type].toLowerCase()} (${String(Math.round(R.byggetid[type] / 3600 * 10) / 10).replace('.', ',')} t).`); visBase(b); visTeller(); });
       if (b.beholdning < R.pris[type]) { kn.disabled = true; kn.style.opacity = '.5'; kn.title = 'For lite olje'; } H.appendChild(kn);
     }
     for (const f of window.BASE_PANEL || []) f(b, H);   // andre moduler (S6: «Send drone …»)
@@ -98,7 +98,10 @@
     visTeller();
     const m = kam.m, S = (X, Y) => [(X - vx0) / m, (vy1 - Y) / m];
     for (const b of BASER) { const [x, y] = S(b.x, b.y); if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) continue; baseSymbol(g, b, x, y, b === valgtBase); }
-    if (m < 400) for (const t of TERMINALER) { const [x, y] = S(t.x, t.y); if (x < -80 || y < -40 || x > VW + 80 || y > VH + 40) continue;
+    // (15. des) «500 t olje» sto løst i sjøen i leirvalget og langt ute: tallet vises først når leiren er lagt og kartet er nær nok til at
+    // terminalen synes (under 120 m per punkt), eller mens du velger terminal for en kolonne
+    const harLeir = !window.OppstartSpill || !!(OppstartSpill.tilstand() && OppstartSpill.tilstand().leir);
+    if (m < 400 && (hentModus || (harLeir && m < 120))) for (const t of TERMINALER) { const [x, y] = S(t.x, t.y); if (x < -80 || y < -40 || x > VW + 80 || y > VH + 40) continue;
       g.font = 'italic 12px "Cormorant Garamond",serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(20,16,10,.85)';
       const tx = Math.floor(t.beholdning).toLocaleString('nb-NO') + ' t olje'; g.strokeText(tx, x, y + 20); g.fillStyle = '#f0d79a'; g.fillText(tx, x, y + 20);
       if (hentModus) { g.strokeStyle = '#f0d79a'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 14, 0, 6.283); g.stroke(); } }

@@ -13,7 +13,7 @@
   let akk = 0;
   KROKER.sim.push(dt => { const i = new Set();
     for (const k of SKUDD) { if (talt.has(k)) continue; talt.add(k); if (k.a && Array.isArray(k.a.menn)) i.add(k.a); if (k.b && Array.isArray(k.b.menn)) i.add(k.b); }
-    for (const s of i) { const opp = F.runde(s.menn); if (opp.length && s.side === 'blå' && !s.karakter) { logg(`${s.navn}: ${opp.length === 1 ? opp[0].navn + ' er nå ' + opp[0].nivå.toLowerCase() : opp.length + ' har fått mer erfaring'} (${F.erfTekst(s.menn)}).`); if (valgt === s) visPanel(); } }
+    for (const s of i) { const opp = F.runde(s.menn); if (opp.length && s.side === 'blå' && !s.karakter) { logg(`${s.navn}: ${opp.length === 1 ? opp[0].navn + ' er nå ' + opp[0].nivå.toLowerCase() : opp.length + ' har fått mer erfaring'} (laget har nå ${F.erfTekst(s.menn)}).`); if (valgt === s) visPanel(); } }
     akk += dt; if (akk < 1) return; akk = 0;
     // fiendens lag: linje når de angriper, spredt når de holder en stilling, ellers kile
     for (const s of ENHETER) if (s.ai) { const f = s.ai.hva === 'angrip' || s.ai.hva === 'leir' ? 'linje' : s.ai.hva === 'hold' ? 'spredt' : 'kile'; if (s.formasjon !== f) { s.formasjon = f; skitten = true; } } });

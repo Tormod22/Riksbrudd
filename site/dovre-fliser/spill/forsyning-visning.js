@@ -45,7 +45,7 @@
         if (h.hva === 'lastet') logg(`${k.navn} laster ${Math.round(h.tonn * 10) / 10} t forsyninger på ${base().navn}.`);
         if (h.hva === 'feil') logg(k.navn + ': ' + h.melding);
         if (h.hva === 'framme') { const r = Forsyning.lever(h.x, h.y, k.forsyning || 0, ENHETER, KJORETOY.filter(e => e !== k)); k.forsyning = (k.forsyning || 0) - r.brukt;
-          logg(r.fikk.length ? `${k.navn} har forsynt ${r.fikk.map(e => e.navn).join(', ')} (${Math.round(r.brukt * 10) / 10} t).` : `${k.navn} er framme, men ingen i nærheten trengte forsyninger.`); }
+          logg(r.fikk.length ? `${k.navn} har forsynt ${r.fikk.map(e => e.navn).join(', ')} (${String(Math.round(r.brukt * 10) / 10).replace('.', ',')} t).` : `${k.navn} er framme, men ingen i nærheten trengte forsyninger.`); }
       }
       // drivstoff: det kjøretøyet har flyttet seg siden forrige steg
       const p = forrige.get(k);

@@ -2007,6 +2007,110 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   (rapportStår), og morgenmøtet (haster) venter mens du plasserer eller velger marsjmål (hasteOk/hasteKø i samfunn-visning.js); på telefon
   tones nederste kant av knappefeltet i lagpanelet bort og mannskapslista står under en strek. Tester: test_selskap.js. IKKE RETTET:
   eskorten uten behov for eskorte, eskortelaget som ikke når bilen i en by, retningene i bølgene, lagpanelet som åpner seg selv ved levering.
+  FEILJAKT 15. DES (brukeren: «jobb selvstendig med å fikse feil og forbedre spillet uten min input frem til klokken 12:00»; ny skyøkt uten
+  scratchpad – verktøyene ligger ikke i repoet, men framgangsmåten står her). TRE MÅTER SOM FANT FEIL: (1) LANG GJENNOMSPILLING på
+  /rogaland med ekte data (dev.py, webdriver av) i 600× der en liten bot svarer på kortene og skriver loggen med spillklokka til en fil –
+  les fila etter rare tekster; (2) «APE»: tusenvis av tilfeldige trykk på synlige knapper (frø, svarteliste for Nytt spill/Last/3D), der
+  window.onerror, unhandledrejection, console.error og console.warn samles og skrives med de siste trykkene; (3) VANDRER: hvert panel og
+  hver fane åpnes, og hver knapp trykkes én gang (og ett nivå til). I tillegg ESLint på tvers av alle skriptene (no-undef med alle
+  globale navn samlet, no-dupe-keys, no-use-before-define i samme omfang) – koden var ren, ett funn (standardverdi «L = L»).
+  En nettleser som blir stående mellom kommandoene: et lite Node-skript som eier Playwright-siden og tar imot kode over HTTP.
+  FUNN OG RETTINGER: (a) «FÅR IKKE HENTET KARTDATA» UTEN NETTFEIL – en byggskisse uten sted (Rutenett / Inntil naboen / Fortsett / Snu
+  trykket før første trykk i kartet) ble sjekket rundt punktet (0, 0); kartfliser utenfor flisnettet ga pmtiles-feilen «tile x/y outside
+  zoom level bounds», som ble telt som nettfeil (KF.feil) og etter tre ganger ga meldingen. Trolig årsaken til brukerens melding 14. nov.
+  Nå: leir-visning.js prøv() venter på et sted, og kartflis.js hentFlis svarer «ingen data» for fliser utenfor nettet (flisINett).
+  (b) TRYKK FØR ALT ER LASTET – over 300 skript lastes etter hovedskriptet; et trykk i kartet imens åpnet lagpanelet og ga «KOMMANDO is
+  not defined». body.lastes (pointer-events: none) til DOMContentLoaded, høyst 20 s. (c) «Mosevakt holder nå 45 % – de vinner ved 60 %»
+  kl. 06:00 dag 1: Strategi.utfall gir ingen fare før R.tidligst. (d) Neste-lappen sa «X er på vei til låven» mens laget gikk HJEM
+  (målet må ligge nærmere stedet enn leiren, påVeiMot). (e) Kortsvar i loggen: «ta Linn sin side» (bare første bokstav liten).
+  (f) Budbærerkortet: «Neste bølge ventes om ca. 4 timer. 11 timer.» – mønsteret stoppet ved punktumet i «ca.» (VERN_SETNING).
+  (g) Bølgerapporten sier kanten røverne ble SETT fra (fra.kantSett), ikke kanten fra varselet. (h) «Forsvar: 0 lag går i stilling»
+  skrives ikke; ett lag = «ett lag», bare Leirvakta = «Leirvakta … går i stilling». (i) FALNE LAG: et lag der alle er falt, blir aldri
+  tatt ut av ENHETER (det er minnet om dem) – zoomet ut ble de tegnet som vanlige lagsymbol med navn ved leiren. Nå et lite, dempet kors
+  uten navn (nær: «Navn (falt)»), og de tar ikke trykket fra et levende lag (halv treffavstand). Husk levendeAlle(s) når du går
+  gjennom egne lag. (j) Værbrikka sier fra om en byge i 3D («Skyet, 13 °C · regnbyge» – spill/luft3d.js BYGE ga regn rundt kameraet
+  mens statuslinja sa «Skyet»). (k) «500 t olje» ved terminalene vises først når leiren er lagt og kartet er under 120 m per punkt.
+  (l) Granatene laget har igjen (s.granater) lagres med spillet. (m) Varselbrikke «Lageret er fullt» mens materialer venter ute.
+  ESKORTEN TRENGER ESKORTE (15. des; Ingrid r7–r9 kalte det «Feil» tre ganger: tankbilen kjørte 32 km alene og ble betalt). I
+  selskap-visning.js: ESKORTE = { nær: 600, maks: 1500 } (Claudes forslag). Kontraktbilen får bare kjøreordre når et eget lag (ikke
+  karakteren, ikke Leirvakta) er om bord eller innen 600 m – ellers husker den målet (b.eskMål) og kjører selv når laget er på plass
+  (eskorteSteg i KROKER.sim, window.kjørTil er pakket inn én gang). Er eskorten over 1,5 km bak mens bilen kjører, stopper den og venter
+  (sies første gang og høyst hver andre spilltime; stopper ⏭). Status i kontraktkortet («Eskorte: Vaktlaget (om bord)» / «Mangler
+  eskorte …»), i bilpanelet (KJ_TEKST) og i Neste-lappen (v.utenEskorte i Selskap.lappFor). Et lag om bord går av når bilen leveres
+  (rydd), og kontraktbilen kjører aldri «hjem» til leiren (BIL_HJEM i tropper-visning.js hopper over k.kontrakt). OMLASTING: lagringen
+  tar ikke med b.kontrakt – bilFor(k) merker bilen på nytt (før ble eskortebilen stående igjen som spillerens egen lastebil etter
+  leveringen). I testene (navigator.webdriver) er regelen AV til SelskapSpill.eskorteTest = true. VAKTER: vakter/eskorte-15des.js og
+  vakter/feiljakt-15des.js. Hjelpeemnet «Eskorte: bilen kjører bare med et lag».
+  KONTROLLEN PÅ DENNE SKYMASKINEN: hele sjekk.js stopper med «Target crashed» i byggesett-vakta i 3D (minnegrensen – også på
+  utgangspunktet b51b05d, altså ikke en feil i spillet). Brukt i stedet: SJEKK_DEL=rask (2D-delen + vaktene) i en kopi av site/ og
+  pipeline/ – 161 ok og 1 FEIL («krig», som feiler likt på utgangspunktet når 3D er av) – og SJEKK_VAKTER=<navn> for enkeltvakter.
+  SENERE SAMME MORGEN (15. des): desimalkomma i sju meldinger («3,2 m³ betong» – bruk toLocaleString('nb-NO') eller .replace('.', ',')
+  på tall i tekst); «Markedet i dag» ga «undefined · på hylla» for tømmer/flis/ved (vareNavn i spillet-visning.js); lag «fant 122 m
+  høyere terreng like ved» der kartet ikke var lastet – isFinite(null) er true, bruk Number.isFinite på høyder fra kartet
+  (strid-visning.js høyereNær, eventyr-visning.js); patruljens rute kuttes før den kommer innen 1500 m av leiren (patruljeKutt i
+  index.html, PATRULJE_NÆR; ikke i testene); kontrakttråden regnes straks «Ta kontrakten» trykkes; angrepets kant: ser noen røverne
+  i nabohimmelretningen (45°) til den som alt er meldt, beholdes den meldte (NABO i forsvar-visning.js – varselet sa «sørvest»,
+  rapporten «vest»). Vakta ut8-kr-hus feilet på telefon også på utgangspunktet: trykket som åpner huset velger en bærende vegg
+  (HusEndring.S.valgt/varsel, ikke Plantegning2D.S.valgt) og gir en ekstra rad – vakta nullstiller valget før radene telles.
+  SCENARIOSPILL (15. des formiddag – det som fant mest): spill én tur som en spiller ville gjort (API-kall for trykkene, 60×, logg og
+  Neste-lapp skrevet ut med spillminuttet) og last siden på nytt midt i. FUNN OG RETTINGER: (1) et lag uten radio som dro hjem av seg
+  selv (selvHjemSteg/HJEM_STILLE) og gikk om bord i en bil like ved, ble SITTENDE I BILEN – OMBORD_ORDRE spurte radiokrokene og avviste
+  kjøreordren. OMBORD_ORDRE(s, X, Y, stille, hvor): stille = ordren kommer fra spillet selv (ingen radiosjekk), hvor = «leiren» i
+  teksten. (2) «Rydd vegsperra» ble levert og betalt (2,5 mill.) rett etter en OMLASTING uten at noen hadde vært der: sperra er et
+  fiendelag (lagres ikke), og en sperre som manglet ble regnet som slått. Nå: k.slått settes når sperra faktisk er slått ut,
+  k.sperreIgjen husker hvor mange som står, en manglende sperre settes ut igjen, og vurder() krever k.slått eller en død sperre.
+  REGEL: alt en kontrakt/et oppdrag setter ut i ENHETER/KJORETOY (sperre, post, eskortebil, angrepslag) må kunne settes ut igjen etter
+  omlasting – «finnes ikke» betyr aldri «ferdig». (3) FREDSTID BEGGE VEIER: så lenge AI.regionFred() gjelder (motstanderne tar ikke
+  tettsteder ennå), åpner heller ikke dine lag ild mot lagene deres (KROKER.ild i fraksjoner-visning.js; ikke røvere, poster,
+  vegsperrer; ikke når en av partene er beskutt siste 30 min) – et lag sendt til Sand for en kontrakt startet selv en kamp mot 36 mann.
+  Hjelpeemnet «Fredstid: ingen skyter først». (4) Neste-lappen: «på vei til …» helt til troppen er framme (før byttet den tilbake til
+  «Send troppen» de siste 400 m), og i trådens to siste steg (bygg, ta neste) går en kontrakt som er i gang foran. lappK er en
+  funksjonsdeklarasjon (brukes før den står i koden). (5) FIRMAENE: firma-visning.js krig() – f.eier0 = hvem som holdt firmaets
+  hjemsted da spillet begynte; den eieren er hverdagen (ingen «fiende eier byen» −7 og «fiende innen 3 km» −4 i døgnet for eierens
+  egne lag). Før gikk alle firmaene i motstandernes hjembyer konkurs innen dag 7 uten at spilleren gjorde noe (Storlia Tømmer også).
+  Tapet kommer når byen skifter eier, når andre fiender står nær, og når det er kamp der. Claudes valg. (6) Døgnoppgjøret: «X gikk
+  over til Mosevakt» (F.over[navn] fra rekruttering.js) i stedet for «forlot gjengen fordi moralen var for lav». (7) Radiomastens
+  avlytting sier det samme om det samme laget høyst hver tolvte spilltime. (8) Småtekster: «ta fangen med», «Begge røverlagene»,
+  «Vaktlaget og Vaktlag 2 går mot dem», «laget har nå 2 veteraner, 2 erfarne», røvere som venter på mørket er ikke «snart framme»,
+  «sist sett dag 3 · 13:23» (klokkeMedDag), lønna avrundet i Folk, brent mark ikke kullsvart langt ute (dekning per rute etter
+  målestokk i verden-visning.js). SETT, IKKE RETTET: motstanderen kan «vinne på makt» alt dag 7 når spilleren ikke gjør noe (Sauda
+  alene er over halve folketallet i området ved denne leiren); retningene i en bølge som faktisk går rundt leiren.
+  SCENARIOSPILL, DEL 2 (15. des): (9) SEIER FOR MOTSTANDERNE: Strategi.REGLER.tidligstRival = 9 døgn (også i Seier.REGLER.makt) – en
+  motstander kåres ikke til vinner på makt før dag 10 (spilleren fra dag 4 som før). Målt: «Ravnsund har vunnet på makt» dag 4 kl. 17
+  og dag 7 i to gjennomspillinger (de tok Sauda fra Mosevakt; Sauda er nesten halve folketallet rundt denne leiren). Er de over 60 %
+  før fristen, står de som «fare», loggen sier «… over grensa på 60 %. Holder de det til dag 10, har de vunnet» (meldt.over, én gang,
+  stopper ⏭), og krigskartet har linja «Over grensa: …» under stolpen. Claudes tall. (10) selvHjem (lag uten radio går hjem etter en
+  time): bliIgjen() holder også lag som TAR tettstedet de står i (t.inntar) og lag i kamp med bygdevernet (s.vernKampTid settes hver
+  runde i krig-visning.js); grunnen logges FØR «kjører med … og går av ved leiren», og «er om bord … Gi kjøretøyet ordre» sies ikke
+  når spillet selv setter laget i bilen (gåOmBordRett(s, k, stille)). (11) lagring.js: menn med hp 0 får falt: true ved lasting –
+  ellers ble «X er falt. Ta farvel» meldt på nytt etter hver omlasting når spillet sto på pause. (12) Varselbrikkene øverst til
+  venstre skjules bak alle panelene som står til venstre (Krig, Tropper, Selskapet, Deg, Region, Samfunn, Verden, Sjø), ikke bare
+  Leir og Folk. (13) Neste-lappen for eskorte: «Lastebilen … kjører til Sand (n km igjen)» mens bilen har en rute (v.kjører).
+  (14) «Røverne er sett …» høyst én gang i timen (settTid) – kom to ganger med ulik ordlyd i samme minutt. PRØVD UTEN FUNN: eskorten
+  fra Sauda til Sand med lag om bord (levert og betalt), kjøring 13 km (anslag 12 min, brukt 12), ta et nøytralt tettsted med bil
+  (garnison, radio i byen, rekrutt), lagre på plass 1 og laste inn (likt, bortsett fra at fiendens lag planlegger ruta på nytt).
+  (15) FORSVARET FLYTTER IKKE STILLINGENE NÅR RØVERNE ER NÆR: SNU.nær = 900 m (før 350), og alle røverne teller (ikke bare dem noen
+  har sett). I to av tre gjennomspillinger flyttet lagene seg 450–520 m foran røverne og ble tatt utenfor skyttergravene (2 falne,
+  4 ute av kamp, mot 1 såret der de sto); det tar ca. en spilltime å grave seg ned igjen. Når de flytter, sier loggen og banneret
+  kanten de faktisk flytter mot (kantFor(v), låsen byttes) – før: «kommer fra nord – flytter dit» og så «går i stilling mot øst».
+  (16) SPILL I 2D, karakteren ved et hus: karakterens ring i kartet dekker huset han står ved (treffområdet for lag er stort), så et
+  trykk på huset valgte bare ham – «Sikre huset», «Hvil her» og «Ta over huset» kunne ikke nås for huset du nettopp hadde gått til.
+  Spill2D.S.her (settes i gåTil, lagres i «riksbrudd-spill2d») gir knappen «Huset du står ved» (#hus2dher) i karakterens lagpanel;
+  etter «Sikre huset» vises huspanelet på nytt (visIgjen), så «Hvil her» og «Sov her» står der; på telefon står 2D-knappene (Let, Sikre,
+  Hvil) først i huspanelet (de lå under folden i knappefeltet som ruller). KARAKTERENS PLASS LAGRES:
+  lagring.js skriver «riksbrudd-deg» ({ leir, x, y }) og les() setter karakteren der (høyst 60 km fra leiren) – før sto han i
+  leiren igjen etter hver omlasting. Lagmålerne i panelet (panelpynt.js) vises bare når tittelen er det valgte lagets navn (de sto i
+  huspanelet). En reise som stopper i kartet sier hvorfor (FlytSpill.fartGrunn) og «Trykk på målet igjen …» (gange.js).
+  (17) Fristen for motstanderne (tidligstRival) gjelder alle tre veiene til seier (Seier.alle): «vunnet på gjenoppbygging» kom dag 9.
+  (18) Røvernes bytte: «12 m³ tømmer» (før «12 tømmer»). PRØVD UTEN FUNN: gå til et hus i kartet og let (mat, penger, ting til lageret),
+  sikre, hvil, plantegningen med «Ta over huset som …», tekstskann av alle paneler og faner på dag 10 (ingen «undefined»/«NaN»).
+  LAGRES IKKE: karakterlagets ammunisjon (s.ammo; våpenet i sekken lagres av utstyr.js).
+  KONTROLL 15. des (etter alt over): SJEKK_DEL=rask PC 162 ok + 1 FEIL («krig», lik på utgangspunktet når 3D er av: «speidere advares»,
+  «rapport», «etterretning»), mobil 162 ok + samme «krig». Regeltestene 185 av 185, stubtestene ok.
+  MINNE: kjør bare én tung ting om gangen her (sjekk.js sammen med andre nettlesersider ga «Target crashed»).
+  IKKE GJORT / SETT MEN IKKE RETTET: retningene i bølgene skifter fortsatt underveis (varsel → sett → flytter stillingene), bare
+  rapporten er rettet; karakterlagets ammunisjon lagres ikke; en marsj på 0,9 km i skog ble anslått til 1,3 t; panelet Selskapet tegnes
+  på nytt først etter et par sekunder når «Ta kontrakten» er trykket (steg 1-boksen står imens).
   FLERE 3D-MODELLER OG SMÅFEIL (19. des, brukeren: «Lag enda flere 3D modeller å fiks feil i spillet»; docs/modeller-liste.md nr. 125, 141–144,
   187–188). KJØRETØY (spill/kjoretoy3d.js): `tankbil` og `tømmerbil` i LAG; Kjoretoy3d.modellFor(k) velger modellen (k.modell, «Tankbil…»
   etter navnet – eskortekontraktene –, ellers typen), og kjøretøy3d() i index.html har ett instansnett per MODELL (R3.kjMesh.tankbil).
@@ -2038,8 +2142,10 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   Bygdeposten under 400 moh. (Avis.navnFor, huskes i «riksbrudd-avis») og tar ikke med linjer om noe som pågikk («er i ildkamp»,
   «er i gang»); morgenmøtet gir «Råd: moralen er farlig lav …» under 30 (Morgen.moralRåd via MORGEN_LINJER). KNAPPENE ØVERST (11. des,
   brukerens iPhone-bilde): pause, spill, spol og meny i knapper.js er egne maskeikoner (TEGN), ikke tegn som iOS viser som blå emoji;
-  teksten står igjen i knappen (font-size 0) for testene. IKKE RETTET: eskorten trenger ingen eskorte (brukerens valg), lagpanelet som
-  åpnet seg selv ved levering (ikke gjenskapt), ⏭ som stopper for småting.
+  teksten står igjen i knappen (font-size 0) for testene. IKKE RETTET: lagpanelet som
+  åpnet seg selv ved levering (ikke gjenskapt), ⏭ som stopper for småting. FLETTET 19. des med feiljakten 15. des (en annen økt, 31
+  innsjekkinger som alt lå på main): der den økta hadde rettet det samme (angrepets kant i rapporten: F0.kantSett i forsvar-visning.js;
+  eskorten trenger nå eskorte), gjelder deres retting.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

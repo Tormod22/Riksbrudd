@@ -64,15 +64,18 @@
   // (lista over døde i Samfunn), før/nå.borte = folk.js sin teller for dem som har forlatt gjengen fordi moralen var for lav
   function folkTekst(før, nå, o = {}) {
     const ut = [], nå1 = new Set(nå.navn), før1 = new Set(før.navn), gått = før.navn.filter(n => !nå1.has(n)), nye = nå.navn.filter(n => !før1.has(n));
-    const tropp = {}, falt = [], døde = [], dro = [];
+    const tropp = {}, falt = [], døde = [], dro = [], over = {}; let nOver = 0;
     for (const n of gått) { const t = nå.tropp && nå.tropp[n], d = nå.døde && nå.døde[n];
-      if (t) (tropp[t] = tropp[t] || []).push(n); else if (d === 'falt') falt.push(n); else if (d) døde.push(n); else dro.push(n); }
+      if (t) (tropp[t] = tropp[t] || []).push(n); else if (d === 'falt') falt.push(n); else if (d) døde.push(n); else if (nå.over && nå.over[n]) { (over[nå.over[n]] = over[nå.over[n]] || []).push(n); nOver++; } else dro.push(n); }
     if (!o.utenTropp) for (const [t, l] of Object.entries(tropp)) ut.push(`${kort(l)} gikk inn i ${t}`);
     if (falt.length) ut.push(`${kort(falt)} falt`);
     if (døde.length) ut.push(`${kort(døde)} døde`);
     // (kritikerløkka r2: alle som manglet ble kalt «forlot gjengen», også en tropp som manglet etter omlasting) – «forlot gjengen» bare så
     // mange som folk.js faktisk telte som gått (lav moral); de andre «er ikke lenger i leiren» (grunnen er ukjent her)
-    if (dro.length) { const moral = Math.min(dro.length, Math.max(0, (nå.borte || 0) - (før.borte || 0)));
+    // (15. des, gjennomspilling: «Liv Kvam forlot gjengen fordi moralen var for lav» – hun tok et tilbud fra Mosevakt) rekruttering.js
+    // skriver F.over[navn] = selskapet; de telles ikke som gått av lav moral
+    for (const [hvem, l] of Object.entries(over)) ut.push(`${kort(l)} gikk over til ${hvem}`);
+    if (dro.length) { const moral = Math.min(dro.length, Math.max(0, (nå.borte || 0) - (før.borte || 0) - nOver));
       if (moral >= dro.length) ut.push(`${kort(dro)} forlot gjengen fordi moralen var for lav`);
       else if (moral) ut.push(`${kort(dro)} er ikke lenger i leiren (${moral === 1 ? 'én' : moral} av dem forlot gjengen fordi moralen var for lav)`);
       else ut.push(`${kort(dro)} er ikke lenger i leiren`); }
@@ -121,7 +124,7 @@
     const S = rot.SamfunnSpill && SamfunnSpill.tilstand ? SamfunnSpill.tilstand() : null;
     if (S) { for (const d of S.døde || []) døde[d.navn] = d.hvem === 'soldat' ? 'falt' : 'døde'; for (const n of S.gravlagte || []) if (!døde[n]) døde[n] = 'døde'; }
     for (const e of ENHETER) if (e.side === 'blå' && Array.isArray(e.menn)) for (const m of e.menn) if (m.hp <= 0 && m.navn) døde[m.navn] = 'falt';
-    return { navn: F.personer.map(p => p.navn), tropp, døde, borte: F.borte || 0 }; }
+    return { navn: F.personer.map(p => p.navn), tropp, døde, borte: F.borte || 0, over: F.over || {} }; }
   const lagre = () => { try { localStorage.setItem(NØKKEL, JSON.stringify({ leir: leirId(), d: S })); } catch (e) { /* fullt eller sperret */ } };
   function start() { const id = leirId(); if (!id) return; let d = null; try { const o = JSON.parse(localStorage.getItem(NØKKEL) || 'null'); d = o && o.leir === id ? o.d : null; } catch (e) { d = null; }
     S = d && d.før && Number.isFinite(d.dag) ? d : { dag: dag(tid), før: bilde() }; klar = true; lagre(); }
