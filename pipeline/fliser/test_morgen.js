@@ -142,4 +142,14 @@ ok(!/frisk/.test(M.tapTekst([{ navn: 'Randi Haugen', lag: 'Speidertropp 1', hva:
 
 // --- alle tallene står i REGLER ---
 ok(M.REGLER.borte === 2 && M.REGLER.stor.første === 2 && M.REGLER.stor.hver === 1 && M.REGLER.vakt.ekstra === 2, 'tallene står i REGLER');
+
+// (19. des) råd når moralen er farlig lav
+{ const M = require('../../site/dovre-fliser/spill/morgen.js'), a = require('assert');
+  a.strictEqual(M.moralRåd({ moral: 50, folk: 5, matDøgn: 0, utenSeng: 3 }), null, 'ingen råd når moralen ikke er farlig lav');
+  a.strictEqual(M.moralRåd({ moral: 10, folk: 0 }), null, 'ingen råd uten folk');
+  const r1 = M.moralRåd({ moral: 12, folk: 2, matDøgn: 5, utenSeng: 0, ubetalt: 0, iTropper: 6 }); a.ok(/hent folk hjem fra troppene \(6 er ute\)/i.test(r1) && /^Råd: moralen er farlig lav \(12\)/.test(r1), 'få hjemme: ' + r1);
+  const r2 = M.moralRåd({ moral: 20, folk: 8, matDøgn: .2, utenSeng: 3, ubetalt: 90000, iTropper: 0 }); a.ok(/Kjøp mat/.test(r2) && /3 personer mangler seng/.test(r2) && !/lønna/.test(r2), 'de to viktigste først: ' + r2);
+  const r3 = M.moralRåd({ moral: 20, folk: 8, matDøgn: 9, utenSeng: 0, ubetalt: 0, iTropper: 0 }); a.ok(/fridag/.test(r3), 'ellers fridag: ' + r3);
+  console.log('ok   råd ved farlig lav moral'); }
+
 console.log(feil ? feil + ' FEIL' : 'alle morgentestene ok'); process.exit(feil ? 1 : 0);

@@ -45,6 +45,11 @@ ok(V.mørke(30) === 0 && V.mørke(-10) === 1, 'mørke: 0 midt på dagen, 1 dypt 
   ok(nytt !== 'klart' && T0.navnNå === 'Klart → ' + V.VÆR[nytt].navn.toLowerCase() && T1.navnNå === V.VÆR[nytt].navn && T0.overgang < .1 && T1.overgang > .5,
     `overgangen i statuslinja: «${T0.navnNå}» -> «${T1.navnNå}» (${Math.round(S.varighet)} min)`);
   V.låsVær(S, 'tåke'); ok(V.tilstand(S, 12, 12).navnNå === 'Tåke', 'låst vær kommer straks i statuslinja'); }
+// (19. des) fra regn til klart: statuslinja sier «Regn → klart» så lenge det faktisk regner (også etter halve overgangen)
+{ const S = V.ny('sommer'); V.låsVær(S, 'regn'); S.låst = null; V.skift(S, 'klart', 1000, 60);
+  const sent = V.tilstand(S, 12, 1000 + 36), slutt = V.tilstand(S, 12, 1000 + 61);
+  ok(sent.overgang > .5 && sent.regn > .12 && sent.navnNå === 'Regn → klart', `regnet henger i: «${sent.navnNå}» med regn ${sent.regn.toFixed(2)}`);
+  ok(slutt.navnNå === 'Klart' && slutt.regn < .01, 'når overgangen er ferdig står det «Klart»'); }
 // (runde 8, 20. nov) disen i 3D ovenfra: bakken midt i bildet synes i regn og tåke, nede ved bakken som før
 { const D = 3000, near = D * .9 + 2000, far = D + 4800, klar = V.dis3d(near, far, 1, D);
   ok(klar.near === near && klar.far === far, 'klart vær: disen urørt');

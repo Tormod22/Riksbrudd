@@ -195,7 +195,7 @@
         // uten bilen (et lag om bord får ellers «nei» fra troppene) og uten melding i loggen; ved leiren er 600 m
         if (!nær && !radioStille(s)) { logg(`${s.navn} har ikke radiokontakt, og ingen kan bringe radioen ut. Få laget hjem til leiren først.`); return; } }
       if (!OppstartSpill.betal(K.RADIO.felt.pris)) { logg('Ikke nok penger.'); return; } s.radio = 'felt'; T.radio[s.navn] = 'felt'; lagre(); kontaktAkk = 99;
-      logg(`${s.navn} har fått feltradio: den når ${K.km(K.rekkevidde('felt', mast()))} nå. ${K.forklaring()}`); visPanel(); })); kb.title = K.forklaring();
+      logg(`${s.navn} har fått feltradio: den når ${K.km(K.rekkevidde('felt', mast()))} nå. ${K.forklaring()}`); visPanel(); })); kb.title = K.forklaring(); kb.setAttribute('data-stortkjop', 'ja');
       if (!radioFram()) { kb.style.opacity = '.55'; kb.title = `${s.navn} har ikke radiokontakt, og ingen kan bringe radioen ut – få laget hjem til leiren først`; } }
   });
 

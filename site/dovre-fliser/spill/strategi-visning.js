@@ -251,7 +251,7 @@
       // ordre gitt i kartet: stopp før et forsvart tettsted
       if (s.sti && !s.speid && auto()) { const B = område(); let rest = SPEID.framover, x = s.x, y = s.y;
         for (let i = (s.seg || 0) + 1; i < s.sti.length && rest > 0; i++) { const q = s.sti[i], d = Math.hypot(q[0] - x, q[1] - y), f = Math.min(1, rest / Math.max(1, d)), px = x + (q[0] - x) * f, py = y + (q[1] - y) * f; rest -= d; x = q[0]; y = q[1];
-          const by = B.find(b => b.id !== s.speidLikevel && Math.hypot(b.x - px, b.y - py) < 6000 && G.inni(b.ref, px, py) && !G.inni(b.ref, s.x, s.y)); if (!by) continue;
+          const by = B.find(b => b.id !== s.speidLikevel && Math.hypot(b.x - px, b.y - py) < 6000 && G.inni(b.ref, px, py) && !G.inni(b.ref, s.x, s.y)); if (!by || påOppdrag(by.id)) continue;
           const v = vern(by); if (!(v && v.mann > 0) && !fienderVed(by).length) continue;
           s.sti = null; s.kø = null; s.køSlutt = null; s.siktSkitten = true; s.speid = { id: by.id, navn: by.navn, x: by.x, y: by.y, t: tid }; logg(`${s.navn} stopper før ${by.navn} – speidere går ikke inn i et forsvart sted.`); meldSpeid(s); skitten = true; break; } } } });
   // ---------- (runde 14, kritiker I) FRAMME VED ET STED LAGET IKKE KAN TA ----------

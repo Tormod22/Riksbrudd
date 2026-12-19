@@ -497,7 +497,9 @@ async function komponer(z, x, y, valg = KF.vis) {   // valg: hvilke kartlag (3D 
   if (v && valg.bygg && !hs && v.t.bygg && z >= 11) bygg(g, z, v.t.bygg.obj.map(o => ({ t: o.e.t, p: P(o.deler[0][0]) })), veger);
   if (hs && hs.t.hus) husomriss(g, z, hs);
   if (hs && hs.t.punkt && z >= 14) bensin(g, z, hs);   // bensinstasjonene: pumpemerke i kjedens farge
-  if (hs && hs.t.punkt && z >= 12) spesialPunkter(g, z, hs);   // (11. des) master, vindturbiner, bunkere, vanntårn, hytter … (spill/punkter.js)
+  // (19. des) i 3D nær (utsnitt som har modellene fra spill/punkter3d.js) tegnes ikke merkene i bakken – de sto som store gule ringer
+  // rundt bunkeren, gruva og skytebanen
+  if (hs && hs.t.punkt && z >= 12 && valg.punktmerker !== false) spesialPunkter(g, z, hs);   // (11. des) master, vindturbiner, bunkere, vanntårn, hytter … (spill/punkter.js)
   return { c, E, ufull };
 }
 

@@ -147,7 +147,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 122. ★ Pansret personellkjøretøy på hjul
 123. ★ Pickup med tung mitraljøse
 124. Pansret ambulanse
-125. Tankbil (drivstoff)
+125. Tankbil (drivstoff) – **laget 19. des** (`Kjoretoy3d.modell('tankbil')`, brukes av eskortekontraktene)
 126. Bergingsbil
 127. Bulldoser/ingeniørkjøretøy
 128. Brolegger
@@ -163,10 +163,10 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 138. Patruljebåt
 139. Landgangsfartøy
 140. Lekter
-141. Sivile biler (finnes – flere typer: stasjonsvogn, varebil, SUV)
-142. Buss
-143. Traktor med henger
-144. Tømmerbil
+141. Sivile biler (finnes – flere typer: stasjonsvogn, varebil, SUV) – **laget 19. des** (`spill/biler3d.js`: sedan, stasjonsvogn, SUV, varebil, pickup; enkel utgave langt unna)
+142. Buss – **laget 19. des** (i trafikken på E/R/F-veg)
+143. Traktor med henger – **traktoren laget 19. des** (ved låvene; hengeren mangler)
+144. Tømmerbil – **laget 19. des** (`Kjoretoy3d.modell('tømmerbil')`)
 
 ## E. Våpen og utstyr (S) · 26
 145. ★ Pistol (finnes – bedre)
@@ -215,8 +215,8 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 186. Fange (hendene bundet)
 
 ## G. Verden (S) · 26
-187. ★ Utbrent bil
-188. ★ Ødelagt stridsvogn
+187. ★ Utbrent bil – **laget 19. des** (`Biler3d.utbrent()`, blant de forlatte bilene i tettstedene) og utbrente kjøretøy (`Kjoretoy3d.vrak(type)`, `spill/vrak.js`)
+188. ★ Ødelagt stridsvogn – **laget 19. des** (`Kjoretoy3d.vrak('stridsvogn')`: tårnet slått av)
 189. ★ Ruiner av hus (tre varianter)
 190. ★ Krater etter eksplosjon
 191. Nedfalt brudel
@@ -232,8 +232,8 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 201. Kornsilo
 202. Vindturbin
 203. Mobilmast
-204. Kai med kran
-205. Containerkran og containerstabler
+204. Kai med kran – **kaikranen laget 19. des** (`spill/havn3d.js`, ved havnene i kaidataene)
+205. Containerkran og containerstabler – **containerstablene laget 19. des** (`spill/havn3d.js`)
 206. Havnelager
 207. Jernbanestasjon
 208. Togvogner (person)
@@ -243,3 +243,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 212. Fyr (finnes – bedre)
 
 **Sum: 212 modeller** (L: 114, S: 98).
+
+## Laget utenom lista (19. des 2026)
+Campingplass (resepsjonshytte, campingvogn, telt), skytebane (standplass, skiver med kulefang), gruve (portal med skinner og tippvogn,
+steintipp) og ny bunker – `spill/punkter3d.js` (`Punkter3d.modeller()`), der punktene i kartet står.

@@ -340,7 +340,7 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   let løpNr = 0;
   function startAngrep(A, id) { const b = blåTall(); fra = { id, kar: karNå(), løp: ++løpNr, friske: b.friske, falne: b.falne, bygg: byggNå(), menn: mennNå(), lag: A ? A.lag.slice() : [], navn: A ? A.navn : 'Røverne', røvere: A ? A.røvere : true, side: A ? A.side : null, t: tid,
       // (kritikerløkka r1) hvem som kom: «ett røverlag på 6 mann fra nordvest» (til rapporten)
-      kom: A ? `${A.røvere ? (A.lag.length === 1 ? 'ett røverlag' : A.lag.length + ' røverlag') : (A.lag.length === 1 ? 'ett lag' : A.lag.length + ' lag') + ' fra ' + A.navn} på ${A.lag.reduce((a, e) => a + (Array.isArray(e.menn) ? e.menn.length : 0), 0)} mann fra ${retn(retningMotFienden())}` : '' }; rapportNå = null; kampMeldt = ''; snartMeldt = ''; settMeldt = '';
+      kom: A ? `${A.røvere ? (A.lag.length === 1 ? 'ett røverlag' : A.lag.length + ' røverlag') : (A.lag.length === 1 ? 'ett lag' : A.lag.length + ' lag') + ' fra ' + A.navn} på ${A.lag.reduce((a, e) => a + (Array.isArray(e.menn) ? e.menn.length : 0), 0)} mann fra ${A && kantLås && kantLås.id === A.id && kantLås.tekst && kantLås.tekst !== 'ukjent kant' ? kantLås.tekst : retn(retningMotFienden())}` : '' }; rapportNå = null; kampMeldt = ''; snartMeldt = ''; settMeldt = '';
     // (kritikerløkka r3) et nytt spill i samme side begynner på bølge 1 igjen: det som er husket om et angrep med samme nøkkel, gjelder ikke
     nærMeldt = ''; uteMeldt = ''; uteNærMeldt = ''; kampStart.delete(id); ventRapport.delete(id); gitt.delete(id); autoGjort.delete(id); spolt.delete(id); }
   // tapene siden starten: falne, sårede, bygg skadet og ødelagt, og hvor mange av angriperne som er slått ut
@@ -355,7 +355,10 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     // karakteren: truffet når helsa eller mannen i karakterlaget gikk ned underveis (selv om det er leget igjen)
     let karakter = null; if (F0.kar) { const k0 = F0.kar, k = karNå(), ned = (k0.hp !== null && (k0.minHp ?? k0.hp) < k0.hp - .5) || (k0.lag !== null && (k0.minLag ?? k0.lag) < k0.lag - .01);
       if (ned) karakter = { navn: k.navn || k0.navn, hp: k.hp, min: k0.minHp ?? null, falt: k.lag !== null && k.lag <= 0 }; }
-    return { falne, sårede, skadet, ødelagt, fiender: F0.lag.length, fienderUte: ute, skadetNavn, ødelagtNavn, skadetBygg, kom: F0.kom || '', deresFalne, deresSåret, karakter,
+    // (19. des, Ingrid r9 #6: banneret sa «fra øst», rapporten «fra sørøst») – rapporten bruker kanten banneret endte på (låst mens
+    // angrepet varte), ikke kanten fra før noen hadde sett røverne
+    const komNå = F0.kom && kantLås && kantLås.id === F0.id && kantLås.tekst && kantLås.tekst !== 'ukjent kant' ? F0.kom.replace(/ fra [^ ].*?$/, ' fra ' + kantLås.tekst) : F0.kom || '';
+    return { falne, sårede, skadet, ødelagt, fiender: F0.lag.length, fienderUte: ute, skadetNavn, ødelagtNavn, skadetBygg, kom: komNå, deresFalne, deresSåret, karakter,
       falneNavn: N.falne.length === falne ? N.falne : null, sårNavn: N.sår.length === sårede ? N.sår : null }; }
   // (runde 14, kritiker J: «kampen har begynt» og «slått tilbake» kom samme spillminutt) – rapporten kommer tidligst KAMP.minst
   // spillminutter etter at kampen om leiren begynte; til da venter den (ventRapport), og sluttAvSeg gir ingen egen

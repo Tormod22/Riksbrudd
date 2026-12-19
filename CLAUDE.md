@@ -2007,6 +2007,39 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   (rapportStår), og morgenmøtet (haster) venter mens du plasserer eller velger marsjmål (hasteOk/hasteKø i samfunn-visning.js); på telefon
   tones nederste kant av knappefeltet i lagpanelet bort og mannskapslista står under en strek. Tester: test_selskap.js. IKKE RETTET:
   eskorten uten behov for eskorte, eskortelaget som ikke når bilen i en by, retningene i bølgene, lagpanelet som åpner seg selv ved levering.
+  FLERE 3D-MODELLER OG SMÅFEIL (19. des, brukeren: «Lag enda flere 3D modeller å fiks feil i spillet»; docs/modeller-liste.md nr. 125, 141–144,
+  187–188). KJØRETØY (spill/kjoretoy3d.js): `tankbil` og `tømmerbil` i LAG; Kjoretoy3d.modellFor(k) velger modellen (k.modell, «Tankbil…»
+  etter navnet – eskortekontraktene –, ellers typen), og kjøretøy3d() i index.html har ett instansnett per MODELL (R3.kjMesh.tankbil).
+  VRAK (spill/vrak.js, regler øverst uten DOM – test_vrak.js; window.VRAK, VrakSpill): window.skadKjoretoy pakkes inn, og hvert ødelagt
+  kjøretøy blir et vrak der det sto (høyst 3 per treff, 40 i alt, «riksbrudd-vrak» per leir): svidd flekk i 2D, modell i 3D
+  (Kjoretoy3d.vrak(type) = modellen svidd av Kjoretoy3d.sot – lastebilen uten kalesje (lastebil(true)), stridsvogna med tårnet slått av
+  (stridsvogn(true))), røyk de første 7 min (Effekter3d.røyk), dekning som en bil (bakkekamp-visning.js). I testene ingen vrak før
+  VrakSpill.test = true. SIVILE BILER (spill/biler3d.js, lastes etter kjoretoy3d.js): sedan, stasjonsvogn, suv, varebil, pickup, buss,
+  traktor som { lakk, rest } (lakken får instansfarge) + Biler3d.utbrent(). småting('bil') -> Biler3d.parker(R, data, BILFARGER): typen
+  fast etter plassen (Biler3d.parkertType), fargetall 100+ = traktor (hus3d legger en ved ca. 45 % av låvene), og biler lenger enn
+  Biler3d.nærGrense() (240 m PC / 160 m telefon, kortere på lavere grafikk) fra midten av utsnittet får den ENKLE utgaven (ca. 70
+  trekanter mot 900 – Bryne med 955 parkerte biler: 205 000 trekanter mot 286 000 før). Trafikken (liv3d.js bilTyper): et par nett per
+  type (m.userData.antall), buss bare på E/R/F, lyktene strekkes til bilens lengde (o.lf) og lyskjeglen flyttes fram (o.kf).
+  Omtrent hver femte forlatte bil i tettstedene er utbrent (spor-visning.js). PUNKTER (spill/punkter3d.js): p 7 campingplass
+  (resepsjonshytte der det er ledig, tre rader campingvogner og telt, hver på sin høyde), p 8 skytebane (standplass, skiver og kulefang
+  100 m unna i den av tolv retninger som har færrest hus/veger/vann i feltet), p 9 gruve (portal vendt nedover lia, skinner, tippvogn,
+  steintipp der den får plass), ny bunker; alle med hjørnefarger (lagF). Punkter3d.utlegg(u, camp, bane, gruve) gir også `soner`, og
+  Punkter3d.rydd fjerner trær, busker og steiner der tingene står og i skytefeltet. I 3D-utsnitt med modellene (S ≤ 4200) tegnes ikke
+  punktmerkene (gule ringer) i bakken: valg.punktmerker i kartflis.js. HAVNER (spill/havn3d.js, reglene øverst uten DOM – test_havn3d.js):
+  ved hver havn i kaidataene (KaierSpill.data(): type ≥ 3 eller kai ≥ 150 m; høyst 8 per utsnitt, S ≤ 2200) en containerstabel på land
+  (3 × 2 plasser, 1–3 i høyden, fargen per container) og en gul kaikran mellom kaipunktet og stabelen – Havn3d.plasser leter opp stedet
+  på en ring 14–66 m ut (ikke vann, hus, veg, spor; under 8 moh.). Prøvd på bilde ved Stavanger (7 havner, 88 containere).
+  Tallene er Claudes forslag. VAKT vakter/modeller-19des.js; bilder:
+  scratchpad mod/ (bilde.js = modellene alene, dev.py + se3d.js = spillet med ekte kartdata på /norge, finn.js = leter opp punkter).
+  SMÅFEIL samme dag: værlinja sier «Regn → klart» til nedbøren faktisk har gitt seg (Vaer.tilstand navnNå, `henger`); «Kjøp feltradio
+  (1 mill. kr)» i lagpanelet bekreftes (data-stortkjop="ja" i storkjop.js – grensen «over 1 mill.» er ellers som før); bølgerapporten
+  bruker kanten banneret endte på (kantLås i forsvar-visning.js); radio «Fiende sett: …, ca. 350 m nordvest for oss» (retningen er fra
+  laget); speidere går inn i en by der dere har kontrakt (PÅ_OPPDRAG_I i krig-visning.js og strategi-visning.js); avisa heter
+  Bygdeposten under 400 moh. (Avis.navnFor, huskes i «riksbrudd-avis») og tar ikke med linjer om noe som pågikk («er i ildkamp»,
+  «er i gang»); morgenmøtet gir «Råd: moralen er farlig lav …» under 30 (Morgen.moralRåd via MORGEN_LINJER). KNAPPENE ØVERST (11. des,
+  brukerens iPhone-bilde): pause, spill, spol og meny i knapper.js er egne maskeikoner (TEGN), ikke tegn som iOS viser som blå emoji;
+  teksten står igjen i knappen (font-size 0) for testene. IKKE RETTET: eskorten trenger ingen eskorte (brukerens valg), lagpanelet som
+  åpnet seg selv ved levering (ikke gjenskapt), ⏭ som stopper for småting.
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

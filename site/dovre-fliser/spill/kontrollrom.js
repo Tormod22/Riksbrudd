@@ -104,7 +104,7 @@
     if (før.marsj && !nå.marsj && !nå.kort) ut.push(`Framme. Posisjon ${nå.sted || 'meldt'}.`);
     if (nå.ute > før.ute) ut.push(`${nå.ute - før.ute} ${nå.ute - før.ute === 1 ? 'mann' : 'menn'} såret eller falt. ${nå.ute} ute av kamp nå.`);
     if (nå.underIld && (t - (sistMeldt.ild || -1e9)) >= REGLER.underIld) { ut.push('Under ild!'); sistMeldt.ild = t; }
-    for (const f of nå.fiender) { const k = 'f' + f.id; if (t - (sistMeldt[k] || -1e9) < REGLER.nyFiende) continue; sistMeldt[k] = t; ut.push(`Fiende sett: ${f.navn}, ${retning(lag, f)}.`); }
+    for (const f of nå.fiender) { const k = 'f' + f.id; if (t - (sistMeldt[k] || -1e9) < REGLER.nyFiende) continue; sistMeldt[k] = t; ut.push(`Fiende sett: ${f.navn}, ${retning(lag, f, 'oss')}.`); }
     if (!ut.length && t - (sistMeldt.pos || -1e9) >= REGLER.posisjon) { ut.push(RUTINE); }
     if (ut.length) sistMeldt.pos = t;
     return ut;

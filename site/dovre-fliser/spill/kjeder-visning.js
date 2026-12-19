@@ -43,9 +43,9 @@
   let id = '', LS = LN ? LN.ny() : null, A = { versjon: 1, utgaver: [], sistDag: 0, renteDag: 0, kornT: 0 }, sist = { korn: 0, diesel: 0, olje: 0, mat: 0, fisk: 0, skrap: 0 };
   function les() { const n = leirId(); if (n === id) return; id = n; LS = LN ? LN.ny() : null; A = { versjon: 1, utgaver: [], sistDag: dagNå(), renteDag: dagNå(), kornT: 0 };
     const d = lesN('riksbrudd-laan'); if (d && d.leir === n && LN) LS = LN.fraJSON(d.S);
-    const a = lesN('riksbrudd-avis'); if (a && a.leir === n && Array.isArray(a.utgaver)) A = { versjon: 1, utgaver: a.utgaver.slice(0, VIS.aviser), sistDag: +a.sistDag || dagNå(), renteDag: +a.renteDag || dagNå(), kornT: 0 };
+    const a = lesN('riksbrudd-avis'); if (a && a.leir === n && Array.isArray(a.utgaver)) A = { versjon: 1, utgaver: a.utgaver.slice(0, VIS.aviser), sistDag: +a.sistDag || dagNå(), renteDag: +a.renteDag || dagNå(), kornT: 0, navn: typeof a.navn === 'string' ? a.navn : undefined };
     if (LS) for (const l of LS.lån) l.sistDag = Math.min(l.sistDag, Math.max(l.start, dagNå())); }
-  function lagre() { if (!id) return; if (LS) skriv('riksbrudd-laan', { leir: id, S: LS }); skriv('riksbrudd-avis', { leir: id, utgaver: A.utgaver, sistDag: A.sistDag, renteDag: A.renteDag }); }
+  function lagre() { if (!id) return; if (LS) skriv('riksbrudd-laan', { leir: id, S: LS }); skriv('riksbrudd-avis', { leir: id, utgaver: A.utgaver, sistDag: A.sistDag, renteDag: A.renteDag, navn: A.navn || undefined }); }
 
   // ---------- plassreglene ----------
   function plassCtx(l, v = {}) {
@@ -154,7 +154,10 @@
     return S;
   }
   function lagAvis(d, renter) {
-    if (!AV) return null; const a = AV.lag(saker(d, renter), d, id);
+    if (!AV) return null;
+    // avisas navn følger leirens høyde (Avis.navnFor) og huskes når høyden er kjent
+    if (!A.navn && AV.navnFor) { try { const S = window.OppstartSpill && OppstartSpill.tilstand(), h = S && S.leir && typeof hoydeVed === 'function' ? hoydeVed(S.leir.x, S.leir.y) : null; if (Number.isFinite(h)) A.navn = AV.navnFor(h); } catch (e) { /* uten høyde: standardnavnet */ } }
+    const a = AV.lag(saker(d, renter), d, id, A.navn);
     A.utgaver.unshift(a); A.utgaver.length = Math.min(A.utgaver.length, VIS.aviser);
     sist = { korn: 0, diesel: 0, olje: 0, mat: 0, fisk: 0, skrap: 0 };
     if (auto() && window.DagbokSpill && DagbokSpill.noter) DagbokSpill.noter(AV.linje(a));

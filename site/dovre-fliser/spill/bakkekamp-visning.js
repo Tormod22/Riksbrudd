@@ -57,6 +57,8 @@
     const b = u.hus && u.hus.biler; if (b) for (let k = 0; k + 4 < b.length; k += 5) if (nær(b[k], b[k + 1])) hindre.push({ type: 'bil', x: b[k] - lx, y: b[k + 1] - ly, r: D.bilR });
     const st = u.smått && u.smått.stein; if (st) for (let k = 0; k + 4 < st.length; k += 5) if (nær(st[k], st[k + 1])) hindre.push({ type: 'stein', x: st[k] - lx, y: st[k + 1] - ly, r: D.steinR });
     if (typeof KJORETOY !== 'undefined') for (const kj of KJORETOY) if (kj && Number.isFinite(kj.x) && Math.hypot(kj.x - d.x, kj.y - d.y) < N) hindre.push({ type: 'bil', x: kj.x - d.x, y: kj.y - d.y, r: D.bilR });
+    // (19. des) vrak etter ødelagte kjøretøy (spill/vrak.js) gir dekning som en bil
+    if (rot.VRAK) for (const v of rot.VRAK) if (Math.hypot(v.x - d.x, v.y - d.y) < N) hindre.push({ type: 'bil', x: v.x - d.x, y: v.y - d.y, r: D.bilR });
     hindreTid = sek(); }
   const inne = () => { const Q = r3(); return !!(rot.Interior3d && Interior3d.inne && Q && Q.bane && Interior3d.inne(Q.bane.x, Q.bane.y)); };
   const stilling = () => (rot.Gange && Gange.stilling ? Gange.stilling() : 'stå');

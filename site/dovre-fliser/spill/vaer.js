@@ -141,7 +141,10 @@
     const dalTåke = Math.min(1, Math.max(b.dh, morgen * Å.fukt * b.dt * 1.15));
     const torden = b.regn * (S.styrke > .72 ? 1 : 0) * ({ sommer: 1, høst: .5, vår: .3 }[S.årstid] || 0);
     // navnNå: det statuslinja viser – i første halvdel av en overgang «Klart → regn», ellers navnet på været
-    const k = overgang(S, t), fra = S.fraVær && S.fraVær !== S.vær && VÆR[S.fraVær] ? VÆR[S.fraVær].navn : null, navnNå = k < .5 && fra ? fra + ' → ' + V.navn.toLowerCase() : V.navn;
+    // (19. des, Ingrid r8 #19: «3D viser regn mens været sier Klart») – går det fra nedbør til opphold, står «Regn → klart» til nedbøren
+    // faktisk har gitt seg (blandet regn/snø under 0,12), ikke bare til overgangen er halvveis
+    const k = overgang(S, t), fra = S.fraVær && S.fraVær !== S.vær && VÆR[S.fraVær] ? VÆR[S.fraVær].navn : null, henger = !!fra && k < 1 && !V.nedbør && Math.max(b.regn, b.snø) > .12,
+      navnNå = (k < .5 || henger) && fra ? fra + ' → ' + V.navn.toLowerCase() : V.navn;
     return { vær: S.vær, navn: V.navn, navnNå, overgang: k, årstid: S.årstid, årstidNavn: Å.navn, dag: Å.dag, dato: Å.dag + dagNr, dagNr, sikt: b.sikt, dis: b.dis, sky: b.sky, nedbør,
       regn: b.regn, snø: b.snø, snøgrense, høst: Å.høst, temp, pudder: S.pudder || 0, pudderGrense: S.pg == null ? PUDDER[S.årstid].grense : S.pg, vind: vind(t || 0, b.vind), våt: S.våt || 0, dalTåke, torden, styrke: S.styrke };
   }
@@ -160,7 +163,7 @@
     const hNear = D * (DIS3D.nærBunn + DIS3D.nærDis * dis), hFar = D + Math.max(50, far - D) * (DIS3D.fjernBunn + (1 - DIS3D.fjernBunn) * dis);
     return { near: lavNear + (hNear - lavNear) * w, far: lavFar + (hFar - lavFar) * w };
   }
-  const api = { VÆR, ÅRSTIDER, PUDDER, pudderSteg, REKKE, VÆRREKKE, ny, steg, settÅrstid, låsVær, solHøyde, tilstand, blandet, overgang, måneFase, måne, mørke, vinduAndel, nordlys, vind, trinn, DIS3D, dis3d };
+  const api = { skift, VÆR, ÅRSTIDER, PUDDER, pudderSteg, REKKE, VÆRREKKE, ny, steg, settÅrstid, låsVær, solHøyde, tilstand, blandet, overgang, måneFase, måne, mørke, vinduAndel, nordlys, vind, trinn, DIS3D, dis3d };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else rot.Vaer = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

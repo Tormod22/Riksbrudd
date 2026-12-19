@@ -413,6 +413,15 @@
     hud: [[.88, .71, .58], [.8, .62, .48], [.62, .44, .32], [.42, .3, .22], [.92, .76, .64]], lue: .2, langt: .3, sekk: .25,
     // folk lenger unna kameraet enn dette (m) tegnes ikke – de er knapt et punkt, og bevegelsen i skyggeleggeren koster per hjørne
     synlig: 320 };
+  // (19. des, brukeren: «lag enda flere 3D-modeller») Trafikken har flere biltyper: hver bil får en fast type (buss bare på europa-,
+  // riks- og fylkesveg), og hver type har sitt par instansnett (lakk + resten). Lyktene er felles nett som strekkes til bilens lengde.
+  function bilTyper(R) { const T = Biler3d.TRAFIKK, grupper = {};
+    liv.biler.forEach((b, k) => { let t = T[(k * 7 + 3) % T.length]; if (t === 'buss' && !/^[ERF]$/.test(b.v.k)) t = 'sedan'; b.k = k; (grupper[t] || (grupper[t] = [])).push(b); });
+    for (const t of Object.keys(grupper)) { const g = Biler3d.geo(t, 't'), I = grupper[t];
+      const mA = new THREE.InstancedMesh(g.lakk, new THREE.MeshLambertMaterial(), I.length), mB = new THREE.InstancedMesh(g.rest, new THREE.MeshLambertMaterial({ vertexColors: true }), I.length);
+      I.forEach((b, j) => { b.nett = [mA, mB]; b.nr = j; b.type = t; b.lf = (g.L / 2 + .02) / 2.21; b.kf = g.L / 2 - 2.2; mA.setColorAt(j, new THREE.Color(...b.farge)); });
+      for (const m of [mA, mB]) { m.frustumCulled = false; m.count = 0; m.userData.kilde = 'liv3d.js'; m.userData.antall = I.length; m.userData.biltype = t; R.scene.add(m); liv.mesh.push(m); liv.bilMesh.push(m); } }
+    liv.bilVar = true; }
   function startLiv(u, R) {
     let f = 4242; const rnd = () => (f = (f * 1664525 + 1013904223) >>> 0) / 4294967296, mob = VW < 700;
     // biler: lakk (instansfarge), ruter, hjul
@@ -421,13 +430,15 @@
     // ender i en tunnelportal eller ved kanten av utsnittet: bilen kommer inn igjen et annet slikt sted i stedet for å snu
     liv.åpne = []; for (const v of veg) for (const e of [0, 1]) if (v.åpen && v.åpen[e]) liv.åpne.push([v, e]);
     if (veg.length) {
-      liv.bilMesh = bilNett(R, mob ? 12 : 32);
+      // (19. des) flere biltyper i trafikken (spill/biler3d.js): et par nett per type; uten Biler3d: én type som før
+      const flereTyper = !!(window.Biler3d && Biler3d.klar());
+      liv.bilMesh = flereTyper ? [] : bilNett(R, mob ? 12 : 32);
       // (17. nov, brukeren: «det er for mye biltrafikk på øde veier») antall biler følger vegene: mest i tettstedene, noe på riks- og
       // europaveger, nesten ingenting på øde veger – og bilene velger veg etter samme vekt (tak som før: 32 PC / 12 mobil).
       const vekt = veg.map(v => { const q = v.P && v.P[v.P.length >> 1], by = !!(q && u.iBy && u.iBy(q[0], q[1])); return v.L / 1000 * (by ? 4 : v.k === 'E' ? .5 : v.k === 'R' ? .3 : .06); }), sumV = vekt.reduce((a, b) => a + b, 0), nBil = Math.max(1, Math.min(mob ? 12 : 32, Math.round(sumV)));
       const velgVeg = () => { let t = rnd() * sumV; for (let i = 0; i < veg.length; i++) { t -= vekt[i]; if (t <= 0) return veg[i]; } return veg[veg.length - 1]; }; liv.bilTak = nBil;
       liv.biler = Array.from({ length: nBil }, () => { const v = velgVeg(); return { v, s: rnd() * v.L, dir: rnd() < .5 ? 1 : -1, fart: (v.k === 'K' ? 8 : 13) + rnd() * 5, farge: BILFARGER[Math.floor(rnd() * BILFARGER.length)] }; });
-      liv.biler.forEach((b, k) => { liv.bilMesh[0].setColorAt(k, new THREE.Color(...b.farge)); });
+      if (flereTyper) bilTyper(R); else liv.biler.forEach((b, k) => { liv.bilMesh[0].setColorAt(k, new THREE.Color(...b.farge)); });
       // frontlys og baklys (lyser om kvelden, spill/natt3d.js gir mørket) og lyskjegler på vegen foran bilen
       const n = liv.biler.length, front = samle([kasse(2.21, .6, .5, .05, .32, .13), kasse(2.21, -.6, .5, .05, .32, .13)]), bak = samle([kasse(-2.21, .62, .55, .05, .28, .12), kasse(-2.21, -.62, .55, .05, .28, .12)]);
       const kg = new THREE.BufferGeometry(); kg.setAttribute('position', new THREE.Float32BufferAttribute([2.3, -.9, .08, 16, -3.2, .08, 16, 3.2, .08, 2.3, -.9, .08, 16, 3.2, .08, 2.3, .9, .08], 3));
@@ -504,7 +515,13 @@
     if (liv.lys) { const m = window.NATT ? Math.max(0, Math.min(1, (NATT.mørke - .25) / .4)) : 0;
       liv.lys.front.material.color.setRGB(.7 + .3 * m, .7 + .27 * m, .68 + .17 * m); liv.lys.bak.material.color.setRGB(.44 + .56 * m, .055 + .07 * m, .04 + .05 * m);
       liv.lys.kjegle.visible = m > .01; liv.lys.kjegle.material.opacity = m * .42; }
-    if (liv.biler) { flytt(liv.biler, liv.bilMesh, false); for (const m of liv.bilMesh) { m.count = liv.biler.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+    if (liv.biler) {
+      if (liv.bilVar && liv.lys) flytt(liv.biler, null, false, (o, m) => { o.nett[0].setMatrixAt(o.nr, m); o.nett[1].setMatrixAt(o.nr, m);
+        // lyktene strekkes til bilens lengde, lyskjeglen flyttes fram til fronten
+        d.scale.set(o.lf, 1, 1); d.updateMatrix(); liv.lys.front.setMatrixAt(o.k, d.matrix); liv.lys.bak.setMatrixAt(o.k, d.matrix);
+        d.scale.set(1, 1, 1); d.translateX(o.kf); d.updateMatrix(); liv.lys.kjegle.setMatrixAt(o.k, d.matrix); });
+      else flytt(liv.biler, liv.bilMesh, false);
+      for (const m of liv.bilMesh) { m.count = m.userData.antall !== undefined ? m.userData.antall : liv.biler.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
     if (liv.folk && liv.folkFlokk) { const fl = liv.folkFlokk; fl.start(); flytt(liv.folk, null, true, (o, m) => { o.fase += o.fart * dt * 4.2; const e = m.elements, c = R.cam.position; if ((e[12] - c.x) ** 2 + (e[13] - c.y) ** 2 + (e[14] - c.z) ** 2 > FOLK.synlig * FOLK.synlig) return; fl.legg(m, { fase: o.fase, sving: 1, maske: o.maske, farger: o.farger }); }); fl.slutt(); }
     else if (liv.folk) { flytt(liv.folk, liv.folkMesh, true); for (const m of liv.folkMesh) { m.count = liv.folk.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
     if (liv.fugler) { liv.fugler.forEach((f, k) => { const F = liv.flokker[f.flokk], a = nå * F.v + f.nr * .05, rr = F.r + (f.nr % 3) * 6;

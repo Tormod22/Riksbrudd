@@ -134,7 +134,7 @@ function skjulMelding(type) {
   window.addEventListener('unhandledrejection', e => vis(e.reason && e.reason.message || String(e.reason))); })();
 </script>
 <script src="/dovre-fliser/lib/pmtiles-4.3.0.js"></script>
-<script src="/dovre-fliser/kartflis.js?v=7da2faf62a"></script>
+<script src="/dovre-fliser/kartflis.js?v=9fb9e78779"></script>
 <script src="/dovre-fliser/terreng.js?v=0c83ac7342"></script>
 <script src="/dovre-fliser/spill/simulering.js?v=dc4a0c87ec"></script>
 <script src="/dovre-fliser/spill/riksgrense.js?v=7a24da0c27"></script>
@@ -272,7 +272,7 @@ let ARB = null, arbId = 0; const ARB_VENT = new Map();
 function startArbeider(filer, release, riksgrense = null) {
   if (!HAR_OFFSCREEN || typeof Worker === 'undefined') return;
   try {
-    const w = new Worker('/dovre-fliser/kartflis-arbeider.js?v=3421346c72');
+    const w = new Worker('/dovre-fliser/kartflis-arbeider.js?v=9cd0fab3af');
     w.onmessage = ({ data: m }) => {
       if (m.type === 'bytes') { STAT.byte += m.n; STAT.req += m.req; if (m.kilde) STAT.kilde = m.kilde; tegnHud(); nettOk(); return; }
       if (m.type === 'feil') { visFeil(new Error(m.melding)); return; }
@@ -1782,7 +1782,7 @@ async function bygg3d(cx, cy, S) {
   // bunnfargen i striper med pust (18. nov, hakk: fillRect på hele 4096 × 4096 tok 60 ms i ett strekk); flisene tegnes først når den er ferdig
   // (runde 9: 256 rader om gangen – 512 tok 35–40 ms per stripe på testmaskinen)
   const bunn = (async () => { for (let y = 0; y < TW; y += 256) { g.fillRect(0, y, TW, Math.min(256, TW - y)); if (børPuste()) await pust(); } })();
-  const [x0, y0, x1, y1] = flisområde([cx - S, cy - S, cx + S, cy + S], zt), sp = span(zt), valg = { ...VIS, skygge: false, koter: false, traer: false, veg: VIS.veg && S > 2200, sti: VIS.sti && S > 2200, asfalt: true, snø: null }, kø = [];   // 3D: lys og skygge fra solen, trærne som egne 3D-trær
+  const [x0, y0, x1, y1] = flisområde([cx - S, cy - S, cx + S, cy + S], zt), sp = span(zt), valg = { ...VIS, skygge: false, koter: false, traer: false, veg: VIS.veg && S > 2200, sti: VIS.sti && S > 2200, asfalt: true, snø: null, punktmerker: S > 4200 }, kø = [];   // 3D: lys og skygge fra solen, trærne som egne 3D-trær
   const [ax, ay, bx, by] = flisområde(OMRÅDE, zt);
   for (let y = Math.max(y0, ay); y <= Math.min(y1, by); y++) for (let x = Math.max(x0, ax); x <= Math.min(x1, bx); x++) kø.push([x, y]);
   framdrift('henter høydene og kartet', .1); const flisAlle = kø.length || 1; let flisFerdig = 0;
@@ -2296,6 +2296,10 @@ async function hus3d(u) {
         if (f.areal < 260 && h >= 4 && (i * 2654435761 >>> 0) % 100 < 55) {
           // en parkert bil utenfor langveggen
           const [bx, by] = p(hu * .25, hv + 3.6, 0); biler.push(bx, by, (hoyde3d(bx + u.cx, by + u.cy, u) - u.h0) * R3.EX, Math.atan2(f.uy, f.ux), (i >>> 3) % 9);
+        }
+        if (kl === 'låve' && h >= 4 && (i * 40503 >>> 0) % 100 < 45) {
+          // (19. des) en traktor utenfor låven (fargetallet 100+ = traktor, spill/biler3d.js)
+          const [bx, by] = p(-hu * .3, hv + 4.2, 0); biler.push(bx, by, (hoyde3d(bx + u.cx, by + u.cy, u) - u.h0) * R3.EX, Math.atan2(f.uy, f.ux), 100 + (i >>> 2) % 4);
         }
         if (f.areal < 260 && h >= 4) {   // pipe på boligene: litt ut fra mønet, opp over taket
           const zr = topp - møne * .35, q = .3, pipe = i % 3 ? [.26, .24, .23] : [.46, .24, .18], c = [p(hu * .3 - q, hv * .35 - q, 0), p(hu * .3 + q, hv * .35 - q, 0), p(hu * .3 + q, hv * .35 + q, 0), p(hu * .3 - q, hv * .35 + q, 0)];
@@ -2871,6 +2875,8 @@ function småting(R, type, data) {
   const kasse = (x, y, z, sx, sy, sz) => { const g = new THREE.BoxGeometry(sx, sy, sz); g.translate(x, y, z + sz / 2); return g; };
   // deler: [geometri, farge] – farge 'inst' = instansens farge (bilens lakk), 'lys' = lyser om natta, 'flagg' = flaggteksturen
   let deler;
+  // (19. des) parkerte biler i flere typer (sedan, stasjonsvogn, SUV, varebil, pickup; traktor ved låvene): spill/biler3d.js
+  if (type === 'bil' && window.Biler3d && Biler3d.klar()) { Biler3d.parker(R, data, BILFARGER); return; }
   if (type === 'bil') {
     const hjul = []; for (const [x, y] of [[1.35, .82], [1.35, -.82], [-1.35, .82], [-1.35, -.82]]) { const g = new THREE.CylinderGeometry(.33, .33, .22, 12); g.translate(x, y, .33); hjul.push(g); }
     deler = [[kasse(0, 0, .3, 4.4, 1.78, .62), 'inst'], [kasse(1.55, 0, .88, 1.2, 1.7, .12), 'inst'], [kasse(-.25, 0, .9, 2.3, 1.66, .55), [.12, .15, .19]],
@@ -2892,7 +2898,7 @@ function småting(R, type, data) {
     const mat = farge === 'lys' ? new THREE.MeshBasicMaterial({ color: 0xb8b4a8 }) : farge === 'flagg' ? new THREE.MeshLambertMaterial({ map: flaggTekstur(), side: THREE.DoubleSide }) : new THREE.MeshLambertMaterial();
     const m = new THREE.InstancedMesh(g, mat, n);
     m.instanceMatrix.array.set(M);
-    if (Array.isArray(farge) || farge === 'inst') for (let k = 0; k < n; k++) { c.setRGB(...(farge === 'inst' ? BILFARGER[FI[k] | 0] : farge)); m.setColorAt(k, c); }
+    if (Array.isArray(farge) || farge === 'inst') for (let k = 0; k < n; k++) { c.setRGB(...(farge === 'inst' ? BILFARGER[(FI[k] | 0) % BILFARGER.length] : farge)); m.setColorAt(k, c); }
     if (farge === 'lys') { R.lyktMat = mat; R.lysTid = null; }
     m.frustumCulled = false; R.scene.add(m); R.småMesh.push(m);
   }
@@ -3050,6 +3056,7 @@ function soldater3d() {
 }
 // Kjøretøyene i 3D: hver type har sin egen modell (spill/kjoretoy3d.js: lastebil, speiderbil, stridsvogn, rakettartilleri, radar),
 // tegnet som instanser – ett nett per type. Andre sider enn din egen får et skjær av sidens farge. Bilen følger helningen i bakken.
+// (19. des) modellen velges av Kjoretoy3d.modellFor(k): k.modell, «Tankbil…» etter navnet (eskortekontraktene), ellers typen (tømmerbil har sin egen).
 function kjøretøy3d() {
   const R = R3, u = R.ut; if (!u || !window.KJORETOY || !window.Kjoretoy || !window.Kjoretoy3d) return;
   if (!R.kjMesh) R.kjMesh = {};
@@ -3057,14 +3064,14 @@ function kjøretøy3d() {
   const nett = type => { if (!R.kjMesh[type]) { const m = new THREE.InstancedMesh(Kjoretoy3d.modell(type), new THREE.MeshLambertMaterial({ vertexColors: true }), MAKS);
     m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAKS * 3).fill(1), 3); m.frustumCulled = false; m.count = 0; m.castShadow = true; R.scene.add(m); R.kjMesh[type] = m; } return R.kjMesh[type]; };
   const zVed = (X, Y) => (hoyde3d(X, Y) - u.h0) * R.EX, SK = window.Kjor ? Object.assign({}, Kjor.STILLING) : null;
-  for (const k of KJORETOY) { const T = Kjoretoy.TYPER[k.type]; if (!T) continue; if (k.side !== 'blå' && !synlig(k)) continue; const m = nett(k.type), egen = k.side === 'blå';
+  for (const k of KJORETOY) { const T = Kjoretoy.TYPER[k.type]; if (!T) continue; if (k.side !== 'blå' && !synlig(k)) continue; const mt = Kjoretoy3d.modellFor ? Kjoretoy3d.modellFor(k) : k.type, m = nett(mt), egen = k.side === 'blå';
     if (!egen) { const v = parseInt(sidefarge(k.side, 'lys').slice(1), 16); c.setRGB(.6 + .5 * (v >> 16) / 255, .6 + .5 * ((v >> 8) & 255) / 255, .6 + .5 * (v & 255) / 255); } else c.setRGB(1, 1, 1);
-    for (let i = 0; i < k.antall; i++) { const nr = n[k.type] || 0; if (nr >= MAKS) break;
+    for (let i = 0; i < k.antall; i++) { const nr = n[mt] || 0; if (nr >= MAKS) break;
       const p = Kjoretoy.posisjon(k, i * T.avstand); if (Math.abs(p.x - u.cx) > u.S || Math.abs(p.y - u.cy) > u.S) continue;
       // (runde 11) på fire hjul som feltbilen (Kjor.stilling): stigning og sidehelling fra høyden under hjulene, ingen hjul under bakken
       const v = p.retning; let st, sd, z; if (window.Kjor && Kjor.stilling) { SK.hx = T.lengde * .35; SK.hy = (T.bredde || 2.5) * .4; const q = Kjor.stilling(p.x, p.y, v - Math.PI / 2, zVed, SK); st = q.stigning; sd = q.side; z = q.z; }
       else { const cv = Math.cos(v), sv = Math.sin(v), h = T.lengde * .35, zf = zVed(p.x + cv * h, p.y + sv * h), zb = zVed(p.x - cv * h, p.y - sv * h); st = -Math.atan2(zf - zb, 2 * h); sd = 0; z = (zf + zb) / 2; }
-      d.position.set(p.x - u.cx, p.y - u.cy, z); d.rotation.set(sd, st, v, 'ZYX'); d.updateMatrix(); m.setMatrixAt(nr, d.matrix); m.setColorAt(nr, c); n[k.type] = nr + 1; } }
+      d.position.set(p.x - u.cx, p.y - u.cy, z); d.rotation.set(sd, st, v, 'ZYX'); d.updateMatrix(); m.setMatrixAt(nr, d.matrix); m.setColorAt(nr, c); n[mt] = nr + 1; } }
   // flerspiller: de andre spillernes kjøretøy (spill/spillere.js, Spillere.kj3d) med de samme modellene, i spillerens farge
   if (window.Spillere && Spillere.kj3d) for (const k of Spillere.kj3d()) { const type = Kjoretoy.TYPER[k.type] ? k.type : 'lastebil', T = Kjoretoy.TYPER[type], m = nett(type), v = k.retning || 0;
     const f = parseInt(String(k.farge3d || '#c9a24a').slice(1), 16); c.setRGB(.6 + .5 * (f >> 16) / 255, .6 + .5 * ((f >> 8) & 255) / 255, .6 + .5 * (f & 255) / 255);
@@ -3844,12 +3851,12 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/feltarbeid-visning.js?v=e67c399d30"></script>
 <script src="/dovre-fliser/spill/flom.js?v=47a26f294e"></script>
 <script src="/dovre-fliser/spill/flom-visning.js?v=ac6e0a3ab9"></script>
-<script src="/dovre-fliser/spill/hjelp-natt.js?v=e7b10022cd"></script>
+<script src="/dovre-fliser/spill/hjelp-natt.js?v=160a25a1c4"></script>
 <script src="/dovre-fliser/spill/hjelp.js?v=8771cbfcc4"></script>
 <script src="/dovre-fliser/spill/bevegelse.js?v=9da5661eb9"></script>
 <script src="/dovre-fliser/spill/gange.js?v=9ac9346b3b"></script>
 <script src="/dovre-fliser/spill/veg.js?v=8da99c174d"></script>
-<script src="/dovre-fliser/spill/liv3d.js?v=12c8bc2ac4"></script>
+<script src="/dovre-fliser/spill/liv3d.js?v=6bfbcd4a2b"></script>
 <script src="/dovre-fliser/spill/anlegg3d.js?v=7f6e8f0460"></script>
 <script src="/dovre-fliser/spill/parkering.js?v=7b8d0b5227"></script>
 <script src="/dovre-fliser/spill/parkering3d.js?v=0297e77c40"></script>
@@ -3874,7 +3881,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/fjernkart3d.js?v=3a7266290c"></script>
 <script src="/dovre-fliser/spill/forut3d.js?v=14aab932fc"></script>
 <script src="/dovre-fliser/spill/tilfeldig.js?v=cd3e4749be"></script>
-<script src="/dovre-fliser/spill/vaer.js?v=801f2b4c4c"></script>
+<script src="/dovre-fliser/spill/vaer.js?v=2baaa00386"></script>
 <script src="/dovre-fliser/spill/vaer-visning.js?v=675ba5beb1"></script>
 <script src="/dovre-fliser/spill/natt3d.js?v=ec4ddfccb9"></script>
 <script src="/dovre-fliser/spill/vind3d.js?v=c0b7d8bfef"></script>
@@ -3895,7 +3902,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/leirvalg.js?v=e2bd8fe5c2"></script>
 <script src="/dovre-fliser/spill/helling.js?v=6733ad01d0"></script>
 <script src="/dovre-fliser/spill/helling-visning.js?v=55533490bc"></script>
-<script src="/dovre-fliser/spill/kontrollrom.js?v=6ce39614a9"></script>
+<script src="/dovre-fliser/spill/kontrollrom.js?v=d50b41eae0"></script>
 <script src="/dovre-fliser/spill/leir-visning.js?v=dba85d5f40"></script>
 <script src="/dovre-fliser/spill/varelager.js?v=9debd674ad"></script>
 <script src="/dovre-fliser/spill/varelager-visning.js?v=9f7cf1e313"></script>
@@ -3919,8 +3926,8 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/produksjon-visning.js?v=e3d82df3f7"></script>
 <script src="/dovre-fliser/spill/kjeder.js?v=c59ab4aed0"></script>
 <script src="/dovre-fliser/spill/laan.js?v=cfcec9e1b0"></script>
-<script src="/dovre-fliser/spill/avis.js?v=eb078a52f9"></script>
-<script src="/dovre-fliser/spill/kjeder-visning.js?v=39d2ddc5ee"></script>
+<script src="/dovre-fliser/spill/avis.js?v=5953819952"></script>
+<script src="/dovre-fliser/spill/kjeder-visning.js?v=dd13b73db9"></script>
 <script src="/dovre-fliser/spill/byggesett.js?v=2c7994bccb"></script>
 <script src="/dovre-fliser/spill/byggesett-visning.js?v=5a007a409a"></script>
 <script src="/dovre-fliser/spill/fabrikk.js?v=95050503c4"></script>
@@ -3932,7 +3939,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/bransjer-visning.js?v=980a97beaa"></script>
 <script src="/dovre-fliser/spill/byggevisning.js?v=b34872c53b"></script>
 <script src="/dovre-fliser/spill/leir2d.js?v=4bafcd6a54"></script>
-<script src="/dovre-fliser/spill/kontrollrom-visning.js?v=a2dd74eaaf"></script>
+<script src="/dovre-fliser/spill/kontrollrom-visning.js?v=b74fc1e0b1"></script>
 <script src="/dovre-fliser/spill/kamera-visning.js?v=e82bbd3b67"></script>
 <script src="/dovre-fliser/spill/lagring.js?v=f2dc89f7f1"></script>
 <script src="/dovre-fliser/spill/lagringsmeny.js?v=b1b577ace9"></script>
@@ -3963,7 +3970,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/husfunksjon-visning.js?v=fff2b797ad"></script>
 <script src="/dovre-fliser/spill/punkter.js?v=00cda75a66"></script>
 <script src="/dovre-fliser/spill/punkter-visning.js?v=f280e91674"></script>
-<script src="/dovre-fliser/spill/punkter3d.js?v=2a2deaac1a"></script>
+<script src="/dovre-fliser/spill/punkter3d.js?v=20be5453ad"></script>
 <script src="/dovre-fliser/spill/baering.js?v=47a28c666e"></script>
 <script src="/dovre-fliser/spill/baering-visning.js?v=5efe670cc7"></script>
 <script src="/dovre-fliser/spill/oppforsel.js?v=61cb2fe059"></script>
@@ -3990,7 +3997,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/lut.js?v=1c77108ee8"></script>
 <script src="/dovre-fliser/spill/lut-visning.js?v=897251eb8c"></script>
 <script src="/dovre-fliser/spill/spor.js?v=8e78418546"></script>
-<script src="/dovre-fliser/spill/spor-visning.js?v=9aae1b31bc"></script>
+<script src="/dovre-fliser/spill/spor-visning.js?v=6ebb086e03"></script>
 <script src="/dovre-fliser/spill/mobler.js?v=43f0e722ac"></script>
 <script src="/dovre-fliser/spill/mobler-visning.js?v=67530a217a"></script>
 <script src="/dovre-fliser/spill/lykt.js?v=b7bc87e946"></script>
@@ -3998,7 +4005,10 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/gaavalg.js?v=58163dd566"></script>
 <script src="/dovre-fliser/spill/byggeplass3d.js?v=ad1fc5113c"></script>
 <script src="/dovre-fliser/spill/fjellmark3d.js?v=d47ef6ad5e"></script>
-<script src="/dovre-fliser/spill/kjoretoy3d.js?v=7a6698c11e"></script>
+<script src="/dovre-fliser/spill/kjoretoy3d.js?v=b8accb608f"></script>
+<script src="/dovre-fliser/spill/biler3d.js?v=9fa54af91f"></script>
+<script src="/dovre-fliser/spill/vrak.js?v=88e375c6de"></script>
+<script src="/dovre-fliser/spill/havn3d.js?v=87764912ee"></script>
 <script src="/dovre-fliser/spill/kjor.js?v=c3883d67b9"></script>
 <script src="/dovre-fliser/spill/maal.js?v=0946041930"></script>
 <script src="/dovre-fliser/spill/maal-visning.js?v=ca05925a1c"></script>
@@ -4021,21 +4031,21 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/strid.js?v=76235e3a9c"></script>
 <script src="/dovre-fliser/spill/strid-visning.js?v=72681b0a22"></script>
 <script src="/dovre-fliser/spill/forsvar.js?v=221c365d74"></script>
-<script src="/dovre-fliser/spill/forsvar-visning.js?v=f6b383ce73"></script>
+<script src="/dovre-fliser/spill/forsvar-visning.js?v=d9eff5ac72"></script>
 <script src="/dovre-fliser/spill/forsvar-kamp.js?v=675e69e201"></script>
 <script src="/dovre-fliser/spill/trussel-lagring.js?v=094e646fc5"></script>
 <script src="/dovre-fliser/spill/forsvar-oppgjor.js?v=261fa6990f"></script>
-<script src="/dovre-fliser/spill/morgen.js?v=ab57ce5928"></script>
-<script src="/dovre-fliser/spill/morgen-visning.js?v=c3de62c495"></script>
+<script src="/dovre-fliser/spill/morgen.js?v=df63ee045c"></script>
+<script src="/dovre-fliser/spill/morgen-visning.js?v=04174fde88"></script>
 <script src="/dovre-fliser/spill/forsvar-hjemme.js?v=6d9ba7e55b"></script>
 <script src="/dovre-fliser/spill/tropper.js?v=4f0169d4b7"></script>
 <script src="/dovre-fliser/spill/tropper-visning.js?v=591103d47a"></script>
 <script src="/dovre-fliser/spill/karakter.js?v=9ae01b2b6c"></script>
 <script src="/dovre-fliser/spill/lager-visning.js?v=ff0b87de2f"></script>
 <script src="/dovre-fliser/spill/strategi.js?v=abd1cc3152"></script>
-<script src="/dovre-fliser/spill/strategi-visning.js?v=81bf0856af"></script>
+<script src="/dovre-fliser/spill/strategi-visning.js?v=c7978be6e4"></script>
 <script src="/dovre-fliser/spill/viktigebygg.js?v=17cf133bde"></script>
-<script src="/dovre-fliser/spill/storkjop.js?v=9b3d658f8a"></script>
+<script src="/dovre-fliser/spill/storkjop.js?v=35e0e428d1"></script>
 <script src="/dovre-fliser/spill/seier.js?v=8e05d01784"></script>
 <script src="/dovre-fliser/spill/seier-visning.js?v=f25dfcfb31"></script>
 <script src="/dovre-fliser/spill/region.js?v=e1d88cf184"></script>
@@ -4049,7 +4059,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/formasjon.js?v=2efb6ba6b7"></script>
 <script src="/dovre-fliser/spill/formasjon-visning.js?v=0139de1651"></script>
 <script src="/dovre-fliser/spill/krig.js?v=28489e3a4d"></script>
-<script src="/dovre-fliser/spill/krig-visning.js?v=a05cbca6be"></script>
+<script src="/dovre-fliser/spill/krig-visning.js?v=18d6d8a282"></script>
 <script src="/dovre-fliser/spill/eskalering.js?v=cbce68f054"></script>
 <script src="/dovre-fliser/spill/eskalering-visning.js?v=65cca3c816"></script>
 <script src="/dovre-fliser/spill/krig3d.js?v=a9a4afbe8e"></script>
@@ -4084,7 +4094,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/selskapsbilde.js?v=11e51db053"></script>
 <script src="/dovre-fliser/spill/selskapspanel.js?v=c41ff5381d"></script>
 <script src="/dovre-fliser/spill/bakkekamp.js?v=df5617e107"></script>
-<script src="/dovre-fliser/spill/bakkekamp-visning.js?v=d8e66d7735"></script>
+<script src="/dovre-fliser/spill/bakkekamp-visning.js?v=73d1ba954b"></script>
 <script src="/dovre-fliser/spill/spill2d.js?v=d190a07739"></script>
 <script src="/dovre-fliser/spill/meny.js?v=977ab4316f"></script>
 <script src="/dovre-fliser/spill/flyt.js?v=0bf3523f1f"></script>

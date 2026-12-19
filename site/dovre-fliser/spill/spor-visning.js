@@ -290,7 +290,11 @@ body.kort #sporlapp{ top:calc(var(--topp,40px) + 104px); font-size:15px; } body.
     const lag = (geo, n, sett) => { if (!n) { geo.dispose(); return; } const m = new THREE.InstancedMesh(geo, mat(), n);
       for (let k = 0; k < n; k++) { const f = sett(k); o.position.set(f[0], f[1], f[2]); o.rotation.set(0, 0, f[3]); o.scale.set(f[4] || 1, 1, 1); o.updateMatrix(); m.setMatrixAt(k, o.matrix); if (f[5]) m.setColorAt(k, col.setRGB(...f[5])); }
       if (m.instanceColor) m.instanceColor.needsUpdate = true; m.frustumCulled = false; m.userData.kilde = 'spor-visning'; R.scene.add(m); LG.mesh.push(m); };
-    const biler = [[], []]; for (let q = 0; q < g.bil.length; q += 6) biler[g.bil[q + 4] > 0 ? 0 : 1].push([g.bil[q], g.bil[q + 1], g.bil[q + 2], g.bil[q + 3], 1, BILF[g.bil[q + 5] % BILF.length]]);
+    // (19. des) omtrent hver femte forlatte bil er utbrent (spill/biler3d.js) – fast etter plassen
+    const biler = [[], []], brent = [], harBrent = !!(window.Biler3d && Biler3d.klar());
+    for (let q = 0; q < g.bil.length; q += 6) { if (harBrent && Math.abs(Math.round(g.bil[q] * 7 + g.bil[q + 1] * 3)) % 5 === 0) { brent.push([g.bil[q], g.bil[q + 1], g.bil[q + 2], g.bil[q + 3], 1]); continue; }
+      biler[g.bil[q + 4] > 0 ? 0 : 1].push([g.bil[q], g.bil[q + 1], g.bil[q + 2], g.bil[q + 3], 1, BILF[g.bil[q + 5] % BILF.length]]); }
+    if (brent.length) lag(Biler3d.utbrent(), brent.length, k => brent[k]);
     lag(M.bilV, biler[0].length, k => biler[0][k]); lag(M.bilH, biler[1].length, k => biler[1][k]);
     lag(M.barrikade, g.barrikade.length / 5, k => [g.barrikade[k * 5], g.barrikade[k * 5 + 1], g.barrikade[k * 5 + 2], g.barrikade[k * 5 + 3], g.barrikade[k * 5 + 4] / 5]);
     // plata står på veggen med forsiden ut: modellens +y er utover, retningen er normalen – dreies 90°

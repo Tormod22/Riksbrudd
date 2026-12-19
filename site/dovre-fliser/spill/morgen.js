@@ -24,6 +24,8 @@
     // når et behov «står på»: mat til under matDøgn døgn, røvere ventet innen røverTimer spilltimer, kassa under litePenger kr,
     // minst folkNok arbeidsføre for en speidertur, moral under lavMoral / over godMoral
     matDøgn: 3, røverTimer: 20, litePenger: 12e6, folkNok: 6, lavMoral: 45, godMoral: 62,
+    // råd i morgenmøtet når moralen er under farligMoral; «få hjemme» = så få i leiren at troppene bør hentes hjem
+    farligMoral: 30, fåHjemme: 3,
     // folk som er borte en dag (jakt, speidertur, leie ut, tankbil til fots): så mange personer
     borte: 2,
     // jakt og fiske: rasjoner per person (ganger ferdigheten i hogst, og årstiden), og sjansen for at én blir skadet (helsa ned)
@@ -246,6 +248,16 @@
   const VALGT = { jakt: 'to på jakt og fiske', kjøp: 'kjøpte mat', rasjon: 'halve rasjoner', vakt: 'dobbel vakt', selg: 'solgte tre', post: 'tok røverposten', leie: 'leide ut to som vakter',
     speid: 'speidertur', forsvar: 'forsvarte leiren', krise: 'fikk krisehjelp', leiesold: 'kjøpte leiesoldater', vaktlag: 'laget et vaktlag', rekrutt: 'rekrutterte fra nabogården', øv: 'våpenøvelse', fri: 'fridag', skift: 'ekstra skift', svart: 'solgte på svartebørsen', ingen: 'ingen endring' };
 
-  const api = { REGLER, dagensValg, svartTilbud, erStorDag, storBeslutning, tapTekst, nyDag, utfall, velgFolk, VALGT, kr, des };
+  // (19. des, Ingrid r9 #18: «Moralen er farlig lav», og møtet hadde bare «Fridag» og «Ingen endring») RÅD når moralen er farlig lav
+  // (under REGLER.farligMoral): hva som tærer mest, i denne rekkefølgen – mat, senger, ubetalt lønn, få folk hjemme, ellers fridag.
+  // s: { moral, folk, matDøgn, utenSeng, ubetalt (kr), iTropper (folk ute i troppene) }. Gir en setning, eller null. Grensene er Claudes forslag.
+  function moralRåd(s) { const R = REGLER; if (!s || !(s.folk > 0) || !(s.moral < R.farligMoral)) return null; const d = [];
+    if (s.matDøgn < 1) d.push('kjøp mat (Folk → «Kjøp mat») – tom matbod tærer mest');
+    if (s.utenSeng > 0) d.push(`bygg en brakke – ${s.utenSeng} ${s.utenSeng === 1 ? 'person mangler' : 'personer mangler'} seng`);
+    if (s.ubetalt > 0) d.push(`betal lønna dere skylder (${kr(s.ubetalt)}) – selg noe eller lever en kontrakt`);
+    if (s.iTropper > 0 && s.folk <= R.fåHjemme) d.push(`hent folk hjem fra troppene (${s.iTropper} er ute) – ${s.folk === 1 ? 'én alene' : 'bare ' + s.folk} i leiren sliter`);
+    if (!d.length) d.push('gi folk en fridag i dag, og se i Folk hva som mangler');
+    return `Råd: moralen er farlig lav (${Math.round(s.moral)}). ${d.slice(0, 2).map((t, i) => (i ? 'Og ' : '') + t.charAt(0).toUpperCase() + t.slice(1)).join('. ')}.`; }
+  const api = { REGLER, dagensValg, svartTilbud, erStorDag, storBeslutning, tapTekst, nyDag, utfall, velgFolk, VALGT, kr, des, moralRåd };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else rot.Morgen = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

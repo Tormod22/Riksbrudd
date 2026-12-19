@@ -88,7 +88,9 @@
     const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), d = []; let n; while ((n = w.nextNode())) d.push(n.textContent); return d.join(' ').replace(/\s+/g, ' ').trim(); };
   rot.addEventListener('click', e => { if (!auto()) return; const b = e.target && e.target.closest ? e.target.closest('button') : null; if (!b || b.disabled) return;
     if (b === slipp) return; if (b.closest(EGEN)) return;
-    const m = måBekreftes(b.textContent); if (!m) return; m.tittel = tittel(b);
+    // (19. des, Jonas r9 #16: «Kjøp feltradio (1 mill. kr)» i lagpanelet ble kjøpt på ett trykk, tett inntil andre knapper) – en knapp
+    // merket data-stortkjop="ja" bekreftes også når prisen er akkurat på grensen
+    const m = måBekreftes(b.textContent) || (b.getAttribute('data-stortkjop') === 'ja' && pris(b.textContent) >= REGLER.grense && !IKKE.test(b.textContent.trim()) ? { kr: pris(b.textContent), tekst: b.textContent.replace(/\s+/g, ' ').trim() } : null); if (!m) return; m.tittel = tittel(b);
     e.preventDefault(); e.stopImmediatePropagation(); spør(b, m); }, true);
   // Esc lukker boksen
   rot.addEventListener('keydown', e => { if (boks && e.key === 'Escape') { e.preventDefault(); lukk(); } }, true);

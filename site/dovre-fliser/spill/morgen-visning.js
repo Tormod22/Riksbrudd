@@ -48,6 +48,11 @@
   // RUNDE 14: egne friske soldater (uten deg selv og Leirvakta) og egne tettsteder – for krisehjelpen
   const soldater = () => ENHETER.filter(e => e.side === 'blå' && !e.karakter && !e.leirvakt && !e.raid && Array.isArray(e.menn)).reduce((a, e) => a + e.menn.filter(m => m.hp >= 1).length, 0);
   const egneByer = () => { let n = 0; if (rot.TETTSTEDER) for (const v of TETTSTEDER.values()) if (v && v.eier === 'blå') n++; return n; };
+  // (19. des) råd i morgenmøtet når moralen er farlig lav (Morgen.moralRåd) – en linje i rapporten (MORGEN_LINJER)
+  (rot.MORGEN_LINJER = rot.MORGEN_LINJER || []).push(() => { const l = L(), f = F(), Fr = FR(); if (!l || !f || !Fr || !M.moralRåd) return null;
+    let B = null; try { B = Fr.behov(f, l, FolkSpill.valg ? FolkSpill.valg() : {}); } catch (e) { B = null; }
+    const ute = typeof ENHETER !== 'undefined' ? ENHETER.filter(s => s.side === 'blå' && s.fraFolk && !s.karakter && Array.isArray(s.menn)).reduce((a, s) => a + s.menn.filter(q => q.hp > 0).length, 0) : 0;
+    return M.moralRåd({ moral: f.moral, folk: f.personer.length, matDøgn: B ? B.dager : Infinity, utenSeng: B ? B.utenSeng : 0, ubetalt: f.ubetalt || 0, iTropper: ute }); });
   function situasjon() {
     const s = O(), l = L(), f = F(), Fr = FR(), Lb = LB(); if (!s || !l || !f || !Fr || !Lb) return null;
     let B = null; try { B = Fr.behov(f, l, FolkSpill.valg ? FolkSpill.valg() : {}); } catch (e) { B = null; }

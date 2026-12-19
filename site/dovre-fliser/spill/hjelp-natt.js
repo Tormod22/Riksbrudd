@@ -1177,6 +1177,26 @@ window.HJELP_TILLEGG = [
 "I 3D"
 ],
 [
+"Vrak etter ødelagte kjøretøy",
+"Et kjøretøy som blir ødelagt, blir liggende igjen som et utbrent vrak der det sto – både dine og fiendens. Vraket ryker de første minuttene, vises som en svidd flekk i kartet og som en modell i 3D (lastebilen uten kalesje, stridsvogna med tårnet slått av). Når du går selv, gir et vrak dekning som en bil. Spillet husker de 40 siste vrakene.",
+"Lag og strid"
+],
+[
+"Tankbil, tømmerbil og flere biler i 3D",
+"Tankbilen i eskortekontraktene og tømmerbilene fra sagbruket har egne modeller i 3D. Ved husene står det nå flere slags biler (sedan, stasjonsvogn, SUV, varebil og pickup), og ved låvene står det av og til en traktor. I trafikken kjører de samme biltypene, og en og annen buss på de større vegene. Noen av de forlatte bilene i tettstedene er utbrente.",
+"I 3D"
+],
+[
+"Campingplass, skytebane og gruve i 3D",
+"Punktene i kartet for campingplass, skytebane og gruve har modeller i 3D: en resepsjonshytte med campingvogner og telt, en standplass med skiver og kulefang hundre meter unna, og en gruveportal med skinner, tippvogn og steintipp. Bunkeren er også tegnet på nytt, med skyteskår, ståldør og jordvoller.",
+"I 3D"
+],
+[
+"Havnene i 3D",
+"Ved havnene langs kysten står det containerstabler på land og en gul kaikran ved kaikanten når du er i 3D. De er bare pynt foreløpig – havna virker som før (Sjø-panelet).",
+"I 3D"
+],
+[
 "Morgenmøtet",
 "Hver morgen kl. 06 (fra dag 2) kommer et kort: øverst dagboka, døgnoppgjøret og hvordan gårsdagens valg gikk («I går: …»), så 2–3 valg for dagen ut fra det som står på i leiren – lite mat, røvere på vei, lite penger, godt med folk eller lav moral. Hvert valg sier hva det koster og hva det gir (på PC: tastene 1–3). Spillet står på pause til du svarer. «Ingen endring i dag» lukker kortet. Under et angrep venter kortet til angrepet er over. Det dere har bestemt for i dag, står under «Morgenmøtet» i Leir → Mål. Møtet holdes én gang per dag: åpner du spillet igjen rett før kl. 06, kommer ikke gårsdagens møte en gang til. Er kortet for høyt (liggende telefon), står det viktigste på én linje – «Vis hele døgnet ›» viser hele rapporten. Trykker du ⏭ eller en fart mens møtet venter, står tiden til du har svart; så gjelder farten du trykket.",
 "Leiren"

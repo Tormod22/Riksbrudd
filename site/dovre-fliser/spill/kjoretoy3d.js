@@ -48,14 +48,16 @@
   // LASTEBIL (11 m): plan med lemmer, kalesje over planet, baklem med håndtak, tauverk langs siden.
   // (runde 11) kalesjen er én avrundet form (buet tak, runde hjørner) i stedet for flate plater og bøyler som klosser; bøylene ses som
   // svake ribber (litt mørkere bånd) over taket, de flate lemmene er som før
-  function lastebil() { const d = [], L = 11, B = 2.55, x0 = L / 2, b = B / 2; førerhus(d, x0, B); understell(d, L, B, [x0 - 1.4, -2.6, -4.0], x0);
+  function lastebil(vrak) { const d = [], L = 11, B = 2.55, x0 = L / 2, b = B / 2; førerhus(d, x0, B); understell(d, L, B, [x0 - 1.4, -2.6, -4.0], x0);
     const p0 = x0 - 2.75, p1 = -x0 + .15, pl = p0 - p1, pm = (p0 + p1) / 2;
     boks(d, pm, 0, 1.2, pl, B, .14, M);
     for (const s of [-1, 1]) { boks(d, pm, s * (b - .04), 1.3, pl, .08, .66, O); for (let x = p1 + .3; x < p0; x += 1.25) boks(d, x, s * (b + .005), 1.36, .08, .03, .58, M);
       for (let x = p1 + .6; x < p0; x += 1.5) boks(d, x, s * (b - .05), 2.05, .03, .03, .5, SV, 0, .5); }
-    rundBoks(d, pm, 0, 1.5, pl - .1, B - .14, 1.86, .42, DUK, { smal: .96, fin: true });
-    for (let x = p1 + .35; x < p0 - .2; x += (pl - .7) / 4) boks(d, x, 0, 3.34, .1, B - 1.1, .03, DUK2);
-    boks(d, p1 + .04, 0, 1.3, .08, B, .66, O); boks(d, p1 - .005, 0, 1.75, .02, B - .5, 1.4, DUK2);
+    // (19. des) utbrent (vrak): kalesjen er brent bort – bare bøylene står igjen
+    if (vrak) for (let x = p1 + .35; x < p0 - .2; x += (pl - .7) / 4) { for (const s of [-1, 1]) boks(d, x, s * (b - .1), 1.9, .06, .06, 1.2, SV); boks(d, x, 0, 3.1, .06, B - .2, .06, SV); }
+    else { rundBoks(d, pm, 0, 1.5, pl - .1, B - .14, 1.86, .42, DUK, { smal: .96, fin: true });
+      for (let x = p1 + .35; x < p0 - .2; x += (pl - .7) / 4) boks(d, x, 0, 3.34, .1, B - 1.1, .03, DUK2); }
+    boks(d, p1 + .04, 0, 1.3, .08, B, .66, O); if (!vrak) boks(d, p1 - .005, 0, 1.75, .02, B - .5, 1.4, DUK2);
     for (const s of [-1, 1]) boks(d, p1 - .02, s * .9, 1.7, .04, .12, .08, STÅL); boks(d, p1 - .1, 0, .98, .2, 1.6, .05, SV);
     return MODELLER.samle(d); }
 
@@ -85,7 +87,7 @@
   // kanon med røykavtrekk og munningsbrems, to luker, maskingevær, røykkastere, kurv bak, antenner, eksos, lykter, slepevaier.
   // (runde 11) skroget, beltene, skjørtene og tårnet er avrundede former (rundBoks) i stedet for klosser: beltet er en lang, rund løkke
   // rundt hjulene, tårnet smalner oppover og heller bakover foran, kanonkappen er rund. Løpehjulene er skiver på yttersiden.
-  function stridsvogn() { const d = [], b = 1.8;
+  function stridsvogn(vrak) { const d = [], t = vrak ? [] : d, b = 1.8;
     rundBoks(d, -.2, 0, .5, 6.7, 2.5, .98, .14, O, { skrå: .55 }); boks(d, 3.3, 0, .5, .9, 2.5, .12, M, 0, -.55); boks(d, -3.4, 0, .7, .4, 2.5, .6, M);
     for (const s of [-1, 1]) { const y = s * (b - .3);
       rundBoks(d, 0, y, .02, 7.0, .62, 1.04, .46, SV);
@@ -99,14 +101,16 @@
       boks(d, -3.5, s * .7, 1.2, .3, .7, .2, SV); }
     for (let q = 0; q < 5; q++) boks(d, -2.2 - q * .22, 0, 1.48, .08, 1.8, .04, SV);
     // tårnet: smalner oppover, fronten heller bakover; kanonkappen rund; kurven bak
-    rundBoks(d, .2, 0, 1.46, 3.9, 2.5, .76, .24, O, { smal: .84, skrå: .9, fin: true });
-    rundBoks(d, -2.0, 0, 1.6, .95, 2.2, .55, .1, M); for (let q = -4; q <= 4; q++) boks(d, -2.5, q * .26, 1.65, .04, .04, .5, SV); boks(d, -2.5, 0, 2.15, .04, 2.2, .04, SV);
-    rundBoks(d, 2.15, 0, 1.62, .55, .9, .54, .22, M); rør(d, 4.8, 0, 1.89, .1, 4.6, 'x', O, 10); rør(d, 4.3, 0, 1.89, .15, .9, 'x', M, 10); rør(d, 7.0, 0, 1.89, .13, .3, 'x', SV, 10); rør(d, 2.7, 0, 1.89, .17, .5, 'x', M, 10);
-    rør(d, -.1, .6, 2.26, .34, .1, 'z', M, 12); rør(d, -.1, .6, 2.34, .28, .08, 'z', O, 12); rør(d, -.3, -.6, 2.25, .32, .08, 'z', M, 12);
-    for (let q = 0; q < 6; q++) boks(d, -.1 + Math.cos(q) * .36, .6 + Math.sin(q) * .36, 2.26, .08, .08, .12, GL);
-    rør(d, .3, .6, 2.58, .03, 1.0, 'x', SV, 6); boks(d, -.15, .6, 2.46, .4, .1, .14, SV); boks(d, -.1, .82, 2.46, .26, .18, .18, M);
-    rundBoks(d, 1.0, -.7, 2.2, .3, .36, .22, .06, M); boks(d, 1.16, -.7, 2.25, .02, .26, .14, GL);
-    rør(d, -1.4, .95, 3.4, .012, 2.4, 'z', SV, 4); rør(d, -1.4, -.95, 3.1, .012, 1.8, 'z', SV, 4);
+    rundBoks(t, .2, 0, 1.46, 3.9, 2.5, .76, .24, O, { smal: .84, skrå: .9, fin: true });
+    rundBoks(t, -2.0, 0, 1.6, .95, 2.2, .55, .1, M); for (let q = -4; q <= 4; q++) boks(t, -2.5, q * .26, 1.65, .04, .04, .5, SV); boks(t, -2.5, 0, 2.15, .04, 2.2, .04, SV);
+    rundBoks(t, 2.15, 0, 1.62, .55, .9, .54, .22, M); rør(t, 4.8, 0, 1.89, .1, 4.6, 'x', O, 10); rør(t, 4.3, 0, 1.89, .15, .9, 'x', M, 10); rør(t, 7.0, 0, 1.89, .13, .3, 'x', SV, 10); rør(t, 2.7, 0, 1.89, .17, .5, 'x', M, 10);
+    rør(t, -.1, .6, 2.26, .34, .1, 'z', M, 12); rør(t, -.1, .6, 2.34, .28, .08, 'z', O, 12); rør(t, -.3, -.6, 2.25, .32, .08, 'z', M, 12);
+    for (let q = 0; q < 6; q++) boks(t, -.1 + Math.cos(q) * .36, .6 + Math.sin(q) * .36, 2.26, .08, .08, .12, GL);
+    rør(t, .3, .6, 2.58, .03, 1.0, 'x', SV, 6); boks(t, -.15, .6, 2.46, .4, .1, .14, SV); boks(t, -.1, .82, 2.46, .26, .18, .18, M);
+    rundBoks(t, 1.0, -.7, 2.2, .3, .36, .22, .06, M); boks(t, 1.16, -.7, 2.25, .02, .26, .14, GL);
+    rør(t, -1.4, .95, 3.4, .012, 2.4, 'z', SV, 4); rør(t, -1.4, -.95, 3.1, .012, 1.8, 'z', SV, 4);
+    // (19. des) vraket: tårnet er slått av ringen og ligger skjevt, kanonen peker ned mot bakken
+    if (vrak) { for (const g of t) { g.translate(0, 0, -1.46); g.rotateY(.2); g.rotateZ(.95); g.translate(-.8, .75, 1.28); d.push(g); } }
     return MODELLER.samle(d); }
 
   // RAKETTARTILLERI (10 m): lastebil med rørpakke (5 × 4 rør) som peker 30° opp og bakover over førerhuset, støtteben, dreieskive
@@ -133,6 +137,62 @@
     for (let q = -3; q <= 3; q++) boks(d, -.78, q * .5, 6.22, .04, .04, 1.86, SV, 0, -.18); for (let q = 0; q < 4; q++) boks(d, -.78 - (q * .5 + .2) * Math.sin(.18) + .02, 0, 6.4 + q * .45, .04, 3.36, .04, SV);
     rundBoks(d, -3.6, 0, 1.34, 1.3, 1.6, 1.0, .12, M); for (let q = 0; q < 5; q++) boks(d, -4.26, 0, 1.5 + q * .15, .03, 1.2, .05, SV); rør(d, -3.6, .5, 2.5, .05, .4, 'z', SV, 6);
     rør(d, .9, -.9, 4.4, .012, 2.0, 'z', SV, 4); return MODELLER.samle(d); }
+
+  // TANKBIL (10,5 m, 19. des: «lag enda flere 3D-modeller»): førerhus og understell som lastebilen, oval tank i aluminium med ribber,
+  // gangbane og tre mannlokk på toppen, stige bak, slangerør langs sidene, ventilskap og oransje fareskilt. Brukes av eskortekontraktenes
+  // «Tankbilen for …» (index.html velger modellen etter navnet) og av alle kjøretøy med k.modell = 'tankbil'.
+  const ALU = [.6, .62, .62], ALU2 = [.44, .46, .47], ORANSJE = [.92, .5, .08];
+  function ellipse(d, x, y, z, l, ry, rz, c, seg = 18) { const g = new THREE.CylinderGeometry(1, 1, l, seg).toNonIndexed(); g.rotateZ(-Math.PI / 2); g.scale(1, ry, rz); g.translate(x, y, z); d.push(farg(g, c)); }
+  function kule(d, x, y, z, rx, ry, rz, c) { const g = new THREE.SphereGeometry(1, 12, 8).toNonIndexed(); g.scale(rx, ry, rz); g.translate(x, y, z); d.push(farg(g, c)); }
+  function tankbil() { const d = [], L = 10.5, B = 2.55, x0 = L / 2, b = B / 2; førerhus(d, x0, B); understell(d, L, B, [x0 - 1.4, -2.3, -3.7], x0);
+    const p0 = x0 - 2.75, p1 = -x0 + .35, pl = p0 - p1, pm = (p0 + p1) / 2, zc = 2.1, ry = 1.16, rz = .92;
+    boks(d, pm, 0, 1.0, pl - .4, 1.5, .2, SV); for (let x = p1 + .8; x < p0 - .4; x += 1.5) boks(d, x, 0, 1.1, .16, 2.0, .3, ALU2);
+    ellipse(d, pm, 0, zc, pl - .7, ry, rz, ALU); kule(d, p0 - .35, 0, zc, .36, ry, rz, ALU); kule(d, p1 + .35, 0, zc, .36, ry, rz, ALU);
+    for (let x = p1 + .9; x < p0 - .5; x += (pl - 1.8) / 4) ellipse(d, x, 0, zc, .08, ry + .025, rz + .025, ALU2);
+    // gangbane med rekkverk og tre mannlokk på toppen
+    boks(d, pm, 0, zc + rz - .02, pl - 1.2, .7, .05, ALU2); for (const s of [-1, 1]) { boks(d, pm, s * .36, zc + rz + .3, pl - 1.2, .03, .03, STÅL); for (let x = p1 + .7; x < p0 - .5; x += 1.3) boks(d, x, s * .36, zc + rz, .03, .03, .3, STÅL); }
+    for (const x of [pm - 2.0, pm, pm + 2.0]) { rør(d, x, 0, zc + rz + .1, .3, .16, 'z', ALU2, 12); rør(d, x, 0, zc + rz + .2, .24, .05, 'z', SV, 12); }
+    // stige bak, ventilskap og slangerør langs sidene, fareskilt og lykter
+    for (const s of [-1, 1]) boks(d, p1 - .05, s * .22, 1.0, .04, .04, 2.2, STÅL); for (let q = 0; q < 6; q++) boks(d, p1 - .05, 0, 1.2 + q * .36, .03, .44, .03, STÅL);
+    for (const s of [-1, 1]) { rør(d, pm - .3, s * (b - .12), 1.22, .09, pl - 2.2, 'x', SV, 8); boks(d, pm + 1.6, s * (b - .2), .95, 1.1, .34, .5, ALU2); boks(d, pm + 1.6, s * (b - .02), 1.0, .9, .02, .4, M);
+      boks(d, pm - 1.2, s * (b - .1), 1.5, .5, .03, .36, ORANSJE); }
+    boks(d, p1 - .02, .7, 1.25, .03, .4, .3, ORANSJE); boks(d, p1 - .02, -.7, 1.25, .03, .4, .3, ORANSJE); boks(d, x0 - 2.55, 0, 1.3, .1, 2.2, 2.3, ALU2);
+    return MODELLER.samle(d); }
+
+  // TØMMERBIL (11 m): førerhus og understell, kran bak førerhuset (søyle, sammenlagt arm, klo), tre banker med stakere og to lass
+  // med tømmerstokker i tre lag (stokkene har lysere ender). Brukes av tømmerbilene fra sagbruket (type 'tømmerbil').
+  const BARK = [.34, .26, .18], BARK2 = [.42, .32, .22], VED = [.74, .6, .4], GUL = [.85, .62, .1];
+  function stokk(d, x, y, z, r, l, c) { const g = new THREE.CylinderGeometry(r, r * .92, l, 6, 1, true).toNonIndexed(); g.rotateZ(-Math.PI / 2); g.translate(x, y, z); d.push(farg(g, c));
+    for (const e of [-1, 1]) { const s = new THREE.CircleGeometry(e > 0 ? r : r * .92, 6); s.rotateY(e * Math.PI / 2); s.translate(x + e * l / 2, y, z); d.push(farg(s, VED)); } }
+  function tømmerbil() { const d = [], L = 11, B = 2.55, x0 = L / 2, b = B / 2; førerhus(d, x0, B); understell(d, L, B, [x0 - 1.4, -2.6, -4.0], x0);
+    const p0 = x0 - 3.5, p1 = -x0 + .2; let f = 97; const rnd = () => (f = (f * 1103515245 + 12345) >>> 0) / 4294967296;
+    boks(d, (p0 + p1) / 2, 0, 1.0, p0 - p1, 1.1, .16, SV);
+    // kranen: fot, søyle, to armledd lagt sammen over lasset og en klo
+    boks(d, x0 - 2.95, 0, 1.0, .9, 1.9, .3, M); rør(d, x0 - 2.95, 0, 2.2, .16, 2.1, 'z', GUL, 8); boks(d, x0 - 3.6, 0, 3.2, 3.0, .22, .26, GUL, 0, .1); boks(d, x0 - 4.2, 0, 2.86, 2.6, .18, .2, GUL, 0, -.06);
+    rør(d, x0 - 3.3, 0, 2.85, .06, 1.2, 'x', STÅL, 6); for (const s of [-1, 1]) boks(d, x0 - 5.5, s * .22, 2.35, .12, .1, .6, SV, 0, s * .0); boks(d, x0 - 5.5, 0, 2.86, .3, .6, .14, SV);
+    // banker med stakere, og stokkene: to lass à tre lag
+    for (const [xa, xb] of [[p0 - .1, (p0 + p1) / 2 + .15], [(p0 + p1) / 2 - .15, p1 + .1]]) { const lm = (xa + xb) / 2, ll = xa - xb - .1;
+      for (const x of [xa - .5, xb + .5]) { boks(d, x, 0, 1.16, .2, B, .16, M); for (const s of [-1, 1]) boks(d, x, s * (b - .07), 1.3, .12, .12, 1.9, STÅL); }
+      let z = 1.32 + .2; for (let lag = 0; lag < 3; lag++) { const n = 5 - lag, w = (B - .5) / n;
+        for (let q = 0; q < n; q++) { const r = Math.min(w / 2 - .01, .2 + rnd() * .05); stokk(d, lm + (rnd() - .5) * .3, -(B - .5) / 2 + w * (q + .5), z + (rnd() - .5) * .04, r, ll - rnd() * .5, rnd() < .5 ? BARK : BARK2); }
+        z += .4; } }
+    for (const s of [-1, 1]) boks(d, p1 - .02, s * .8, 1.3, .04, .3, .3, ORANSJE);
+    return MODELLER.samle(d); }
+
+  // VRAK (19. des): et ødelagt kjøretøy blir liggende igjen (spill/vrak.js). Modellen er kjøretøyet selv – lastebilen uten kalesje,
+  // stridsvogna med tårnet slått av – svidd til sot, rust og aske (fast mønster per flate), sunket litt ned og med litt slagside.
+  // fargen per punkt (myke overganger, ingen flekker per trekant): sot nederst og i felt på 1,2 m, rust høyere opp, aske på flater som vender opp
+  const SOT = [.055, .05, .048], RUST = [.25, .13, .075], ASKE = [.2, .195, .19];
+  function sot(g, slag) { const P = g.attributes.position, C = g.attributes.color, N = g.attributes.normal, n = P.count;
+    const felt = (x, y) => { let h = (Math.floor(x / 1.2) * 73856093) ^ (Math.floor(y / 1.2) * 19349663); return ((h >>> 0) % 1000) / 1000; };
+    for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), lys = (C.getX(i) + C.getY(i) + C.getZ(i)) / 3;
+      const t = Math.max(0, Math.min(1, z / 2.6 * .8 + (felt(x, y) - .5) * .7 + .1)), opp = N ? Math.max(0, N.getZ(i) - .6) * 1.6 : 0, k = .8 + lys * .5;
+      C.setXYZ(i, ((SOT[0] * (1 - t) + RUST[0] * t) * (1 - opp) + ASKE[0] * opp) * k, ((SOT[1] * (1 - t) + RUST[1] * t) * (1 - opp) + ASKE[1] * opp) * k, ((SOT[2] * (1 - t) + RUST[2] * t) * (1 - opp) + ASKE[2] * opp) * k); }
+    g.rotateX(slag); g.translate(0, 0, -.14); g.computeBoundingBox(); g.computeBoundingSphere(); return g; }
+  const VRAK = {};
+  function vrak(type) { if (!LAG[type]) type = 'lastebil';
+    if (!VRAK[type]) VRAK[type] = sot(type === 'lastebil' ? lastebil(true) : type === 'stridsvogn' ? stridsvogn(true) : modell(type).clone(), type === 'stridsvogn' ? .03 : .07);
+    return VRAK[type]; }
 
   // ---------- AVRUNDEDE FORMER (runde 10, 20. nov, brukeren: «bilen ser kantete og billig ut») ----------
   // I stil med de avrundede figurene (spill/figur3d.js): myke normaler, få kanter. Brukes av feltbilen i spill/kjor.js og modellene her.
@@ -168,7 +228,9 @@
     const gl = new THREE.SphereGeometry(r, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2); gl.scale(1, .45, 1); gl.rotateZ(-ret * Math.PI / 2); gl.translate(x + ret * .04, y, z); d.push(farg(gl, c)); }
   const form = { rundBoks, rundHjul, skjerm, lykt, farg, FARGE: { O, M, LYS_O, SV, STÅL, GL, LYKT, RØD, DUK, DUK2 } };
 
-  const LAG = { lastebil, speiderbil, stridsvogn, rakettartilleri, radar }, G = {};
+  const LAG = { lastebil, speiderbil, stridsvogn, rakettartilleri, radar, tankbil, tømmerbil }, G = {};
   function modell(type) { if (!G[type]) G[type] = (LAG[type] || lastebil)(); return G[type]; }
-  rot.Kjoretoy3d = { modell, form, typer: Object.keys(LAG), trekanter: type => modell(type).attributes.position.count / 3 };
+  // hvilken modell et kjøretøy tegnes med: k.modell, ellers «Tankbil…» etter navnet, ellers typen (ukjente typer: lastebilen)
+  const modellFor = k => (k && LAG[k.modell] ? k.modell : k && /^Tankbil/.test(k.navn || '') ? 'tankbil' : k && LAG[k.type] ? k.type : 'lastebil');
+  rot.Kjoretoy3d = { modell, vrak, sot, modellFor, form, typer: Object.keys(LAG), trekanter: type => modell(type).attributes.position.count / 3 };
 })(window);

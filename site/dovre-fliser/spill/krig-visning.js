@@ -431,7 +431,9 @@
   KROKER.rute.push((s, v, r, X, Y, stille) => {
     const SS = window.StrategiSpill; if (stille || !auto() || !s || s.side !== 'blå' || !SS || !SS.speider || !SS.speider(s) || !r || !r.sti || !window.Garnison) return null;
     let B = []; try { B = SS.område() || []; } catch (e) { B = []; }
-    for (const by of B) { if (!by.ref || by.id === s.speidLikevel || Garnison.inni(by.ref, s.x, s.y)) continue; const bb = by.ref.bb;
+    // (19. des, Ingrid r9 #3: eskortelaget fikk «er speidere og stopper før Bryne» på vei til tankbilen inne i byen) – et sted der dere har
+    // en kontrakt i gang (PÅ_OPPDRAG_I), går også speidere inn i
+    for (const by of B) { if (!by.ref || by.id === s.speidLikevel || Garnison.inni(by.ref, s.x, s.y) || (window.PÅ_OPPDRAG_I && PÅ_OPPDRAG_I(by.id))) continue; const bb = by.ref.bb;
       if (!r.sti.some(([x, y]) => x > bb[0] && x < bb[2] && y > bb[1] && y < bb[3] && Garnison.inni(by.ref, x, y))) continue;
       let vn = null; try { vn = SS.vern ? SS.vern(by) : null; } catch (e) { vn = null; }
       const fi = ENHETER.filter(e => e.side !== 'blå' && levende(e) && !e.karakter && Math.hypot(e.x - by.x, e.y - by.y) <= 2500 && (() => { try { return synlig(e); } catch (x) { return false; } })());
