@@ -31,6 +31,10 @@ ok(P.bål.length === 1 && P.bål[0][0] === 10 && P.bål[0][1] === 20 && P.telt.l
 ok(P.telt.every(t => { const d = Math.hypot(t[0] - 10, t[1] - 20); return d > 5 && d < 10; }), 'teltene står 6–9 m fra bålet');
 ok(P.voll.every(q => Math.abs(Math.hypot(q[0] - 10, q[1] - 20) - 11) < 1e-6), 'vollen ligger 11 m ut');
 ok(P.skilt.length === 0 && P.blokker.length === 0, 'posten har ikke skilt og blokker');
+// den forlatte tankbilen: bilen i punktet, tønner og kasse bak
+const T = S.forlattTankbil(100, 200, 0, 4);
+ok(T.tankbil.length === 1 && T.tankbil[0][0] === 100 && T.tankbil[0][1] === 200 && T.tønner.length === 2 && T.kasser.length === 1 && T.biler.length === 0, 'delene ved tankbilen');
+ok(T.tønner.every(q => q[0] < 95) && T.kasser.every(q => q[0] < 95), 'tønner og kasse står bak bilen');
 // dronen: på vei = der den er; over målet = i sirkel, med krenging
 const a = S.droneSted({ x: 5, y: 6, retning: 1, fase: 'flyr' }, 3); ok(a.x === 5 && a.y === 6 && a.r === 1 && a.krenging === 0, 'drone på vei');
 const b = S.droneSted({ x: 0, y: 0, fase: 'over målet' }, 7), c = S.droneSted({ x: 0, y: 0, fase: 'over målet' }, 7 + S.REGLER.droneOmløp);

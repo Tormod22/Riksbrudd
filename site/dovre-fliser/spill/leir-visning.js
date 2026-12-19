@@ -188,10 +188,13 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
   const skadeMeldt = new Set();
   // dieselforbruket måles som det tanken synker fra steg til steg (aggregatene her, fyringen i folk.js) – Leir.dieselMål/dieselRekker
   let sistDiesel = null;
-  const målDiesel = () => { const d = L.drivstoff || 0; LB.dieselMål(L, sistDiesel !== null && d < sistDiesel ? sistDiesel - d : 0, tid); sistDiesel = d; };
+  // bare det leiren kan ha brukt i steget teller (LB.dieselBrukt): diesel som er solgt eller stjålet, er ikke forbruk
+  let sistDieselDt = 0;
+  const målDiesel = dt => { const d = L.drivstoff || 0, sank = sistDiesel !== null && d < sistDiesel ? sistDiesel - d : 0;
+    LB.dieselMål(L, LB.dieselBrukt(sank, siste ? siste.aggInst : 0, sistDieselDt), tid); sistDiesel = d; sistDieselDt = dt || 0; };
   KROKER.sim.push(dt => {
     if (!L || !spill()) return;
-    målDiesel();
+    målDiesel(dt);
     siste = LB.steg(L, dt, solNå());
     for (const b of siste.nyFerdig) { if (!LB.BYGG[b.type].del) logg(`${LB.BYGG[b.type].navn} er ferdig bygget.`); bygg3dPåNytt(); }
     for (const [b, hva] of siste.ferdigArbeid) { logg(`${LB.BYGG[b.type].navn} er ${{ oppgrader: `oppgradert til nivå ${b.nivå}`, flytt: 'flyttet', reparer: 'reparert' }[hva]}.`); bygg3dPåNytt(hva === 'flytt'); }

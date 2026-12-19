@@ -84,7 +84,9 @@
   const bølgeMenn = (én, n, B = BØLGE) => Math.max(B.minst, Math.ceil((én + B.ekstra) / Math.max(1, n)));
   // (runde 14, kritiker J: «Mosevakts lastebil er under ild fra fienden» om en kamp mellom motstanderne) – andre siders kamper:
   // «Mosevakt og Ravnsund sloss ved Vikeså.» (aldri «fienden»). a, b = navnene på sidene, sted = stedTekst
-  const andreTekst = (a, b, sted) => `${a} og ${b} sloss${sted ? ' ' + sted : ''}.`;
+  // (19. des, gjennomspilling: «Ravnsund og Mosevakt sloss i Nærbø.» og «Mosevakt og Ravnsund sloss i Nærbø.» i samme minutt) – navnene
+  // står i fast rekkefølge (alfabetisk), så begge retninger gir samme setning
+  const andreTekst = (a, b, sted) => { const [p, q] = [String(a), String(b)].sort((x, y) => x.localeCompare(y, 'nb')); return `${p} og ${q} sloss${sted ? ' ' + sted : ''}.`; };
   // ---------- (kritikerløkka r1, Ingrid: «Leiesoldater 1: Under ild! (×17)» og «Radiomasten fanget opp samband … (×5)») LOGGDEMPING ----------
   // Meldinger som gjentar seg under en kamp, står bare når noe er nytt: «Under ild!» fra samme lag høyst én gang per DEMP.underIld spillminutter,
   // og den samme avlyttingen (samme lag og samme sted – tallene regnes ikke med) høyst én gang per DEMP.samband. Claudes forslag.

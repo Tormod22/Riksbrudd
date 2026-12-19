@@ -31,7 +31,10 @@
     const kr = pris(t); return kr > R.grense ? { kr, tekst: t } : null; }
   // «Tilby våpenhvile (2,7 mill. kr)» -> «Tilby våpenhvile» (spørsmålet i boksen)
   const hva = t => String(t || '').replace(/\s+/g, ' ').replace(/\s*[(·]\s*[^()]*\bkr\b[^()]*\)?/g, '').replace(/\s*\(\s*\)/g, '').trim();
-  const api = { REGLER, pris, måBekreftes, hva, test: false };
+  // Spørsmålet i bekreftelsen: «Kjøp 500 l diesel for 1,6 mill. kr?». Står beløpet alt i knappeteksten uten parentes («Betal 2,5 mill. kr»),
+  // gjentas det ikke (19. des, gjennomspilling: «Betal 2,5 mill. kr for 2,5 mill. kr?»).
+  const spørsmål = (tekst, kr, kroner = v => Math.round(v).toLocaleString('nb-NO') + ' kr') => { const h = hva(tekst); return /\bkr\b/.test(h) ? `${h}?` : `${h || 'Kjøpe'} for ${kroner(kr)}?`; };
+  const api = { REGLER, pris, måBekreftes, hva, spørsmål, test: false };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   rot.StortKjøp = api;
   if (typeof document === 'undefined') return;
@@ -74,7 +77,7 @@
     lukk(); pause(); const panel = b.closest('[id]'), q = { b, tekst: m.tekst, panel: panel ? panel.id : null, nøkkel: nøkkel(b) }; sist = q;
     const penger = rot.OppstartSpill && OppstartSpill.tilstand() ? OppstartSpill.tilstand().penger : Infinity;
     boks = document.createElement('div'); boks.id = 'stortkjop'; boks.setAttribute('role', 'alertdialog'); boks.setAttribute('aria-label', 'Bekreft kjøpet');
-    const t = document.createElement('b'); t.textContent = `${hva(m.tittel || m.tekst) || 'Kjøpe'} for ${kroner(m.kr)}?`;
+    const t = document.createElement('b'); t.textContent = spørsmål(m.tittel || m.tekst, m.kr, kroner);
     const s = document.createElement('small'); s.textContent = 'Store kjøp må bekreftes: pengene trekkes først når du trykker «Ja».' + (penger < m.kr ? ` Dere har bare ${kroner(penger)}.` : '');
     const kn = document.createElement('div'); kn.className = 'kn';
     const ja = document.createElement('button'); ja.id = 'stortkjop-ja'; ja.className = 'hoved'; ja.textContent = `Ja, betal ${kroner(m.kr)}`;

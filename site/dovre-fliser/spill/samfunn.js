@@ -202,12 +202,14 @@
     return { type: 'flyktninger', voksne, barn, gamle, spes, smittet: r() < REGLER.flyktSmittet, fra: (L => L[Math.floor(r() * L.length)])(stedListe()) };
   }
   const flyktTekst = g => { const d = [`${g.voksne} ${g.voksne === 1 ? 'voksen' : 'voksne'}`]; if (g.barn) d.push(`${g.barn} barn`); if (g.gamle) d.push(`${g.gamle} ${g.gamle === 1 ? 'gammel' : 'gamle'}`);
+    // (19. des, gjennomspilling: «En gruppe flyktninger … : 1 voksen», «Ta imot alle (1 munner å mette)», «Dere tok imot alle 1») – én er ikke en gruppe
+    if (g.voksne + g.barn + g.gamle === 1) return `En flyktning fra ${g.fra} står ved porten (${g.voksne ? 'en voksen' : g.barn ? 'et barn' : 'en gammel'}). Hen er sliten og sulten.` + (g.spes ? ` Hen sier hen er ${SPES[g.spes].yrke}.` : '');
     return `En gruppe flyktninger fra ${g.fra} står ved porten: ${d.join(', ').replace(/, ([^,]*)$/, ' og $1')}. De er slitne og sultne.` + (g.spes ? ` En av dem sier hen er ${SPES[g.spes].yrke}.` : ''); };
-  const flyktValg = g => [
-    { id: 'alle', t: `Ta imot alle (${g.voksne + g.barn + g.gamle} munner å mette)` },
-    ...(g.barn + g.gamle ? [{ id: 'voksne', t: 'Ta bare imot dem som kan arbeide' }] : []),
-    { id: 'mat', t: `Gi dem mat og send dem videre (${(g.voksne + g.barn + g.gamle) * REGLER.flyktMat} rasjoner)` },
-    { id: 'avvis', t: 'Avvis dem' }];
+  const flyktValg = g => { const n = g.voksne + g.barn + g.gamle, én = n === 1; return [
+    { id: 'alle', t: én ? 'Ta imot flyktningen (én munn å mette)' : `Ta imot alle (${n} munner å mette)` },
+    ...(g.barn + g.gamle && !én ? [{ id: 'voksne', t: 'Ta bare imot dem som kan arbeide' }] : []),
+    { id: 'mat', t: `Gi ${én ? 'hen' : 'dem'} mat og send ${én ? 'hen' : 'dem'} videre (${n * REGLER.flyktMat} rasjoner)` },
+    { id: 'avvis', t: én ? 'Avvis hen' : 'Avvis dem' }]; };
   // Valget tas. k: { B (behov før de kom), tid }. Gir { tekst, nye: [personer] } og endrer F og S.
   function flyktSvar(S, F, g, valg, k, r) {
     const alle = g.voksne + g.barn + g.gamle, nye = []; let tekst = '';
@@ -218,10 +220,10 @@
     if (valg === 'alle') { taVoksne(); const etter = nye[0] ? nye[0].navn.split(' ').slice(1).join(' ') : '';
       for (let i = 0; i < g.barn; i++) nyAvhengig(S, r, 'barn', etter); for (let i = 0; i < g.gamle; i++) nyAvhengig(S, r, 'gammel', etter);
       const plass = k.B ? k.B.senger - k.B.n - (k.B.avh || 0) >= alle : true; F.moral = klem(F.moral + (plass ? 3 : -4), 0, 100); for (const p of F.personer) if (!nye.includes(p)) p.lojal = klem(p.lojal + .03);
-      tekst = `Dere tok imot alle ${alle}.` + (plass ? ' Folk er stolte av det.' : ' Det blir trangt: noen må sove i telt.') + smitte(); }
+      tekst = (alle === 1 ? 'Dere tok imot flyktningen.' : `Dere tok imot alle ${alle}.`) + (plass ? ' Folk er stolte av det.' : ' Det blir trangt: noen må sove i telt.') + smitte(); }
     else if (valg === 'voksne') { taVoksne(); F.moral = klem(F.moral - (g.barn ? 6 : 3), 0, 100); for (const p of F.personer) if (!nye.includes(p)) p.lojal = klem(p.lojal - .02);
       for (const p of nye) p.lojal = klem(p.lojal - .2); tekst = `Dere tok imot ${g.voksne} som kan arbeide. ` + (g.barn ? 'Barna ble sendt videre – det sitter i folk.' : 'De gamle ble sendt videre.') + smitte(); }
-    else if (valg === 'mat') { const m = alle * REGLER.flyktMat; if (F.mat < m) return { feil: 'Dere har ikke nok mat å gi bort.' }; F.mat -= m; F.moral = klem(F.moral + 1, 0, 100); tekst = `Flyktningene fikk ${m} rasjoner og gikk videre.`; }
+    else if (valg === 'mat') { const m = alle * REGLER.flyktMat; if (F.mat < m) return { feil: 'Dere har ikke nok mat å gi bort.' }; F.mat -= m; F.moral = klem(F.moral + 1, 0, 100); tekst = alle === 1 ? `Flyktningen fikk ${m} rasjoner og gikk videre.` : `Flyktningene fikk ${m} rasjoner og gikk videre.`; }
     else { F.moral = klem(F.moral - (g.barn ? 9 : 5), 0, 100); for (const p of F.personer) p.lojal = klem(p.lojal - .04); tekst = 'Flyktningene ble avvist ved porten.' + (g.barn ? ' Folk så barna gå.' : ''); }
     return { tekst, nye };
   }

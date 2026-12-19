@@ -131,7 +131,7 @@
     else if (v.id === 'post') { const SS = rot.SpilletSpill; if (SS && SS.ta && SS.ta(v.oppdrag)) { S.planer.push({ id: 'post', folk: [], oppdrag: v.oppdrag }); t = 'Røverposten er merket i kartet. Send en tropp dit – det er farlig, men godt betalt.'; } else t = 'Oppdraget er ikke ledig lenger.'; }
     // RUNDE 14: forsvaret, og flere soldater etter tap
     else if (v.id === 'forsvar') { const FS = rot.ForsvarSpill; const r = FS && FS.sett ? FS.sett(false) : { feil: 'Forsvaret finnes ikke.' };
-      t = r.feil ? r.feil : r.lag || r.vakt ? `Forsvar: ${r.lag} lag går i stilling` + (r.vakt ? `, og Leirvakta (${r.vakt}) tar opp våpen` : '') + '.' : 'Ingen lag er nær leiren. Sett folk på «vakt» i Folk – de blir Leirvakta – eller kjøp leiesoldater.'; }
+      t = r.feil ? r.feil : r.lag || r.vakt ? `Forsvar: ${r.lag === 1 ? 'ett' : r.lag} lag går i stilling` + (r.vakt ? `, og Leirvakta (${r.vakt}) tar opp våpen` : '') + '.' : 'Ingen lag er nær leiren. Sett folk på «vakt» i Folk – de blir Leirvakta – eller kjøp leiesoldater.'; }
     else if (v.id === 'krise' || v.id === 'leiesold') { const T = R.tap, n = v.id === 'krise' ? R.krise.menn : T.leie.menn, o = O();
       if (v.id === 'leiesold' && !OppstartSpill.betal(T.leie.pris)) t = `Ikke nok penger (${kr(T.leie.pris)}).`;
       else if (!o || !o.leir || typeof nyttLag !== 'function') t = 'Ingen leir å komme til.';
@@ -163,7 +163,7 @@
         const mat = v.id === 'alle' ? R.nabo.mat : Math.round(R.nabo.mat / 2); f.mat += mat; S.planer.push({ id: 'nabo', folk: [] });
         t = `${og(nye)} fra nabogården er med i gjengen nå (på «fri» – sett dem i arbeid i Folk). De hadde med ${mat} rasjoner.`; } }
     else if (st.id === 'tankbil') { if (v.id === 'lag') { t = 'Leter etter tankbilen …'; plasserTankbil().then(b => { if (!b) { logg('Fant ikke noe trygt sted for tankbilen – den er borte.'); return; } S.tankbil = b; lagre(); skitten = true;
-          logg(`Tankbilen står ${meter(b.meter)} mot ${b.retning} for leiren (merket i kartet). Kom dit med en tropp innen to døgn og ta dieselen.`); }); }
+          logg(`Tankbilen står ${meter(b.meter)} ${b.retning} for leiren (merket i kartet). Kom dit med en tropp innen to døgn og ta dieselen.`); }); }
       else if (v.id === 'fots') { const p = sendUt('tankbil', 'frakt'); t = p ? `${og(p.navn.map(fornavn))} går til fots mot tankbilen med kanner. De er tilbake i morgen tidlig.` : 'Det var ingen ledige å sende.'; }
       else t = 'Dere lar tankbilen stå.'; }
     else if (st.id === 'vern') { if (v.id === 'betal') { const SS = rot.SpilletSpill, T = SS && SS.T ? SS.T() : null;
@@ -308,7 +308,8 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
     if (!på) { const b = knappEl('‹ Vis mindre', '', () => fold(true), 'mfold'); b.querySelector('b').style.display = 'inline'; const d = kort.querySelector('.mdogn'); if (d) d.after(el('div', { klasse: 'mfoldav' }, b)); }
     kort.scrollTop = 0; }
   function velg(i) { const K = S.kort; if (!K || K.steg !== 0) return; const v = i >= 0 ? K.valg[i] : null; let t = '';
-    if (v) { t = brukDag(v); logg('Morgenmøtet: ' + t); } else t = 'Ingen endring i dag.';
+    // (19. des) «Forsvar leiren nå»: forsvaret har alt skrevet sin egen linje i loggen – ikke den samme en gang til
+    if (v) { t = brukDag(v); if (!(v.id === 'forsvar' && /^Forsvar: /.test(t))) logg('Morgenmøtet: ' + t); } else t = 'Ingen endring i dag.';
     S.sistValg = v ? v.id : 'ingen'; K.valgt = t;
     if (K.stor) K.steg = 1; else K.ferdig = true;
     lagre(); lagreLeir();
@@ -421,7 +422,7 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
   (rot.VARSEL_TILLEGG = rot.VARSEL_TILLEGG || []).push(() => { const b = S && S.tankbil; if (!klar || !b) return [];
     // (runde 13, pakke «krig», kritiker H: banneret sto som «Send Vaktlaget» også etter at laget var sendt) laget som er sendt, står i banneret
     const på = sendtLag(b); if (på) return [{ i: 'tank', k: '', t: 'Tankbil med diesel', s: påVeiTekst(på, b), f: () => { if (rot.kartTil && !(typeof på3d !== 'undefined' && på3d)) kartTil(b.x, b.y, 4); }, knapp: null }];
-    const lag = nesteLag(b); return [{ i: 'tank', k: '', t: 'Tankbil med diesel', s: `${meter(b.meter)} mot ${b.retning} · ${Math.max(1, Math.round((b.frist - tid) / 60))} t igjen`, f: () => { if (rot.kartTil && !(typeof på3d !== 'undefined' && på3d)) kartTil(b.x, b.y, 4); else logg(`Tankbilen står ${meter(b.meter)} mot ${b.retning} for leiren.`); },
+    const lag = nesteLag(b); return [{ i: 'tank', k: '', t: 'Tankbil med diesel', s: `${meter(b.meter)} ${b.retning} for leiren · ${Math.max(1, Math.round((b.frist - tid) / 60))} t igjen`, f: () => { if (rot.kartTil && !(typeof på3d !== 'undefined' && på3d)) kartTil(b.x, b.y, 4); else logg(`Tankbilen står ${meter(b.meter)} ${b.retning} for leiren.`); },
       knapp: lag ? { t: `Send ${lag.navn}`, f: () => sendLag(b) } : null }]; });
   // det nærmeste egne laget som kan sendes (ikke deg selv, leirvakta, et lag om bord eller i forsvarsstilling), høyst 30 km unna
   function nesteLag(b) { let best = null, bd = 30000; for (const e of ENHETER) { if (e.side !== 'blå' || e.karakter || e.leirvakt || e.raid || e.ombord || e.forsvar || !levende(e)) continue;
@@ -446,7 +447,7 @@ body.kort #morgenkort h3{ font-size:15.5px; margin-bottom:4px; } body.kort #morg
     const v = virkning(), ef = (S.effekter || []).map(x => EFFTEKST[x.kilde]).filter(Boolean);
     if (ef.length) linjer.push(`I dag: ${ef.join(', ')} (arbeid ×${String(Math.round(v.tempo * 100) / 100).replace('.', ',')}, moral ${v.moral >= 0 ? '+' : ''}${v.moral}${v.mat !== 1 ? ', mat ×' + String(v.mat).replace('.', ',') : ''}).`);
     if (S.handel) linjer.push(handelLinje());
-    if (S.tankbil) linjer.push(`Tankbilen venter ${meter(S.tankbil.meter)} mot ${S.tankbil.retning} (${Math.max(1, Math.round((S.tankbil.frist - tid) / 60))} t igjen).`);
+    if (S.tankbil) linjer.push(`Tankbilen venter ${meter(S.tankbil.meter)} ${S.tankbil.retning} for leiren (${Math.max(1, Math.round((S.tankbil.frist - tid) / 60))} t igjen).`);
     const åpent = S.kort && !S.kort.ferdig; if (!linjer.length && !åpent) return;
     hode.append(e('h3', { 'data-fane': 'mål' }, 'Morgenmøtet')); for (const t of linjer) hode.append(e('div', { klasse: 'dagbok' }, t));
     if (åpent) hode.append(knapp('Vis dagens morgenmøte', () => { vistNøkkel = ''; if (rot.Kortkø && Kortkø.åpent() && Kortkø.åpent() !== 'morgenkort') return logg('Svar på kortet som står oppe først.'); vis(); }, { id: 'morgenvis' })); });

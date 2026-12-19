@@ -317,7 +317,7 @@
       if (v.folk > 0) { const r = l && FR ? FR.rekrutter(f, l, () => true) : {}; ut = r.person ? ` ${r.person.navn} er blitt med i gjengen.` : ' Det var ingen ledig seng, så vandreren gikk videre.'; } }
     // (runde 14) et valg kan ha sin egen setning i loggen (summen i kassa)
     if (h.valg[i].logg) ut += ' ' + h.valg[i].logg;
-    logg(`${h.tekst(å.navn, å.navn2, Number.isFinite(å.kl) ? å.kl : ((6 + tid / 60) % 24 + 24) % 24)} – ${h.valg[i].t.replace(/ \(.*\)$/, '').toLowerCase()}.${ut}`); H.åpen = null; const w = 18 + tilfV() * 10; H.nesteSpill = tid + w * 60; H.nesteEkte = ekte + (14 + tilfV() * 8) * 60; skriv('riksbrudd-hendelser', H);
+    logg(`${String(h.tekst(å.navn, å.navn2, Number.isFinite(å.kl) ? å.kl : ((6 + tid / 60) % 24 + 24) % 24)).replace(/[.!]\s*$/, '')} – ${h.valg[i].t.replace(/ \(.*\)$/, '').toLowerCase()}.${ut}`); H.åpen = null; const w = 18 + tilfV() * 10; H.nesteSpill = tid + w * 60; H.nesteEkte = ekte + (14 + tilfV() * 8) * 60; skriv('riksbrudd-hendelser', H);
     if (window.LeirSpill && LeirSpill.lagre) LeirSpill.lagre(); visHendelse(); meny(); }
   // kortkøen (samfunn-visning.js): ett kort om gangen, med pause mellom
   // (kritikerløkka r3, Ingrid: resultatet av røverangrepet og hendelseskortet lå oppå hverandre) – et nytt kort venter til rapporten er lukket
@@ -402,7 +402,12 @@
     else { T.nesteSpill = tid + (T.bølge ? Trussel.vent(T.bølge + 1).spill / 2 : Trussel.BALANSE.først.spill); T.nesteEkte = (T.bølge ? Trussel.vent(T.bølge + 1).ekte / 2 : Trussel.BALANSE.først.ekte) * 60; }
     M = les('riksbrudd-marked') || Marked.ny(); M.spilldag = Math.floor(tid / 1440); M.ekte = 0; if (auto()) settPriser();
     O = les('riksbrudd-oppdrag') || { nr: 0, liste: [], gjort: 0 }; if (O.nesteEkte !== undefined) O.nesteEkte = Math.min(O.nesteEkte, Oppdrag.TAKT.ventEkte[1]); for (const o of O.liste) if (o.type === 'post' && o.tatt && !ENHETER.some(e => e.post === o.id)) { for (let i = 0; i < o.fiender; i++) { const e = nyttLag(`Røverpost ${o.id}`, o.x + i * 40, o.y + i * 25, 'rød'); e.post = o.id; ENHETER.push(e); } }
-    H = les('riksbrudd-hendelser') || { sist: null, åpen: null }; H.nesteSpill = tid + 8 * 60; H.nesteEkte = 9 * 60; lesV(); vennFraAdressen(); klar = true; visHendelse(); fyllOppdrag(); }
+    H = les('riksbrudd-hendelser') || { sist: null, åpen: null }; H.nesteSpill = tid + 8 * 60; H.nesteEkte = 9 * 60; lesV(); vennFraAdressen(); klar = true;
+    // (19. des, gjennomspilling: rett etter en omlasting sa budbærerkortet «neste bølge om ca. 12 timer» mens morgenmøtet hadde sagt 3 timer)
+    // den lagrede tida for neste bølge (spill/trussel-lagring.js) hentes straks – før ble den hentet i første simuleringssteg, og mens
+    // et kort holdt spillet på pause, gjaldt tida som nettopp var satt på nytt over
+    if (window.TrusselLagringSpill && TrusselLagringSpill.hentNeste) { try { TrusselLagringSpill.hentNeste(); } catch (e) { /* som før: i første steg */ } }
+    visHendelse(); fyllOppdrag(); }
   window.addEventListener('riksbrudd-spill', () => setTimeout(start, 0));
   Takt.intervall(() => { if (performance.now() > varselTil) varselEl.classList.remove('på'); if (!klar || !S() || !S().leir) return; if (tempo > 0 && !document.hidden) ekte++;
     const g = deg(); skytKnapp.classList.toggle('på', !!g && VW < 900 && !(window.KjorSpill && KjorSpill.fører()));

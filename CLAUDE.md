@@ -2163,7 +2163,17 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   ferja bruker Infra3d.ferjeGeo. Baugen mot +y, vannlinja i z = 0, lengdene = Sjo.TYPER (testen krever det). spill/silo3d.js
   (test_silo3d.js): omtrent hver fjerde låve (P.bygg.kl === 'låve') over 220 m² under 500 moh. får en silo (tre utgaver) midt på en
   langvegg der det er fritt (Silo3d.velg/plass); trær ryddes med Punkter3d.rydd. Tallene er Claudes forslag. VAKT
-  vakter/modeller2-19des.js. KRIG-VAKTA: fulgte ikke 15. des-regelen tidligstRival (rettet), og leser nå loggen etter
+  vakter/modeller2-19des.js. DEN FORLATTE TANKBILEN fra morgenmøtet (MorgenSpill.tilstand().tankbil) står i 3D som slaget 'tankbil' i
+  sperre3d.js (Sperre3d.forlattTankbil: skjevt i vegkanten, åpen dør, dieselflekk). Vaktplassen ved en sperre velger en ledig side
+  (ikke på veg, gangveg eller spor), og trær/busker/steiner ryddes der post, bål og tankbil står (ryddTrær, én gang per sted og utsnitt).
+  SMÅFEIL 19.–20. des natt (prøvespilling dag 1–6 på /rogaland): DIESELPROGNOSEN regnet solgt diesel som forbruk («rekker ca. 0,2 døgn»
+  etter 400 l til handelsmannen) – Leir.dieselBrukt(sank, aggInst, dt) teller bare det aggregatene og fyringen kan ha brukt i steget
+  (Leir.dieselTak; FYRING_TAK 10 l/t er Claudes tall); «2,5 km sør for leiren» (ikke «mot sør for leiren»); én flyktning i entall
+  (samfunn.js flyktTekst/flyktValg); «X og Y sloss ved …» høyst én gang i timen og likt uansett hvem som nevnes først; store kjøp spør
+  «Betal 2,5 mill. kr?» (StortKjøp.spørsmål – ikke beløpet to ganger); tida for neste røverbølge hentes straks etter omlasting
+  (TrusselLagringSpill.hentNeste i start()); kortsvar i loggen uten «. –»; morgenmøtets «Forsvar leiren nå» skriver ikke forsvarslinja
+  to ganger; dagboka runder «ca. 69 døgn».
+  KRIG-VAKTA: fulgte ikke 15. des-regelen tidligstRival (rettet), og leser nå loggen etter
   LoggDemp.nullstill() – en melding som en annen vakt alt hadde skrevet på samme klokkeslett, ble dempet (spill/loggdemp.js).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;

@@ -1242,6 +1242,11 @@ window.HJELP_TILLEGG = [
 "Kom i gang"
 ],
 [
+"Den forlatte tankbilen",
+"Når morgenmøtet forteller om en forlatt tankbil, står den der merket viser – også i 3D: en tankbil skjevt i vegkanten med åpen dør og en dieselflekk på bakken. Den blir borte når noen har hentet dieselen eller fristen er ute.",
+"I 3D"
+],
+[
 "Morgenmøtet",
 "Hver morgen kl. 06 (fra dag 2) kommer et kort: øverst dagboka, døgnoppgjøret og hvordan gårsdagens valg gikk («I går: …»), så 2–3 valg for dagen ut fra det som står på i leiren – lite mat, røvere på vei, lite penger, godt med folk eller lav moral. Hvert valg sier hva det koster og hva det gir (på PC: tastene 1–3). Spillet står på pause til du svarer. «Ingen endring i dag» lukker kortet. Under et angrep venter kortet til angrepet er over. Det dere har bestemt for i dag, står under «Morgenmøtet» i Leir → Mål. Møtet holdes én gang per dag: åpner du spillet igjen rett før kl. 06, kommer ikke gårsdagens møte en gang til. Er kortet for høyt (liggende telefon), står det viktigste på én linje – «Vis hele døgnet ›» viser hele rapporten. Trykker du ⏭ eller en fart mens møtet venter, står tiden til du har svart; så gjelder farten du trykket.",
 "Leiren"

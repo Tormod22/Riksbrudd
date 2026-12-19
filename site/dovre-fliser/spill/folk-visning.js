@@ -327,7 +327,7 @@ body.kort #folkmeny h2{ font-size:19px; } body.kort #folkmeny .opp button{ min-h
     const S = spill(), f = forsvar(); if (!f.varsling || !S || !S.leir) return;
     // (flerspiller) en annen spillers lag meldes bare når dere er i krig (Spillere.fiende, spill/spillere.js)
     for (const e of ENHETER) { if (e.side === 'blå' || !(e.spøkelse ? window.Spillere && Spillere.fiende('blå', e) && levendeAlle(e) : levende(e))) continue; const d = Math.hypot(e.x - S.leir.x, e.y - S.leir.y);
-      if (d < f.varsling && !(meldt.get(e) > tid - 60)) { meldt.set(e, tid); logg(`Vakta melder: ${e.navn} ${nf(Math.round(d / 10) * 10)} m fra leiren!`); } }
+      if (d < f.varsling && !(meldt.get(e) > tid - 60)) { meldt.set(e, tid); logg(`Vakta melder: ${e.navn} er ${nf(Math.round(d / 10) * 10)} m fra leiren!`); } }
   }
 
   // ---------- forsvar: vakttårn og sandsekker ----------

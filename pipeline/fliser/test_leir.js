@@ -225,6 +225,10 @@ ok(L0.fraJSON('tull') === null, 'ødelagt lagring gir null');
   ok(L0.dieselRekker(L, 4).timer === 120 && !L0.dieselRekker(L, 4).målt, 'dieselprognosen uten målinger: forbruket nå (480 l / 4 l i timen = 120 t)');
   for (let m = 0; m < 6 * 60; m++) L0.dieselMål(L, m < 180 ? 1 / 60 : 3 / 60, m); L0.dieselMål(L, 0, 6 * 60);
   const P = L0.dieselRekker(L, 99); ok(P.målt && Math.abs(P.perDøgn - 48) < 1e-6 && Math.abs(P.timer - 240) < 1e-6, 'dieselprognosen: snittet av hele timer (1 l/t i tre timer, 3 l/t i tre = 2 l/t, 48 l i døgnet) – ikke forbruket nå');
+  // solgt eller stjålet diesel er ikke forbruk: bare det aggregatene og fyringen kan ha brukt i steget, teller
+  ok(L0.dieselBrukt(400, 40, .1) < .1, 'dieselprognosen: 400 l solgt i ett steg telles ikke som forbruk');
+  ok(Math.abs(L0.dieselBrukt(.02, 40, .1) - .02) < 1e-9, 'dieselprognosen: det aggregatene bruker i et steg, telles fullt (40 kW i 0,1 min = 0,02 l)');
+  ok(L0.dieselBrukt(5, 0, 60) === 5 && L0.dieselBrukt(0, 40, 1) === 0 && L0.dieselBrukt(3, 40, 0) === 0, 'dieselprognosen: fyring uten aggregat teller, og ingen tid = ikke noe forbruk');
   L0.dieselMål(L, 0, 2 * 60); ok(L.dieselLogg.n === 0, 'dieselloggen begynner på nytt når tiden går bakover (eldre lagret spill)');
   ok(L0.DRIVSTOFF.prisPerLiter === 3000, 'dieselen koster 3 000 kr literen (runde 6)'); }
 // (runde 12) materialprisen: det banneret sier, er det kjøpet koster – også med en brøkdel på lageret

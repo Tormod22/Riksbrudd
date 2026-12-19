@@ -527,6 +527,12 @@
     if (liter > 0) D.l[h % 24] += liter;
     return D;
   }
+  // Det leiren høyst kan ha BRUKT på dt spillminutter (aggregatene på fullt + fyringen, med god margin). Synker tanken mer enn dette i ett
+  // steg, er resten solgt, byttet bort eller stjålet – det er ikke forbruk og skal ikke inn i prognosen (19. des: 400 l solgt til
+  // handelsmannen ga «rekker ca. 0,2 døgn» med et forbruk på 7 l i døgnet). FYRING_TAK liter per spilltime er Claudes tall.
+  const FYRING_TAK = 10;
+  const dieselTak = (aggInstKW, dt) => ((Math.max(0, aggInstKW || 0) * DRIVSTOFF.literPerKWt + FYRING_TAK) * Math.max(0, dt || 0) / 60) * 1.5;
+  const dieselBrukt = (sank, aggInstKW, dt) => Math.max(0, Math.min(sank || 0, dieselTak(aggInstKW, dt)));
   // Gir { timer (Infinity når ingenting brukes), perDøgn (liter), målt (true = snittet av målingene) }. nåLiterTime: forbruket akkurat nå.
   function dieselRekker(L, nåLiterTime = 0) {
     const D = L.dieselLogg, d = Math.max(0, L.drivstoff || 0); let perTime = Math.max(0, nåLiterTime || 0), målt = false;
@@ -570,7 +576,7 @@
   // det kjøpMateriale tar for hvert av dem. Prisen flytter seg da bare når lageret får (eller mister) en hel tidel.
   function manglerMat(L, mat) { const ut = {}; for (const [k, v] of Object.entries(mat || {})) { const m = Math.ceil(Math.max(0, (+v || 0) - ((L && L.lager && L.lager[k]) || 0)) * 10 - 1e-6) / 10; if (m > 0 && MATERIALER[k]) ut[k] = m; } return ut; }
   function manglerPris(L, mat) { return Object.entries(manglerMat(L, mat)).reduce((s, [k, m]) => s + Math.round(m * MATERIALER[k].pris), 0); }
-  const api = { hviler: null, maskinKW: null, tankEkstra: null, kanByggeEkstra: null, varer: null, uttak, vedlikehold, manglerMat, manglerPris, grunn, følgerBakken, FØLGER_BAKKEN, hjørner, bryter, dieselTimer, dieselMål, dieselRekker, prioriter, vegAvstand, påVeg, påKartveg, VEGBREDDE, leggInn, BYGG, MATERIALER, GRUNNLAGER, PRIORITET, DRIVSTOFF, REGLER, ny, kostnad, hjørner, overlapper, kanBygge, bygg, riv, flytt, oppgrader, oppgraderKostnad, maksNivå,
+  const api = { hviler: null, maskinKW: null, tankEkstra: null, kanByggeEkstra: null, varer: null, uttak, vedlikehold, manglerMat, manglerPris, grunn, følgerBakken, FØLGER_BAKKEN, hjørner, bryter, dieselTimer, dieselMål, dieselRekker, dieselTak, dieselBrukt, prioriter, vegAvstand, påVeg, påKartveg, VEGBREDDE, leggInn, BYGG, MATERIALER, GRUNNLAGER, PRIORITET, DRIVSTOFF, REGLER, ny, kostnad, hjørner, overlapper, kanBygge, bygg, riv, flytt, oppgrader, oppgraderKostnad, maksNivå,
     skade, skad, reise, reiseFor, reiseTekst, tidTekst, kmTekst, reparer, reparerKostnad, festTilGjerde, gjerdeLedd, gjerdePunkter, ferdig, virker, effekt, framdrift, steg, jobber, byggelag, kapasitet, kjøpDrivstoff, kjøpMateriale, selgMateriale, lagerplass,
     PRISDEL, harMat, manglerTekst, plasser, mastRekkevidde, lengde, finn, kroner, tilJSON, fraJSON, BRATT, bratt, brattGrense, snapp, planFinn, planLegg, planFlytt, planFjern, planKostnad, byggPlan, tilMal, fraMal, planMal };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

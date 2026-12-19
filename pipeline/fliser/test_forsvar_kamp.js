@@ -29,6 +29,8 @@ console.log('ok   forsvar-kamp: én kamp per ildkamp, navn, fiende, sted og års
   A.strictEqual(KV.bølgeLag(2, 1, { soldater: 4, faktor: .6 }).n, 1, 'Lett som før');
   A.strictEqual(KV.bølgeLag(2, 1, { soldater: 2, faktor: 1 }).n, 1, 'for få soldater: som før');
   A.strictEqual(KV.andreTekst('Mosevakt', 'Ravnsund', 'ved Vikeså'), 'Mosevakt og Ravnsund sloss ved Vikeså.'); A.ok(!/fienden/.test(KV.andreTekst('A', 'B', '')));
+  // (19. des) samme setning uansett hvem som skjøt først
+  A.strictEqual(KV.andreTekst('Ravnsund', 'Mosevakt', 'i Nærbø'), KV.andreTekst('Mosevakt', 'Ravnsund', 'i Nærbø'));
   console.log('ok   forsvar-kamp (runde 14): bølge 2 er større enn bølge 1, andre siders kamper'); }
 // (kritikerløkka r1) loggdempingen: «Under ild!» per lag og den samme avlyttingen står bare når noe er nytt
 { const KV = require('../../site/dovre-fliser/spill/forsvar-kamp.js'), A = require('assert'), m = new Map();

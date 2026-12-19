@@ -15,7 +15,7 @@
     if (d.diesel > 0 || d.dieselBruk > 0) { const døgn = d.rekkerDøgn !== undefined && d.rekkerDøgn !== null ? d.rekkerDøgn : d.dieselBruk > 0 ? d.diesel / d.dieselBruk : Infinity;
       deler.push(`Diesel ${Math.round(d.diesel).toLocaleString('nb-NO')} l` + (døgn === Infinity ? '.' : ` (rekker ca. ${des(døgn)} døgn).`)); if (døgn < 1.5) varsler.push(d.diesel <= 0 ? 'Tomt for diesel' : 'Lite diesel');
       // (R2-løkka 26. nov, kritikken: «dieselen rekker ca. 167,4 døgn») strømnettet dekker leiren de første døgnene – si hva det blir uten det
-      if (d.utenNett > 0 && d.diesel > 0) deler.push(`Strømnettet dekker det meste nå; uten nettet bruker aggregatene ca. ${Math.round(d.utenNett)} l i døgnet (ca. ${des(d.diesel / d.utenNett)} døgn).`); }
+      if (d.utenNett > 0 && d.diesel > 0) deler.push(`Strømnettet dekker det meste nå; uten nettet bruker aggregatene ca. ${Math.round(d.utenNett)} l i døgnet (ca. ${d.diesel / d.utenNett >= 10 ? Math.round(d.diesel / d.utenNett) : des(d.diesel / d.utenNett)} døgn).`); }
     if (d.moral < 30 && d.folk > 0) varsler.push('Moralen er farlig lav');
     // (R2-løkka 26. nov) d.bok = dagboka over inn og ut for siste døgn (PengerSpill) – samme tall som Lager → Penger inn
     if (d.bok) deler.push(`Kassa ${kr(d.kassa)} (siste døgn: ${kr(d.bok.inn)} inn, ${kr(d.bok.ut)} ut).` + (d.faste > 0 ? ` Faste utgifter ca. ${kr(d.faste)} i døgnet (lønn og vedlikehold).` : ''));

@@ -29,6 +29,11 @@ const k0 = (F, L, o = {}) => ({ B: F0.behov(F, L, { årstid: 'sommer', ...o }), 
 // ---------- flyktninger ----------
 { const F = F0.ny(), L = nyLeir(), S = S0.ny(7), r = S0.tilf(S), g = { type: 'flyktninger', voksne: 2, barn: 1, gamle: 1, spes: 'lege', smittet: false, fra: 'Otta' };
   ok(/Otta/.test(S0.flyktTekst(g)) && S0.flyktValg(g).length === 4, 'kortet har tekst og fire valg: ' + S0.flyktTekst(g));
+  // (19. des) én flyktning er ikke «en gruppe», og valgene står i entall
+  { const én = { type: 'flyktninger', voksne: 1, barn: 0, gamle: 0, spes: null, smittet: false, fra: 'Otta' }, V = S0.flyktValg(én), F1 = F0.ny(), S1 = S0.ny(8);
+    ok(/^En flyktning fra Otta/.test(S0.flyktTekst(én)) && !/gruppe|slitne/.test(S0.flyktTekst(én)), 'én flyktning: ' + S0.flyktTekst(én));
+    ok(V.length === 3 && /flyktningen \(én munn/.test(V[0].t) && /Gi hen mat/.test(V[1].t) && V[2].t === 'Avvis hen', 'valgene i entall: ' + V.map(v => v.t).join(' | '));
+    const sv1 = S0.flyktSvar(S1, F1, én, 'alle', k0(F1, nyLeir()), S0.tilf(S1)); ok(/^Dere tok imot flyktningen\./.test(sv1.tekst) && !/alle 1/.test(sv1.tekst), 'svaret i entall: ' + sv1.tekst); }
   const m0 = F.moral, sv = S0.flyktSvar(S, F, g, 'alle', k0(F, L), r);
   ok(F.personer.length === 12 && S.avhengige.length === 2 && sv.nye[0].spes === 'lege' && sv.nye[0].ferd.stell === S0.REGLER.spesFerd, 'ta imot alle: to voksne (én lege), ett barn og en gammel');
   ok(F.moral > m0, 'moralen stiger når det er plass');

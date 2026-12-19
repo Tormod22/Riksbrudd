@@ -25,7 +25,7 @@
         if (d < maks && (!best || d < best.d)) best = { d, x: px, y: py, r: Math.atan2(dy, dx), w: v.w || 3, z: (P[i - 1][2] || 0) + ((P[i][2] || 0) - (P[i - 1][2] || 0)) * t }; } }
     return best;
   }
-  const tom = () => ({ biler: [], dekk: [], blokker: [], tønner: [], bål: [], telt: [], kasser: [], skilt: [], voll: [] });
+  const tom = () => ({ biler: [], dekk: [], blokker: [], tønner: [], bål: [], telt: [], kasser: [], skilt: [], voll: [], tankbil: [] });
   const BILER = ['varebil', 'stasjonsvogn', 'sedan', 'pickup', 'suv'];
   // VEGSPERRE på vegen i (x, y) med retning r og halv vegbredde w. Alt i samme koordinater som (x, y): [x, y, retning, …].
   // biler: [x, y, retning, type, fargetall 0–1]; tønner: [x, y, 0, brenner 0/1]; langs vegen = «langs», på tvers = «tvers».
@@ -59,18 +59,24 @@
     ut.biler.push([x + Math.cos(a0 + 4.2) * 12, y + Math.sin(a0 + 4.2) * 12, a0 + 2.6, 'pickup', h(20)]);
     return ut;
   }
+  // DEN FORLATTE TANKBILEN (morgenmøtets «En forlatt tankbil») i (x, y), med retning r: bilen, førerdøra står åpen, to tønner og en kasse bak
+  function forlattTankbil(x, y, r, frø = 0) {
+    const c = Math.cos(r), s = Math.sin(r), P = (langs, tvers) => [x + c * langs - s * tvers, y + s * langs + c * tvers], h = n => hash(x * 2, y * 2, frø * 13 + n), ut = tom();
+    ut.tankbil = [[x, y, r]]; ut.tønner.push([...P(-6.2, 1.1), 0, 0], [...P(-6.9, .3), 0, 0]); ut.kasser.push([...P(-5.6, -1.3), h(1) * 3]); ut.dekk.push([...P(2, 2.6), h(2) * 6.28]);
+    return ut;
+  }
   // Hvor dronen tegnes: på vei = der den er, med kursen; over målet = i en sirkel rundt målet (t = sekunder). Gir { x, y, r, krenging }.
   function droneSted(d, t) {
     if (!d || d.fase !== 'over målet') return { x: d.x, y: d.y, r: d.retning || 0, krenging: 0 };
     const a = (t / REGLER.droneOmløp) * 6.283; return { x: d.x + Math.cos(a) * REGLER.droneSirkel, y: d.y + Math.sin(a) * REGLER.droneSirkel, r: a + Math.PI / 2, krenging: .35 };
   }
-  const api = { REGLER, vegVed, sperre, post, droneSted, BILER };
+  const api = { REGLER, vegVed, sperre, post, forlattTankbil, droneSted, BILER };
   rot.Sperre3d = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined' || typeof KROKER === 'undefined') return;
 
   // ---------- modellene (hjørnefarger, ett materiale) ----------
-  const GEO = {}; let mesh = [], flamme = null, droner = [], nøkkel = '', steder = new Map(), tall = { steder: 0, sperrer: 0, poster: 0, deler: 0 }, røykT = 0, bål3 = [];
+  const GEO = {}; let mesh = [], flamme = null, droner = [], nøkkel = '', steder = new Map(), tall = { steder: 0, sperrer: 0, poster: 0, tankbiler: 0, deler: 0 }, røykT = 0, bål3 = [];
   const farg = (g, c) => { g = g.index ? g.toNonIndexed() : g; const n = g.attributes.position.count, f = new Float32Array(n * 3); for (let q = 0; q < n; q++) f.set(c, q * 3); g.setAttribute('color', new THREE.BufferAttribute(f, 3)); return g; };
   const fb = (c, x, y, z, sx, sy, sz, vri = 0) => { const g = new THREE.BoxGeometry(sx, sy, sz); if (vri) g.rotateZ(vri); g.translate(x, y, z + sz / 2); return farg(g, c); };
   const syl = (c, x, y, z, r, h, seg = 10, rTopp = r) => { const g = new THREE.CylinderGeometry(rTopp, r, h, seg); g.rotateX(Math.PI / 2); g.translate(x, y, z + h / 2); return farg(g, c); };
@@ -126,12 +132,15 @@
     for (const s of typeof ENHETER !== 'undefined' ? ENHETER : []) { if (!s || !(s.sperre || s.post != null) || !Number.isFinite(s.x)) continue;
       const id = s.sperre ? 's' + (s.kontrakt != null ? s.kontrakt : s.navn) : 'p' + s.post; sett.add(id);
       if (!steder.has(id)) steder.set(id, { id, slag: s.sperre ? 'sperre' : 'post', x: s.x, y: s.y }); }
+    // den forlatte tankbilen fra morgenmøtet (spill/morgen-visning.js: MorgenSpill.tilstand().tankbil) står der merket i kartet er
+    try { const M = rot.MorgenSpill && MorgenSpill.tilstand && MorgenSpill.tilstand(), tb = M && M.tankbil;
+      if (tb && Number.isFinite(tb.x) && Number.isFinite(tb.y)) { const id = 't' + Math.round(tb.x) + ',' + Math.round(tb.y); sett.add(id); if (!steder.has(id)) steder.set(id, { id, slag: 'tankbil', x: tb.x, y: tb.y }); } } catch (e) { /* uten morgenmøtet */ }
     for (const id of [...steder.keys()]) if (!sett.has(id)) steder.delete(id);
     return [...steder.values()];
   }
   function fjern(R) { for (const m of mesh) { R.scene.remove(m); if (m.material && m.material.dispose) m.material.dispose(); } mesh = []; flamme = null; bål3 = []; }
   function bygg3d(R) {
-    const u = R.ut; fjern(R); tall = { steder: 0, sperrer: 0, poster: 0, deler: 0 };
+    const u = R.ut; fjern(R); tall = { steder: 0, sperrer: 0, poster: 0, tankbiler: 0, deler: 0 };
     if (!rot.MODELLER || !MODELLER.samle) return; const S = finnSteder().filter(s => Math.abs(s.x - u.cx) < u.S - 30 && Math.abs(s.y - u.cy) < u.S - 30).slice(0, REGLER.steder); if (!S.length) return;
     const zBakke = (x, y) => (hoyde3d(x + u.cx, y + u.cy, u) - u.h0) * R.EX, dekke = (x, y) => { const z = rot.Liv3d && Liv3d.dekke ? Liv3d.dekke(u, x, y) : null; return z === null || z === undefined ? null : z; };
     const zVed = (x, y) => { const b = zBakke(x, y), d = dekke(x, y); return d !== null && d > b - .5 ? Math.max(b, d) : b; };
@@ -144,11 +153,12 @@
         // prøv den andre siden, og lenger ut, før den får stå som den er
         if (v) { const plassOk = M => [...M.bål, ...M.telt, ...M.kasser].every(q => leir(q[0], q[1]));
           for (const [sd, e] of [[L.side, 0], [-L.side, 0], [L.side, 6], [-L.side, 6], [L.side, 12], [-L.side, 12]]) { const M = sperre(v.x, v.y, v.r, v.w, frø, { side: sd, ut: e }); if (plassOk(M)) { L = M; break; } } } }
+      else if (s.slag === 'tankbil') { const v = vegVed(u.veger, x, y, 40); L = v && Math.hypot(v.x - x, v.y - y) > v.w + 2.6 ? forlattTankbil(x, y, v.r, frø) : forlattTankbil(x, y, hash(s.x, s.y, 9) * 6.283, frø); tall.tankbiler = (tall.tankbiler || 0) + 1; }
       else { L = post(x, y, frø); tall.poster++; }
       tall.steder++;
       // trær, busker og steiner ryddes der posten og vaktplassen står – én gang per sted og utsnitt
       if (!u.sperreRyddet) u.sperreRyddet = new Set();
-      if (!u.sperreRyddet.has(s.id)) { u.sperreRyddet.add(s.id); if (s.slag === 'post') rydd.push([x, y, 13]); else { for (const q of L.bål) rydd.push([q[0], q[1], 4.5]); for (const q of L.telt) rydd.push([q[0], q[1], 3.8]); } }
+      if (!u.sperreRyddet.has(s.id)) { u.sperreRyddet.add(s.id); if (s.slag === 'post') rydd.push([x, y, 13]); else if (s.slag === 'tankbil') rydd.push([x, y, 7]); else { for (const q of L.bål) rydd.push([q[0], q[1], 4.5]); for (const q of L.telt) rydd.push([q[0], q[1], 3.8]); } }
       // det som står utenfor vegen, settes bare der det er land og ikke hus; bilene og blokkene i sperra står på vegen
       for (const k of Object.keys(L)) if (Array.isArray(L[k])) for (const q of L[k]) { if ((s.slag === 'post' || !['biler', 'blokker'].includes(k)) && !fri(q[0], q[1])) continue; alle[k].push(q); } }
     if (rydd.length) ryddTrær(R, rydd);
@@ -165,6 +175,11 @@
           d.position.set(q[0], q[1], (zf + zb) / 2); d.rotation.set(0, -Math.atan2(zf - zb, 3.2), q[2], 'ZYX'); d.scale.set(1, 1, 1); d.updateMatrix(); mA.setMatrixAt(j, d.matrix); mB.setMatrixAt(j, d.matrix);
           mA.setColorAt(j, c.setRGB(...BILFARGE[Math.floor((q[4] || 0) * BILFARGE.length) % BILFARGE.length])); });
         for (const m of [mA, mB]) { m.frustumCulled = false; m.castShadow = true; m.userData.kilde = 'sperre3d.js'; m.userData.sperre = 'bil'; R.scene.add(m); mesh.push(m); } tall.deler += I.length; } }
+    // den forlatte tankbilen: modellen fra spill/kjoretoy3d.js, litt støvete (instansfargen), heller med bakken
+    if (alle.tankbil.length && rot.Kjoretoy3d && Kjoretoy3d.modell) { const I = alle.tankbil, m = new THREE.InstancedMesh(Kjoretoy3d.modell('tankbil'), new THREE.MeshLambertMaterial({ vertexColors: true }), I.length);
+      I.forEach((q, j) => { const cv = Math.cos(q[2]), sv = Math.sin(q[2]), zf = zVed(q[0] + cv * 3, q[1] + sv * 3), zb = zVed(q[0] - cv * 3, q[1] - sv * 3);
+        d.position.set(q[0], q[1], (zf + zb) / 2); d.rotation.set(0, -Math.atan2(zf - zb, 6), q[2], 'ZYX'); d.scale.set(1, 1, 1); d.updateMatrix(); m.setMatrixAt(j, d.matrix); m.setColorAt(j, c.setRGB(.82, .8, .74)); });
+      m.frustumCulled = false; m.castShadow = true; m.userData.kilde = 'sperre3d.js'; m.userData.sperre = 'tankbil'; R.scene.add(m); mesh.push(m); tall.deler += I.length; }
     // flammene: i bålene og i tønna det brenner i (ett lite nett uten lys – lyser også om natta)
     for (const q of alle.bål) fl.push([q[0], q[1], zVed(q[0], q[1]) + .12, 1]); for (const q of alle.tønner) if (q[3]) fl.push([q[0], q[1], zVed(q[0], q[1]) + .82, .7]);
     if (fl.length) { const g = new THREE.ConeGeometry(.24, .8, 6); g.rotateX(Math.PI / 2); g.translate(0, 0, .4);

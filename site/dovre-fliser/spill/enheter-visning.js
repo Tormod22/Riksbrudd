@@ -9,6 +9,7 @@
   KJORETOY.push(Kjoretoy.ny({ navn: 'Stridsvogn 1', type: 'stridsvogn', antall: 1, x: 193620, y: 6896640, retning: -1.2 }),
     Kjoretoy.ny({ navn: 'Rakettartilleri 1', type: 'rakettartilleri', antall: 1, x: 192600, y: 6895800, retning: -1.2 }));
   window.DRONER = DRONER; window.SALVER = SALVER;
+  const andreMeldt = new Map();   // «X og Y sloss ved Z.» -> spillminuttet den sist ble skrevet
   let ildModus = null, droneModus = null, nyeDroner = 0;
   const av = t => KJORETOY.filter(k => k.type === t && k.side === 'blå');
   const kmTekst = m => nf.format(Math.round(m / 100) / 10) + ' km';
@@ -126,7 +127,10 @@
       SKUDD.push({ a, b: best, til: performance.now() + 1400 });
       // (runde 14) to andre sider mot hverandre: «Mosevakt og Ravnsund sloss ved X» (spill/forsvar-kamp.js), aldri «fienden»
       const andre = a.side !== 'blå' && best.side !== 'blå' && window.KampSpill && KampSpill.andre, fraNavn = synlig(a) ? a.navn : andre ? KampSpill.sideNavn(a.side, a) : 'fienden';
-      if (!best.angrepet || tid - best.angrepet > 30) logg(andre ? KampSpill.andre(a, best, best.x, best.y) : `${best.navn} er under ild fra ${fraNavn} (${Math.round(bd)} m)!`); best.angrepet = tid;
+      // (19. des) den samme kampen mellom to andre sider meldes høyst én gang i timen (hver side skyter på den andres kjøretøy)
+      if (!best.angrepet || tid - best.angrepet > 30) { if (!andre) logg(`${best.navn} er under ild fra ${fraNavn} (${Math.round(bd)} m)!`);
+        else { const t = KampSpill.andre(a, best, best.x, best.y), sist = andreMeldt.get(t); if (!(sist !== undefined && tid - sist >= 0 && tid - sist < 60)) { andreMeldt.set(t, tid); logg(t); } if (andreMeldt.size > 60) andreMeldt.clear(); } }
+      best.angrepet = tid;
       // (flerspiller) en annen spillers kjøretøy tar skaden hos eieren
       if (treff) { if (best.spøkelse) Spillere.treffKj(a, best, treff); else skadKj(best, treff, false, fraNavn); }
     }

@@ -20,6 +20,10 @@ a.ok(!K.måBekreftes('Emisjon 10 % (4,5 mill. kr)') && !K.måBekreftes('Noter 20
 a.ok(K.måBekreftes('Kjøp tilbake 2 % (1,8 mill. kr)'), 'tilbakekjøp er et kjøp');
 a.strictEqual(K.hva('Tilby våpenhvile (2,7 mill. kr)'), 'Tilby våpenhvile');
 a.strictEqual(K.hva('Foreslå allianse (bidrag 1,2 mill. kr)'), 'Foreslå allianse');
+// (19. des) spørsmålet gjentar ikke et beløp som alt står i knappen
+a.strictEqual(K.spørsmål('Betal 2,5 mill. kr', 2500000), 'Betal 2,5 mill. kr?');
+a.strictEqual(K.spørsmål('Kjøp 500 l diesel (1,6 mill. kr)', 1600000, () => '1,6 mill. kr'), 'Kjøp 500 l diesel for 1,6 mill. kr?');
+a.strictEqual(K.spørsmål('', 2000000, () => '2 mill. kr'), 'Kjøpe for 2 mill. kr?');
 // (10. des, spilltesten) bakgrunnen «Forretningsmann» gir penger inn; en literpris er ikke summen; summen på dieselknappen bekreftes
 a.ok(!K.måBekreftes('Forretningsmann+5 millioner kr ved start'), 'pluss-beløp er penger inn');
 a.strictEqual(K.pris('Kjøp 500 l (3 000 kr/l)'), 0, 'literpris teller ikke');
