@@ -15,6 +15,12 @@
   function terminal({ id, navn, x, y, beholdning = 500 }) { return { id, navn, x, y, beholdning }; }
   function base({ navn, x, y, side = 'blå', beholdning = 0 }) { return { navn, x, y, side, beholdning, kø: [], bygget: 0 }; }
   const kapasitet = kj => (REGLER.last[kj.type] || 0) * kj.antall;
+  // (19. des) Et navn som ikke er i bruk: «Lastebil 1» -> «Lastebil 2» når 1 er tatt (laveste ledige nummer). brukte = navnene som finnes.
+  // Tellerne i visningen lagres ikke, og lagringen finner kjøretøyene igjen på navnet – to med samme navn ble til ett etter omlasting.
+  function ledigNavn(navn, brukte) {
+    const har = new Set(brukte); if (!har.has(navn)) return navn;
+    const stamme = String(navn).replace(/ \d+$/, ''); let n = 1; while (har.has(`${stamme} ${n}`)) n++; return `${stamme} ${n}`;
+  }
 
   // Produksjon på terminalene og bygging på basene. Gir listen over enheter som ble ferdige: [{ base, type }].
   function tikk(terminaler, baser, sek) {
@@ -82,7 +88,7 @@
     const last = `last ${Math.round(o.last)}/${kapasitet(kj)} t`;
     return { 'til terminal': `kjører til ${o.terminal.navn}`, laster: `laster på ${o.terminal.navn}`, 'til base': `kjører olje til ${o.base.navn}`, losser: `losser på ${o.base.navn}` }[o.fase] + ' · ' + last + (o.skyttel ? ' · skytteltrafikk' : '');
   }
-  const api = { REGLER, terminal, base, kapasitet, tikk, bygg, hentOlje, steg, avbryt, tekst };
+  const api = { REGLER, terminal, base, kapasitet, ledigNavn, tikk, bygg, hentOlje, steg, avbryt, tekst };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else rot.Okonomi = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

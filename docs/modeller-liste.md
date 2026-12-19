@@ -157,12 +157,12 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 132. Motorsykkel
 133. Transportfly (på bakken)
 134. Lett fly
-135. Stor drone (fly)
+135. Stor drone (fly) – **laget 19. des** (`spill/sperre3d.js`: dronene fra basen flyr og sirkler i 3D)
 136. Liten quadkopter-drone
-137. RIB-båt
+137. RIB-båt – **laget 19. des** (`spill/bater3d.js`: småbåten; også sjark og forsyningsbåt)
 138. Patruljebåt
 139. Landgangsfartøy
-140. Lekter
+140. Lekter – **laget 19. des** (`spill/bater3d.js`: lekter med slepebåt)
 141. Sivile biler (finnes – flere typer: stasjonsvogn, varebil, SUV) – **laget 19. des** (`spill/biler3d.js`: sedan, stasjonsvogn, SUV, varebil, pickup; enkel utgave langt unna)
 142. Buss – **laget 19. des** (i trafikken på E/R/F-veg)
 143. Traktor med henger – **traktoren laget 19. des** (ved låvene; hengeren mangler)
@@ -220,7 +220,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 189. ★ Ruiner av hus (tre varianter)
 190. ★ Krater etter eksplosjon
 191. Nedfalt brudel
-192. Sivil veisperring (biler på tvers, dekk)
+192. Sivil veisperring (biler på tvers, dekk) – **laget 19. des** (`spill/sperre3d.js`: vegsperra i kontraktene, og røverposten)
 193. Bensinstasjon (finnes – bedre, to typer)
 194. Sykehus (finnes – bedre)
 195. Skole (finnes – bedre)
@@ -229,7 +229,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 198. Smelteverk
 199. Oljeterminal/raffineri
 200. Tankanlegg
-201. Kornsilo
+201. Kornsilo – **laget 19. des** (`spill/silo3d.js`: ved omtrent hver fjerde større låve)
 202. Vindturbin
 203. Mobilmast
 204. Kai med kran – **kaikranen laget 19. des** (`spill/havn3d.js`, ved havnene i kaidataene)

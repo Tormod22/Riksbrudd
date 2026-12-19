@@ -48,6 +48,13 @@ const g = les(data), R = Ø.REGLER;
   assert.equal(typeof k.Okonomi.hentOlje, 'function'); }
 console.log('ok – tom base må hente olje før bygging, lasting/lossing, skytteltrafikk, produksjon og lagergrense, byggekø');
 
+
+// (19. des) aldri to kjøretøy med samme navn: neste ledige nummer
+assert.equal(Ø.ledigNavn('Lastebil 1', []), 'Lastebil 1');
+assert.equal(Ø.ledigNavn('Lastebil 1', ['Lastebil 1', 'Speiderbil 1']), 'Lastebil 2');
+assert.equal(Ø.ledigNavn('Lastebil 2', ['Lastebil 1', 'Lastebil 2', 'Lastebil 4']), 'Lastebil 3');
+assert.equal(Ø.ledigNavn('Radarbil 2', ['Radarbil 2']), 'Radarbil 1');
+console.log('ok – nye kjøretøy får et navn som ikke er i bruk');
 if (process.argv[2]) {   // ekte vegnett: Dombås – nærmeste terminal (Nyhamna på Aukra) og tilbake
   const ekte = les(fs.readFileSync(process.argv[2]));
   const b = Ø.base({ navn: 'Hovedbase Dombås', x: 192960, y: 6896180 }), t = Ø.terminal({ id: 0, navn: 'Nyhamna', x: 91011, y: 6994207, beholdning: 500 });

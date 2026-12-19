@@ -167,8 +167,9 @@ module.exports = { navn: 'krig', kjør: async (pg, profil) => {
           ut.trenger = /trenger (minst |ca\. )?\d+ mann/.test(tk); ut.boks = /Ca\. \d+ mann \(minst \d+\) tar det/.test(tk); ut.entall = /det ene tettstedet|de \d+ tettstedene/.test(tk) && !/de 1 tettstedene/.test(tk); }
         else { const Tb0 = StrategiSpill.bilde(), t0 = Tb0 && Tb0.trekk[0]; ut.trenger = !!t0 && /trenger (minst |ca\. )?\d+ mann/.test(Strategi.kravTekst(t0)); ut.boks = !!window.GarnisonSpill && /Ca\. \d+ mann \(minst \d+\) tar det/.test(GarnisonSpill.kravTekst(by.e.folk)); ut.entall = Strategi.tettsteder(1) === '1 tettsted'; }
         const Tb = StrategiSpill.bilde(), t1 = Tb && Tb.trekk.find(q => q.by.id === by.e.id); ut.krav = t1 ? Strategi.kravTekst(t1) : null; }
-      // ingen vinner før dag 4
-      const st = Strategi.stilling([{ id: 1, folk: 9 }, { id: 2, folk: 1 }, { id: 3, folk: 1 }], id => (id === 1 ? 'rød' : null)); ut.tidlig = Strategi.utfall(st, Strategi.REGLER, 600).vinner === null && Strategi.utfall(st, Strategi.REGLER, 5000).vinner === 'rød';
+      // ingen vinner før dag 4 – og en motstander kåres ikke før dag 10 (15. des: Strategi.REGLER.tidligstRival; før vant «rød» alt ved 5000 min)
+      const st = Strategi.stilling([{ id: 1, folk: 9 }, { id: 2, folk: 1 }, { id: 3, folk: 1 }], id => (id === 1 ? 'rød' : null)), rivalFra = Strategi.REGLER.tidligstRival || Strategi.REGLER.tidligst;
+      ut.tidlig = Strategi.utfall(st, Strategi.REGLER, 600).vinner === null && Strategi.utfall(st, Strategi.REGLER, rivalFra - 60).vinner === null && Strategi.utfall(st, Strategi.REGLER, rivalFra + 60).vinner === 'rød';
       ut.fred = typeof AI !== 'undefined' && typeof AI.regionFred === 'function' && Fraksjoner.fredDøgn(1) === 2.5 && Fraksjoner.lagTak(0, 4) > Fraksjoner.lagTak(0, 0);
       // banneret: anslag når ingen ser dem, og ikke «ikke sett ennå» når et lag er i ildkamp med dem
       if (T && window.ForsvarSpill && Spillet.Trussel.VARSEL) { const blå = nyttLag('Vakt seks vakt', L.x + 30, L.y, 'blå'), rv = nyttLag('Røvere 7.1', L.x + 30000, L.y + 30000, 'rød'); rv.raid = 7; rv.fra = { x: L.x + 3500, y: L.y }; rv.startTid = tid; ENHETER.push(blå, rv); nye.push(blå, rv); T.aktiv = 7;
@@ -198,6 +199,9 @@ module.exports = { navn: 'krig', kjør: async (pg, profil) => {
       for (let i = 0; i < 3; i++) nye.push(AI.nytt('rød', bx + 4200 + i * 250, by0 + 300 * i));
       // etter fredstiden, før leirangrepene er lov
       tid = ES.fredSlutt() + 2.5 * 1440;
+      // (19. des) loggen demper meldinger som gjentar seg (spill/loggdemp.js) – andre vakter kan ha skrevet den samme meldingen på samme
+      // klokkeslett, så dempingen nullstilles før meldingen som skal leses
+      if (window.LoggDemp && LoggDemp.nullstill) LoggDemp.nullstill();
       const G = ES.planlegg('rød', { tving: true, bare: by.e.id }); ut.gruppe = !!G && G.mål.id === by.e.id && G.lag.length >= 2 && G.angripFra - G.start >= 4 * 60; ut.lag = G ? G.lag.length : 0;
       ut.varsel = /Etterretning: Ravnsund samler \d+ lag/.test(loggTekst()) && /Dombås \(ditt\)/.test(loggTekst());
       const m = G && ENHETER.find(e => e.navn === G.lag[0]); const v1 = m ? AI.styr(m, { hva: 'ta', x: 0, y: 0, tekst: '' }) : null; ut.samles = !!v1 && /^(samle|hold)$/.test(v1.hva);
@@ -248,6 +252,7 @@ module.exports = { navn: 'krig', kjør: async (pg, profil) => {
       // varselbrikka sier det samme som banneret
       FS.vis(); const al = document.getElementById('alarm').textContent, br = (document.getElementById('varsler') || {}).textContent || ''; ut.brikke = !/10,0 km/.test(br) && (!br || /ikke sett|sist sett|fra leiren|i leiren/.test(br)) && /Angrep/.test(al);
       // (2) rapporten etter bølgen
+      if (window.LoggDemp && LoggDemp.nullstill) LoggDemp.nullstill();
       FS.slutt({ nr: 9, utfall: 'unna', tok: '450 000 kr fra røverne' }); ut.rapport = /^Bølge 9 er slått tilbake/.test(loggLinjer[0] || '') && /Dere tok 450 000 kr/.test(loggLinjer[0] || '');
       T.aktiv = aktiv0; const i = ENHETER.indexOf(rv); if (i >= 0) ENHETER.splice(i, 1);
       // (3) et ekte angrep på leiren: samme banner og knapp, med motstanderens navn

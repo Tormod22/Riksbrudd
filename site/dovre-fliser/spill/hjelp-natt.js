@@ -1217,6 +1217,31 @@ window.HJELP_TILLEGG = [
 "I 3D"
 ],
 [
+"Vegsperrer og røverposter i 3D",
+"Vegsperra i kontrakten «Rydd vegsperra» synes i 3D: to biler på tvers av vegen, betongblokker i sikksakk, dekkstabler, et håndmalt stoppskilt og ei tønne det brenner i, med vaktplassen ved siden av. Røverposten i oppdraget «Ta røverposten» er en liten leir: telt rundt et bål, en bue av sandsekker, kasser og en pickup. Røyken fra bålet røper stedet på avstand.",
+"I 3D"
+],
+[
+"Droner i 3D",
+"En drone du sender ut fra basen, er et lite fly som flyr 120 meter over bakken i 3D. Når den er over målet, sirkler den der til batteriet er tomt.",
+"I 3D"
+],
+[
+"Båtene dine i 3D",
+"Båtene du kjøper i havna, har ordentlige modeller i 3D: småbåten er en gummibåt med styrekonsoll og påhengsmotor, sjarken har styrehus, mast og fiskekasser, lekteren har en slepebåt som skyver, og forsyningsbåten har lasteluker og kran. Ferja du tar ved en ferjekai, er den samme som ruteferjene.",
+"I 3D"
+],
+[
+"Siloer ved gårdene",
+"Omtrent hver fjerde større låve under 500 meter over havet har en silo inntil veggen i 3D – blå stål, grå betong eller grønn glassfiber. Siloene er pynt: de står ikke i kartdataene, og de kan ikke tas i bruk.",
+"I 3D"
+],
+[
+"Du starter med én lastebil",
+"Et nytt spill begynner med én lastebil og en speiderbil – ikke en hel kolonne. Flere lastebiler bygges på basen i leiren for olje (40 tonn per bil). Spill som alt var i gang, beholder kolonnen sin.",
+"Kom i gang"
+],
+[
 "Morgenmøtet",
 "Hver morgen kl. 06 (fra dag 2) kommer et kort: øverst dagboka, døgnoppgjøret og hvordan gårsdagens valg gikk («I går: …»), så 2–3 valg for dagen ut fra det som står på i leiren – lite mat, røvere på vei, lite penger, godt med folk eller lav moral. Hvert valg sier hva det koster og hva det gir (på PC: tastene 1–3). Spillet står på pause til du svarer. «Ingen endring i dag» lukker kortet. Under et angrep venter kortet til angrepet er over. Det dere har bestemt for i dag, står under «Morgenmøtet» i Leir → Mål. Møtet holdes én gang per dag: åpner du spillet igjen rett før kl. 06, kommer ikke gårsdagens møte en gang til. Er kortet for høyt (liggende telefon), står det viktigste på én linje – «Vis hele døgnet ›» viser hele rapporten. Trykker du ⏭ eller en fart mens møtet venter, står tiden til du har svart; så gjelder farten du trykket.",
 "Leiren"

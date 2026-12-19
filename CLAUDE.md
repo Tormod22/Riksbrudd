@@ -2146,6 +2146,25 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   åpnet seg selv ved levering (ikke gjenskapt), ⏭ som stopper for småting. FLETTET 19. des med feiljakten 15. des (en annen økt, 31
   innsjekkinger som alt lå på main): der den økta hadde rettet det samme (angrepets kant i rapporten: F0.kantSett i forsvar-visning.js;
   eskorten trenger nå eskorte), gjelder deres retting.
+  ÉN LASTEBIL VED START (19. des kveld, brukeren: «en bør ikke starte med en hel lastebilkolonne»): nye spill (flagget S.enLastebil, settes
+  i bekreft() i oppstart-visning.js sammen med utenLag/lettStart) gjør «1. lastebilkolonne» (fire biler, kjoretoy-visning.js) om til én
+  «Lastebil 1» – OppstartSpill.kuttKolonne() kjøres i bruk() før det lagrede spillet legges tilbake. Spill som alt var lagret, og testene
+  (navigator.webdriver), har kolonnen som før (sjekk.js bruker navnet). Nye kjøretøy fra basen får aldri et navn som er i bruk
+  (Okonomi.ledigNavn – tellerne i okonomi-visning.js lagres ikke, og lagringen finner kjøretøy igjen på navnet). Kjøretøypanelet sier
+  «kjøretøyet» når det bare er ett. Test: test_okonomi.js; VAKT vakter/start-19des.js. Flere lastebiler: basen, 40 t olje per bil.
+  FLERE 3D-MODELLER, DEL 2 (19. des kveld; docs/modeller-liste.md nr. 135, 137, 140, 192, 201): spill/sperre3d.js (reglene øverst uten
+  DOM, test_sperre3d.js): VEGSPERRA i kontrakten «Rydd vegsperra» (lag med s.sperre) = to biler på tvers av nærmeste veg innen 45 m
+  (Sperre3d.vegVed på u.veger), betongblokker i sikksakk, dekkstabler, stoppskilt i begge retninger, branntønne og vaktplass (bål, telt,
+  kasser); RØVERPOSTEN (lag med e.post) = telt rundt et bål, sandsekkbue, kasser, tønner, pickup. Stedet huskes fra første gang laget
+  ses; alt bygges i ramme3d når lista over steder eller utsnittet endres (som vrak.js), ett instansnett per slag, flammene er et eget
+  nett uten lys (MeshBasicMaterial) som flakker, røyk via Effekter3d.røyk. DRONENE (window.DRONER) er et lite fly (5 m vingespenn) 120 m
+  over bakken som sirkler over målet (Sperre3d.droneSted). spill/bater3d.js (test_bater3d.js): båtene i sjo-visning.js (geo3) er nå
+  modeller med skrog (Bater3d.tverrsnitt/skrog: baug, spring, kimming) – småbåt (RIB), sjark, lekter med slepebåt, forsyningsbåt;
+  ferja bruker Infra3d.ferjeGeo. Baugen mot +y, vannlinja i z = 0, lengdene = Sjo.TYPER (testen krever det). spill/silo3d.js
+  (test_silo3d.js): omtrent hver fjerde låve (P.bygg.kl === 'låve') over 220 m² under 500 moh. får en silo (tre utgaver) midt på en
+  langvegg der det er fritt (Silo3d.velg/plass); trær ryddes med Punkter3d.rydd. Tallene er Claudes forslag. VAKT
+  vakter/modeller2-19des.js. KRIG-VAKTA: fulgte ikke 15. des-regelen tidligstRival (rettet), og leser nå loggen etter
+  LoggDemp.nullstill() – en melding som en annen vakt alt hadde skrevet på samme klokkeslett, ble dempet (spill/loggdemp.js).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
   uteble, «farten ble senket») kom av vakter som ikke ryddet etter seg (lokke-r3-angrep lot karakteren ligge død og kortet «I leiren» stå oppe;
   r17-ui satte spillet på pause for alle etter seg) – ikke av spillet. pipeline/fliser/tilstandsvakt.js (test_tilstandsvakt.js) leser tilstanden

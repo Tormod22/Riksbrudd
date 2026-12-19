@@ -1,6 +1,47 @@
 [
- ["Vrak etter ødelagte kjøretøy", "Et kjøretøy som blir ødelagt, blir liggende igjen som et utbrent vrak der det sto – både dine og fiendens. Vraket ryker de første minuttene, vises som en svidd flekk i kartet og som en modell i 3D (lastebilen uten kalesje, stridsvogna med tårnet slått av). Når du går selv, gir et vrak dekning som en bil. Spillet husker de 40 siste vrakene.", "Lag og strid"],
- ["Tankbil, tømmerbil og flere biler i 3D", "Tankbilen i eskortekontraktene og tømmerbilene fra sagbruket har egne modeller i 3D. Ved husene står det nå flere slags biler (sedan, stasjonsvogn, SUV, varebil og pickup), og ved låvene står det av og til en traktor. I trafikken kjører de samme biltypene, og en og annen buss på de større vegene. Noen av de forlatte bilene i tettstedene er utbrente.", "I 3D"],
- ["Campingplass, skytebane og gruve i 3D", "Punktene i kartet for campingplass, skytebane og gruve har modeller i 3D: en resepsjonshytte med campingvogner og telt, en standplass med skiver og kulefang hundre meter unna, og en gruveportal med skinner, tippvogn og steintipp. Bunkeren er også tegnet på nytt, med skyteskår, ståldør og jordvoller.", "I 3D"],
- ["Havnene i 3D", "Ved havnene langs kysten står det containerstabler på land og en gul kaikran ved kaikanten når du er i 3D. De er bare pynt foreløpig – havna virker som før (Sjø-panelet).", "I 3D"]
+ [
+  "Vrak etter ødelagte kjøretøy",
+  "Et kjøretøy som blir ødelagt, blir liggende igjen som et utbrent vrak der det sto – både dine og fiendens. Vraket ryker de første minuttene, vises som en svidd flekk i kartet og som en modell i 3D (lastebilen uten kalesje, stridsvogna med tårnet slått av). Når du går selv, gir et vrak dekning som en bil. Spillet husker de 40 siste vrakene.",
+  "Lag og strid"
+ ],
+ [
+  "Tankbil, tømmerbil og flere biler i 3D",
+  "Tankbilen i eskortekontraktene og tømmerbilene fra sagbruket har egne modeller i 3D. Ved husene står det nå flere slags biler (sedan, stasjonsvogn, SUV, varebil og pickup), og ved låvene står det av og til en traktor. I trafikken kjører de samme biltypene, og en og annen buss på de større vegene. Noen av de forlatte bilene i tettstedene er utbrente.",
+  "I 3D"
+ ],
+ [
+  "Campingplass, skytebane og gruve i 3D",
+  "Punktene i kartet for campingplass, skytebane og gruve har modeller i 3D: en resepsjonshytte med campingvogner og telt, en standplass med skiver og kulefang hundre meter unna, og en gruveportal med skinner, tippvogn og steintipp. Bunkeren er også tegnet på nytt, med skyteskår, ståldør og jordvoller.",
+  "I 3D"
+ ],
+ [
+  "Havnene i 3D",
+  "Ved havnene langs kysten står det containerstabler på land og en gul kaikran ved kaikanten når du er i 3D. De er bare pynt foreløpig – havna virker som før (Sjø-panelet).",
+  "I 3D"
+ ],
+ [
+  "Vegsperrer og røverposter i 3D",
+  "Vegsperra i kontrakten «Rydd vegsperra» synes i 3D: to biler på tvers av vegen, betongblokker i sikksakk, dekkstabler, et håndmalt stoppskilt og ei tønne det brenner i, med vaktplassen ved siden av. Røverposten i oppdraget «Ta røverposten» er en liten leir: telt rundt et bål, en bue av sandsekker, kasser og en pickup. Røyken fra bålet røper stedet på avstand.",
+  "I 3D"
+ ],
+ [
+  "Droner i 3D",
+  "En drone du sender ut fra basen, er et lite fly som flyr 120 meter over bakken i 3D. Når den er over målet, sirkler den der til batteriet er tomt.",
+  "I 3D"
+ ],
+ [
+  "Båtene dine i 3D",
+  "Båtene du kjøper i havna, har ordentlige modeller i 3D: småbåten er en gummibåt med styrekonsoll og påhengsmotor, sjarken har styrehus, mast og fiskekasser, lekteren har en slepebåt som skyver, og forsyningsbåten har lasteluker og kran. Ferja du tar ved en ferjekai, er den samme som ruteferjene.",
+  "I 3D"
+ ],
+ [
+  "Siloer ved gårdene",
+  "Omtrent hver fjerde større låve under 500 meter over havet har en silo inntil veggen i 3D – blå stål, grå betong eller grønn glassfiber. Siloene er pynt: de står ikke i kartdataene, og de kan ikke tas i bruk.",
+  "I 3D"
+ ],
+ [
+  "Du starter med én lastebil",
+  "Et nytt spill begynner med én lastebil og en speiderbil – ikke en hel kolonne. Flere lastebiler bygges på basen i leiren for olje (40 tonn per bil). Spill som alt var i gang, beholder kolonnen sin.",
+  "Kom i gang"
+ ]
 ]

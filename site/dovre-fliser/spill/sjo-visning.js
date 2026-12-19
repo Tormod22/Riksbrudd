@@ -406,7 +406,10 @@
     // åtte hjørner; spiss > 0 smalner forenden (baugen)
     const H = [[x0, y0, z], [x1, y0, z], [x1 - s, y1, z], [x0 + s, y1, z], [x0, y0, z1], [x1, y0, z1], [x1 - s, y1, z1], [x0 + s, y1, z1]], F = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7], [3, 2, 1, 0]];
     for (const q of F) for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...H[q[i]]); C.push(...f); } }
-  function geo3(type) { if (GEO3[type]) return GEO3[type]; const T = TY[type], L = T.lengde, B = Math.max(2.4, L * .3), P = [], C = [], skrog = type === 'frakt' ? [.25, .27, .3] : type === 'ferje' ? [.86, .86, .82] : [.2, .32, .45], hvit = [.9, .9, .86], mørk = [.16, .15, .14];
+  function geo3(type) { if (GEO3[type]) return GEO3[type];
+    // (19. des) ordentlige båtmodeller fra spill/bater3d.js når de finnes (skrog med baug, overbygg); ellers kassene under
+    if (window.Bater3d && Bater3d.klar && Bater3d.klar() && Bater3d.MÅL[type]) { try { return (GEO3[type] = Bater3d.geo(type)); } catch (e) { console.error('båtmodell:', e); } }
+    const T = TY[type], L = T.lengde, B = Math.max(2.4, L * .3), P = [], C = [], skrog = type === 'frakt' ? [.25, .27, .3] : type === 'ferje' ? [.86, .86, .82] : [.2, .32, .45], hvit = [.9, .9, .86], mørk = [.16, .15, .14];
     boks(P, C, B, L * .7, 1.3, 0, -L * .15, -.4, skrog); boks(P, C, B, L * .3, 1.3, 0, L * .35, -.4, skrog, .85); boks(P, C, B * .9, L * .68, .12, 0, -L * .15, .9, [.55, .5, .42]);
     if (type === 'lekter') { boks(P, C, B * .7, L * .4, 1.4, 0, -L * .05, 1, [.5, .36, .22]); boks(P, C, B * .45, L * .12, 2.2, 0, -L * .42, 1, hvit); }
     else if (type === 'ferje') { boks(P, C, B * .95, L * .5, 3, 0, -L * .1, 1, hvit); boks(P, C, B * .5, L * .14, 2.4, 0, L * .02, 4, hvit); boks(P, C, 1.6, 1.6, 2.5, 0, -L * .2, 4, mørk); }

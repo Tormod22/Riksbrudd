@@ -44,7 +44,10 @@
     const dx = 40 + 30 * (b.bygget % 4), dy = -60 - 30 * Math.floor((b.bygget % 12) / 4);
     if (type === 'ingeniør' && window.nyttIngeniørlag) { const navn = `Ingeniørlag ${++nyeIng + 1}`; nyttIngeniørlag(navn, b.x + dx, b.y + dy); logg(`${b.navn}: ${navn} er klart.`); }
     else if (type === 'lag') { const navn = `${++nyeLag}. nye lag`; ENHETER.push(nyttLag(navn, b.x + dx, b.y + dy, 'blå')); logg(`${b.navn}: ${navn} er klart.`); }
-    else { const navn = type === 'lastebil' ? `Lastebil ${++nyeKolonner}` : type === 'speiderbil' ? `Speiderbil ${++nyeKolonner + 1}` : `${Okonomi.REGLER.navn[type]} ${(nyeAndre[type] = (nyeAndre[type] ?? 1) + 1)}`;
+    else { let navn = type === 'lastebil' ? `Lastebil ${++nyeKolonner}` : type === 'speiderbil' ? `Speiderbil ${++nyeKolonner + 1}` : `${Okonomi.REGLER.navn[type]} ${(nyeAndre[type] = (nyeAndre[type] ?? 1) + 1)}`;
+      // (19. des) aldri to kjøretøy med samme navn: tellerne lagres ikke, og et nytt spill har alt «Lastebil 1» – neste ledige nummer
+      // (lagringen finner kjøretøyene igjen på navnet)
+      navn = Okonomi.ledigNavn(navn, KJORETOY.map(q => q.navn));
       KJORETOY.push(Kjoretoy.ny({ navn, type, antall: 1, x: b.x + dx, y: b.y + dy, retning: -1.2 })); logg(`${b.navn}: ${navn} er klar.`); }
     if (valgtBase === b) visBase(b); skitten = true;
   }
@@ -87,7 +90,7 @@
     for (const f of window.BASE_PANEL || []) f(b, H);   // andre moduler (S6: «Send drone …»)
     const M = document.getElementById('menn'); M.innerHTML = '';
     b.kø.forEach((j, i) => { const d = document.createElement('div'); d.textContent = `${i + 1}. ${R.navn[j.type]}: ${i === 0 ? Math.round(100 * (1 - j.igjen / j.total)) + ' % ferdig' : 'venter'}`; M.appendChild(d); });
-    document.getElementById('hint').textContent = (b.beholdning < R.pris.lag ? 'Basen trenger olje. Velg lastebilkolonnen, trykk «Hent olje …» og så en oljeterminal. ' : 'Nye enheter stiller opp ved basen. ') + OLJE_TEKST;
+    document.getElementById('hint').textContent = (b.beholdning < R.pris.lag ? 'Basen trenger olje. Velg en lastebil, trykk «Hent olje …» og så en oljeterminal. ' : 'Nye enheter stiller opp ved basen. ') + OLJE_TEKST;
     P.classList.add('på');
   }
   window.visBase = visBase;

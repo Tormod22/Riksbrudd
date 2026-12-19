@@ -421,6 +421,9 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     // lett start (balansen 18. nov, Claudes forslag): nye spill har bare lastebil og speiderbil – stridsvogna og rakettartilleriet
     // bar forsvaret alene de første døgnene. De kan bygges på basen for olje senere.
     utkast.lettStart = utkast.utenLag;
+    // (19. des, brukeren: «en bør ikke starte med en hel lastebilkolonne») nye spill har ÉN lastebil – flere bygges på basen for olje.
+    // Eget flagg, så spill som alt er lagret med kolonnen på fire, beholder den.
+    utkast.enLastebil = utkast.utenLag;
     const f = O.fullfør(utkast, forslag, window.Scenario ? Scenario.regler(utkast.regler).faktor.penger : 1); if (f.length) { visBanner(f.join(' ')); return; }
     S = utkast; velger = false; forslag = null; banner.classList.remove('på'); glemUtkast(); gjemTilbake(); lagre(); bruk(true); skitten = true; holdTid(false);
     // (17. nov) kartet går inn på leiren når den er lagt – før sto det igjen på hele landsdelen, og du så ikke leiren din
@@ -470,9 +473,18 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
     if (tungeBorte || !window.KJORETOY) return; tungeBorte = true;
     for (const k of KJORETOY.filter(q => q.side === 'blå' && (q.type === 'stridsvogn' || q.type === 'rakettartilleri'))) KJORETOY.splice(KJORETOY.indexOf(k), 1);
   }
+  // (19. des) startkolonnen på fire lastebiler blir én lastebil. Kjøres før det lagrede spillet legges tilbake (lagring.js finner
+  // den igjen på navnet «Lastebil 1»).
+  let kolonneKuttet = false;
+  function kuttKolonne(tving) {
+    if ((kolonneKuttet && !tving) || !window.KJORETOY) return null; kolonneKuttet = true;
+    const k = KJORETOY.find(q => q.side === 'blå' && q.navn === '1. lastebilkolonne'); if (!k) return null;
+    k.antall = 1; k.navn = KJORETOY.some(q => q !== k && q.navn === 'Lastebil 1') ? 'Lastebilen' : 'Lastebil 1'; return k;
+  }
   function bruk(ny) {
     if (S.utenLag) fjernStartlag(ny);
     if (S.lettStart) fjernTunge();
+    if (S.enLastebil) kuttKolonne();
     const fl = S.fraksjon.flagg, farge = O.hovedfarge(fl), lys = O.nyanse(farge, 1.35), n = parseInt(lys.slice(1), 16);
     flaggC = null;
     if (window.Fraksjoner) { const navn = S.fraksjon.navn; Object.assign(Fraksjoner.FRAKSJONER.blå, { navn, eieform: /[sxz]$/i.test(navn) ? navn + "'" : navn + 's', farge, lys, sti: `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},.9)` }); }
@@ -626,7 +638,7 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
   function gi(b) { if (!S || !(b > 0)) return; S.penger += b; lagre(); visPenger(); }
   // lukk(): startskjermen og leirvalget bort uten å starte (vakten bruker den); gjemt()/gjemStart/gjemTilbake: lagene fra Dovre-piloten
   function lukk() { bak.classList.remove('på'); banner.classList.remove('på'); velger = false; forslag = null; skitten = true; holdTid(false); }
-  window.OppstartSpill = { test: false, lagre: () => lagre(), nytt, vis, prøvLeir, bekreft, forslag: () => (velger ? forslag : null), flyttHit, betal, gi, påLand, tilstand: () => S, bonus: () => O.bonus(S), utkast: () => utkast, NØKKEL,
+  window.OppstartSpill = { test: false, kuttKolonne, lagre: () => lagre(), nytt, vis, prøvLeir, bekreft, forslag: () => (velger ? forslag : null), flyttHit, betal, gi, påLand, tilstand: () => S, bonus: () => O.bonus(S), utkast: () => utkast, NØKKEL,
     UTKAST, lukk, sted, andreSpill, lesUtkast, lagreUtkast, glemUtkast, gjemStart, gjemTilbake, gjemt: () => ({ lag: GJEMT.lag.length, kj: GJEMT.kj.length, base: !!GJEMT.base }), visOmrådet };
   S = les(); if (S && !S.ferdig) S = null;
   // Et lagret spill tas i bruk når ALLE skriptene på siden er kjørt (DOMContentLoaded). Før var det setTimeout(0), som kan slå til mellom
