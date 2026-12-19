@@ -2173,6 +2173,19 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   «Betal 2,5 mill. kr?» (StortKjøp.spørsmål – ikke beløpet to ganger); tida for neste røverbølge hentes straks etter omlasting
   (TrusselLagringSpill.hentNeste i start()); kortsvar i loggen uten «. –»; morgenmøtets «Forsvar leiren nå» skriver ikke forsvarslinja
   to ganger; dagboka runder «ca. 69 døgn».
+  FLERE 3D-MODELLER, DEL 3 (20. des natt; docs/modeller-liste.md nr. 133, 134, 143, 208, 209): spill/tog3d.js (reglene øverst uten
+  DOM, test_tog3d.js) – FORLATTE TOG på sporene fra bane3d.js (u.baner): landet i ruter på 500 m, en rute med spor har et tog med
+  sjanse .16 (.42 i tettsted, u.iBy), der sporet er nærmest midten av ruta (fast i kartet, uavhengig av utsnittet); Tog3d.sett gir
+  persontog (lok + 2–5 vogner i samme farge), godstog (lok + 3–8 av gods/tank/tømmer/container) eller hensatte godsvogner; el-lok på
+  elektrisk bane, ellers diesellok; toget stopper foran en veg som krysser sporet; høyst 4 tog / 30 vogner (telefon 2 / 14). Ett
+  instansnett per vogntype (Tog3d.vis(R, { tog, vogner })), vognene ligger i R3.hindre (tog: true). spill/fly3d.js (test_fly3d.js) –
+  FORLATTE FLY på oppstillingsplassene (anlegg a = 9; anlegg3d.js merker nå flatene i u.flyplass med .a): ruter på 46 m (tomotors
+  propellfly, bare på plasser over 9000 m², høyst 2) og 17 m (småfly, høyst 9), rutenettet fast i kartet og dreid etter plassens
+  lengste kant, omtrent hver tredje rute har fly; ikke i hus, på veg eller i vann; flykroppen i R3.hindre (fly: true). Husflisene gir
+  samme flate flere ganger (én per flis) – flyene står på samme sted og telles én gang. Sett på bilde ved Bryne stasjon og Sola.
+  TRAKTOR MED TILHENGER: fargetall 200+ i u.hus.biler = Biler3d-typen «traktorhenger» (hus3d: omtrent hver tredje traktor ved låver
+  med halv lengde over 9,5 m). MITRALJØSE på røvernes pickup ved røverposten (slaget «mitr» i sperre3d.js). VAKT
+  vakter/modeller3-20des.js («forlatte tog og fly»). Tallene er Claudes forslag.
   KRIG-VAKTA: fulgte ikke 15. des-regelen tidligstRival (rettet), og leser nå loggen etter
   LoggDemp.nullstill() – en melding som en annen vakt alt hadde skrevet på samme klokkeslett, ble dempet (spill/loggdemp.js).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som

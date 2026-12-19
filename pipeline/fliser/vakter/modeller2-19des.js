@@ -14,8 +14,8 @@ module.exports = { navn: 'flere 3D-modeller: vegsperre, røverpost, drone, båte
     ut.i3d = true; const nye = [], droner = [];
     try {
       // 1. delene i sperra og posten, og dronen
-      for (const n of ['dekk', 'blokk', 'tønne', 'branntønne', 'bål', 'telt', 'kasse', 'skilt', 'voll', 'drone']) { const g = S3.modell(n); krev(g && g.attributes.color && tri(g) >= 10 && tri(g) < 3500, `modellen «${n}»: ${g ? tri(g) : 'mangler'} trekanter`); }
-      ut.målt.deler = 10;
+      for (const n of ['dekk', 'blokk', 'tønne', 'branntønne', 'bål', 'telt', 'kasse', 'skilt', 'voll', 'mitr', 'drone']) { const g = S3.modell(n); krev(g && g.attributes.color && tri(g) >= 10 && tri(g) < 3500, `modellen «${n}»: ${g ? tri(g) : 'mangler'} trekanter`); }
+      ut.målt.deler = 11;
       // 2. båtene
       const bt = {}; for (const t of B3.typer) { const g = B3.geo(t); bt[t] = Math.round(tri(g)); krev(g.attributes.color && bt[t] > 150 && bt[t] < 9000, `båten «${t}»: ${bt[t]} trekanter`);
         g.computeBoundingBox(); const b = g.boundingBox, L = b.max.y - b.min.y; krev(Math.abs(L - B3.MÅL[t].L) < B3.MÅL[t].L * .2 && b.min.z < 0 && b.max.z > B3.MÅL[t].F, `båten «${t}» har feil mål (lengde ${L.toFixed(1)} m)`); }

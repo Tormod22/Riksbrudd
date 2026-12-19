@@ -2324,7 +2324,8 @@ async function hus3d(u) {
         }
         if (kl === 'låve' && h >= 4 && (i * 40503 >>> 0) % 100 < 45) {
           // (19. des) en traktor utenfor låven (fargetallet 100+ = traktor, spill/biler3d.js)
-          const [bx, by] = p(-hu * .3, hv + 4.2, 0); biler.push(bx, by, (hoyde3d(bx + u.cx, by + u.cy, u) - u.h0) * R3.EX, Math.atan2(f.uy, f.ux), 100 + (i >>> 2) % 4);
+          // (20. des) ved lange låver har omtrent hver tredje traktor en tilhenger (200+): hengeren står bak traktoren, langs veggen
+          const henger = hu > 9.5 && (i >>> 5) % 3 === 0, [bx, by] = p(henger ? hu * .3 : -hu * .3, hv + 4.2, 0); biler.push(bx, by, (hoyde3d(bx + u.cx, by + u.cy, u) - u.h0) * R3.EX, Math.atan2(f.uy, f.ux), (henger ? 200 : 100) + (i >>> 2) % 4);
         }
         if (f.areal < 260 && h >= 4) {   // pipe på boligene: litt ut fra mønet, opp over taket
           const zr = topp - møne * .35, q = .3, pipe = i % 3 ? [.26, .24, .23] : [.46, .24, .18], c = [p(hu * .3 - q, hv * .35 - q, 0), p(hu * .3 + q, hv * .35 - q, 0), p(hu * .3 + q, hv * .35 + q, 0), p(hu * .3 - q, hv * .35 + q, 0)];
@@ -3876,13 +3877,13 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/feltarbeid-visning.js?v=e67c399d30"></script>
 <script src="/dovre-fliser/spill/flom.js?v=47a26f294e"></script>
 <script src="/dovre-fliser/spill/flom-visning.js?v=ac6e0a3ab9"></script>
-<script src="/dovre-fliser/spill/hjelp-natt.js?v=24e3904de6"></script>
+<script src="/dovre-fliser/spill/hjelp-natt.js?v=fabb0bba82"></script>
 <script src="/dovre-fliser/spill/hjelp.js?v=74acee7bf3"></script>
 <script src="/dovre-fliser/spill/bevegelse.js?v=9da5661eb9"></script>
 <script src="/dovre-fliser/spill/gange.js?v=3920f91ec7"></script>
 <script src="/dovre-fliser/spill/veg.js?v=8da99c174d"></script>
 <script src="/dovre-fliser/spill/liv3d.js?v=6bfbcd4a2b"></script>
-<script src="/dovre-fliser/spill/anlegg3d.js?v=7f6e8f0460"></script>
+<script src="/dovre-fliser/spill/anlegg3d.js?v=56e00ab51a"></script>
 <script src="/dovre-fliser/spill/parkering.js?v=7b8d0b5227"></script>
 <script src="/dovre-fliser/spill/parkering3d.js?v=0297e77c40"></script>
 <script src="/dovre-fliser/spill/gagate.js?v=a462959446"></script>
@@ -4031,12 +4032,14 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/byggeplass3d.js?v=ad1fc5113c"></script>
 <script src="/dovre-fliser/spill/fjellmark3d.js?v=d47ef6ad5e"></script>
 <script src="/dovre-fliser/spill/kjoretoy3d.js?v=b8accb608f"></script>
-<script src="/dovre-fliser/spill/biler3d.js?v=9fa54af91f"></script>
+<script src="/dovre-fliser/spill/biler3d.js?v=b0df012661"></script>
 <script src="/dovre-fliser/spill/vrak.js?v=88e375c6de"></script>
 <script src="/dovre-fliser/spill/havn3d.js?v=87764912ee"></script>
 <script src="/dovre-fliser/spill/sperre3d.js"></script>
 <script src="/dovre-fliser/spill/bater3d.js"></script>
 <script src="/dovre-fliser/spill/silo3d.js"></script>
+<script src="/dovre-fliser/spill/tog3d.js"></script>
+<script src="/dovre-fliser/spill/fly3d.js"></script>
 <script src="/dovre-fliser/spill/kjor.js?v=c3883d67b9"></script>
 <script src="/dovre-fliser/spill/maal.js?v=0946041930"></script>
 <script src="/dovre-fliser/spill/maal-visning.js?v=ca05925a1c"></script>

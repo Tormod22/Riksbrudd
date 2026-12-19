@@ -24,8 +24,8 @@ module.exports = { navn: 'nye 3D-modeller: tankbil, tømmerbil, vrak, biler, cam
         krev(g !== K3.modell(t) && s / C.length < .25 && tri(g) > 300, `vraket av ${t} er ikke svidd (snittfarge ${(s / C.length).toFixed(2)})`); }
       ut.målt.vrakmodell = true;
       // 3. sivile biler
-      for (const t of B3.typer) { const n = B3.trekanter(t); krev(n > 300 && n < 2000, `bil ${t}: ${n} trekanter`); }
-      krev(B3.typer.length >= 7 && tri(B3.utbrent()) > 200 && B3.parkertType(5, 5, 104) === 'traktor' && B3.parkertType(12, 30, 2) === B3.parkertType(12, 30, 2), 'biltypene/utbrent/traktor mangler');
+      for (const t of B3.typer) { const n = B3.trekanter(t); krev(n > 300 && n < (t === 'traktorhenger' ? 2600 : 2000), `bil ${t}: ${n} trekanter`); }
+      krev(B3.typer.length >= 7 && tri(B3.utbrent()) > 200 && B3.parkertType(5, 5, 104) === 'traktor' && B3.parkertType(5, 5, 203) === 'traktorhenger' && B3.parkertType(12, 30, 2) === B3.parkertType(12, 30, 2), 'biltypene/utbrent/traktor mangler');
       ut.målt.biltyper = B3.typer.length;
       // 4. campingplass, skytebane, gruve, bunker
       const M = P3.modeller(); for (const n of ['bunker', 'campingvogn', 'telt', 'resepsjon', 'standplass', 'skiver', 'gruveportal', 'steintipp']) { krev(M[n] && M[n].attributes.color && tri(M[n]) > 20 && tri(M[n]) < 1500, `modellen «${n}» mangler eller er for stor`); if (M[n]) M[n].dispose(); }

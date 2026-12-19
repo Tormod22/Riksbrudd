@@ -39,4 +39,7 @@ ok(T.tønner.every(q => q[0] < 95) && T.kasser.every(q => q[0] < 95), 'tønner o
 const a = S.droneSted({ x: 5, y: 6, retning: 1, fase: 'flyr' }, 3); ok(a.x === 5 && a.y === 6 && a.r === 1 && a.krenging === 0, 'drone på vei');
 const b = S.droneSted({ x: 0, y: 0, fase: 'over målet' }, 7), c = S.droneSted({ x: 0, y: 0, fase: 'over målet' }, 7 + S.REGLER.droneOmløp);
 ok(Math.abs(Math.hypot(b.x, b.y) - S.REGLER.droneSirkel) < 1e-6 && b.krenging > 0 && Math.abs(b.x - c.x) < .05 && Math.abs(b.y - c.y) < .05, 'drone over målet sirkler');
+// røverposten: mitraljøsa står på lasteplanet til pickupen (1,55 m bak midten av bilen)
+{ const Pm = S.post(300, 400, 7), bil = Pm.biler[0], m = Pm.mitr[0];
+  ok(Pm.mitr.length === 1 && bil[3] === 'pickup' && Math.abs(Math.hypot(m[0] - bil[0], m[1] - bil[1]) - 1.55) < 1e-6 && Math.abs((bil[0] - m[0]) * Math.sin(bil[2]) - (bil[1] - m[1]) * Math.cos(bil[2])) < 1e-6, 'mitraljøsa står på lasteplanet til pickupen'); }
 console.log(`ok – vegsperre, røverpost og drone (${n} sjekker)`);

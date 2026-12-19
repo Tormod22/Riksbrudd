@@ -62,6 +62,13 @@
         F.rundHjul(B, -.9, s * .86, .8, .46, FE, GR, 12, s); F.rundHjul(B, 1.25, s * .74, .45, .28, FE, GR, 10, s); }
       const e = new THREE.CylinderGeometry(.045, .045, 1.1, 6); e.rotateX(Math.PI / 2); e.translate(1.1, .32, 2.1); B.push(F.farg(e, SV));
       kl(B, -1.75, 0, .6, .5, .9, .1, SV); return 3.8; },
+    // (20. des) traktor med tilhenger: traktoren, og bak den en tippehenger med karmer, drag og to hjul – halvfull av høyballer
+    traktorhenger(A, B) { LAG.traktor(A, B); const TRE = [.36, .27, .18], HØY = [.74, .66, .36];
+      kl(B, -2.5, 0, .62, 1.5, .1, .1, SV); kl(B, -5.0, 0, .78, 4.2, 2.0, .12, FE);
+      for (const s of [-1, 1]) { kl(B, -5.0, s * .98, .9, 4.2, .06, .6, TRE); F.rundHjul(B, -5.4, s * 1.06, .42, .42, FE, GR, 8, s); }
+      kl(B, -2.92, 0, .9, .06, 2.0, .6, TRE); kl(B, -7.08, 0, .9, .06, 2.0, .6, TRE); kl(B, -5.4, 0, .5, .12, 1.9, .12, SV);
+      for (const [x, y, z] of [[-3.7, -.45, .9], [-3.7, .5, .9], [-4.9, -.4, .9], [-4.9, .5, .9], [-4.3, .05, 1.5], [-6.1, .3, .9]]) kl(B, x, y, z, 1.1, .85, .58, HØY);
+      return 9.2; },
   };
   // ENKLE UTGAVER til biler langt unna (parkeringsplassene i byene har hundrevis av biler): samme mål og form i fem–seks klosser
   // (ca. 60–70 trekanter mot 850–950). kropp [L, B, z, h], glass [x, l, b, z, h], tak [x, l, b, z], aksel-x og hjulradius
@@ -93,8 +100,8 @@
     return (brent = Kjoretoy3d.sot(MODELLER.samle(d), .03)); }
 
   const hash = (x, y) => { let h = (Math.round(x * 3) * 73856093) ^ (Math.round(y * 3) * 19349663); h = (h ^ (h >>> 13)) * 1274126177; return (h ^ (h >>> 16)) >>> 0; };
-  // hvilken type en parkert bil er: fargetallet 100+ = traktor (lagt ut ved låver av hus3d), ellers fast etter plassen
-  const parkertType = (x, y, fi) => (fi >= 100 ? 'traktor' : PARKERT[hash(x, y) % PARKERT.length]);
+  // hvilken type en parkert bil er: fargetallet 100+ = traktor og 200+ = traktor med henger (lagt ut ved låver av hus3d), ellers fast etter plassen
+  const parkertType = (x, y, fi) => (fi >= 200 ? 'traktorhenger' : fi >= 100 ? 'traktor' : PARKERT[hash(x, y) % PARKERT.length]);
   // PARKERTE BILER: data = [x, y, z, retning, farge] per bil (u.hus.biler). Ett par instansnett per type; nettene legges i R.småMesh.
   // (bilene nærmere midten av utsnittet enn NÆR meter får den fine modellen, resten den enkle – kameraet står nær midten, og utsnittet
   // flytter seg med det. Claudes forslag: 240 m på PC, 160 m på telefon; lavere grafikk = kortere)
@@ -105,7 +112,7 @@
     for (const tn of Object.keys(grupper)) { const I = grupper[tn], t = tn.split(':')[0], g = geo(t, tn.endsWith(':fjern') ? 'fjern' : 'p');
       const mA = new THREE.InstancedMesh(g.lakk, new THREE.MeshLambertMaterial(), I.length), mB = new THREE.InstancedMesh(g.rest, new THREE.MeshLambertMaterial({ vertexColors: true }), I.length);
       I.forEach((k, j) => { const q = k * 5, fi = data[q + 4] | 0; d.position.set(data[q], data[q + 1], data[q + 2]); d.rotation.set(0, 0, data[q + 3]); d.updateMatrix(); mA.setMatrixAt(j, d.matrix); mB.setMatrixAt(j, d.matrix);
-        c.setRGB(...(t === 'traktor' ? TRAKTORF[(fi - 100) % TRAKTORF.length] || TRAKTORF[0] : farger[fi % farger.length])); mA.setColorAt(j, c); });
+        c.setRGB(...(fi >= 100 ? TRAKTORF[fi % 100 % TRAKTORF.length] || TRAKTORF[0] : farger[fi % farger.length])); mA.setColorAt(j, c); });
       for (const m of [mA, mB]) { m.frustumCulled = false; m.userData.kilde = 'biler3d.js'; m.userData.biltype = t; m.userData.fjern = tn.endsWith(':fjern'); R.scene.add(m); R.småMesh.push(m); } }
     return grupper;
   }

@@ -16,7 +16,7 @@
       for (const o of t.anlegg.obj) { const a = o.e.a;
         // flyplassen (rullebane 7, taksebane 8, oppstillingsplass 9): omrissene tas vare på, så gjerder, rundballer og beitedyr ikke
         // settes på gresset mellom banene (spill/dyr3d.js, feiljakten 12. nov: sauer og gårdsgjerder på Gardermoen)
-        if (a >= 7 && a <= 9) { for (const d of o.deler) if (d.length > 2) u.flyplass.push(d.map(([p, q]) => [minx + p * k - u.cx, maxy - q * k - u.cy])); continue; }
+        if (a >= 7 && a <= 9) { for (const d of o.deler) if (d.length > 2) { const om = d.map(([p, q]) => [minx + p * k - u.cx, maxy - q * k - u.cy]); om.a = a; u.flyplass.push(om); } continue; }
         if (a !== 1 && a !== 3) continue;
         for (const d of o.deler) { if (d.length < 5) continue;
           const P = d.slice(0, -1).map(([p, q]) => [minx + p * k - u.cx, maxy - q * k - u.cy]), f = form(P);

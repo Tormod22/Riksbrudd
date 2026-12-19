@@ -5,7 +5,7 @@
  * midt på vegen. Nå står det en sperre der: to biler på tvers av vegen, betongblokker i sikksakk foran og bak, dekkstabler i vegkanten,
  * et håndmalt stoppskilt i hver retning, ei tønne det brenner i, og vaktplassen ved siden av (bål, presenningtelt, kasser).
  * RØVERPOSTEN i oppdraget «Ta røverposten» (lag med e.post, spill/spillet-visning.js): to–tre presenningtelt rundt et bål, en bue av
- * sandsekker mot den ene kanten, kasser, tønner og en pickup.
+ * sandsekker mot den ene kanten, kasser, tønner og en pickup med en tung mitraljøse på lasteplanet.
  * DRONENE (window.DRONER, spill/enheter-visning.js) var et tegn i overlegget. Nå flyr et lite fly (vingespenn 5 m) 120 m over bakken,
  * og sirkler når det er over målet.
  *
@@ -25,7 +25,7 @@
         if (d < maks && (!best || d < best.d)) best = { d, x: px, y: py, r: Math.atan2(dy, dx), w: v.w || 3, z: (P[i - 1][2] || 0) + ((P[i][2] || 0) - (P[i - 1][2] || 0)) * t }; } }
     return best;
   }
-  const tom = () => ({ biler: [], dekk: [], blokker: [], tønner: [], bål: [], telt: [], kasser: [], skilt: [], voll: [], tankbil: [] });
+  const tom = () => ({ biler: [], dekk: [], blokker: [], tønner: [], bål: [], telt: [], kasser: [], skilt: [], voll: [], tankbil: [], mitr: [] });
   const BILER = ['varebil', 'stasjonsvogn', 'sedan', 'pickup', 'suv'];
   // VEGSPERRE på vegen i (x, y) med retning r og halv vegbredde w. Alt i samme koordinater som (x, y): [x, y, retning, …].
   // biler: [x, y, retning, type, fargetall 0–1]; tønner: [x, y, 0, brenner 0/1]; langs vegen = «langs», på tvers = «tvers».
@@ -56,7 +56,10 @@
     const f = a0 + Math.PI; for (let i = -3; i <= 3; i++) { const a = f + i * .2; ut.voll.push([x + Math.cos(a) * 11, y + Math.sin(a) * 11, a + Math.PI / 2]); }
     for (let i = 0; i < 3; i++) { const a = a0 + 1 + i * .45, d = 3.2 + h(10 + i); ut.kasser.push([x + Math.cos(a) * d, y + Math.sin(a) * d, h(14 + i) * 3]); }
     ut.tønner.push([x + Math.cos(a0 - 1) * 4, y + Math.sin(a0 - 1) * 4, 0, 0], [x + Math.cos(a0 - 1.2) * 4.4, y + Math.sin(a0 - 1.2) * 4.4, 0, 0]);
-    ut.biler.push([x + Math.cos(a0 + 4.2) * 12, y + Math.sin(a0 + 4.2) * 12, a0 + 2.6, 'pickup', h(20)]);
+    const bx = x + Math.cos(a0 + 4.2) * 12, by = y + Math.sin(a0 + 4.2) * 12, br = a0 + 2.6;
+    ut.biler.push([bx, by, br, 'pickup', h(20)]);
+    // (20. des) røvernes pickup har en tung mitraljøse på lasteplanet (1,55 m bak midten av bilen), pekende bakover og litt til siden
+    ut.mitr.push([bx - Math.cos(br) * 1.55, by - Math.sin(br) * 1.55, br + Math.PI + (h(21) - .5) * 1.2]);
     return ut;
   }
   // DEN FORLATTE TANKBILEN (morgenmøtets «En forlatt tankbil») i (x, y), med retning r: bilen, førerdøra står åpen, to tønner og en kasse bak
@@ -107,6 +110,12 @@
       for (const [x, y] of [[-2.1, -1.5], [-2.1, 1.5], [2.1, -1.5], [2.1, 1.5]]) L.push(fb(TRE2, x, y, 0, .05, .05, .22)); }
     else if (navn === 'kasse') { L.push(fb(TRE, 0, 0, 0, .9, .6, .5), fb(TRE2, 0, 0, .5, .92, .62, .04), fb(TRE2, -.3, 0, .02, .05, .63, .46), fb(TRE2, .3, 0, .02, .05, .63, .46), fb([.3, .34, .26], .15, .05, .54, .55, .4, .32), fb(MØRK, .15, .05, .86, .57, .42, .03)); }
     else if (navn === 'skilt') { L.push(fb(GRÅ, 0, 0, 0, .08, .08, 2.15), fb(RØD, .05, 0, 1.35, .04, .8, .8), fb(HVIT, .075, 0, 1.66, .02, .6, .16), fb(TRE2, .05, 0, .75, .03, .7, .35), fb(HVIT, .07, 0, .86, .01, .5, .06)); }
+    else if (navn === 'mitr') {
+      // tung mitraljøse på søyle (står på lasteplanet): søyle, våpenkasse, løp med kjølekappe, ammunisjonskasse, håndtak og et lite skjold
+      const ST = [.16, .17, .18], løp = new THREE.CylinderGeometry(.026, .026, 1.0, 8); løp.rotateZ(Math.PI / 2); løp.translate(.72, 0, .66);
+      const kappe = new THREE.CylinderGeometry(.045, .045, .42, 8); kappe.rotateZ(Math.PI / 2); kappe.translate(.5, 0, .66);
+      L.push(syl(ST, 0, 0, 0, .05, .56, 8), syl(ST, 0, 0, 0, .16, .03, 10), fb(ST, .02, 0, .58, .56, .11, .15), farg(løp, [.1, .1, .11]), farg(kappe, ST), fb([.24, .27, .2], .05, .17, .52, .3, .2, .2),
+        fb(ST, -.34, .07, .6, .14, .03, .03), fb(ST, -.34, -.07, .6, .14, .03, .03), fb([.2, .22, .2], .26, 0, .44, .03, .62, .5)); }
     else if (navn === 'voll') {
       // et stykke sandsekkvoll (2,2 m): tre lag sekker i forband
       const F = rot.Kjoretoy3d && Kjoretoy3d.form, sekk = (x, y, z, v) => { if (F && F.rundBoks) F.rundBoks(L, x, y, z, .58, .34, .21, .085, [SAND[0] * v, SAND[1] * v, SAND[2] * v]); else L.push(fb([SAND[0] * v, SAND[1] * v, SAND[2] * v], x, y, z, .56, .32, .2)); };
@@ -164,10 +173,10 @@
     if (rydd.length) ryddTrær(R, rydd);
     const d = new THREE.Object3D(), c = new THREE.Color(), mat = () => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const sett = (m, j, q, ekstra = 0) => { d.position.set(q[0], q[1], zVed(q[0], q[1]) + ekstra); d.rotation.set(0, 0, q[2] || 0); d.scale.set(1, 1, 1); d.updateMatrix(); m.setMatrixAt(j, d.matrix); };
-    const nett = (navn, I) => { if (!I.length) return; const m = new THREE.InstancedMesh(lag(navn), mat(), I.length); I.forEach((q, j) => sett(m, j, q));
+    const nett = (navn, I, ekstra = 0) => { if (!I.length) return; const m = new THREE.InstancedMesh(lag(navn), mat(), I.length); I.forEach((q, j) => sett(m, j, q, ekstra));
       m.frustumCulled = false; m.castShadow = true; m.userData.kilde = 'sperre3d.js'; m.userData.sperre = navn; R.scene.add(m); mesh.push(m); tall.deler += I.length; };
     nett('dekk', alle.dekk); nett('blokk', alle.blokker); nett('tønne', alle.tønner.filter(q => !q[3])); nett('branntønne', alle.tønner.filter(q => q[3]));
-    nett('bål', alle.bål); nett('telt', alle.telt); nett('kasse', alle.kasser); nett('skilt', alle.skilt); nett('voll', alle.voll);
+    nett('bål', alle.bål); nett('telt', alle.telt); nett('kasse', alle.kasser); nett('skilt', alle.skilt); nett('voll', alle.voll); nett('mitr', alle.mitr, 1.1);
     // bilene (spill/biler3d.js): lakken får fargen, resten har hjørnefarger; heller med bakken langs bilen
     if (rot.Biler3d && Biler3d.klar && Biler3d.klar()) { const typer = {}; for (const q of alle.biler) (typer[q[3]] || (typer[q[3]] = [])).push(q);
       for (const t of Object.keys(typer)) { const I = typer[t], g = Biler3d.geo(t, 'p'), mA = new THREE.InstancedMesh(g.lakk, new THREE.MeshLambertMaterial(), I.length), mB = new THREE.InstancedMesh(g.rest, new THREE.MeshLambertMaterial({ vertexColors: true }), I.length);

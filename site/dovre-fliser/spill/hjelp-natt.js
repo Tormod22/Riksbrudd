@@ -1247,6 +1247,21 @@ window.HJELP_TILLEGG = [
 "I 3D"
 ],
 [
+"Forlatte tog på sporene",
+"Her og der står det tog på jernbanen i 3D – persontog, godstog med lukkede vogner, tankvogner, tømmer og containere, eller en rekke hensatte godsvogner. Elektriske baner har el-lok, de andre diesellok. Togene står oftest i og ved tettstedene, og de stopper deg når du går – gå rundt.",
+"I 3D"
+],
+[
+"Fly på flyplassene",
+"På oppstillingsplassene ved flyplassene står det forlatte småfly, og på de store plassene et og annet tomotors propellfly. De er pynt og kan ikke flys – helikopteret ditt er det eneste som letter.",
+"I 3D"
+],
+[
+"Traktor med tilhenger",
+"Ved lange låver har noen av traktorene en tilhenger med høyballer. Røvernes pickup ved røverpostene har en tung mitraljøse på lasteplanet.",
+"I 3D"
+],
+[
 "Morgenmøtet",
 "Hver morgen kl. 06 (fra dag 2) kommer et kort: øverst dagboka, døgnoppgjøret og hvordan gårsdagens valg gikk («I går: …»), så 2–3 valg for dagen ut fra det som står på i leiren – lite mat, røvere på vei, lite penger, godt med folk eller lav moral. Hvert valg sier hva det koster og hva det gir (på PC: tastene 1–3). Spillet står på pause til du svarer. «Ingen endring i dag» lukker kortet. Under et angrep venter kortet til angrepet er over. Det dere har bestemt for i dag, står under «Morgenmøtet» i Leir → Mål. Møtet holdes én gang per dag: åpner du spillet igjen rett før kl. 06, kommer ikke gårsdagens møte en gang til. Er kortet for høyt (liggende telefon), står det viktigste på én linje – «Vis hele døgnet ›» viser hele rapporten. Trykker du ⏭ eller en fart mens møtet venter, står tiden til du har svart; så gjelder farten du trykket.",
 "Leiren"
