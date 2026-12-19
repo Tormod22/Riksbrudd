@@ -1262,6 +1262,11 @@ window.HJELP_TILLEGG = [
 "I 3D"
 ],
 [
+"Industribyggene viser bransjen",
+"Industribygg der kartet vet bransjen, har en gårdsplass i 3D med det som hører til: tømmerlunner ved sagbruk, tanker ved olje og kjemi, liggende gasstanker, pukkhauger med transportbånd, fiskekar, høye siloer ved meieri og mat, stålbjelker ved verksteder, en båt i krybbe ved verft, transformatorer, containere ved lager og gjæringstanker ved bryggerier. Store anlegg kan ha en høy pipe med røde og hvite bånd. Det er pynt som viser hva bygget er – ta over bygget for å bruke det som fabrikk.",
+"I 3D"
+],
+[
 "Morgenmøtet",
 "Hver morgen kl. 06 (fra dag 2) kommer et kort: øverst dagboka, døgnoppgjøret og hvordan gårsdagens valg gikk («I går: …»), så 2–3 valg for dagen ut fra det som står på i leiren – lite mat, røvere på vei, lite penger, godt med folk eller lav moral. Hvert valg sier hva det koster og hva det gir (på PC: tastene 1–3). Spillet står på pause til du svarer. «Ingen endring i dag» lukker kortet. Under et angrep venter kortet til angrepet er over. Det dere har bestemt for i dag, står under «Morgenmøtet» i Leir → Mål. Møtet holdes én gang per dag: åpner du spillet igjen rett før kl. 06, kommer ikke gårsdagens møte en gang til. Er kortet for høyt (liggende telefon), står det viktigste på én linje – «Vis hele døgnet ›» viser hele rapporten. Trykker du ⏭ eller en fart mens møtet venter, står tiden til du har svart; så gjelder farten du trykket.",
 "Leiren"

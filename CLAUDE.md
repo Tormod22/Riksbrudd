@@ -2186,6 +2186,14 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   TRAKTOR MED TILHENGER: fargetall 200+ i u.hus.biler = Biler3d-typen «traktorhenger» (hus3d: omtrent hver tredje traktor ved låver
   med halv lengde over 9,5 m). MITRALJØSE på røvernes pickup ved røverposten (slaget «mitr» i sperre3d.js). VAKT
   vakter/modeller3-20des.js («forlatte tog og fly»). Tallene er Claudes forslag.
+  INDUSTRIBYGGENE VISER BRANSJEN (20. des; modellista nr. 196–198, 200): spill/industri3d.js (reglene øverst uten DOM,
+  test_industri3d.js) – bygg med kjent bransje i kartdataene (P.bygg.ind > 0, klasse industri/lager, minst 150 m²; aldri gjettet) får en
+  gårdsplass ved den lengste ledige veggen (Industri3d.plass: radius 5,5 m, 2,6 m luft til veggen fordi nærHus = omriss + 2 m; ikke på
+  veg, spor, anlegg eller i vann) med en gruppe per bransje (Industri3d.NAVN 1–14, modellen har x langs veggen og +y bort fra den) og
+  en høy pipe ved omtrent annethvert bygg over 1200 m² i olje, metall, kraft og kjemi. De største byggene først; to like gårdsplasser
+  står minst 75 m fra hverandre og pipene 220 m (et anlegg med 37 bygg i samme bransje ved Bryne ga 36 like stabler). Ett instansnett
+  per bransje + ett for pipene (Industri3d.vis(R, { plasser, piper })). «sist sett dag N» i kartet teller dagene som klokka øverst
+  (midnatt; klokkeMedDag i index.html).
   RØVERE SOM VENTER PÅ MØRKET (20. des, prøvespilling): varselet sa «trolig framme ca. kl. 10–13» og i samme minutt «de venter til det
   blir mørkt». spillet-visning.js spør nå Krig.røverVariant når bølgen settes ut: venter de (varianten «natt»: til skumringen kl. 21:15
   eller høyst Krig.REGLER.røvere.venterHøyst = 8 t), sier varselet «De har stoppet i terrenget og venter på mørket – de er trolig framme

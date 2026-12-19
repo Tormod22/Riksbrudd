@@ -1311,8 +1311,10 @@ function navnSynlig(o) { return !(kam.m > NAVN_UTE && o !== valgt && o.side === 
 // (runde 13, kritiker G: «Fjordvakta · 3 lag» med to lag – karakteren ble telt med) karakteren din og Leirvakta er ikke lag her
 function leirTillegg() { if (!(kam.m > NAVN_UTE)) return ''; const lag = ENHETER.filter(e => e.side === 'blå' && !e.karakter && !e.leirvakt && e !== valgt && levende(e) && vedLeiren(e)).length, kj = (window.KJORETOY || []).filter(k => k.side === 'blå' && k !== valgt && vedLeiren(k)).length;
   return lag || kj ? ' · ' + [lag ? lag + ' lag' : '', kj ? kj + ' kjøretøy' : ''].filter(Boolean).join(', ') : ''; }
-// (15. des) klokkeslett med dag når det ikke er i dag: «sist sett 13:23» sto i kartet seks døgn etter (dagen skifter kl. 06, som dagboka)
-function klokkeMedDag(t) { const d = Math.floor(t / (24 * TIME)), nå = Math.floor(tid / (24 * TIME)); return (d === nå ? '' : d === nå - 1 ? 'i går ' : 'dag ' + (d + 1) + ' · ') + klokkeslett(t); }
+// (15. des) klokkeslett med dag når det ikke er i dag: «sist sett 13:23» sto i kartet seks døgn etter
+// (20. des) dagen telles som i klokka øverst (klokke(): spillet begynner kl. 06 dag 1, og dagen skifter ved midnatt) – før sto det
+// «sist sett dag 4 · 03:20» om natta til det klokka øverst kalte dag 5
+function klokkeMedDag(t) { const dg = q => Math.floor((6 + q / TIME) / 24), d = dg(t), nå = dg(tid); return (d === nå ? '' : d === nå - 1 ? 'i går ' : 'dag ' + (d + 1) + ' · ') + klokkeslett(t); }
 function klokkeslett(t) { const h = 6 + t / TIME; return String(Math.floor(h % 24)).padStart(2, '0') + ':' + String(Math.floor(h % 1 * 60)).padStart(2, '0'); }
 
 // MÅLVALG (kritikerløkka 26. nov, Jonas på telefon: «trykket på leiren åpnet leirpanelet i stedet for å sette mål»): mens du velger mål
@@ -3877,7 +3879,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/feltarbeid-visning.js?v=e67c399d30"></script>
 <script src="/dovre-fliser/spill/flom.js?v=47a26f294e"></script>
 <script src="/dovre-fliser/spill/flom-visning.js?v=ac6e0a3ab9"></script>
-<script src="/dovre-fliser/spill/hjelp-natt.js?v=fabb0bba82"></script>
+<script src="/dovre-fliser/spill/hjelp-natt.js?v=3ed0fc1e4c"></script>
 <script src="/dovre-fliser/spill/hjelp.js?v=74acee7bf3"></script>
 <script src="/dovre-fliser/spill/bevegelse.js?v=9da5661eb9"></script>
 <script src="/dovre-fliser/spill/gange.js?v=3920f91ec7"></script>
@@ -4040,6 +4042,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/silo3d.js"></script>
 <script src="/dovre-fliser/spill/tog3d.js"></script>
 <script src="/dovre-fliser/spill/fly3d.js"></script>
+<script src="/dovre-fliser/spill/industri3d.js"></script>
 <script src="/dovre-fliser/spill/kjor.js?v=c3883d67b9"></script>
 <script src="/dovre-fliser/spill/maal.js?v=0946041930"></script>
 <script src="/dovre-fliser/spill/maal-visning.js?v=ca05925a1c"></script>

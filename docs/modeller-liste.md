@@ -224,11 +224,11 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 193. Bensinstasjon (finnes – bedre, to typer)
 194. Sykehus (finnes – bedre)
 195. Skole (finnes – bedre)
-196. Fabrikk
-197. Sagbruk
-198. Smelteverk
+196. Fabrikk – **laget 20. des** (`spill/industri3d.js`: gårdsplass med utstyr etter bransjen, og høy pipe ved store anlegg)
+197. Sagbruk – **laget 20. des** (`spill/industri3d.js`: tømmerlunne og plankestabler ved sagbruk)
+198. Smelteverk – **laget 20. des** (`spill/industri3d.js`: stålbjelker, skrapcontainer og pipe ved metallindustri – ikke en egen smelteovn)
 199. Oljeterminal/raffineri
-200. Tankanlegg
+200. Tankanlegg – **laget 20. des** (`spill/industri3d.js`: stående tanker ved olje og kjemi, liggende trykktanker ved gass)
 201. Kornsilo – **laget 19. des** (`spill/silo3d.js`: ved omtrent hver fjerde større låve)
 202. Vindturbin – **laget 11. des** ( `spill/punkter3d.js`, der vindturbinene står i kartet)
 203. Mobilmast – **laget 11. des** ( `spill/punkter3d.js`, der mastene står i kartet)

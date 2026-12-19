@@ -1,9 +1,9 @@
 // VAKT «forlatte tog og fly» (20. des, brukeren: «lag enda flere 3D-modeller»): togene på sporene i 3D (spill/tog3d.js) og flyene på
-// oppstillingsplassene (spill/fly3d.js, del 5). Krever at de sju
+// oppstillingsplassene (spill/fly3d.js, del 5), og utstyret ved industribyggene (spill/industri3d.js, del 6). Krever at de sju
 // vogntypene finnes med hjørnefarger, rimelig antall trekanter og riktig lengde; at et prøvespor får et tog i scenen (ett instansnett
 // per vogntype, vognene på skinnetoppen over bakken); at vognene stopper deg når du går (R3.hindre); og at alt er borte igjen når
 // togene i utsnittet settes tilbake (selvtest). 3D-delene hoppes over når 3D er av.
-module.exports = { navn: 'forlatte tog og fly', kjør: async (pg) => {
+module.exports = { navn: 'forlatte tog og fly, industriutstyr', kjør: async (pg) => {
   await pg.evaluate(require('../provehus.js'));
   const d = await pg.evaluate(async () => {
     const ut = { feil: [], målt: {}, i3d: false }, krev = (ok, tekst) => { if (!ok) ut.feil.push(tekst); return !!ok; };
@@ -51,11 +51,23 @@ module.exports = { navn: 'forlatte tog og fly', kjør: async (pg) => {
           F.vis(R, u.fly3d || null); krev(F.antall().fly === (u.fly3d ? u.fly3d.fly.length : 0) && !hindring3d(f0.x, f0.y), 'prøveflyene står igjen');
           ut.målt.flyplass = fly.length; }
       }
+      // 6. utstyret ved industribyggene: de 14 gruppene og pipa, en prøveplass ved en tenkt vegg, og alt settes tilbake
+      const I3 = window.Industri3d; if (krev(I3 && I3.plass && I3.vis, 'Industri3d mangler')) {
+        const it = {}; for (const n of [...Object.keys(I3.NAVN).map(Number), 'pipe']) { const g = I3.modell(n); it[n] = Math.round(tri(g)); g.computeBoundingBox(); const b = g.boundingBox;
+          krev(g.attributes.color && it[n] > 100 && it[n] < 1600 && b.min.z > -.1 && (n === 'pipe' ? b.max.z > 28 && b.max.x < 2 : b.max.x - b.min.x < 12.5 && b.max.y - b.min.y < 9.5 && b.max.z < 12.5), `industrigruppen «${n}»: ${it[n]} trekanter, ${(b.max.x - b.min.x).toFixed(1)} × ${(b.max.y - b.min.y).toFixed(1)} × ${b.max.z.toFixed(1)} m`); }
+        ut.målt.industri = Object.keys(it).length;
+        const [ix, iy] = PrøveSted(R, 0, 0, 40, 40), vegg = [[ix, iy], [ix + 40, iy], [ix + 40, iy + 14], [ix, iy + 14]], s = I3.plass(vegg, (x, y) => !(x >= ix && x <= ix + 40 && y >= iy && y <= iy + 14));
+        if (krev(s && (s[1] < iy || s[1] > iy + 14), 'prøvebygget fikk ingen gårdsplass utenfor veggen')) { const zb = (x, y) => (hoyde3d(x + u.cx, y + u.cy, u) - u.h0) * R.EX;
+          I3.vis(R, { bygg: 1, plasser: [{ ind: 1, x: s[0], y: s[1], z: zb(s[0], s[1]), a: s[2], f: .5 }], piper: [{ x: s[0] + 7, y: s[1], z: zb(s[0] + 7, s[1]), h: 1 }] });
+          const nett = I3.nett(); krev(nett.length === 2 && nett.every(m => m.parent === R.scene && m.userData.kilde === 'industri3d.js') && I3.antall().plasser === 1 && I3.antall().piper === 1, `industriutstyret står ikke i scenen (${nett.length} nett)`);
+          R.renderer.render(R.scene, R.cam); const gl3 = R.renderer.getContext().getError(); krev(gl3 === 0, 'GL-feil ' + gl3);
+          I3.vis(R, u.industri3d || null); krev(I3.antall().plasser === (u.industri3d ? u.industri3d.plasser.length : 0), 'prøveutstyret står igjen'); ut.målt.gårdsplass = true; }
+      }
     } catch (e) { krev(false, 'feil: ' + e.message + ' ' + String(e.stack || '').split('\n')[1]); }
-    finally { try { T.vis(R, u.tog3d || null); if (window.Fly3d) Fly3d.vis(R, u.fly3d || null); } catch (e) { /* ryddingen er ikke viktig */ } if (typeof skitten !== 'undefined') skitten = true; }
+    finally { try { T.vis(R, u.tog3d || null); if (window.Fly3d) Fly3d.vis(R, u.fly3d || null); if (window.Industri3d) Industri3d.vis(R, u.industri3d || null); } catch (e) { /* ryddingen er ikke viktig */ } if (typeof skitten !== 'undefined') skitten = true; }
     return ut;
   });
   const navn = Object.keys(d.målt || {});
   if (!d.i3d) return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : 'hoppet over: ' + (d.merk || '3D er av') };
-  return { ok: !d.feil.length && navn.length >= 5, tekst: d.feil.length ? d.feil.join('; ') : `målt: ${navn.map(n => n + (d.målt[n] === true ? '' : ' ' + JSON.stringify(d.målt[n]))).join(', ')}, GL ${d.gl}` };
+  return { ok: !d.feil.length && navn.length >= 7, tekst: d.feil.length ? d.feil.join('; ') : `målt: ${navn.map(n => n + (d.målt[n] === true ? '' : ' ' + JSON.stringify(d.målt[n]))).join(', ')}, GL ${d.gl}` };
 } };
