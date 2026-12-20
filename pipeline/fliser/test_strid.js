@@ -31,4 +31,10 @@ assert.strictEqual(S.reaksjon(bal, { forhold: 1, ute: 0 }), null, 'ingen fiende 
   assert.strictEqual(T(st, { ...ro, fiende: 800, høyde: 15 }).hva, 'dekning', 'søker høyde'); assert.strictEqual(T(st, { ...ro, fiende: 800, høyde: 3 }), null, 'for lite å vinne'); assert.strictEqual(T(st, { ...ro, fiende: 100, høyde: 15 }), null, 'fienden er for nær');
   assert.strictEqual(T({ ...st, dekning: 'nei' }, { ...ro, fiende: 800, høyde: 15 }), null, 'avslått'); assert.strictEqual(T(st, { ...ro, fiende: 800, høyde: 15, stille: false }), null, 'ikke på marsj');
   assert.ok(S.holdningFor(st) === 'balansert', 'holdningen kjennes igjen selv med de nye valgene'); }
+// grunnen er en hel setning også når bare den ene siden når fram (loggen sa «laget er bare de når fram»)
+{ const r = S.ren({ underlegen: 'trekk', fram: 'ja' });
+  assert.strictEqual(S.reaksjon(r, { forhold: 0, beskutt: true, avstand: 300 }).grunn, 'bare fienden når fram med våpnene sine');
+  assert.strictEqual(S.reaksjon(r, { forhold: .3, beskutt: true, avstand: 300 }).grunn, 'laget er klart underlegne');
+  assert.strictEqual(S.reaksjon(r, { forhold: Infinity, beskutt: false, avstand: 900, rekkevidde: 600 }).grunn, 'fienden når ikke fram med våpnene sine');
+  assert.strictEqual(S.reaksjon(r, { forhold: 3, beskutt: false, avstand: 900, rekkevidde: 600 }).grunn, 'laget har klart overtak'); }
 console.log('ok   strid: høyde, oppdagelse, bevæpning, styrkeforhold og stridsregler');

@@ -2215,6 +2215,13 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   et flatt tak (4,4–6,5 m over bakken) på stolper: langs kantene men aldri nærmere et spor enn 2,1 m ('over'), eller én rad midt
   under taket ('perrong'). Høyst 60 per utsnitt. 2D-kartet er uendret. Tallene er Claudes forslag. VAKT vakter/modeller5-20des.js.
   «går opp av graven» i loggen heter nå «forlater skyttergraven» (feltarbeid-visning.js).
+  STRIDSGRUNNEN SOM SETNING (20. des natt): Strid.reaksjon gir «bare fienden når fram med våpnene sine» / «fienden når ikke fram med
+  våpnene sine» når bare den ene siden når fram (loggen sa «trekker seg tilbake: laget er bare de når fram»); «flytter seg til
+  høyere terreng: 11 m høyere like ved». Flommen meldes med samme stedstekst når den trekker seg tilbake (s.sted på sonen,
+  verden-visning.js), og dagbokas dieselprognose avrundes fra 10 døgn.
+  KONTROLLEN 20. des (på 86d2757): hele PC-kontrollen «Alt i orden» (239 ok, 32 min) og hele mobilkontrollen «Alt i orden» (239 ok,
+  15 min); 204 regeltester ok. HELE PC-KONTROLLEN TAR NÅ OVER 30 MINUTTER – start den i bakgrunnen med lang tidsgrense
+  (timeout 4 200 000 ms), ellers stoppes den rett før slutt.
   KAMPSLUTT OG VAKTMELDING (20. des natt): forsvar-kamp.js avslutt() skriver ikke «Kampen … er over» for en kamp uten tap innen 600 m
   fra leiren rett etter en røverbølge (bølgerapporten har sagt det); «Vakta melder: X går forbi … (de angriper ikke leiren ennå)» for
   motstandernes lag i fredstiden (folk-visning.js vakter(); røvere, poster og beskutte lag meldes som før med utropstegn).

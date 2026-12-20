@@ -61,7 +61,7 @@
     if (r.forsyn === 'ja' && t.ammo !== undefined && t.ammo < I.ammo && !t.beskutt && !t.hjemme && (t.fiende === null || t.fiende === undefined || t.fiende > 600)) return { hva: 'forsyn', grunn: `${Math.round(t.ammo * 100)} % ammunisjon igjen` };
     if (!t.stille) return null;
     if (r.støtte === 'ja' && t.venn !== null && t.venn !== undefined && t.venn <= I.støtte && t.venn > 200 && (t.fiende === null || t.fiende === undefined) && !(t.ammo < I.ammo)) return { hva: 'støtte', grunn: 'et lag i nærheten blir beskutt' };
-    if (r.dekning === 'ja' && t.fiende !== null && t.fiende !== undefined && t.fiende <= I.dekning && t.fiende > 150 && t.høyde >= I.høyde) return { hva: 'dekning', grunn: `${Math.round(t.høyde)} m høyere terreng like ved` };
+    if (r.dekning === 'ja' && t.fiende !== null && t.fiende !== undefined && t.fiende <= I.dekning && t.fiende > 150 && t.høyde >= I.høyde) return { hva: 'dekning', grunn: `${Math.round(t.høyde)} m høyere like ved` };
     return null; }
   const HOLDNING = {
     aggressiv: { navn: 'Aggressiv', tekst: 'Skyter på alt, kjemper også som underlegne og rykker fram.', regel: { ild: 'fri', underlegen: 'kjemp', tap: 0, fram: 'ja' } },
@@ -80,8 +80,10 @@
   function reaksjon(r, t) {
     if (r.tap > 0 && t.ute >= r.tap) return { hva: 'trekk', grunn: `${t.ute} er ute av kamp` };
     if (t.avstand === undefined || t.avstand === null) return null;
-    if (t.forhold < GRENSE.underlegen) { if (r.underlegen === 'trekk' && t.beskutt) return { hva: 'trekk', grunn: `laget er ${forholdTekst(t.forhold)}` }; if (r.underlegen === 'unngå' && t.avstand <= GRENSE.unngå) return { hva: t.beskutt ? 'trekk' : 'unngå', grunn: `laget er ${forholdTekst(t.forhold)}` }; }
-    if (r.fram === 'ja' && t.forhold >= GRENSE.overtak && t.avstand > (t.rekkevidde || 600) * .5) return { hva: 'fram', grunn: `laget har ${forholdTekst(t.forhold)}` };
+    // grunnen som hel setning (loggen sa «laget er bare de når fram» da bare fienden nådde fram med våpnene sine)
+    const under = v => (v <= 0 ? 'bare fienden når fram med våpnene sine' : `laget er ${forholdTekst(v)}`), over = v => (v === Infinity ? 'fienden når ikke fram med våpnene sine' : `laget har ${forholdTekst(v)}`);
+    if (t.forhold < GRENSE.underlegen) { if (r.underlegen === 'trekk' && t.beskutt) return { hva: 'trekk', grunn: under(t.forhold) }; if (r.underlegen === 'unngå' && t.avstand <= GRENSE.unngå) return { hva: t.beskutt ? 'trekk' : 'unngå', grunn: under(t.forhold) }; }
+    if (r.fram === 'ja' && t.forhold >= GRENSE.overtak && t.avstand > (t.rekkevidde || 600) * .5) return { hva: 'fram', grunn: over(t.forhold) };
     return null;
   }
   const api = { VÅPEN, BEVÆPNING, VALGBARE, bevæpn, HØYDE, høyde, høydeRett, OPPDAG, oppdagelse, oppdagetTekst, kraft, forhold, forholdTekst, VALG, HOLDNING, GRENSE, INITIATIV, tiltak, standard, ren, holdningFor, ildLov, reaksjon };
