@@ -78,9 +78,22 @@ module.exports = { navn: 'oljeterminaler, perrongtak, havnelager og demninger i 
         DM.vis(R, u, [dam]); krev(DM.antall().trekanter < heleTri && DM.antall().meter < a3.meter - 15, 'en sprengt dam har ikke gap'); if (!hadde) INFRA_TILSTAND.delete('dam:-77');
         DM.vis(R, u, u.dam3d || null); krev(dm3() === (u.dam3d && u.dam3d.length ? 1 : 0) && (!m || !m.parent), 'prøvedammen står igjen i scenen');
         ut.målt.dam = a3.meter + ' m, ' + heleTri + ' trekanter, egne: ' + (u.dam3d ? u.dam3d.length : 0); }
+      // 8. vannkraftverkene (spill/kraftverk3d.js): en tenkt stasjon med rørgate opp en jevn li står i scenen, hallen stopper deg,
+      // og utsnittets egne kraftverk settes tilbake
+      const KV = window.Kraftverk3d; if (krev(KV && KV.rørgate && KV.vis, 'Kraftverk3d mangler')) {
+        const li = (x, y) => 100 + Math.max(0, x - u.cx) * .3, rør = KV.rørgate(u.cx, u.cy, li);
+        krev(rør && rør.length > 20 && rør[rør.length - 1].z - rør[0].z > 100, 'rørgata gikk ikke opp lia');
+        const kv3 = () => R.scene.children.filter(m => m.userData && m.userData.kilde === 'kraftverk3d.js').length, hFør = R.hindre ? [...R.hindre.values()].reduce((n, l) => n + l.filter(q => q.kraftverk).length, 0) : 0;
+        KV.vis(R, u, [{ id: -5, mw: 30, x: u.cx, y: u.cy, z: 100, rør, d: KV.diameter(30), hall: { a: Math.PI / 2, l: 18, b: 11, h: 8 } }]); const ak = KV.antall();
+        krev(kv3() === 1 && ak.kraftverk === 1 && ak.rør === 1 && ak.haller === 1 && ak.meter >= 400 && ak.trekanter > 800 && ak.trekanter < 6000, 'kraftverket står ikke i scenen: ' + JSON.stringify(ak));
+        if (R.hindre) krev([...R.hindre.values()].some(l => l.some(q => q.kraftverk)), 'hallen ligger ikke i hindringene');
+        KV.vis(R, u, u.kraftverk3d || null);
+        krev(kv3() === (u.kraftverk3d && u.kraftverk3d.length ? 1 : 0), 'prøvekraftverket står igjen i scenen');
+        if (R.hindre && !(u.kraftverk3d && u.kraftverk3d.some(k => k.hall))) krev(![...R.hindre.values()].some(l => l.some(q => q.kraftverk)), 'prøvehallen står igjen i hindringene');
+        ut.målt.kraftverk = ak.meter + ' m rør, ' + ak.trekanter + ' trekanter, egne: ' + (u.kraftverk3d ? u.kraftverk3d.length : 0); }
     } catch (e) { ut.feil.push('unntak: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
     return ut;
   });
   const n = Object.keys(d.målt || {}).length;
-  return { ok: !d.feil.length && (!d.i3d || n >= 10), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
+  return { ok: !d.feil.length && (!d.i3d || n >= 11), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
 } };

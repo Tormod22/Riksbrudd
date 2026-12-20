@@ -258,3 +258,4 @@ Perrongtak og andre tak over jernbanesporene som tak på stolper (i stedet for m
 Demningene fra NVE som betong- og steinfyllingsdammer med krone og brystning (gap når de er sprengt) – `spill/dam3d.js`.
 Uteområde ved barnehagene (stakitt i friske farger, sandkasse, huske, sklie, klatrestativ eller vippe) – `spill/lek3d.js` (Lek3d.gård/barnehage).
 Skolegård ved skolene (to basketkurver, bordtennisbord i betong, benker) – `spill/lek3d.js` (Lek3d.skolegård).
+Vannkraftverk: rørgate opp lia (trykkrør på fundamenter med ankerblokker og inntakshus) og stasjonshall med koblingsanlegg – `spill/kraftverk3d.js`.

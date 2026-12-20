@@ -1302,6 +1302,11 @@ window.HJELP_TILLEGG = [
 "I 3D"
 ],
 [
+"Vannkraftverk i 3D",
+"Kraftverkene i kartet har i 3D en rørgate – det tykke trykkrøret som går fra inntaket oppe i lia og ned til stasjonen – der terrenget stiger nok, med betongfundamenter og et lite inntakshus øverst. Står det ikke alt et bygg der i kartet, får kraftverket også en stasjonshall i betong med port, høye vinduer og et lite koblingsanlegg. Størrelsen følger ytelsen. Hvor røret går, er et anslag etter terrenget – kartdataene sier bare hvor kraftverket ligger. Hallen stopper deg når du går.",
+"I 3D"
+],
+[
 "Morgenmøtet",
 "Hver morgen kl. 06 (fra dag 2) kommer et kort: øverst dagboka, døgnoppgjøret og hvordan gårsdagens valg gikk («I går: …»), så 2–3 valg for dagen ut fra det som står på i leiren – lite mat, røvere på vei, lite penger, godt med folk eller lav moral. Hvert valg sier hva det koster og hva det gir (på PC: tastene 1–3). Spillet står på pause til du svarer. «Ingen endring i dag» lukker kortet. Under et angrep venter kortet til angrepet er over. Det dere har bestemt for i dag, står under «Morgenmøtet» i Leir → Mål. Møtet holdes én gang per dag: åpner du spillet igjen rett før kl. 06, kommer ikke gårsdagens møte en gang til. Er kortet for høyt (liggende telefon), står det viktigste på én linje – «Vis hele døgnet ›» viser hele rapporten. Trykker du ⏭ eller en fart mens møtet venter, står tiden til du har svart; så gjelder farten du trykket.",
 "Leiren"

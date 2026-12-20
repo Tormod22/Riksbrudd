@@ -2241,6 +2241,15 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   ellers steinfyllingsdam (7 m krone, 1,6 : 1 på begge sider) – dataene har ikke damtypen, så dette er Claudes forslag. Ett nett for
   alle dammene i utsnittet (S ≤ 4200, høyst 40); en sprengt dam (INFRA_TILSTAND 'dam:id') har gap fra 36 til 64 % av lengden, og
   KROKER.ødelagt tegner dammene på nytt. Ingen kollisjon. VAKT vakter/modeller5-20des.js.
+  VANNKRAFTVERK I 3D (20. des natt): spill/kraftverk3d.js (reglene øverst uten DOM, test_kraftverk3d.js) – kraftverkene i INFRA.kraft
+  (o.deler[0] = [x, y], o.e.mw) får en RØRGATE (Kraftverk3d.rørgate(x, y, høyde, fri): retningen som stiger mest i en ring på 60 m –
+  minst 7 m –, så steg på 12 m der den av tre retninger (rett fram, ± 0,35 rad) som stiger mest velges; stopper der det stiger under
+  0,7 m per steg, i vann, ved hus eller etter 420 m; under 60 m eller under 25 m fall = ingen rørgate) med diameter 0,7–2,4 m etter
+  ytelsen, fundament under hvert punkt, ankerblokk ved hvert tredje og inntakshus øverst, og en STASJONSHALL (Kraftverk3d.hall(mw):
+  7 × 5 × 4 til 26 × 14 × 10 m, med port, vinduer, transformator og to portaler) når kartet ikke har et bygg innen 40 m og punktet ikke
+  ligger i vann. Ett nett for alle (S ≤ 4200, høyst 12), hallen i R3.hindre (kraftverk: true), trær ryddes langs røret når S ≤ 2200.
+  Dataene sier ikke hvor røret går eller om stasjonen ligger i fjell – alt er Claudes anslag etter terrenget. VAKT
+  vakter/modeller5-20des.js.
   OLJETERMINALER I 3D (20. des natt; modellista nr. 199): spill/terminal3d.js (reglene øverst uten DOM, test_terminal3d.js) – anleggene
   på land i INFRA.olje (o.e.type 3, «in service», funksjon med «processing» eller «power plant»; flere navn innen 600 m er ett anlegg:
   Terminal3d.steder – i Rogaland bare Kårstø) får enheter på de ledige tomtene innen 520 m: rutenett på 48 m som står fast i kartet,
