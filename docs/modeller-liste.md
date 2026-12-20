@@ -146,7 +146,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 121. ★ Helikopter (finnes – bedre, med kabin innvendig)
 122. ★ Pansret personellkjøretøy på hjul
 123. ★ Pickup med tung mitraljøse – **laget 20. des** (mitraljøsa på røvernes pickup ved røverposten, `spill/sperre3d.js` – ikke et eget kjøretøy)
-124. Pansret ambulanse
+124. Pansret ambulanse – **sivil ambulanse laget 20. des** (`spill/hage3d.js`: står ved sykehus og legevakt; også brannbil og politibil ved stasjonene – pynt)
 125. Tankbil (drivstoff) – **laget 19. des** (`Kjoretoy3d.modell('tankbil')`, brukes av eskortekontraktene)
 126. Bergingsbil
 127. Bulldoser/ingeniørkjøretøy – **hjullaster laget 20. des** (ved pukkverkene, gruppe 5 i `spill/industri3d.js` – pynt, ikke et kjøretøy i spillet)

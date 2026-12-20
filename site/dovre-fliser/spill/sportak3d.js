@@ -1,6 +1,7 @@
 /* Riksbrudd – tak over jernbanesporene i 3D (20. des 2026, feil funnet ved Bryne stasjon: perrongtaket sto som et langt, massivt hus
  * tvers over sporene). I kartdataene er et perrongtak (OpenStreetMap «building=roof») et bygg som alle andre. Et bygg som ligger over
- * et jernbanespor (minst tre prøvepunkter på sporet inne i omrisset, og ikke høyere enn 12 m), tegnes derfor ikke som hus: hus3d i
+ * et jernbanespor (minst tre prøvepunkter på sporet inne i omrisset, ikke høyere enn 12 m, og uten bygningstype fra Matrikkelen –
+ * lokstaller og stasjonshaller er ekte bygg), tegnes derfor ikke som hus: hus3d i
  * index.html hopper over det (Sportak3d.test) og legger det i u.sportak, og her blir det et flatt tak på stolper – stolpene langs
  * kantene, aldri i sporet. Spor i tunnel teller ikke (bygg oppå en tunnel er vanlige bygg). Du går rett under taket.
  * Det samme gjelder perrongtak som står VED SIDEN AV sporet (på perrongen): et langt, smalt bygg uten bygningstype fra Matrikkelen
@@ -86,7 +87,8 @@
       for (const o of t.bane.obj) if (!o.e.u) for (const d of o.deler) linjer.push(d.map(([a, b]) => [mx + a / e * sp - u.cx, my - b / e * sp - u.cy])); }
     if (!linjer.length) return null;
     const R = rutenett(prøvepunkter(linjer)); let n = 0;
-    return (P, h, e) => { if (n >= REGLER.maks) return null; const slag = erTak(P, h, R) ? 'over' : erPerrongtak(P, e, R) ? 'perrong' : null; if (slag) n++; return slag; };
+    // et bygg med bygningstype fra Matrikkelen (e.mt) er et ekte bygg (lokstall, stasjonshall) og tegnes som hus selv om sporet går inn i det
+    return (P, h, e) => { if (n >= REGLER.maks) return null; const slag = !(e && e.mt) && erTak(P, h, R) ? 'over' : erPerrongtak(P, e, R) ? 'perrong' : null; if (slag) n++; return slag; };
   };
 
   // ---------- visningen: ett nett for alle takene (plate, kant, underside og stolper) ----------

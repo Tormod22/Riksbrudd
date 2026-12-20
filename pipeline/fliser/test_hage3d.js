@@ -32,5 +32,9 @@ ok(H.velg({ kl: 'hus', i: 5, tett: 2, moh: 900 }, 120) !== 'scooter', 'ingen sn�
 ok(H.velg({ kl: 'hytte', i: 3 }, 10) === null && H.velg({ kl: 'hytte', i: 3 }, 400) === null, 'bare hytter av vanlig størrelse');
 let vedLand = 0, vedBy = 0; for (let i = 1; i <= 4000; i++) { if (H.velg({ kl: 'hus', i, tett: 2 }, 120) === 'ved') vedLand++; if (H.velg({ kl: 'hus', i, tett: 20 }, 120) === 'ved') vedBy++; }
 ok(vedLand > 150 && vedLand < 480 && vedBy === 0, 'vedstabel ved eneboliger bare på landet (' + vedLand + ', ' + vedBy + ')');
+// utrykningskjøretøy etter bygningstypen fra Matrikkelen
+ok(H.velg({ kl: 'kontor', mt: 821, i: 4 }, 400) === 'politibil' && H.velg({ kl: 'lager', mt: 822, i: 4 }, 400) === 'brannbil' && H.velg({ kl: 'sykehus', mt: 719, i: 4 }, 4000) === 'ambulanse' && H.velg({ kl: 'kontor', mt: 731, i: 4 }, 300) === 'ambulanse', 'politibil, brannbil og ambulanse ved riktig bygg');
+ok(H.velg({ kl: 'kontor', mt: 821, i: 4 }, 100) === null && H.velg({ kl: 'kontor', mt: 661, i: 4 }, 400) === null && H.velg({ kl: 'sykehus', i: 4 }, 4000) === null, 'ikke ved små bygg, andre bygningstyper eller uten bygningstype');
+let utr = 0; for (let i = 1; i <= 1000; i++) if (H.velg({ kl: 'lager', mt: 822, i }, 400)) utr++; ok(Math.abs(utr / 1000 - R.utrykningAndel) < .04, 'de fleste brannstasjonene har en bil ute (' + utr + ')');
 ok(H.SLAG.every(n => R.radius[n] > 0), 'alle slag har en radius');
 console.log(feil ? `${feil} av ${n} FEIL` : `hage3d: ${n} sjekker ok`); process.exit(feil ? 1 : 0);

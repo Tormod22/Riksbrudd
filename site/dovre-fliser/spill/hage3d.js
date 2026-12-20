@@ -7,21 +7,25 @@
  * (hash av byggets nummer). Hyttene (klassen «hytte», 20–160 m²) får det som hører til der: vedstabel under tak (halvparten), utedo
  * (en av fem) eller bålplass med stokkbenker (en av ti); eneboliger på landet har av og til en vedstabel.
  * Kjøretøy (modellista nr. 129, 130 og 132): motorsykkel ved 4 % av eneboligene, firehjuling ved 12 % av hyttene og av og til på
- * landet, og over 600 moh. er hyttas firehjuling en snøscooter med slede. Bare husene innen 500 m fra midten av utsnittet får noe (du ser dem bare nær), høyst 110 (telefon 40).
+ * landet, og over 600 moh. er hyttas firehjuling en snøscooter med slede. Utrykningskjøretøy: ambulanse ved sykehus og legevakt,
+ * brannbil ved brannstasjonen og politibil ved politistasjonen (bygningstypen fra Matrikkelen, P.bygg.mt) – inntil en vegg, som resten. Bare husene innen 500 m fra midten av utsnittet får noe (du ser dem bare nær), høyst 110 (telefon 40).
  * Reglene øverst er uten DOM (pipeline/fliser/test_hage3d.js); visningen har ett instansnett per slag (KROKER.bygg3d og sett3d,
  * bare når S ≤ 2200). Ingen kollisjon. Tallene er Claudes forslag. */
 (function (rot) {
   'use strict';
   const REGLER = { areal: [60, 300], andel: { trampoline: .15, møbler: .1, stativ: .08, mc: .04 }, hytteAreal: [20, 160], hytte: { ved: .42, utedo: .18, bål: .1, atv: .12 }, snøMoh: 600, landTett: 6, landVed: .08, landAtv: .06, tett: 40, tettAndel: .4,
-    radius: { trampoline: 2.3, møbler: 1.9, stativ: 1.4, ved: 1.5, utedo: 1.1, bål: 2.2, mc: 1.3, atv: 1.5, scooter: 2.9 }, luft: 2.7, minVegg: 5,
+    radius: { trampoline: 2.3, møbler: 1.9, stativ: 1.4, ved: 1.5, utedo: 1.1, bål: 2.2, mc: 1.3, atv: 1.5, scooter: 2.9, ambulanse: 3.4, brannbil: 4.4, politibil: 2.7 },
+    // utrykningskjøretøy ved bygg Matrikkelen kaller sykehus (719), legevakt (731), politistasjon (821) og brannstasjon (822)
+    utrykning: { 719: 'ambulanse', 731: 'ambulanse', 821: 'politibil', 822: 'brannbil' }, utrykningAreal: 150, utrykningAndel: .85, luft: 2.7, minVegg: 5,
     fall: .9, radiusUt: 500, maks: 110, maksMobil: 40 };
-  const SLAG = ['trampoline', 'møbler', 'stativ', 'ved', 'utedo', 'bål', 'mc', 'atv', 'scooter'];
+  const SLAG = ['trampoline', 'møbler', 'stativ', 'ved', 'utedo', 'bål', 'mc', 'atv', 'scooter', 'ambulanse', 'brannbil', 'politibil'];
   const hash = (a, b, c = 0) => { let h = (Math.round(a) * 73856093) ^ (Math.round(b) * 19349663) ^ (c * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function areal(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
   // Hva huset får: 'trampoline' | 'møbler' | 'stativ' | 'ved' | 'utedo' | 'bål' | 'mc' | 'atv' | 'scooter' | null.
   // b: { kl, i, tett, moh }, A: grunnflaten. Firehjulingen ved en hytte er en snøscooter med slede når hytta ligger over snøMoh.
   function velg(b, A) {
     if (!b) return null; const f = hash(b.i, 61, 3); let s = 0;
+    { const u = REGLER.utrykning[b.mt | 0]; if (u) return A >= REGLER.utrykningAreal && hash(b.i, 63, 5) < REGLER.utrykningAndel ? u : null; }
     if (b.kl === 'hytte') { if (!(A >= REGLER.hytteAreal[0] && A <= REGLER.hytteAreal[1])) return null; for (const n in REGLER.hytte) { s += REGLER.hytte[n]; if (f < s) return n === 'atv' && (b.moh || 0) >= REGLER.snøMoh ? 'scooter' : n; } return null; }
     if (b.kl !== 'hus' || !(A >= REGLER.areal[0] && A <= REGLER.areal[1])) return null;
     const by = (b.tett || 0) >= REGLER.tett, k = by ? REGLER.tettAndel : 1;
@@ -123,6 +127,25 @@
       L.push(syl([.12, .11, .1], 0, 0, 0, .5, .04, 10), stag([.16, .13, .1], [-.3, -.12, .1], [.32, .15, .16], .1), stag([.2, .16, .12], [-.2, .25, .1], [.25, -.28, .2], .09));
       for (const [y, v] of [[-1.55, 0], [1.55, 0]]) { const g = new THREE.CylinderGeometry(.17, .17, 1.9, 7); g.rotateZ(Math.PI / 2); g.translate(0, y, .32); L.push(farg(g, TRE2)); for (const x of [-.6, .6]) L.push(fb(TRE2, x, y, 0, .2, .3, .2)); }
       L.push(syl([.6, .48, .32], 1.5, .3, 0, .2, .38, 7), stag(STÅL, [1.5, .3, .38], [1.72, .3, .75], .035), fb(STÅL, 1.5, .3, .36, .05, .16, .1)); }
+    else if (n === 'politibil' || n === 'ambulanse' || n === 'brannbil') { // UTRYKNINGSKJØRETØY (modellista nr. 124 og 126 – her sivile): x er lengderetningen
+      const pol = n === 'politibil', amb = n === 'ambulanse', l = pol ? 4.6 : amb ? 6 : 8, b = pol ? 1.85 : amb ? 2.1 : 2.5, hr = pol ? .33 : amb ? .38 : .5, GLASS = [.2, .26, .3], BLÅLYS = [.15, .35, .9];
+      for (const x of [-l * .31, l * .31]) for (const y of [-(b / 2 - .12), b / 2 - .12]) L.push(hjul(x, y, hr, .24), nav(x, y, hr, .26));
+      if (pol) { const K = [.92, .92, .9];
+        L.push(fb(K, 0, 0, .3, l, b, .62), fb(K, -.25, 0, .92, l * .52, b - .16, .52), fb(GLASS, -.25, 0, .98, l * .525, b - .12, .36), fb(K, -.25, 0, 1.44, l * .5, b - .2, .04),
+          fb([.12, .2, .5], 0, b / 2 + .005, .52, l * .96, .01, .2), fb([.12, .2, .5], 0, -b / 2 - .005, .52, l * .96, .01, .2), fb([.85, .75, .1], 0, b / 2 + .01, .56, l * .5, .01, .08), fb([.85, .75, .1], 0, -b / 2 - .01, .56, l * .5, .01, .08),
+          fb(BLÅLYS, -.25, 0, 1.48, .3, 1.1, .1), fb(SVART, l / 2 + .01, 0, .32, .04, b * .9, .22), fb(HVIT, l / 2 + .02, b * .32, .6, .03, .3, .12), fb(HVIT, l / 2 + .02, -b * .32, .6, .03, .3, .12), fb([.7, .1, .08], -l / 2 - .02, b * .34, .62, .03, .26, .12), fb([.7, .1, .08], -l / 2 - .02, -b * .34, .62, .03, .26, .12)); }
+      else { const K = amb ? [.9, .8, .1] : [.72, .1, .08], kl = amb ? 3.9 : 5.2, kh = amb ? 2.0 : 2.3, fx = l / 2 - (l - kl) / 2;
+        // kassen bak (sykerommet / pumpe og utstyr) og førerhuset foran
+        L.push(fb(K, -l / 2 + kl / 2, 0, .4, kl, b, kh), fb(amb ? K : [.9, .9, .88], fx, 0, .4, l - kl, b - .06, amb ? 1.55 : 1.9), fb(GLASS, fx + .12, 0, amb ? 1.25 : 1.5, l - kl - .2, b - .02, .55), fb(SVART, l / 2 + .01, 0, .42, .04, b * .92, .3),
+          fb(BLÅLYS, fx - .3, b * .3, amb ? 1.96 : 2.31, .3, .34, .12), fb(BLÅLYS, fx - .3, -b * .3, amb ? 1.96 : 2.31, .3, .34, .12), fb(BLÅLYS, -l / 2 + .2, 0, .4 + kh, .2, b * .7, .1),
+          fb(HVIT, l / 2 + .02, b * .34, .78, .03, .32, .14), fb(HVIT, l / 2 + .02, -b * .34, .78, .03, .32, .14));
+        if (amb) { for (const sy of [-1, 1]) L.push(fb([.1, .45, .25], -l / 2 + kl / 2, sy * (b / 2 + .005), 1.0, kl * .96, .01, .34), fb([.75, .12, .1], -l / 2 + kl / 2, sy * (b / 2 + .01), 1.75, kl * .5, .01, .1), fb(GLASS, -l / 2 + kl * .72, sy * (b / 2 + .01), 1.5, .8, .01, .5));
+          L.push(fb([.8, .8, .78], -l / 2 - .01, 0, .5, .03, b * .86, kh - .25), fb(SVART, -l / 2 - .03, 0, .5, .02, .04, kh - .25)); }
+        else { for (const sy of [-1, 1]) for (let q = 0; q < 3; q++) L.push(fb([.72, .74, .76], -l / 2 + .7 + q * 1.5, sy * (b / 2 + .005), .95, 1.3, .01, 1.5));
+          // stigen på taket, slangetrommel bak og en stripe langs siden
+          L.push(fb(STÅL, -l / 2 + kl / 2, .5, .4 + kh, kl * .92, .06, .1), fb(STÅL, -l / 2 + kl / 2, -.1, .4 + kh, kl * .92, .06, .1));
+          for (let q = 0; q < 9; q++) L.push(fb(STÅL, -l / 2 + .5 + q * (kl * .92 - .6) / 8, .2, .43 + kh, .05, .6, .05));
+          for (const sy of [-1, 1]) L.push(fb([.92, .82, .12], 0, sy * (b / 2 + .012), .62, l * .9, .01, .16)); } } }
     else if (n === 'atv') { // firehjuling: fire brede hjul, skjermer, sete, styre og bagasjebrett foran og bak
       for (const x of [-.62, .62]) for (const y of [-.46, .46]) L.push(hjul(x, y, .3, .26), nav(x, y, .3, .28));
       L.push(fb(RØD, 0, 0, .34, 1.45, .46, .3), fb(RØD, .62, 0, .64, .72, 1.08, .09), fb(RØD, -.62, 0, .64, .72, 1.08, .09), fb(RØD, .28, 0, .64, .5, .42, .22), fb(SVART, -.22, 0, .7, .8, .38, .16));

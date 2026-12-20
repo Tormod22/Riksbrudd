@@ -2202,7 +2202,8 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   PERRONGTAK (20. des natt, feil sett ved Bryne stasjon: perrongtaket sto som et 70 m langt massivt hus langs sporet): spill/sportak3d.js
   (reglene øverst uten DOM, test_sportak3d.js). hus3d i index.html spør Sportak3d.test(u) (sporene fra utveg-flisene z11, ikke tunnel;
   null når jernbanen ikke vises i 3D – da tegnes byggene som før) for hvert bygg før det legges i omriss: 'over' = minst tre
-  prøvepunkter (hver 3. m) på et spor inne i omrisset og høyst 12 m høyt (Sportak3d.erTak), 'perrong' = langt (≥ 20 m), smalt (≤ 9 m)
+  prøvepunkter (hver 3. m) på et spor inne i omrisset, høyst 12 m høyt (Sportak3d.erTak) og uten Matrikkel-kode (lokstaller og
+  stasjonshaller er ekte bygg), 'perrong' = langt (≥ 20 m), smalt (≤ 9 m)
   bygg av typen uthus/annet UTEN Matrikkel-kode (tak er ikke bygg i Matrikkelen) med minst åtte prøvepunkter innen 7 m
   (erPerrongtak). Slike bygg tegnes ikke som hus (ikke i u.hus.omriss, ingen kollisjon, ikke interiør), men legges i u.sportak og blir
   et flatt tak (4,4–6,5 m over bakken) på stolper: langs kantene men aldri nærmere et spor enn 2,1 m ('over'), eller én rad midt
@@ -2300,7 +2301,8 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   flaggstang, parkeringsplass eller rett foran døra, høyst 0,9 m fall; tak 110 (telefon 40). Hyttene (klassen «hytte», 20–160 m²) får
   vedstabel under tak (50 %), utedo (20 %) eller bålplass (10 %), og eneboliger på landet (tett < 6) av og til en vedstabel. KJØRETØY SOM PYNT (modellista nr. 129, 130, 132): motorsykkel ved 4 % av eneboligene
   (andel.mc), firehjuling ved 12 % av hyttene (hytte.atv) og 6 % av eneboligene på landet (landAtv), og hyttas firehjuling er en
-  snøscooter med slede når hytta ligger over REGLER.snøMoh = 600 moh. (velg(b, A) leser b.moh). De kan ikke kjøres. VAKT vakter/modeller4-20des.js. Tallene er Claudes forslag.
+  snøscooter med slede når hytta ligger over REGLER.snøMoh = 600 moh. (velg(b, A) leser b.moh). De kan ikke kjøres. UTRYKNINGSKJØRETØY:
+  ambulanse ved Matrikkel-kode 719/731, politibil ved 821, brannbil ved 822 (REGLER.utrykning, bygg over 150 m², 85 %) – inntil en vegg. VAKT vakter/modeller4-20des.js. Tallene er Claudes forslag.
   KRIG-VAKTA: fulgte ikke 15. des-regelen tidligstRival (rettet), og leser nå loggen etter
   LoggDemp.nullstill() – en melding som en annen vakt alt hadde skrevet på samme klokkeslett, ble dempet (spill/loggdemp.js).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som

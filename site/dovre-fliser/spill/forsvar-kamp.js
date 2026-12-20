@@ -178,6 +178,9 @@
     ferdige.push({ lag: s.navn, fiende: K.fiende, sted: K.sted, falne: K.falne, start: K.start, slutt: K.sist, slått: !levende(s), leir: K.leir, meldt: !!K.meldt, x: K.x, y: K.y, kontakt: !skjult(s) });
     if (ferdige.length > 20) ferdige.shift();
     if (!K.meldt || !auto()) return;
+    // (20. des, prøvespilling: «Kampen 70 m nord for leiren er over: Hentelag 1 er ikke i ildkamp lenger» en halv time etter «Bølge 1 er
+    // slått tilbake») – en kamp ved leiren uten tap, som slutter etter at angrepet er over, er alt fortalt av rapporten om bølgen
+    { const T = window.SpilletSpill && SpilletSpill.T ? SpilletSpill.T() : null, L = leir(), vedLeiren = K.leir || !!(L && Math.hypot(K.x - L.x, K.y - L.y) <= 600); if (vedLeiren && !K.falne && levende(s) && T && !T.aktiv && T.bølge > 0) return; }
     logg(KV.sluttTekst({ lag: s.navn, fiende: K.fiende, sted: K.sted, falne: K.falne, slåttUt: !levende(s) })); skitten = true;
   }
   KROKER.sim.push(() => { const n = performance.now(); if (n - sistSjekk < 100) return; sistSjekk = n; if (typeof ENHETER === 'undefined') return; sjekk(); });
