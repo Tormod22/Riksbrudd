@@ -3,7 +3,7 @@
 // vogntypene finnes med hjørnefarger, rimelig antall trekanter og riktig lengde; at et prøvespor får et tog i scenen (ett instansnett
 // per vogntype, vognene på skinnetoppen over bakken); at vognene stopper deg når du går (R3.hindre); og at alt er borte igjen når
 // togene i utsnittet settes tilbake (selvtest). 3D-delene hoppes over når 3D er av.
-module.exports = { navn: 'forlatte tog og fly, industriutstyr', kjør: async (pg) => {
+module.exports = { navn: 'forlatte tog og fly, industriutstyr, lekeplasser', kjør: async (pg) => {
   await pg.evaluate(require('../provehus.js'));
   const d = await pg.evaluate(async () => {
     const ut = { feil: [], målt: {}, i3d: false }, krev = (ok, tekst) => { if (!ok) ut.feil.push(tekst); return !!ok; };
@@ -63,11 +63,22 @@ module.exports = { navn: 'forlatte tog og fly, industriutstyr', kjør: async (pg
           R.renderer.render(R.scene, R.cam); const gl3 = R.renderer.getContext().getError(); krev(gl3 === 0, 'GL-feil ' + gl3);
           I3.vis(R, u.industri3d || null); krev(I3.antall().plasser === (u.industri3d ? u.industri3d.plasser.length : 0), 'prøveutstyret står igjen'); ut.målt.gårdsplass = true; }
       }
+      // 7. lekeplassene: modellene, utstyr på en prøveflate i scenen, og alt settes tilbake
+      const L3 = window.Lek3d; if (krev(L3 && L3.lekeplass && L3.vis, 'Lek3d mangler')) {
+        const lt = {}; for (const n of [...L3.SLAG, 'tennisnett']) { const g = L3.modell(n); lt[n] = Math.round(tri(g)); g.computeBoundingBox(); const b = g.boundingBox;
+          krev(g.attributes.color && lt[n] > 40 && lt[n] < 700 && b.min.z > -.05 && b.max.z < 4, `lekeutstyret «${n}»: ${lt[n]} trekanter, ${b.max.z.toFixed(1)} m høyt`); }
+        const [lx, ly] = PrøveSted(R, 0, 0, 30, 24), flate = [[lx, ly], [lx + 30, ly], [lx + 30, ly + 24], [lx, ly + 24]], ting = L3.lekeplass(flate, { cx: u.cx, cy: u.cy });
+        if (krev(ting.length >= 3 && ting[0].slag === 'huske', `prøvelekeplassen fikk ikke utstyr (${ting.length})`)) { for (const t of ting) t.z = (hoyde3d(t.x + u.cx, t.y + u.cy, u) - u.h0) * R.EX;
+          L3.vis(R, { ting, nett: [], plasser: 1 }); const nett = L3.nett();
+          krev(nett.length >= 3 && nett.every(m => m.parent === R.scene && m.userData.kilde === 'lek3d.js') && L3.antall().ting === ting.length, `lekeutstyret står ikke i scenen (${nett.length} nett)`);
+          R.renderer.render(R.scene, R.cam); const gl4 = R.renderer.getContext().getError(); krev(gl4 === 0, 'GL-feil ' + gl4);
+          L3.vis(R, u.lek3d || null); krev(L3.antall().ting === (u.lek3d ? u.lek3d.ting.length : 0), 'prøveutstyret på lekeplassen står igjen'); ut.målt.lekeplass = ting.length; }
+      }
     } catch (e) { krev(false, 'feil: ' + e.message + ' ' + String(e.stack || '').split('\n')[1]); }
-    finally { try { T.vis(R, u.tog3d || null); if (window.Fly3d) Fly3d.vis(R, u.fly3d || null); if (window.Industri3d) Industri3d.vis(R, u.industri3d || null); } catch (e) { /* ryddingen er ikke viktig */ } if (typeof skitten !== 'undefined') skitten = true; }
+    finally { try { T.vis(R, u.tog3d || null); if (window.Fly3d) Fly3d.vis(R, u.fly3d || null); if (window.Industri3d) Industri3d.vis(R, u.industri3d || null); if (window.Lek3d) Lek3d.vis(R, u.lek3d || null); } catch (e) { /* ryddingen er ikke viktig */ } if (typeof skitten !== 'undefined') skitten = true; }
     return ut;
   });
   const navn = Object.keys(d.målt || {});
   if (!d.i3d) return { ok: !d.feil.length, tekst: d.feil.length ? d.feil.join('; ') : 'hoppet over: ' + (d.merk || '3D er av') };
-  return { ok: !d.feil.length && navn.length >= 7, tekst: d.feil.length ? d.feil.join('; ') : `målt: ${navn.map(n => n + (d.målt[n] === true ? '' : ' ' + JSON.stringify(d.målt[n]))).join(', ')}, GL ${d.gl}` };
+  return { ok: !d.feil.length && navn.length >= 8, tekst: d.feil.length ? d.feil.join('; ') : `målt: ${navn.map(n => n + (d.målt[n] === true ? '' : ' ' + JSON.stringify(d.målt[n]))).join(', ')}, GL ${d.gl}` };
 } };

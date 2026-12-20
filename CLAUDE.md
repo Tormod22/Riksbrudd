@@ -2194,6 +2194,10 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   står minst 75 m fra hverandre og pipene 220 m (et anlegg med 37 bygg i samme bransje ved Bryne ga 36 like stabler). Ett instansnett
   per bransje + ett for pipene (Industri3d.vis(R, { plasser, piper })). «sist sett dag N» i kartet teller dagene som klokka øverst
   (midnatt; klokkeMedDag i index.html).
+  LEKEPLASSER OG TENNISNETT (20. des): spill/lek3d.js (test_lek3d.js) – anlegg a = 5 og 2 fra husflisene (anlegg3d.js legger omrissene
+  i u.lekeplasser med .a) får huske, sklie og sandkasse først, så vippe/klatrestativ/benk, i ruter på 6 m som ligger fast i kartet (høyst
+  7 per lekeplass, 50 lekeplasser); tennisbaner på 350–900 m² får nett på tvers. Ingen kollisjon. Samme flate ligger i flere fliser –
+  telles én gang (midtpunktet avrundet til 3 m).
   NYE SKRIPT-TAGGER MÅ HA «?v=» (20. des): versjon.py stempler bare tagger som alt har «?v=…» – skriv `tog3d.js?v=0` i en ny tagg og kjør
   versjon.py (seks nye 3D-skript sto uten merke). test_skriptmerker.js feiler når et spillskript i index.html mangler merket.
   RØVERE SOM VENTER PÅ MØRKET (20. des, prøvespilling): varselet sa «trolig framme ca. kl. 10–13» og i samme minutt «de venter til det

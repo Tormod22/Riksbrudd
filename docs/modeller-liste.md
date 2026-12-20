@@ -247,3 +247,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 ## Laget utenom lista (19. des 2026)
 Campingplass (resepsjonshytte, campingvogn, telt), skytebane (standplass, skiver med kulefang), gruve (portal med skinner og tippvogn,
 steintipp) og ny bunker – `spill/punkter3d.js` (`Punkter3d.modeller()`), der punktene i kartet står.
+
+## Laget utenom lista (20. des 2026)
+Lekeplassutstyr (huske, sklie, sandkasse, vippe, klatrestativ, benk) og tennisnett – `spill/lek3d.js`, der kartet har lekeplasser og
+tennisbaner. Jetfly på de største oppstillingsplassene (`spill/fly3d.js`). Den forlatte tankbilen fra morgenmøtet (`spill/sperre3d.js`).

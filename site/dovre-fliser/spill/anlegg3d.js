@@ -5,7 +5,7 @@
 (function () {
   let mesh = [];
   KROKER.bygg3d.push(async u => {
-    u.anlegg = null; u.flyplass = []; if (u.S > 4200 || typeof LAGFILER === 'undefined' || !LAGFILER || !LAGFILER.hus) return;
+    u.anlegg = null; u.flyplass = []; u.lekeplasser = []; if (u.S > 4200 || typeof LAGFILER === 'undefined' || !LAGFILER || !LAGFILER.hus) return;
     const z = 13, sp = span(z), [x0, y0, x1, y1] = flisområde([u.cx - u.S, u.cy - u.S, u.cx + u.S, u.cy + u.S], z), mål = [], master = [], kurver = [], sett = new Set(), bensin = [];
     const fl = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) fl.push(hentFlis('hus', z, x, y).then(t => [x, y, t]).catch(() => [x, y, null]));
     for (const [x, y, t] of await Promise.all(fl)) {
@@ -17,6 +17,8 @@
         // flyplassen (rullebane 7, taksebane 8, oppstillingsplass 9): omrissene tas vare på, så gjerder, rundballer og beitedyr ikke
         // settes på gresset mellom banene (spill/dyr3d.js, feiljakten 12. nov: sauer og gårdsgjerder på Gardermoen)
         if (a >= 7 && a <= 9) { for (const d of o.deler) if (d.length > 2) { const om = d.map(([p, q]) => [minx + p * k - u.cx, maxy - q * k - u.cy]); om.a = a; u.flyplass.push(om); } continue; }
+        // (20. des) lekeplasser (5) og tennisbaner (2): omrissene tas vare på til spill/lek3d.js (husker, sklier, sandkasser; tennisnett)
+        if (a === 5 || a === 2) { for (const d of o.deler) if (d.length > 3) { const om = d.slice(0, -1).map(([p, q]) => [minx + p * k - u.cx, maxy - q * k - u.cy]); om.a = a; u.lekeplasser.push(om); } continue; }
         if (a !== 1 && a !== 3) continue;
         for (const d of o.deler) { if (d.length < 5) continue;
           const P = d.slice(0, -1).map(([p, q]) => [minx + p * k - u.cx, maxy - q * k - u.cy]), f = form(P);
