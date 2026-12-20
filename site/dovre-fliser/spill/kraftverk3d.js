@@ -28,8 +28,10 @@
   // (vann, hus, kanten av utsnittet) eller etter REGLER.maksLengde. Gir [{ x, y, z }] (z = bakken) eller null når røret blir for kort
   // eller fallet for lite (da ligger stasjonen trolig i fjell eller ved elva – ingen rørgate).
   function rørgate(x, y, høyde, fri = () => true) {
-    const o = oppover(x, y, høyde); if (!o) return null; let a = o.a, px = x + Math.cos(a) * REGLER.start, py = y + Math.sin(a) * REGLER.start, pz = høyde(px, py);
-    if (!Number.isFinite(pz) || !fri(px, py)) return null; const P = [{ x: px, y: py, z: pz }]; let L = 0;
+    const o = oppover(x, y, høyde); if (!o) return null; let a = o.a, px, py, pz, funnet = false;
+    // røret begynner like ved stasjonen – står stasjonsbygget fra kartet i vegen, begynner det på den andre siden av bygget
+    for (const d of [REGLER.start, 20, 32, 45]) { px = x + Math.cos(a) * d; py = y + Math.sin(a) * d; pz = høyde(px, py); if (Number.isFinite(pz) && fri(px, py)) { funnet = true; break; } }
+    if (!funnet) return null; const P = [{ x: px, y: py, z: pz }]; let L = 0;
     while (L < REGLER.maksLengde) { let best = null;
       for (const d of [0, -REGLER.sving, REGLER.sving]) { const b = a + d, nx = px + Math.cos(b) * REGLER.steg, ny = py + Math.sin(b) * REGLER.steg, nz = høyde(nx, ny);
         if (Number.isFinite(nz) && fri(nx, ny) && (!best || nz > best.z)) best = { x: nx, y: ny, z: nz, a: b }; }

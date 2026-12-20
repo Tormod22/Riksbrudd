@@ -27,6 +27,8 @@ ok(K.rørgate(0, 0, (x, y) => Math.min(x, 150) * .14) === null, 'under 25 m fall
 // sperret (vann, hus): røret stopper, og blir det for kort, kommer det ikke
 ok(K.rørgate(0, 0, li, x => x < 40) === null, 'sperret etter 40 m: ingen rørgate');
 const P3 = K.rørgate(0, 0, li, x => x < 150); ok(P3 && P3[P3.length - 1].x < 150, 'røret stopper foran en sperring');
+// stasjonsbygget står i vegen de første 25 m: røret begynner bak bygget
+const P5 = K.rørgate(0, 0, li, x => x > 25); ok(P5 && Math.abs(P5[0].x - 32) < 1e-9, 'står et bygg i vegen, begynner røret bak det (32 m)');
 // en dal som svinger: røret følger den bratteste vegen (svinger mot nord)
 const sving = (x, y) => x * .2 + Math.max(0, x - 60) * y * .004, P4 = K.rørgate(0, 0, sving);
 ok(P4 && P4[P4.length - 1].y > 30, `røret svinger dit det er brattest (y = ${P4 && Math.round(P4[P4.length - 1].y)})`);
