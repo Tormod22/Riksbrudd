@@ -114,7 +114,9 @@
     const fl = Math.min(u.fienderFlyktet || 0, u.fiender || 0), alle = u.fienderUte >= u.fiender;
     const røTekst = alle && fl >= u.fiender ? (u.fiender === 1 ? 'Røverlaget ga opp og flyktet.' : u.fiender === 2 ? 'Begge røverlagene ga opp og flyktet.' : `Alle ${u.fiender} røverlagene ga opp og flyktet.`)
       : alle && fl > 0 ? `${u.fiender - fl} av ${u.fiender} røverlag ble slått ut, ${fl === 1 ? 'det siste' : 'resten'} ga opp og flyktet.`
-      : alle ? (u.fiender === 1 ? 'Røverlaget ble slått ut.' : (u.fiender === 2 ? 'Begge røverlagene ble slått ut.' : `Alle ${u.fiender} røverlagene ble slått ut.`)) : u.fienderUte > 0 ? `${u.fienderUte} av ${u.fiender} røverlag ble slått ut.` : '';
+      : alle ? (u.fiender === 1 ? 'Røverlaget ble slått ut.' : (u.fiender === 2 ? 'Begge røverlagene ble slått ut.' : `Alle ${u.fiender} røverlagene ble slått ut.`)) : u.fienderUte > 0 ? (() => { const f2 = Math.min(fl, u.fienderUte), slått = u.fienderUte - f2;
+        // (20. des) også når noen av lagene kom unna med bytte: et lag som ga opp og flyktet, er ikke «slått ut»
+        return slått === 0 ? `${f2} av ${u.fiender} røverlag ga opp og flyktet.` : f2 > 0 ? `${slått} av ${u.fiender} røverlag ble slått ut, ${f2} ga opp og flyktet.` : `${u.fienderUte} av ${u.fiender} røverlag ble slått ut.`; })() : '';
     if (u.fiender > 0) d.push(rø ? røTekst
       : (u.fienderUte > 0 ? `${u.fienderUte} av ${u.fiender} lag fra ${u.hvem} ble slått ut.` : ''));
     // (runde 12, kritiker E: «1 såret. 1 bygg skadet» uten navn) – med navnene når de finnes: u.falneNavn, u.sårNavn, u.skadetNavn, u.ødelagtNavn

@@ -158,7 +158,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 133. Transportfly (på bakken) – **laget 20. des** (`spill/fly3d.js`: tomotors propellfly på de store oppstillingsplassene)
 134. Lett fly – **laget 20. des** (`spill/fly3d.js`: småfly på oppstillingsplassene ved flyplassene)
 135. Stor drone (fly) – **laget 19. des** (`spill/sperre3d.js`: dronene fra basen flyr og sirkler i 3D)
-136. Liten quadkopter-drone
+136. Liten quadkopter-drone – **laget 20. des** (leirens vaktdroner, `Sperre3d.modell('quad')`)
 137. RIB-båt – **laget 19. des** (`spill/bater3d.js`: småbåten; også sjark og forsyningsbåt)
 138. Patruljebåt
 139. Landgangsfartøy

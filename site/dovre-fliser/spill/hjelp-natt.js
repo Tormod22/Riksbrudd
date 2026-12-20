@@ -1223,7 +1223,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Droner i 3D",
-"En drone du sender ut fra basen, er et lite fly som flyr 120 meter over bakken i 3D. Når den er over målet, sirkler den der til batteriet er tomt.",
+"En drone du sender ut fra basen, er et lite fly som flyr 120 meter over bakken i 3D. Når den er over målet, sirkler den der til batteriet er tomt. Vaktdronene fra dronehangaren i leiren er quadkoptere som svever lavt over leiren.",
 "I 3D"
 ],
 [

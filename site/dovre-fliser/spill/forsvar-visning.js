@@ -507,12 +507,15 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   // (15. des, tre gjennomspillinger: i de to der lagene flyttet stillingene mens røverne var 450–520 m unna, ble de tatt på vei ut av
   // skyttergravene – 2 falne og 4 ute av kamp mot 1 såret der de sto. Det tar ca. en spilltime å grave seg ned igjen, og røverne går
   // ca. 1,2 km på den tida.) SNU.nær er derfor 900 m (før 350), og den gjelder alle røverne, ikke bare dem noen har sett.
-  const SNU = { grense: Math.PI / 3, nær: 900, maks: 3, vent: 10 };
+  // (20. des, prøvespilling: ett røverlag ble sett 2,8 km i øst, lagene flyttet stillingene dit, og elleve minutter senere tilbake mot
+  // nordvest der det andre laget kom) – stillingene flyttes ikke for røvere som er lenger unna enn SNU.fjern: da er det tid til å se an.
+  const SNU = { grense: Math.PI / 3, nær: 900, maks: 3, vent: 10, fjern: 2000 };
   function snuForsvar(A) { if (!satt || øv || !A || !auto() || !FO.ulik) return false; const L = leir(); if (!L) return false;
     if (omSatt.id !== A.id) omSatt = { id: A.id, n: 0, t: -1e9 };
     if (omSatt.n >= SNU.maks || tid - omSatt.t < SNU.vent || A.lag.some(e => e.planlegger)) return false;
     const v = retningMotFienden(); if (!Number.isFinite(v) || !FO.ulik(v, settV, SNU.grense)) return false;
     if (A.lag.some(e => iStrid(e)) || A.lag.some(e => levende(e) && Math.hypot(e.x - L.x, e.y - L.y) < SNU.nær)) return false;
+    { const k = A.lag.filter(e => levende(e) && kjent(e)); if (k.length && k.every(e => Math.hypot(e.x - L.x, e.y - L.y) > SNU.fjern)) return false; }
     // (Ingrid r7 #8, Jonas r7 #8: banneret sa «fra sørøst», loggen «fra sørvest» om samme bølge) – loggen bruker kanten banneret viser
     // (15. des, gjennomspilling: «Røverne kommer fra nord – lagene flytter stillingene dit» og så «går i stilling mot øst») – stillingene
     // flyttes mot v; loggen og banneret sier den kanten (den låste beholdes bare når den er den samme eller nabohimmelretningen)

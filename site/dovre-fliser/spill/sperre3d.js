@@ -14,7 +14,7 @@
  * per slag. Stedet huskes fra første gang laget ses (en post flytter seg ikke selv om laget rykker ut). Tallene er Claudes forslag. */
 (function (rot) {
   'use strict';
-  const REGLER = { nærVeg: 45, steder: 10, droneHøyde: 120, droneSirkel: 70, droneOmløp: 28, røykNær: 450 };
+  const REGLER = { nærVeg: 45, steder: 10, droneHøyde: 120, quadHøyde: 45, droneSirkel: 70, droneOmløp: 28, røykNær: 450 };
   const hash = (a, b, c = 0) => { let h = (Math.round(a) * 73856093) ^ (Math.round(b) * 19349663) ^ (c * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   // Nærmeste punkt på en veg (veger = [{ w, P: [[x, y, z], …] }], som u.veger) innen maks meter: { d, x, y, r (vegens retning), w, z } eller null
   function vegVed(veger, x, y, maks) {
@@ -121,6 +121,14 @@
       const F = rot.Kjoretoy3d && Kjoretoy3d.form, sekk = (x, y, z, v) => { if (F && F.rundBoks) F.rundBoks(L, x, y, z, .58, .34, .21, .085, [SAND[0] * v, SAND[1] * v, SAND[2] * v]); else L.push(fb([SAND[0] * v, SAND[1] * v, SAND[2] * v], x, y, z, .56, .32, .2)); };
       for (let i = 0; i < 4; i++) sekk(-.83 + i * .555, 0, 0, .9 + hash(i, 1, 9) * .15); for (let i = 0; i < 4; i++) sekk(-.83 + i * .555, .3, 0, .88 + hash(i, 2, 9) * .15);
       for (let i = 0; i < 4; i++) sekk(-.56 + i * .555 - .28, .15, .19, .92 + hash(i, 3, 9) * .15); for (let i = 0; i < 3; i++) sekk(-.56 + i * .555, .15, .38, .95 + hash(i, 4, 9) * .12); }
+    else if (navn === 'quad') { // VAKTDRONE (modellista nr. 136): quadkopter med fire armer og rotorer, kamerakule under og landingsbein – 2,4 m bredt
+      const M = [.16, .17, .18], G = [.3, .32, .34];
+      L.push(fb(M, 0, 0, -.12, .7, .5, .24), fb(G, .3, 0, -.06, .16, .3, .1), fb([.08, .08, .09], .22, 0, -.3, .2, .2, .18));
+      for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const ax = sx * .85, ay = sy * .85, g = new THREE.BoxGeometry(1.2, .08, .06); g.rotateZ(Math.atan2(sy, sx)); g.translate(ax / 2, ay / 2, 0); L.push(farg(g, M));
+        const m = new THREE.CylinderGeometry(.09, .09, .16, 8); m.rotateX(Math.PI / 2); m.translate(ax, ay, .06); L.push(farg(m, G));
+        const r = new THREE.CylinderGeometry(.5, .5, .015, 12); r.rotateX(Math.PI / 2); r.translate(ax, ay, .16); L.push(farg(r, [.55, .57, .6])); }
+      for (const sy of [-1, 1]) L.push(fb(M, -.25, sy * .3, -.5, .04, .04, .38), fb(M, .25, sy * .3, -.5, .04, .04, .38), fb(M, 0, sy * .3, -.52, .8, .04, .04));
+      L.push(fb([.75, .15, .1], -.36, 0, -.02, .04, .1, .06)); }
     else if (navn === 'drone') {
       const F = rot.Kjoretoy3d && Kjoretoy3d.form, LYS = [.74, .76, .78];
       if (F && F.rundBoks) { F.rundBoks(L, 0, 0, -.19, 2.3, .36, .38, .15, LYS, { fin: 1 }); F.rundBoks(L, .95, 0, -.12, .7, .3, .3, .13, LYS); } else L.push(fb(LYS, 0, 0, -.19, 2.3, .36, .38));
@@ -217,10 +225,12 @@
     while (droner.length > D.length) { const m = droner.pop(); R.scene.remove(m); }
     if (!D.length) return; if (!rot.MODELLER || !MODELLER.samle) return;
     if (!droner3d.mat) droner3d.mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    D.forEach((dr, i) => { let m = droner[i]; if (!m) { m = new THREE.Mesh(lag('drone'), droner3d.mat); m.name = 'drone'; m.userData.kilde = 'sperre3d.js'; m.frustumCulled = false; R.scene.add(m); droner[i] = m; }
+    D.forEach((dr, i) => { let m = droner[i]; if (!m) { m = new THREE.Mesh(lag(dr.leirvakt ? 'quad' : 'drone'), droner3d.mat); m.name = 'drone'; m.userData.kilde = 'sperre3d.js'; m.frustumCulled = false; R.scene.add(m); droner[i] = m; }
+      // (20. des) leirens vaktdroner er quadkoptere og flyr lavere; de andre er fly
+      { const g = lag(dr.leirvakt ? 'quad' : 'drone'); if (m.geometry !== g) m.geometry = g; }
       const p = droneSted(dr, t), x = p.x - u.cx, y = p.y - u.cy; if (Math.abs(x) > u.S || Math.abs(y) > u.S) { m.visible = false; return; }
       let h = 0; try { h = hoyde3d(p.x, p.y, u); } catch (e) { h = u.h0; } if (!Number.isFinite(h)) h = u.h0;
-      m.visible = true; m.position.set(x, y, (h + REGLER.droneHøyde - u.h0) * R.EX); m.rotation.set(-p.krenging, 0, p.r, 'ZYX'); });
+      m.visible = true; m.position.set(x, y, (h + (dr.leirvakt ? REGLER.quadHøyde : REGLER.droneHøyde) - u.h0) * R.EX); m.rotation.set(dr.leirvakt ? 0 : -p.krenging, dr.leirvakt ? .12 : 0, p.r, 'ZYX'); });
   }
 
   if (KROKER.sett3d) KROKER.sett3d.push((u, R) => { nøkkel = ''; if (droner.length && R && R.scene) { for (const m of droner) R.scene.remove(m); droner = []; } });

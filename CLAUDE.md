@@ -2221,6 +2221,7 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   med porten (gaffeltruck og paller foran) mot en ende der det er ledig; u.havn3d.lagre, Havn3d.lagerModell(), hallen ligger i
   R3.hindre (havn: true). Pukkverkene (gruppe 5 i industri3d.js) har en hjullaster ved haugene.
   Fiendens stillinger (krig3d.js stillingGeo, Krig3d.stillingGeo) har en tung mitraljøse på trefot bak vollen foran (nr. 155).
+  Leirens vaktdroner (DRONER med d.leirvakt) er quadkoptere i 3D (Sperre3d.modell('quad'), 45 m over bakken, nr. 136); de andre dronene er fly.
   DEMNINGER I 3D (20. des natt): spill/dam3d.js (reglene øverst uten DOM, test_dam3d.js) – dammene i INFRA.dam (NVE; o.deler er flate
   lister x0, y0, x1, y1 …) var bare en strek malt i bakken. Nå: punkter hver 4. m langs linja (Dam3d.tett), kronen vannrett i
   90-persentilen av terrenghøydene langs linja, høyst en meter over den laveste enden, + 0,8 m (Dam3d.krone – terrengmodellen har

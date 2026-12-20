@@ -102,5 +102,6 @@ console.log('ok   forsvar (runde 13): anslaget går ikke baklengs, «ikke sett �
   A.ok(/Begge røverlagene ga opp og flyktet\./.test(fl({ fiender: 2, fienderUte: 2, fienderFlyktet: 2 })) && !/slått ut/.test(fl({ fiender: 2, fienderUte: 2, fienderFlyktet: 2 })));
   A.ok(/Røverlaget ga opp og flyktet\./.test(fl({ fiender: 1, fienderUte: 1, fienderFlyktet: 1 })) && /Alle 3 røverlagene ga opp og flyktet\./.test(fl({ fiender: 3, fienderUte: 3, fienderFlyktet: 3 })));
   A.ok(/1 av 2 røverlag ble slått ut, det siste ga opp og flyktet\./.test(fl({ fiender: 2, fienderUte: 2, fienderFlyktet: 1 })) && /1 av 3 røverlag ble slått ut, resten ga opp og flyktet\./.test(fl({ fiender: 3, fienderUte: 3, fienderFlyktet: 2 })));
-  A.ok(/Begge røverlagene ble slått ut\./.test(fl({ fiender: 2, fienderUte: 2 })) && /Røverlaget ble slått ut\./.test(fl({ fiender: 1, fienderUte: 1, fienderFlyktet: 0 })) && /1 av 2 røverlag ble slått ut\./.test(fl({ fiender: 2, fienderUte: 1, fienderFlyktet: 1 })));
+  A.ok(/Begge røverlagene ble slått ut\./.test(fl({ fiender: 2, fienderUte: 2 })) && /Røverlaget ble slått ut\./.test(fl({ fiender: 1, fienderUte: 1, fienderFlyktet: 0 })) && /1 av 2 røverlag ga opp og flyktet\./.test(fl({ fiender: 2, fienderUte: 1, fienderFlyktet: 1 })) && /1 av 2 røverlag ble slått ut\./.test(fl({ fiender: 2, fienderUte: 1, fienderFlyktet: 0 }))
+    && /1 av 3 røverlag ble slått ut, 1 ga opp og flyktet\./.test(fl({ fiender: 3, fienderUte: 2, fienderFlyktet: 1 })));
   console.log('ok   forsvar (ut8-kr-krig): skade på karakteren står i rapporten'); }
