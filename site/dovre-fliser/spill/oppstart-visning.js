@@ -625,6 +625,9 @@ body.kort:not(.smal) #leirvalg button{ min-height:36px; margin:5px 4px 0 0; }
   const nyKnapp = document.createElement('button'); nyKnapp.textContent = 'Nytt spill'; nyKnapp.hidden = true;
   // (runde 7) spillet du har, legges først i «Automatisk» under «Lagre og last» (spill/lagringsmeny.js), så «Nytt spill» kan angres
   nyKnapp.onclick = () => { if (!confirm('Starte et nytt spill? Karakteren, fraksjonen og leiren slettes.' + (window.LagringMeny ? ' Spillet du har nå, legges i «Automatisk» under «Lagre og last» i ☰.' : ''))) return;
+    // (20. des) alle spillnøklene tas bort (LagringMeny.nyttSpill) – ikke bare disse seks: resten lagres per leir, og et nytt spill på
+    // samme sted arvet det gamle spillets døde, røveravtale og tankbil
+    if (window.LagringMeny && LagringMeny.nyttSpill) { const r = LagringMeny.nyttSpill(); if (r && r.ok) return; if (r && r.feil && !confirm(r.feil + ' Starte nytt spill likevel?')) return; if (r && r.feil) { const r2 = LagringMeny.nyttSpill({ likevel: true }); if (r2 && r2.ok) return; } }
     if (window.LagringMeny) LagringMeny.taAuto('Før «Nytt spill»'); try { localStorage.removeItem(NØKKEL); localStorage.removeItem('riksbrudd-k2'); localStorage.removeItem('riksbrudd-k3'); localStorage.removeItem('riksbrudd-ressurser'); localStorage.removeItem('riksbrudd-verden'); localStorage.removeItem(UTKAST); } catch (e) { /* ingen lagring */ } location.reload(); };
   document.getElementById('lagmeny').appendChild(nyKnapp);
   const visNyttKnapp = () => { nyKnapp.hidden = !S; };

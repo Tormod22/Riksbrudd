@@ -357,7 +357,7 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
   // (ut8-kr-krig, Ingrid 28. nov: «Røvere 1.1 åpner ild mot Ingrid Sæther (deg) … 3 treff», men rapporten sa «Ingen tap hos oss») karakteren
   // din: helsa (SpilletSpill.K().hp, 0–100) og mannen i karakterlaget (hp 0–1) ved starten og den laveste underveis
   const karNå = () => { const SS = window.SpilletSpill && SpilletSpill.klar && SpilletSpill.klar() && SpilletSpill.K ? SpilletSpill.K() : null, e = ENHETER.find(q => q.side === 'blå' && q.karakter && Array.isArray(q.menn));
-    return { hp: SS && Number.isFinite(SS.hp) ? SS.hp : null, lag: e && e.menn[0] ? e.menn[0].hp : null, navn: e ? String(e.navn || '').replace(/\s*\(deg\)\s*$/, '') : '' }; };
+    return { hp: SS && Number.isFinite(SS.hp) ? SS.hp : null, lag: e && e.menn[0] ? e.menn[0].hp : null, sykTil: e && e.sykTil > tid ? e.sykTil : null, navn: e ? String(e.navn || '').replace(/\s*\(deg\)\s*$/, '') : '' }; };
   KROKER.sim.push(() => { if (!fra || !fra.kar) return; const k = karNå(); if (k.hp !== null) fra.kar.minHp = Math.min(fra.kar.minHp ?? k.hp, k.hp); if (k.lag !== null) fra.kar.minLag = Math.min(fra.kar.minLag ?? k.lag, k.lag); });
   let løpNr = 0;
   function startAngrep(A, id) { const b = blåTall(); fra = { id, kar: karNå(), løp: ++løpNr, friske: b.friske, falne: b.falne, bygg: byggNå(), menn: mennNå(), lag: A ? A.lag.slice() : [], navn: A ? A.navn : 'Røverne', røvere: A ? A.røvere : true, side: A ? A.side : null, t: tid,
@@ -376,7 +376,9 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     let deresFalne = 0, deresSåret = 0; for (const e of F0.lag) if (Array.isArray(e.menn)) for (const m of e.menn) { if (m.hp <= 0) deresFalne++; else if (m.hp < 1) deresSåret++; }
     // karakteren: truffet når helsa eller mannen i karakterlaget gikk ned underveis (selv om det er leget igjen)
     let karakter = null; if (F0.kar) { const k0 = F0.kar, k = karNå(), ned = (k0.hp !== null && (k0.minHp ?? k0.hp) < k0.hp - .5) || (k0.lag !== null && (k0.minLag ?? k0.lag) < k0.lag - .01);
-      if (ned) karakter = { navn: k.navn || k0.navn, hp: k.hp, min: k0.minHp ?? null, falt: k.lag !== null && k.lag <= 0 }; }
+      // (20. des, prøvespilling: «Du er såret.» i loggen, så «Du ble truffet – helsa er hel igjen» i rapporten, og «Du er på beina igjen» seks
+      // timer senere) – er du såret som soldat (ute av kamp til sykTil), sier rapporten det og når du er på beina
+      if (ned) karakter = { navn: k.navn || k0.navn, hp: k.hp, min: k0.minHp ?? null, falt: k.lag !== null && k.lag <= 0, såret: k.sykTil !== null || (k.lag !== null && k.lag > 0 && k.lag < 1), oppe: k.sykTil !== null && typeof klokkeslett === 'function' ? klokkeslett(k.sykTil) : null }; }
     return { falne, sårede, skadet, ødelagt, fiender: F0.lag.length, fienderUte: ute, skadetNavn, ødelagtNavn, skadetBygg, kom: (F0.kom || '').replace(/ mann fra [^.]*$/, m => (F0.kantSett ? ' mann fra ' + F0.kantSett : m)), deresFalne, deresSåret, karakter,
       falneNavn: N.falne.length === falne ? N.falne : null, sårNavn: N.sår.length === sårede ? N.sår : null }; }
   // (runde 14, kritiker J: «kampen har begynt» og «slått tilbake» kom samme spillminutt) – rapporten kommer tidligst KAMP.minst

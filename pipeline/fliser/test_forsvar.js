@@ -93,4 +93,8 @@ console.log('ok   forsvar (runde 13): anslaget går ikke baklengs, «ikke sett �
   const r = F2.sluttRapport({ hvem: 'Røverne', nr: 1, utfall: 'slått', fiender: 1, fienderUte: 1, karakter: { navn: 'Ingrid Sæther', hp: 64 } });
   A.ok(!/Ingen tap hos oss/.test(r.tekst) && /Du ble truffet – helse 64 av 100\./.test(r.tekst) && /Ingen tap i lagene/.test(r.tekst), r.tekst);
   A.ok(/Ingen tap hos oss/.test(F2.sluttRapport({ hvem: 'Røverne', nr: 1, utfall: 'slått' }).tekst));
+  // (20. des) såret som soldat: rapporten sier at du er ute av kamp og til når – ikke «helsa er hel igjen»
+  const rs = F2.sluttRapport({ hvem: 'Røverne', nr: 1, utfall: 'slått', karakter: { navn: 'Tora', hp: 100, såret: true, oppe: '00:58' } }).tekst;
+  A.ok(/Du ble såret og er ute av kamp til ca\. kl\. 00:58\./.test(rs) && !/hel igjen/.test(rs), rs);
+  A.ok(/Du ble såret og er ute av kamp i noen timer\./.test(F2.sluttRapport({ hvem: 'Røverne', nr: 1, utfall: 'slått', karakter: { hp: 100, såret: true } }).tekst));
   console.log('ok   forsvar (ut8-kr-krig): skade på karakteren står i rapporten'); }

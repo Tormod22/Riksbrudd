@@ -59,6 +59,22 @@
   let sistAuto = 0; { const a = plass(AUTO); if (a && a.laget) sistAuto = a.laget; }
   // (runde 12, kritiker F: «Automatisk: Automatisk: Kritikerlauget») raden har alt tittelen «Automatisk», så navnet er bare fraksjonen
   const taAuto = (navn) => lagreHer(AUTO, navn || ((spill() && spill().fraksjon && spill().fraksjon.navn) || 'spillet'));
+  // NYTT SPILL (20. des, prøvespilling: et nytt spill med leiren på samme sted som det forrige arvet «17 døde venter på begravelse», den
+  // forlatte tankbilen, betalt beskyttelse fra røverne og strøm-/vannsvikt – «Nytt spill» slettet bare seks nøkler, og resten lagres per
+  // leir, altså per sted). Spillet du har, legges i «Automatisk», så tas ALLE spillnøklene for siden bort (de samme som byttes ut når en
+  // plass lastes inn – innstillingene står), lagringen låses så ingenting skrives tilbake, og siden lastes på nytt.
+  // lastInn: false sletter bare (vakten). Gir { ok, fjernet } eller { feil }.
+  function nyttSpill(o = {}) {
+    const lastInn = o.lastInn !== false;
+    if (harSpill()) { const r = taAuto('Før «Nytt spill»'); if (r.feil && lastInn && !o.likevel) return { feil: 'Fikk ikke tatt vare på spillet du har nå. ' + r.feil }; }
+    tøm(); if (rot.LagringSpill) LagringSpill.av(true); LS.lås(true);
+    const nøkler = [...Object.keys(spillNå()), 'riksbrudd-k1-utkast']; let fjernet = 0;
+    for (const k of nøkler) { try { LS.rå.del(rå(k)); fjernet++; } catch (e) { /* fortsett med resten */ } }
+    if (lastInn) { lukk(); let gjort = false; const om = () => { if (!gjort) { gjort = true; location.reload(); } };
+      (LS.tømt ? LS.tømt() : Promise.resolve()).then(() => setTimeout(om, 30), () => setTimeout(om, 30)); setTimeout(om, 3000); }
+    else { LS.lås(false); if (rot.LagringSpill) LagringSpill.av(false); }
+    return { ok: true, fjernet };
+  }
   // Laster inn en plass eller en fil (plass-objekt fra hentFil). lastInn: false bytter bare nøklene (vakten) – ellers lastes siden på nytt.
   function last(kilde, o = {}) {
     const lastInn = o.lastInn !== false, pl = typeof kilde === 'string' ? plass(kilde) : kilde;
@@ -283,6 +299,6 @@
   rot.addEventListener('riksbrudd-spill', () => setTimeout(() => { const v = LS.virker(); if (v === 'ok' || meldt) return; meldt = true;
     if (typeof logg === 'function') logg(v === 'fullt' ? 'Nettleseren har ikke mer plass: spillet lagres ikke. Åpne «Lagre og last» i ☰.' : 'Spillet kan ikke lagres i dette vinduet (privat vindu eller blokkert lagring). Åpne «Lagre og last» i ☰ og last ned spillet som fil før du lukker.');
     oppdaterKnapp(); }, 1200));
-  Object.assign(api, { åpne, lukk, erÅpen: () => åpen, plass, plasser, lagreHer, last, slett, legg, filTekst, hentFil, lastNed, status, taAuto, spillNå, tegn: () => tegn(true), AUTO });
+  Object.assign(api, { åpne, lukk, erÅpen: () => åpen, plass, plasser, lagreHer, last, slett, legg, filTekst, hentFil, lastNed, status, taAuto, spillNå, nyttSpill, tegn: () => tegn(true), AUTO });
   rot.LagringMeny = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

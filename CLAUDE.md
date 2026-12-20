@@ -2198,6 +2198,14 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   i u.lekeplasser med .a) får huske, sklie og sandkasse først, så vippe/klatrestativ/benk, i ruter på 6 m som ligger fast i kartet (høyst
   7 per lekeplass, 50 lekeplasser); tennisbaner på 350–900 m² får nett på tvers. Ingen kollisjon. Samme flate ligger i flere fliser –
   telles én gang (midtpunktet avrundet til 3 m).
+  NYTT SPILL ER RENT (20. des, funnet ved prøvespilling): «Nytt spill» slettet bare seks nøkler (k1, k2, k3, ressurser, verden, utkastet),
+  men nesten alt annet lagres «per leir» = per sted – et nytt spill med leiren på samme sted (forslaget «Flytt hit» gir samme punkt)
+  arvet «17 døde venter på begravelse», den forlatte tankbilen, røveravtalen, strøm-/vannsvikt og målene. Nå: LagringMeny.nyttSpill()
+  (spill/lagringsmeny.js) legger spillet i «Automatisk», tar bort ALLE spillnøklene for siden (LagringMeny.spillNå() – de samme som byttes
+  når en plass lastes; innstillingene i LagringSide.INNSTILLINGER står), låser lagringen og laster siden på nytt; knappen i
+  oppstart-visning.js bruker den. NYE MODULER: lagre spilltilstand som et JSON-objekt under «riksbrudd-<navn>» (da ryddes den av seg
+  selv); innstillinger må inn i LagringSide.INNSTILLINGER. VAKT vakter/nyttspill-20des.js. Angrepsrapporten sier «Du ble såret og er
+  ute av kamp til ca. kl. 00:58» når karakteren er såret som soldat (før «helsa er hel igjen»).
   NYE SKRIPT-TAGGER MÅ HA «?v=» (20. des): versjon.py stempler bare tagger som alt har «?v=…» – skriv `tog3d.js?v=0` i en ny tagg og kjør
   versjon.py (seks nye 3D-skript sto uten merke). test_skriptmerker.js feiler når et spillskript i index.html mangler merket.
   RØVERE SOM VENTER PÅ MØRKET (20. des, prøvespilling): varselet sa «trolig framme ca. kl. 10–13» og i samme minutt «de venter til det
