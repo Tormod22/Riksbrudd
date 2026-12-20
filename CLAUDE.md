@@ -2201,7 +2201,9 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   Matrikkel-kode 612 (P.bygg.mt) over 150 m² får et inngjerdet uteområde inntil den lengste ledige veggen (Lek3d.gård: 14 × 9, 11 × 7
   eller 8 × 6 m, 2,4 m fra veggen, ikke foran døra, på veg/spor/bane/parkering, høyst 2,2 m fall) med lekeapparater i felt på 3,5 m
   (Lek3d.barnehage: sandkasse, huske, sklie og klatrestativ eller vippe) og stakitt (slaget «stakitt», biter på 2 m) på tre sider med
-  åpning midt på yttersiden; høyst 24 per utsnitt, trær ryddes (Punkter3d.rydd). Claudes tall. Samme flate ligger i flere fliser –
+  åpning midt på yttersiden; høyst 24 per utsnitt, trær ryddes (Punkter3d.rydd). SKOLENE (kode 613–619, over 300 m²) får en
+  skolegård uten gjerde (REGLER.skole: 16 × 10 eller 12 × 8 m; Lek3d.skolegård: to basketkurver som vender mot hverandre,
+  bordtennisbord og to benker inntil veggen; høyst 16). Claudes tall. Samme flate ligger i flere fliser –
   telles én gang (midtpunktet avrundet til 3 m).
   PERRONGTAK (20. des natt, feil sett ved Bryne stasjon: perrongtaket sto som et 70 m langt massivt hus langs sporet): spill/sportak3d.js
   (reglene øverst uten DOM, test_sportak3d.js). hus3d i index.html spør Sportak3d.test(u) (sporene fra utveg-flisene z11, ikke tunnel;

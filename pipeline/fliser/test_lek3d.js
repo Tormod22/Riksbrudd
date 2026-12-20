@@ -59,4 +59,20 @@ ok(L.tennis(rekt(0, 0, 100, 60)) === null && L.tennis(rekt(0, 0, 10, 10)) === nu
   const g4 = L.gård(rekt(-4, -4, 8, 8));
   ok(g4 && g4.b === 8 && L.barnehage(g4, 5).filter(t => t.slag !== 'stakitt').length === 2, 'et lite bygg (8 m vegger) får 8 × 6 m med to apparater'); }
 
+
+// skolegården: basketkurver, bordtennisbord og benker inntil en vegg
+{ const skole = rekt(-20, -8, 40, 16), S = L.REGLER.skole, g = L.gård(skole, () => true, null, null, S);
+  ok(g && g.b === 16 && g.d === 10, 'skolen får den største skolegården (16 × 10 m)');
+  const T = L.skolegård(g, 9), kurv = T.filter(t => t.slag === 'kurv'), bord = T.filter(t => t.slag === 'bordtennis'), benk = T.filter(t => t.slag === 'benk');
+  ok(kurv.length === 2 && bord.length === 1 && benk.length === 2, 'to kurver, ett bordtennisbord og to benker');
+  // kurvene vender mot hverandre: modellens +x peker mot den andre kurven
+  const mot = (a, b) => Math.cos(a.a) * (b.x - a.x) + Math.sin(a.a) * (b.y - a.y);
+  ok(mot(kurv[0], kurv[1]) > 10 && mot(kurv[1], kurv[0]) > 10, 'kurvene vender mot hverandre');
+  // benkene vender ut i gården (modellens +y = bort fra veggen)
+  ok(benk.every(t => Math.abs(-Math.sin(t.a) - g.nx) < 1e-9 && Math.abs(Math.cos(t.a) - g.ny) < 1e-9), 'benkene vender ut i gården');
+  const lokal = t => [(t.x - g.x) * g.tx + (t.y - g.y) * g.ty, (t.x - g.x) * g.nx + (t.y - g.y) * g.ny];
+  ok(T.every(t => { const [p, q] = lokal(t); return Math.abs(p) <= g.b / 2 && Math.abs(q) <= g.d / 2; }), 'alt står inne i skolegården');
+  ok(L.gård(rekt(-4, -4, 8, 8), () => true, null, null, S) === null, 'et bygg med korte vegger får ingen skolegård');
+  ok(JSON.stringify(L.skolegård(g, 9)) === JSON.stringify(T), 'samme skole gir samme skolegård'); }
+
 console.log(feil ? `${feil} FEIL` : 'lek3d ok'); process.exit(feil ? 1 : 0);

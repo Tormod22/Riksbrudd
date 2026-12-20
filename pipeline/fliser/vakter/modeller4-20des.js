@@ -99,10 +99,14 @@ module.exports = { navn: 'perronger, kirkegårder, hageting og fotballbaner', kj
           krev(st.attributes.color && tri(st) >= 60 && tri(st) < 400 && st.boundingBox.max.z > .8 && st.boundingBox.max.z < 1.3, `stakittet: ${tri(st)} trekanter`);
           krev(g && T.filter(t => t.slag !== 'stakitt').length === 4 && T.filter(t => t.slag === 'stakitt').length >= 12, 'barnehagen fikk ikke fire apparater og stakitt');
           LK.vis(R, { ting: T, nett: [], plasser: 0, barnehager: 1 }); krev(LK.nett().length === 5 && LK.antall().barnehager === 1 && LK.nett().every(m => m.parent === R.scene), 'barnehagens uteområde står ikke i scenen');
-          LK.vis(R, u.lek3d || null); ut.målt.barnehage = T.length; } }
+          const sg = LK.gård([[-20, -8], [20, -8], [20, 8], [-20, 8]], () => true, null, null, LK.REGLER.skole), ST = sg ? LK.skolegård(sg, 9) : []; for (const t of ST) t.z = 0;
+          const kv = LK.modell('kurv'); kv.computeBoundingBox(); krev(kv.attributes.color && tri(kv) >= 60 && tri(kv) < 500 && kv.boundingBox.max.z > 3 && kv.boundingBox.max.z < 4.3, `basketkurven: ${tri(kv)} trekanter`);
+          krev(ST.filter(t => t.slag === 'kurv').length === 2 && ST.some(t => t.slag === 'bordtennis'), 'skolegården fikk ikke to kurver og bordtennisbord');
+          LK.vis(R, { ting: ST, nett: [], plasser: 0, skoler: 1 }); krev(LK.nett().length === 3 && LK.antall().skoler === 1, 'skolegården står ikke i scenen');
+          LK.vis(R, u.lek3d || null); ut.målt.barnehage = T.length; ut.målt.skolegård = ST.length; } }
     } catch (e) { ut.feil.push('unntak: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
     return ut;
   });
   const n = Object.keys(d.målt || {}).length;
-  return { ok: !d.feil.length && (!d.i3d || n >= 10), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
+  return { ok: !d.feil.length && (!d.i3d || n >= 11), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
 } };
