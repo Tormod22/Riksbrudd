@@ -2250,6 +2250,14 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   byggTekstur, vinduTekstur og Byhus.tekstur. treTekstur: stående kledning med spalter og årer per bord; takTekstur: buet takstein med
   ulik tone per stein. En tekstur som leses med getImageData må bruke c.width/c.height (ikke 64). Tallene er Claudes forslag.
   Bilder før/etter: scratchpad natt/f5-*.png (pakke 1) og natt/p5-*.png, p4-gate*.png (pakke 2).
+  FOTOREALISTISK BILDE, PAKKE 3 – BLADVERKET (20. des; alltid, også når «Fotorealistisk» er av): TreDeler.lag() i index.html tegner
+  bladbildet TEKST_K ganger større (1024² på PC) med 900 små, spisse blader i løvklasen (tett kjerne – ellers blir krona glissen på
+  avstand, der bildet er forminsket –, enkeltblader i kanten), hengende kvister med nåler på granens greinlag og tynne nåler på
+  bardusken. To bilder med samme tegning: TreDeler.tekstur() = hvor det er blad (alphaMap, også skyggene) og TreDeler.farge() = lys
+  og skygge per blad i gråtoner (map, ganges med treets farge; de dype bladene mørkest). Det tette feltet (stammer, kjerner) er hvitt
+  i begge. TreDeler.materiale setter begge. Før/etter: scratchpad foto/for-etter-hus.jpg og for-etter-by.jpg («før» = ea17309,
+  hentet med git archive til scratchpad gammel/ og vist med dev.py). IKKE GJORT: stammer og greiner som ekte modeller, kjøretøy og
+  folk med flere detaljer, himmel fra bilder, bakken sett fra lufta (krever flyfoto – ikke åpne data).
   STRIDSGRUNNEN SOM SETNING (20. des natt): Strid.reaksjon gir «bare fienden når fram med våpnene sine» / «fienden når ikke fram med
   våpnene sine» når bare den ene siden når fram (loggen sa «trekker seg tilbake: laget er bare de når fram»); «flytter seg til
   høyere terreng: 11 m høyere like ved». Flommen meldes med samme stedstekst når den trekker seg tilbake (s.sted på sonen,

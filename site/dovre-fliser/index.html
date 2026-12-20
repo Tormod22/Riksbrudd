@@ -2751,28 +2751,43 @@ const TreDeler = {
   tex: null,
   // feltene i bildet: [u0, v0, u1, v1]
   FELT: { blad: [.02, .52, .48, .98], frynse: [.5, .5, 1, 1], bar: [.02, .02, .48, .48], tett: [.7, .2, .8, .3] },
-  tekstur() {
-    if (this.tex) return this.tex;
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); let f = 20261118;
-    const rnd = () => (f = (f * 1664525 + 1013904223) >>> 0) / 4294967296;
-    g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.fillStyle = '#fff'; g.strokeStyle = '#fff';
-    // oppe til venstre: en klase løv (små blader tettest i midten)
-    for (let i = 0; i < 150; i++) { const a = rnd() * 6.283, r = 54 * Math.pow(rnd(), .7), x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r;
-      g.beginPath(); g.ellipse(x, y, 5 + rnd() * 4, 3 + rnd() * 2.5, rnd() * 3.14, 0, 6.283); g.fill(); }
-    g.beginPath(); g.arc(64, 64, 22, 0, 6.283); g.fill();
-    // oppe til høyre: tett øverst, hengende tagger nederst (kanten på granens greinlag); går i ett når den speiles sideveis
-    g.fillRect(128, 0, 128, 58);
-    for (let i = 0; i < 13; i++) { const x = 128 + (i + .5) * 128 / 13 + (rnd() - .5) * 5, b = 7 + rnd() * 4, l = 30 + rnd() * 34;
-      g.beginPath(); g.moveTo(x - b, 56); g.lineTo(x + b, 56); g.lineTo(x + (rnd() - .5) * 6, 56 + l); g.fill(); }
-    // nede til venstre: en dusk med bar (greiner i vifte med nåler)
-    for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .33 + (rnd() - .5) * .1, l = 78 + rnd() * 30, x1 = 64 + Math.cos(a) * l, y1 = 246 + Math.sin(a) * l;
-      g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(64, 246); g.lineTo(x1, y1); g.stroke();
-      g.lineWidth = 3.5; for (let k = 2; k < 12; k++) { const t = k / 12, x = 64 + (x1 - 64) * t, y = 246 + (y1 - 246) * t, n = 9 + 7 * (1 - t);
-        for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a + s * .9) * n, y + Math.sin(a + s * .9) * n); g.stroke(); } } }
-    g.beginPath(); g.arc(64, 222, 26, 0, 6.283); g.fill();
-    // nede til høyre: helt tett (stammer og kjerner)
-    g.fillRect(132, 132, 124, 124);
-    const t = new THREE.CanvasTexture(c); t.anisotropy = 2; return (this.tex = t);
+  // FINERE BLADVERK (20. des, «fotorealistisk», pakke 3): bildet tegnes TEKST_K ganger større enn målene her (256), med mange små,
+  // spisse blader i stedet for få store flekker – tett i midten (så krona ikke blir glissen på avstand, der bildet er forminsket) og
+  // enkeltblader i kanten. To bilder med samme tegning: tex = hvor det er blad (hvitt på svart, alphaMap) og fargeTex = lys og skygge
+  // per blad i gråtoner (map, ganges med treets farge): de dype bladene tegnes først og mørkest, de ytterste sist og lysest.
+  tekstur() { if (!this.tex) this.lag(); return this.tex; },
+  farge() { if (!this.fargeTex) this.lag(); return this.fargeTex; },
+  lag() {
+    const K = typeof TEKST_K === 'number' ? TEKST_K : 2, S = 256, ny = () => { const c = document.createElement('canvas'); c.width = c.height = S * K; const g = c.getContext('2d'); g.scale(K, K); return g; };
+    const ga = ny(), gf = ny(); let f = 20261118;
+    const rnd = () => (f = (f * 1664525 + 1013904223) >>> 0) / 4294967296, grå = v => { const q = Math.round(255 * Math.max(0, Math.min(1, v))); return 'rgb(' + q + ',' + q + ',' + q + ')'; };
+    ga.fillStyle = '#000'; ga.fillRect(0, 0, S, S); gf.fillStyle = grå(.8); gf.fillRect(0, 0, S, S);
+    // ett spisst blad med midtribbe (l lang, b halv bredde, dreid v)
+    const blad = (x, y, l, b, v, lys) => { for (const g of [ga, gf]) { g.save(); g.translate(x, y); g.rotate(v); g.beginPath(); g.moveTo(-l / 2, 0); g.quadraticCurveTo(0, -b * 2, l / 2, 0); g.quadraticCurveTo(0, b * 2, -l / 2, 0);
+      g.fillStyle = g === ga ? '#fff' : grå(lys); g.fill();
+      if (g === gf) { g.strokeStyle = grå(lys * 1.14); g.lineWidth = .3; g.beginPath(); g.moveTo(-l / 2, 0); g.lineTo(l / 2, 0); g.stroke(); } g.restore(); } };
+    const strek = (x0, y0, x1, y1, w, lys) => { for (const g of [ga, gf]) { g.strokeStyle = g === ga ? '#fff' : grå(lys); g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); } };
+    // oppe til venstre: en klase løv – tett kjerne, så 900 småblader som blir lysere jo senere (ytterst) de tegnes
+    ga.fillStyle = '#fff'; ga.beginPath(); ga.arc(64, 64, 17, 0, 6.283); ga.fill(); gf.fillStyle = grå(.6); gf.beginPath(); gf.arc(64, 64, 17, 0, 6.283); gf.fill();
+    for (let i = 0; i < 900; i++) { const a = rnd() * 6.283, r = 56 * Math.pow(rnd(), .62), l = 5 + rnd() * 4.5;
+      blad(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, l, l * (.16 + rnd() * .08), rnd() * 6.283, .58 + .44 * (i / 900) + (rnd() - .5) * .16); }
+    // oppe til høyre: kanten på granens greinlag – tett og mørkt øverst, hengende kvister med nåler nederst; går i ett når den speiles
+    ga.fillStyle = '#fff'; ga.fillRect(128, 0, 128, 58);
+    { const gr = gf.createLinearGradient(0, 0, 0, 62); gr.addColorStop(0, grå(.6)); gr.addColorStop(1, grå(.84)); gf.fillStyle = gr; gf.fillRect(128, 0, 128, 62); }
+    for (let i = 0; i < 260; i++) { const x = 128 + rnd() * 128, y = rnd() * 60, v = 1.57 + (rnd() - .5) * 1.1, l = 4 + rnd() * 5; strek(x, y, x + Math.cos(v) * l, y + Math.sin(v) * l, .7, .62 + .3 * (y / 60) + (rnd() - .5) * .14); }
+    for (let i = 0; i < 30; i++) { const x = 128 + (i + .5) * 128 / 30 + (rnd() - .5) * 3, l = 20 + rnd() * 44, dx = (rnd() - .5) * 7, lys = .78 + rnd() * .2;
+      strek(x, 54, x + dx, 56 + l, 1.5, lys * .9);
+      for (let k = 0; k < l; k += 1.5) { const t = k / l, px = x + dx * t, py = 56 + k, n = 3.6 * (1 - .6 * t) + rnd(); for (const sd of [-1, 1]) strek(px, py, px + sd * n * .8, py + n * .75, .6, lys + (rnd() - .5) * .12); } }
+    // nede til venstre: en dusk med bar – greiner i vifte med tette, tynne nåler
+    ga.fillStyle = '#fff'; ga.beginPath(); ga.arc(64, 224, 22, 0, 6.283); ga.fill(); gf.fillStyle = grå(.62); gf.beginPath(); gf.arc(64, 224, 22, 0, 6.283); gf.fill();
+    for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + (i - 5) * .27 + (rnd() - .5) * .1, l = 78 + rnd() * 30, x1 = 64 + Math.cos(a) * l, y1 = 246 + Math.sin(a) * l, lys = .72 + rnd() * .2;
+      strek(64, 246, x1, y1, 3.2, lys * .86);
+      for (let k = 3; k < 40; k++) { const t = k / 40, x = 64 + (x1 - 64) * t, y = 246 + (y1 - 246) * t, n = 8 + 6 * (1 - t) + rnd() * 2;
+        for (const sd of [-1, 1]) strek(x, y, x + Math.cos(a + sd * (.75 + rnd() * .3)) * n, y + Math.sin(a + sd * (.75 + rnd() * .3)) * n, 1.1, lys + (rnd() - .5) * .16 + .1 * t); } }
+    // nede til høyre: helt tett og uten skygge (stammer og kjerner bruker dette punktet)
+    ga.fillStyle = '#fff'; ga.fillRect(132, 132, 124, 124); gf.fillStyle = '#fff'; gf.fillRect(130, 130, 126, 126);
+    const t = new THREE.CanvasTexture(ga.canvas); t.anisotropy = 4; this.tex = t;
+    const tf = new THREE.CanvasTexture(gf.canvas); tf.anisotropy = 4; this.fargeTex = tf;
   },
   // Ett kort: midt c, retning n (enhetsvektor ut fra krona), bredde b, høyde h, vridd v i sitt eget plan. midt = kronens midte
   // (for normalene), farge(x, y, z) gir fargen i hvert hjørne.
@@ -2807,7 +2822,7 @@ const TreDeler = {
     return geo;
   },
   // materialet til et tre: med bladtekstur når nettet har kort (begge sider tegnes – kortene ses fra baksiden gjennom krona)
-  materiale(m, geo) { if (geo && geo.userData.blad) { m.alphaMap = this.tekstur(); m.alphaTest = .4; m.side = THREE.DoubleSide; } return m; },
+  materiale(m, geo) { if (geo && geo.userData.blad) { m.alphaMap = this.tekstur(); m.map = this.farge(); m.alphaTest = .4; m.side = THREE.DoubleSide; } return m; },
   // SKYGGE: de nære trærne kaster skygge når skygger er slått på (pakka «lys» eier skyggene; sett TreDeler.SKYGGE = false for å spare).
   // Dybdematerialet bruker bladteksturen, så skyggen får kronens form og ikke kortenes firkanter.
   SKYGGE: true, dyb: null,
