@@ -34,6 +34,10 @@ const sving = (x, y) => x * .2 + Math.max(0, x - 60) * y * .004, P4 = K.rørgate
 ok(P4 && P4[P4.length - 1].y > 30, `røret svinger dit det er brattest (y = ${P4 && Math.round(P4[P4.length - 1].y)})`);
 ok(JSON.stringify(K.rørgate(0, 0, sving)) === JSON.stringify(P4), 'samme terreng gir samme rørgate');
 
+// dalbunnen: en stasjon ved elva (terrenget stiger til begge sider, elva faller slakt) – ikke et punkt oppe i lia
+const dal = (x, y) => 20 + Math.abs(y) * .4 + x * .03;
+ok(K.iDalbunn(0, 0, dal) && !K.iDalbunn(0, 0, li) && !K.iDalbunn(0, 0, (x, y) => 600 - Math.hypot(x, y) * .3), 'nede ved elva er dalbunn; midt i lia og på en topp er det ikke');
+ok(K.iDalbunn(0, 0, () => 5) && !K.iDalbunn(0, 0, () => NaN), 'flatt ved sjøen er dalbunn; ukjent høyde er det ikke');
 // ankerblokker: første, siste og hvert tredje
 const B = K.blokker(P);
 ok(B[0] === 0 && B[B.length - 1] === P.length - 1 && B.includes(3) && B.includes(6) && !B.includes(4), 'ankerblokker i begge ender og ved hvert tredje punkt');

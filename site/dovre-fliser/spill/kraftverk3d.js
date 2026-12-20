@@ -9,7 +9,11 @@
   const REGLER = { maks: 12, ring: 60, retninger: 16, minStigRing: 7, steg: 12, sving: .35, maksLengde: 420, minLengde: 60, minFall: 25, minStig: .7, start: 9,
     over: .45, blokk: 3, husNær: 40, rydd: 4,
     // de største kraftverkene ligger nesten alltid i fjell med tunnel i stedet for rør i dagen: ingen rørgate fra denne ytelsen (MW)
-    rørMaksMW: 100 };
+    rørMaksMW: 100,
+    // NVE-punktet for et kraftverk i fjell ligger oppe i lia over fjellhallen. En stasjon i dagen ligger nede ved elva, vannet eller
+    // sjøen: faller terrenget mer enn «ned» meter innen «nedRing» meter fra punktet, regnes stasjonen som et fjellanlegg – da tegnes
+    // verken rør eller hall
+    nedRing: 100, ned: 14 };
   const klem = (v, a, b) => Math.max(a, Math.min(b, v));
   // rørets diameter etter ytelsen (MW)
   const diameter = mw => klem(.7 + (mw || 0) / 40, .7, 2.4);
@@ -22,6 +26,12 @@
     for (let k = 0; k < REGLER.retninger; k++) { const a = k * 2 * Math.PI / REGLER.retninger, h = høyde(x + Math.cos(a) * REGLER.ring, y + Math.sin(a) * REGLER.ring);
       if (Number.isFinite(h) && (!best || h - h0 > best.stig)) best = { a, stig: h - h0 }; }
     return best && best.stig >= REGLER.minStigRing ? best : null;
+  }
+  // Ligger punktet nede i dalbunnen (ved elva, vannet eller sjøen)? Terrenget rundt faller høyst REGLER.ned meter innen REGLER.nedRing.
+  function iDalbunn(x, y, høyde) {
+    const h0 = høyde(x, y); if (!Number.isFinite(h0)) return false; let lavest = h0;
+    for (let k = 0; k < REGLER.retninger; k++) { const a = k * 2 * Math.PI / REGLER.retninger, h = høyde(x + Math.cos(a) * REGLER.nedRing, y + Math.sin(a) * REGLER.nedRing); if (Number.isFinite(h) && h < lavest) lavest = h; }
+    return h0 - lavest <= REGLER.ned;
   }
   // Rørgata fra kraftverket i (x, y): starter REGLER.start meter fra stasjonen og går oppover i steg på REGLER.steg meter, hver gang
   // den av tre retninger (rett fram og ± REGLER.sving) som stiger mest. Stopper der det ikke stiger lenger, der fri(x, y) sier nei
@@ -48,7 +58,7 @@
   function hallOmriss(x, y, a, l, b) { const c = Math.cos(a), s = Math.sin(a); return [[-l / 2, -b / 2], [l / 2, -b / 2], [l / 2, b / 2], [-l / 2, b / 2]].map(([p, q]) => [x + c * p - s * q, y + s * p + c * q]); }
 
   let mesh = [], tall = { kraftverk: 0, rør: 0, haller: 0, meter: 0, trekanter: 0 };
-  const Kraftverk3d = { REGLER, diameter, hall, oppover, rørgate, blokker, harBygg, hallOmriss, antall: () => tall, nett: () => mesh };
+  const Kraftverk3d = { REGLER, diameter, hall, oppover, iDalbunn, rørgate, blokker, harBygg, hallOmriss, antall: () => tall, nett: () => mesh };
   rot.Kraftverk3d = Kraftverk3d; if (typeof module !== 'undefined') module.exports = Kraftverk3d;
   if (typeof document === 'undefined' || typeof KROKER === 'undefined') return;
 
@@ -59,12 +69,17 @@
     const fri = (x, y) => { const rx = x - u.cx, ry = y - u.cy; return Math.abs(rx) < u.S - 8 && Math.abs(ry) < u.S - 8 && !((typeof iVann3d === 'function' && iVann3d(u, rx, ry)) || (typeof nærHus === 'function' && nærHus(u, rx, ry))); };
     for (const o of INFRA.kraft) { if (ut.length >= REGLER.maks) break; const a = o.deler && o.deler[0]; if (!a) continue; const x = a[0], y = a[1];
       if (!(Math.abs(x - u.cx) < u.S - 30 && Math.abs(y - u.cy) < u.S - 30)) continue; const z = høyde(x, y); if (!Number.isFinite(z)) continue;
-      const mw = (o.e && o.e.mw) || 0, rør = mw < REGLER.rørMaksMW ? rørgate(x, y, høyde, fri) : null, rx = x - u.cx, ry = y - u.cy;
+      // fjellanlegg (punktet ligger oppe i lia) får ingenting; pumpestasjoner (negativ ytelse) og de største får ikke rør
+      if (!iDalbunn(x, y, høyde)) continue;
+      const mw = (o.e && o.e.mw) || 0, rør = mw > 0 && mw < REGLER.rørMaksMW ? rørgate(x, y, høyde, fri) : null, rx = x - u.cx, ry = y - u.cy;
       const iVann = typeof iVann3d === 'function' && iVann3d(u, rx, ry), bygg = harBygg(u.hus && u.hus.omriss, rx, ry);
       // hallen står med langsiden på tvers av røret (eller øst–vest uten rør); ikke i vann, og ikke der kartet alt har et bygg
       const ret = rør ? Math.atan2(rør[1].y - rør[0].y, rør[1].x - rør[0].x) + Math.PI / 2 : 0, H = hall(mw);
       const k = { id: o.e && o.e.id, navn: o.e && o.e.navn, mw, x, y, z, rør, d: diameter(mw), hall: !iVann && !bygg ? { a: ret, l: H[0], b: H[1], h: H[2] } : null };
       if (!k.rør && !k.hall) continue; ut.push(k);
+      // der røret krysser en veg eller et spor, går det under (stykket tegnes ikke): p.under på punktet stykket ender i
+      if (rør) { const påVeg = (px, py) => !!((u.vegNær && u.vegNær(px - u.cx, py - u.cy, 1.5)) || (u.påVeg && u.påVeg(px - u.cx, py - u.cy)) || (u.påBane && u.påBane(px - u.cx, py - u.cy)));
+        for (let i = 1; i < rør.length; i++) { const p = rør[i - 1], q = rør[i]; for (let t = 0; t <= 4 && !q.under; t++) if (påVeg(p.x + (q.x - p.x) * t / 4, p.y + (q.y - p.y) * t / 4)) q.under = true; } }
       if (rør) for (let i = 1; i < rør.length; i++) soner.push([rør[i - 1].x - u.cx, rør[i - 1].y - u.cy, rør[i].x - u.cx, rør[i].y - u.cy, REGLER.rydd + k.d / 2]);
       if (k.hall) soner.push([rx, ry, rx, ry, Math.hypot(H[0], H[1]) / 2 + 2]);
       if (typeof børPuste === 'function' && børPuste()) await pust(); }
@@ -93,11 +108,13 @@
         const ring = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
           const s = new THREE.Vector3(-d.y, d.x, 0).normalize(), o = new THREE.Vector3().crossVectors(d, s).normalize(), ut = [];
           for (let q = 0; q < N; q++) { const v = q * 2 * Math.PI / N, cs = Math.cos(v) * r, sn = Math.sin(v) * r; ut.push([p[0] + s.x * cs + o.x * sn, p[1] + s.y * cs + o.y * sn, p[2] + s.z * cs + o.z * sn, .72 + .28 * Math.max(0, Math.sin(v) * (o.z > 0 ? 1 : -1))]); } return ut; });
-        for (let i = 1; i < ring.length; i++) { meter += REGLER.steg; for (let q = 0; q < N; q++) { const a = ring[i - 1][q], b = ring[i - 1][(q + 1) % N], c = ring[i][(q + 1) % N], d = ring[i][q], l = (a[3] + b[3]) / 2; fire(a, b, c, d, [.3 * l, .36 * l, .33 * l]); } }
+        const lokk = e => { const m = P[e]; for (let q = 0; q < N; q++) tre(m, ring[e][q], ring[e][(q + 1) % N], [.2, .22, .21]); };
+        for (let i = 1; i < ring.length; i++) { if (k.rør[i].under) { lokk(i - 1); lokk(i); continue; } meter += REGLER.steg; for (let q = 0; q < N; q++) { const a = ring[i - 1][q], b = ring[i - 1][(q + 1) % N], c = ring[i][(q + 1) % N], d = ring[i][q], l = (a[3] + b[3]) / 2; fire(a, b, c, d, [.3 * l, .36 * l, .33 * l]); } }
         // endene lukkes, og en flens (lys ring) ved hver skjøt
-        for (const e of [0, ring.length - 1]) { const m = P[e]; for (let q = 0; q < N; q++) tre(m, ring[e][q], ring[e][(q + 1) % N], [.2, .22, .21]); }
+        lokk(0); lokk(ring.length - 1);
         // fundamenter under hvert punkt og større ankerblokker
         const B = new Set(blokker(k.rør)); for (let i = 0; i < P.length; i++) { const p = P[i], a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], ret = Math.atan2(b[1] - a[1], b[0] - a[0]), stor = B.has(i);
+          if (k.rør[i].under && (i === P.length - 1 || k.rør[i + 1].under)) continue;
           kasse(p[0], p[1], p[2] - r - REGLER.over - 1.2, p[2] - r * (stor ? -.25 : .55), stor ? 2.2 : .9, k.d + (stor ? 1.4 : .7), ret, stor ? [.62, .62, .6] : [.56, .56, .54]); }
         // inntakshuset øverst
         const t = P[P.length - 1], t0 = P[P.length - 2], ra = Math.atan2(t[1] - t0[1], t[0] - t0[0]); kasse(t[0] + Math.cos(ra) * 2.2, t[1] + Math.sin(ra) * 2.2, t[2] - r - 2, t[2] + r + 1.6, 4, k.d + 2.4, ra, [.6, .6, .58], [.3, .31, .32]); }

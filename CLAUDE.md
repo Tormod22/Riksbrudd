@@ -2245,7 +2245,9 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   (o.deler[0] = [x, y], o.e.mw) får en RØRGATE (Kraftverk3d.rørgate(x, y, høyde, fri): retningen som stiger mest i en ring på 60 m –
   minst 7 m –, så steg på 12 m der den av tre retninger (rett fram, ± 0,35 rad) som stiger mest velges; stopper der det stiger under
   0,7 m per steg, i vann, ved hus eller etter 420 m; under 60 m eller under 25 m fall = ingen rørgate; heller ikke fra 100 MW –
-  de største ligger i fjell) med diameter 0,7–2,4 m etter
+  de største ligger i fjell – eller for pumpestasjoner med negativ ytelse; stykker som krysser veg eller spor tegnes ikke: p.under).
+  FJELLANLEGG: NVE-punktet ligger da oppe i lia over fjellhallen (Flørli: 630 moh.) – Kraftverk3d.iDalbunn (terrenget faller høyst
+  14 m innen 100 m) må være sann, ellers tegnes ingenting (rørgata hadde ellers gått opp en fjelltopp) med diameter 0,7–2,4 m etter
   ytelsen, fundament under hvert punkt, ankerblokk ved hvert tredje og inntakshus øverst, og en STASJONSHALL (Kraftverk3d.hall(mw):
   7 × 5 × 4 til 26 × 14 × 10 m, med port, vinduer, transformator og to portaler) når kartet ikke har et bygg innen 40 m og punktet ikke
   ligger i vann. Ett nett for alle (S ≤ 4200, høyst 12), hallen i R3.hindre (kraftverk: true), trær ryddes langs røret når S ≤ 2200.
