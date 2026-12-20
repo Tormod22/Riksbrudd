@@ -443,7 +443,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Fredstid: ingen skyter først",
-"De første døgnene (til motstanderne begynner å ta tettsteder) åpner verken lagene deres eller dine lag ild mot hverandre. Et lag du sender inn i en by de holder, sier fra at det holder ilden. Røvere, røverposter og vegsperrer er ikke med i dette – dem slåss lagene mot som vanlig. Blir et lag beskutt, svarer det.",
+"De første døgnene (til motstanderne begynner å ta tettsteder) åpner verken lagene deres eller dine lag ild mot hverandre. Et lag du sender inn i en by de holder, sier fra at det holder ilden. Røvere, røverposter og vegsperrer er ikke med i dette – dem slåss lagene mot som vanlig. Blir et lag beskutt, svarer det. Etter det, og til motstanderne begynner å angripe leiren, gjelder det samme ved leiren (innen 2,5 km): vaktlagene dine skyter ikke først på lagene deres som går forbi, og de skader ikke byggene. Lag du sender ut – til et tettsted eller en kontrakt – slåss som vanlig.",
 "Lag og strid"
 ],
 [
@@ -1268,7 +1268,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Lekeplasser og tennisbaner",
-"Lekeplassene i kartet har utstyr i 3D – huske, sklie og sandkasse, og på de større også vippe, klatrestativ og benk. Tennisbanene har nett. Det er pynt: du går rett gjennom.",
+"Lekeplassene i kartet har utstyr i 3D – huske, sklie og sandkasse, og på de større også vippe, klatrestativ og benk. Tennisbanene har nett, og fotballbanene har hjørneflagg og innbytterbenker ved sidelinja. Det er pynt: du går rett gjennom.",
 "I 3D"
 ],
 [

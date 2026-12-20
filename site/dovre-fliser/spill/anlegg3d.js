@@ -5,7 +5,7 @@
 (function () {
   let mesh = [];
   KROKER.bygg3d.push(async u => {
-    u.anlegg = null; u.flyplass = []; u.lekeplasser = []; if (u.S > 4200 || typeof LAGFILER === 'undefined' || !LAGFILER || !LAGFILER.hus) return;
+    u.anlegg = null; u.flyplass = []; u.lekeplasser = []; u.fotball = []; if (u.S > 4200 || typeof LAGFILER === 'undefined' || !LAGFILER || !LAGFILER.hus) return;
     const z = 13, sp = span(z), [x0, y0, x1, y1] = flisområde([u.cx - u.S, u.cy - u.S, u.cx + u.S, u.cy + u.S], z), mål = [], master = [], kurver = [], sett = new Set(), bensin = [];
     const fl = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) fl.push(hentFlis('hus', z, x, y).then(t => [x, y, t]).catch(() => [x, y, null]));
     for (const [x, y, t] of await Promise.all(fl)) {
@@ -31,6 +31,8 @@
             if (a === 1) mål.push(ex, ey, zz(ex, ey), ret + (sd > 0 ? Math.PI : 0), L > 80 ? 1 : L > 50 ? .68 : .42);
             else kurver.push(ex, ey, zz(ex, ey), ret + (sd > 0 ? Math.PI : 0));
           }
+          // (20. des) fotballbanene tas vare på til spill/lek3d.js (innbytterbenker og hjørneflagg)
+          if (a === 1) u.fotball.push({ sx: f.sx, sy: f.sy, ux: f.ux, uy: f.uy, vx: f.vx, vy: f.vy, lu: f.lu, lv: f.lv });
           if (a === 1 && L > 80) for (const su of [-1, 1]) for (const sv of [-1, 1]) {
             const mx = f.sx + f.ux * su * L * .32 + f.vx * sv * (f.lv / 2 + 4), my = f.sy + f.uy * su * L * .32 + f.vy * sv * (f.lv / 2 + 4);
             master.push(mx, my, zz(mx, my), Math.atan2(-sv * f.vy, -sv * f.vx));

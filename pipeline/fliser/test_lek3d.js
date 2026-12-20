@@ -22,4 +22,15 @@ ok(T && Math.abs(T.x - 18) < 1e-9 && Math.abs(T.y - 9) < 1e-9 && Math.abs(Math.c
 ok(T2 && Math.abs(Math.sin(T2.a)) < 1e-9, 'bane langs y: nettet går langs x');
 ok(L.tennis(rekt(0, 0, 100, 60)) === null && L.tennis(rekt(0, 0, 10, 10)) === null, 'for store og for små flater får ikke nett');
 
+// fotballbanen: hjørneflagg og innbytterbenker
+{ const f = { sx: 100, sy: 50, ux: 1, uy: 0, vx: 0, vy: 1, lu: 100, lv: 64 }, F = L.fotball(f), fl = F.filter(t => t.slag === 'hjørneflagg'), ib = F.filter(t => t.slag === 'innbytter');
+  ok(fl.length === 4 && fl.every(t => Math.abs(Math.abs(t.x - 100) - 49.4) < 1e-6 && Math.abs(Math.abs(t.y - 50) - 31.4) < 1e-6), 'fire hjørneflagg i hjørnene');
+  ok(ib.length === 2 && ib.every(t => Math.abs(t.y - (50 + 32 + 2.6)) < 1e-6 && Math.abs(Math.abs(t.x - 100) - 7) < 1e-6), 'to innbytterbenker utenfor sidelinja, 7 m fra midtlinja');
+  // forsiden (+y i modellen) peker inn mot banen
+  ok(ib.every(t => Math.abs(-Math.sin(t.a)) < 1e-9 && Math.abs(Math.cos(t.a) + 1) < 1e-9), 'benkene vender mot banen');
+  const ib2 = L.fotball(f, (x, y) => y < 80).filter(t => t.slag === 'innbytter'); ok(ib2.length === 2 && ib2.every(t => t.y < 20 && Math.abs(Math.cos(t.a) - 1) < 1e-9), 'opptatt på den ene siden: benkene står på den andre');
+  ok(L.fotball(f, () => false).filter(t => t.slag === 'innbytter').length === 0 && L.fotball(f, () => false).length === 4, 'ikke ledig på noen side: bare hjørneflagg');
+  ok(L.fotball({ sx: 0, sy: 0, ux: 1, uy: 0, vx: 0, vy: 1, lu: 30, lv: 18 }).length === 0 && L.fotball(null).length === 0, 'små baner får ingenting');
+  const skrå = L.fotball({ sx: 0, sy: 0, ux: .6, uy: .8, vx: -.8, vy: .6, lu: 100, lv: 60 }).filter(t => t.slag === 'innbytter');
+  ok(skrå.every(t => { const fx = -Math.sin(t.a), fy = Math.cos(t.a); return fx * t.x + fy * t.y < -30; }), 'skrå bane: benkene vender inn mot midten'); }
 console.log(feil ? `${feil} FEIL` : 'lek3d ok'); process.exit(feil ? 1 : 0);

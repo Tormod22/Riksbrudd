@@ -72,7 +72,7 @@
       // (19. nov) store tettsteder trenger flere mann: si fra når laget er for lite (R2-løkka: meldt i forFåSteg under, med alle lagene)
       if (h.hva === 'forFå' && blå) forFåMeld(h.by, true);
       // (runde 7) et tettsted du holdt, er tapt: si det tydelig (motstanderne angriper nå garnisonene dine)
-      if (h.hva === 'inntatt') logg(blå ? `${navn} er vårt.` + ((g => g.length ? ` ${g.join(', ')} er garnison.` : ' Laget som tok det, er på vei videre – stedet har ingen garnison.')(G.lagI(h.by, ENHETER.filter(s => s.side === 'blå')).filter(s => !passerer(s, h.by)).map(s => s.navn))) : h.fra === 'blå' ? `Vi har mistet ${navn} – ${hvem(h.side)} har tatt det.` : `${hvem(h.side)} har tatt ${navn}${h.fra && h.fra !== h.side ? ' fra ' + hvem(h.fra) : ''}.`);
+      if (h.hva === 'inntatt') logg(blå ? `${navn} er vårt.` + ((g => g.length ? ` ${g.length > 1 ? g.slice(0, -1).join(', ') + ' og ' + g[g.length - 1] : g[0]} er garnison.` : ' Laget som tok det, er på vei videre – stedet har ingen garnison.')(G.lagI(h.by, ENHETER.filter(s => s.side === 'blå')).filter(s => !passerer(s, h.by)).map(s => s.navn))) : h.fra === 'blå' ? `Vi har mistet ${navn} – ${hvem(h.side)} har tatt det.` : `${hvem(h.side)} har tatt ${navn}${h.fra && h.fra !== h.side ? ' fra ' + hvem(h.fra) : ''}.`);
       if (h.hva === 'strid') stridMeld(h.by);
       // (flerspiller F2a) tettstedet tilhører en annen spiller, og du får ikke ta det nå: si hvorfor
       if (h.hva === 'sperret' && blå && typeof h.grunn === 'string' && h.grunn !== 'oppdrag' && h.grunn.length > 4) logg(h.grunn);
@@ -108,9 +108,15 @@
     return window.Strategi && Strategi.anbefalt ? Strategi.anbefalt(G.minstFor(by.e.folk || 0), v) : Math.max(G.minstFor(by.e.folk || 0), v ? v + 1 : 0); };
   // for få til å ta stedet: én melding med alle egne lag i stedet og summen; ny melding når summen endrer seg (et lag til kommer fram)
   const FORFÅ = new Map();
-  function forFåMeld(by, ny) { if (window.PÅ_OPPDRAG_I && PÅ_OPPDRAG_I(by.e.id)) return; const her = G.lagI(by, ENHETER.filter(s => s.side === 'blå' && !s.karakter)), har = Math.floor(G.mann(her)), n = trengs(by);
+  function forFåMeld(by, ny) { if (window.PÅ_OPPDRAG_I && PÅ_OPPDRAG_I(by.e.id)) return; // (20. des, prøvespilling: «For få til å ta Bryne: Vaktlaget har 4 mann der» om et lag som gikk gjennom Bryne på vei til Nærbø) – lag
+    // som bare går gjennom stedet, prøver ikke å ta det
+    const her = G.lagI(by, ENHETER.filter(s => s.side === 'blå' && !s.karakter)).filter(s => !passerer(s, by)), har = Math.floor(G.mann(her)), n = trengs(by);
     if (!ny && FORFÅ.get(by.e.id) === har) return; FORFÅ.set(by.e.id, har); if (!her.length) return;
-    logg(`For få til å ta ${by.e.navn} (${nf.format(by.e.folk || 0)} innb.): ${her.length > 1 ? liste(her) + ' har til sammen' : her[0].navn + ' har'} ${har} mann der, det trengs minst ${n}. Send flere lag.`); }
+    // (20. des: «Send flere lag» mens Vaktlaget alt var på vei dit) – lag som er på vei til stedet, nevnes
+    const mål = q => (q.sti && q.sti.length ? q.sti[q.sti.length - 1] : q.ombord && q.avstigning ? [q.avstigning.x, q.avstigning.y] : null);
+    const påVei = ENHETER.filter(q => { if (q.side !== 'blå' || q.karakter || q.spøkelse || !levende(q) || her.includes(q)) return false; const m = mål(q); return !!m && G.inni(by, m[0], m[1]); });
+    const flere = !påVei.length ? ' Send flere lag.' : ` ${liste(påVei)} er på vei dit${har + Math.floor(G.mann(påVei)) >= n ? '' : ' – men det blir fortsatt for få: send flere lag'}.`;
+    logg(`For få til å ta ${by.e.navn} (${nf.format(by.e.folk || 0)} innb.): ${her.length > 1 ? liste(her) + ' har til sammen' : her[0].navn + ' har'} ${har} mann der, det trengs minst ${n}.${flere}`); }
   function forFåSteg() { for (const [id] of FORFÅ) { const t = S.get(id); if (!t || !t.forFå || !t.inntar || t.inntar.side !== 'blå') FORFÅ.delete(id); }
     for (const by of byer()) { const t = S.get(by.e.id); if (t && t.forFå && t.inntar && t.inntar.side === 'blå' && FORFÅ.has(by.e.id)) forFåMeld(by, false); } }
   // to sider i stedet: si hvem den andre siden er (og om dere ser dem), høyst én gang i timen per sted så lenge det er de samme lagene

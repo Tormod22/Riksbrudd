@@ -4,10 +4,10 @@
  * Lekeplassene får nå utstyr: først en huske, en sklie og en sandkasse, så vippe, klatrestativ og benk – i ruter på 6 m som ligger fast
  * i kartet, bare der det er plass inne på flata (høyst 7 ting per lekeplass). Tennisbanene får nett på tvers midt på banen.
  * Tingene er pynt: de stopper deg ikke når du går. Reglene øverst er uten DOM (pipeline/fliser/test_lek3d.js); visningen har ett
- * instansnett per slag (KROKER.bygg3d og sett3d, bare når S ≤ 2200). Tallene er Claudes forslag. */
+ * instansnett per slag (KROKER.bygg3d og sett3d, bare når S ≤ 2200). Fotballbaner på minst 50 m får hjørneflagg og to innbytterbenker. Tallene er Claudes forslag. */
 (function (rot) {
   'use strict';
-  const REGLER = { minAreal: 60, rute: 6, kant: 2.2, maksPer: 7, maksPlasser: 50, tennisMin: 350, tennisMaks: 900 };
+  const REGLER = { minAreal: 60, rute: 6, kant: 2.2, maksPer: 7, maksPlasser: 50, tennisMin: 350, tennisMaks: 900, fotballMin: 50 };
   const SLAG = ['huske', 'sklie', 'sandkasse', 'vippe', 'klatre', 'benk'];
   const hash = (a, b, c = 0) => { let h = (Math.round(a) * 73856093) ^ (Math.round(b) * 19349663) ^ (c * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function areal(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a / 2); }
@@ -35,21 +35,37 @@
     const [x, y] = midt(P); return { x, y, a: Math.atan2(vx, -vy), l: Math.min(12.8, A / best) };
   }
 
-  const Lek3d = { REGLER, SLAG, hash, areal, inni, lekeplass, tennis, antall: () => tall, nett: () => mesh, modell: n => (typeof THREE !== 'undefined' ? lag(n) : null) };
+  // Fotballbanen f ({ sx, sy (midten), ux, uy (lengderetningen), vx, vy, lu, lv }): hjørneflagg i de fire hjørnene og to innbytterbenker
+  // utenfor den ene langsiden (den som er ledig; fri(x, y)), 7 m til hver side for midtlinja – bare baner på minst REGLER.fotballMin
+  // meter. Gir [{ slag: 'hjørneflagg' | 'innbytter', x, y, a }]; innbytterbenkene vender mot banen.
+  function fotball(f, fri = () => true) {
+    const ut = []; if (!f || !(f.lu >= REGLER.fotballMin) || !(f.lv >= 20)) return ut;
+    const pk = (p, q) => [f.sx + f.ux * p + f.vx * q, f.sy + f.uy * p + f.vy * q];
+    for (const su of [-1, 1]) for (const sv of [-1, 1]) { const [x, y] = pk(su * (f.lu / 2 - .6), sv * (f.lv / 2 - .6)); ut.push({ slag: 'hjørneflagg', x, y, a: Math.atan2(f.uy, f.ux) }); }
+    for (const sv of [1, -1]) { const B = [-7, 7].map(p => pk(p, sv * (f.lv / 2 + 2.6)));
+      if (!B.every(([x, y]) => fri(x, y) && fri(x + f.ux * 2, y + f.uy * 2) && fri(x - f.ux * 2, y - f.uy * 2))) continue;
+      // modellens forside (+y) skal peke inn mot banen: −v·sv
+      for (const [x, y] of B) ut.push({ slag: 'innbytter', x, y, a: Math.atan2(-sv * f.vy, -sv * f.vx) - Math.PI / 2 }); break; }
+    return ut;
+  }
+  const Lek3d = { REGLER, SLAG, hash, areal, inni, lekeplass, tennis, fotball, antall: () => tall, nett: () => mesh, modell: n => (typeof THREE !== 'undefined' ? lag(n) : null) };
   rot.Lek3d = Lek3d; if (typeof module !== 'undefined') module.exports = Lek3d;
   let mesh = [], tall = { lekeplasser: 0, ting: 0, tennisnett: 0 };
   if (typeof document === 'undefined' || typeof KROKER === 'undefined') return;
 
   KROKER.bygg3d.push(async u => {
-    u.lek3d = null; if (u.S > 2200 || !u.lekeplasser || !u.lekeplasser.length) return;
+    u.lek3d = null; if (u.S > 2200 || !((u.lekeplasser && u.lekeplasser.length) || (u.fotball && u.fotball.length))) return;
     const fri = (x, y) => Math.abs(x) < u.S - 10 && Math.abs(y) < u.S - 10 && !((typeof nærHus === 'function' && nærHus(u, x, y)) || (u.påVeg && u.påVeg(x, y)) || (typeof iVann3d === 'function' && iVann3d(u, x, y)));
     const z = (x, y) => (hoyde3d(x + u.cx, y + u.cy, u) - u.h0) * R3.EX, ting = [], nett = [], sett = new Set(); let plasser = 0;
-    for (const P of u.lekeplasser) { const [mx, my] = midt(P), n = P.a + ':' + Math.round((mx + u.cx) / 3) + ',' + Math.round((my + u.cy) / 3); if (sett.has(n)) continue; sett.add(n);
+    for (const P of u.lekeplasser || []) { const [mx, my] = midt(P), n = P.a + ':' + Math.round((mx + u.cx) / 3) + ',' + Math.round((my + u.cy) / 3); if (sett.has(n)) continue; sett.add(n);
       if (P.a === 2) { const t = tennis(P); if (t && fri(t.x, t.y)) nett.push({ slag: 'tennisnett', x: t.x, y: t.y, z: z(t.x, t.y), a: t.a, s: t.l / 12.8 }); continue; }
       if (plasser >= REGLER.maksPlasser) continue; const L = lekeplass(P, { cx: u.cx, cy: u.cy, fri }); if (!L.length) continue; plasser++;
       for (const t of L) { t.z = z(t.x, t.y); ting.push(t); }
       if (typeof børPuste === 'function' && børPuste()) await pust(); }
-    u.lek3d = { ting, nett, plasser };
+    // fotballbanene: hjørneflagg og innbytterbenker (benkene bare der det er ledig utenfor sidelinja)
+    let baner = 0; for (const f of u.fotball || []) { const F = fotball(f, fri); if (!F.length) continue; baner++; for (const t of F) { t.z = z(t.x, t.y); ting.push(t); } }
+    if (!ting.length && !nett.length) return;
+    u.lek3d = { ting, nett, plasser, baner };
   });
 
   // ---------- modellene (z = 0 er bakken) ----------
@@ -80,6 +96,12 @@
       for (const q of [-.6, 0, .6]) L.push(stag(MØRK, [.95, q, 0], [.95, q, 1.6], .03)); for (const z of [.4, .8, 1.2]) L.push(stag(MØRK, [.95, -.85, z], [.95, .85, z], .03));
       const t1 = new THREE.BoxGeometry(1.5, 2.2, .06); t1.rotateY(-.6); t1.translate(-.55, 0, 2.95); const t2 = new THREE.BoxGeometry(1.5, 2.2, .06); t2.rotateY(.6); t2.translate(.55, 0, 2.95); L.push(farg(t1, RØD), farg(t2, [.62, .14, .1])); }
     else if (n === 'benk') { L.push(fb(TRE, 0, 0, .42, 1.7, .42, .05), fb(TRE, 0, -.24, .62, 1.7, .05, .38)); for (const x of [-.7, .7]) L.push(fb(MØRK, x, 0, 0, .06, .4, .42), fb(MØRK, x, -.24, .42, .06, .05, .58)); }
+    else if (n === 'hjørneflagg') { L.push(fb([.9, .9, .88], 0, 0, 0, .04, .04, 1.5)); const g = new THREE.BoxGeometry(.38, .012, .26); g.translate(.2, 0, 1.35); L.push(farg(g, [.85, .2, .14])); }
+    else if (n === 'innbytter') { // innbytterbenk: skur med buet tak og vegger i klar plast (lys blågrå), benk inni – åpen mot banen (+y)
+      const GL = [.62, .7, .74]; L.push(fb(GL, 0, -.55, 0, 4.2, .04, 1.75), fb(GL, -2.1, 0, 0, .04, 1.1, 1.75), fb(GL, 2.1, 0, 0, .04, 1.1, 1.75));
+      const tak = new THREE.BoxGeometry(4.4, 1.45, .06); tak.rotateX(.22); tak.translate(0, .1, 1.95); L.push(farg(tak, [.3, .34, .4]));
+      for (const x of [-2.1, 0, 2.1]) L.push(fb(STÅL, x, -.55, 0, .06, .06, 1.8), fb(STÅL, x, .55, 0, .06, .06, 2.1));
+      L.push(fb(TRE, 0, -.25, .45, 3.9, .38, .05)); for (const x of [-1.7, 0, 1.7]) L.push(fb(MØRK, x, -.25, 0, .06, .34, .45)); }
     else if (n === 'tennisnett') { // nett (12,8 m) mellom to stolper, hvit kant øverst – mørkt og halvt gjennomsiktig kan vi ikke ha i samme nett, så maskene er striper
       L.push(fb(STÅL, -6.4, 0, 0, .09, .09, 1.1), fb(STÅL, 6.4, 0, 0, .09, .09, 1.1), fb([.92, .92, .9], 0, 0, .95, 12.8, .03, .07));
       for (let q = 0; q < 6; q++) L.push(fb([.16, .18, .17], 0, 0, .12 + q * .14, 12.8, .012, .03)); for (let q = -15; q <= 15; q++) L.push(fb([.16, .18, .17], q * .42, 0, .1, .012, .012, .86)); }

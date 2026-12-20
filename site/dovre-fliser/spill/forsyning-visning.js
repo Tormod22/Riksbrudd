@@ -62,7 +62,7 @@
         const erLag = !!e.menn, behov = erLag ? Forsyning.behovLag(e) : Forsyning.behovKj(e); if (behov < .01 || b.beholdning <= 0) continue;
         const brukt = Forsyning.fyll(e, b.beholdning, erLag); b.beholdning -= brukt;
         // småpåfyll (under 0,05 t) meldes ikke: under en kamp ved leiren kom meldingen for hvert lag hver runde
-        if (brukt >= .05) logg(`${e.navn} fikk ${erLag ? 'ammunisjon' : 'drivstoff'} på ${b.navn} (${String(Math.round(brukt * 100) / 100).replace('.', ',')} t olje).`);
+        if (brukt >= .05) logg(`${e.navn} fikk ${erLag ? 'ammunisjon' : 'drivstoff'} ${/^Leiren til /.test(b.navn) ? 'i leiren' : 'på ' + b.navn} (${String(Math.round(brukt * 100) / 100).replace('.', ',')} t olje).`);
       } }
   });
 })();

@@ -119,6 +119,17 @@
     if (!holdtIld.has(a) && !a.karakter) { holdtIld.add(a); logg(`${a.navn} ser ${b.navn}, men holder ilden: det er fredstid, og de skyter ikke først.`); }
     return 0; });
   KROKER.ild.push((a, b) => { if (!a || !b || !a.ai || a.raid || a.post || b.side !== 'blå' || !leirFred()) return 1; return a.beskuttTid !== undefined && tid - a.beskuttTid < 30 ? 1 : 0; });
+  // (20. des, gjennomspilling dag 5: loggen sa «fiendens patrulje – fredstid, angriper ikke», og så åpnet vaktlaget på fire selv ild mot
+  // Ravnsunds tolv mann 470 m fra leiren – laget ble slått ut, og kjøkkenet og brakka ble skadet) – så lenge motstanderne ikke angriper
+  // leiren (leirFred), åpner heller ikke lagene dine VED LEIREN (innen FRED_VED_LEIR meter) ild mot lagene deres. Er en av partene
+  // beskutt siste 30 min, gjelder det ikke. Lag du har sendt ut (til et tettsted, en kontrakt) slåss som før. Claudes tall.
+  const FRED_VED_LEIR = 2500;
+  KROKER.ild.push((a, b) => { if (!a || !b || a.side !== 'blå' || !b.ai || b.raid || b.post || b.sperre || b.kontrakt || !leirFred() || regionFred()) return 1;
+    const L = leir(); if (!L || Math.hypot(a.x - L.x, a.y - L.y) > FRED_VED_LEIR) return 1;
+    if ((a.beskuttTid !== undefined && tid - a.beskuttTid < 30) || (b.beskuttTid !== undefined && tid - b.beskuttTid < 30)) return 1;
+    if (!holdtIld.has(a) && !a.karakter) { holdtIld.add(a); logg(`${a.navn} ser ${b.navn} ved leiren, men holder ilden: de angriper ikke leiren ennå, og laget skyter ikke først.`); }
+    return 0; });
+  AI.FRED_VED_LEIR = FRED_VED_LEIR;
   // et døgn etter fredstiden (Fraksjoner.REGLER.storEtter) tar de bare tettsteder ett lag kan ta
   const småFørst = () => { if (navigator.webdriver && !AI.test) return false; const f = window.SPILLREGLER && SPILLREGLER.faktor && SPILLREGLER.faktor.fiende || 1; return tid < (F.fredDøgn(f) + R.storEtter) * 1440; };
   AI.småFørst = småFørst;

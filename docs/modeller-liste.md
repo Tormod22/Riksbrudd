@@ -253,3 +253,4 @@ Lekeplassutstyr (huske, sklie, sandkasse, vippe, klatrestativ, benk) og tennisne
 tennisbaner. Jetfly på de største oppstillingsplassene (`spill/fly3d.js`). Den forlatte tankbilen fra morgenmøtet (`spill/sperre3d.js`).
 Kirkegårder ved kirkene (gravsteiner i rader, kors, steinmur og port) – `spill/kirkegard3d.js`.
 Ting i hagene ved eneboligene (trampoline, hagemøbler med parasoll, tørkestativ) og ved hyttene (vedstabel, utedo, bålplass) – `spill/hage3d.js`.
+Hjørneflagg og innbytterbenker på fotballbanene – `spill/lek3d.js` (Lek3d.fotball).

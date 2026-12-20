@@ -3,7 +3,7 @@
 // tenkt stasjonsbygg ved siden av får perrong i scenen (dekket, utstyret og navneskiltet), at dekket ligger over skinnene og
 // utstyret oppå dekket; at du kan gå oppå perrongen (Liv3d.dekke gir høyden der, og ingenting i sporet); og at alt er borte igjen
 // når stasjonene i utsnittet settes tilbake (selvtest). 3D-delene hoppes over når 3D er av.
-module.exports = { navn: 'perronger, kirkegårder og hageting', kjør: async (pg) => {
+module.exports = { navn: 'perronger, kirkegårder, hageting og fotballbaner', kjør: async (pg) => {
   await pg.evaluate(require('../provehus.js'));
   const d = await pg.evaluate(async () => {
     const ut = { feil: [], målt: {}, i3d: false }, krev = (ok, tekst) => { if (!ok) ut.feil.push(tekst); return !!ok; };
@@ -85,9 +85,16 @@ module.exports = { navn: 'perronger, kirkegårder og hageting', kjør: async (pg
           HG.vis(R, u.hage3d || null); krev(HG.antall().ting === (u.hage3d ? u.hage3d.length : 0), 'prøvetingene står igjen i hagen'); ut.målt.hageplass = true; }
         let tr = 0; for (let i = 1; i <= 400; i++) if (HG.velg({ kl: 'hus', i, tett: 60 }, 120) === 'trampoline' || HG.velg({ kl: 'hytte', i }, 60) === 'trampoline') tr++; krev(tr === 0, 'trampoliner i bykjernen eller ved hytter');
       }
+      // 7. fotballbanene (spill/lek3d.js): hjørneflagg og innbytterbenker på en tenkt bane, og alt settes tilbake
+      const LK = window.Lek3d; if (krev(LK && LK.fotball && LK.vis, 'Lek3d.fotball mangler')) {
+        for (const n of ['hjørneflagg', 'innbytter']) { const g = LK.modell(n); g.computeBoundingBox(); krev(g.attributes.color && tri(g) >= 20 && tri(g) < 400 && g.boundingBox.max.z > 1.3 && g.boundingBox.max.z < 2.6, `fotballutstyret «${n}»: ${tri(g)} trekanter`); }
+        const F = LK.fotball({ sx: 0, sy: 0, ux: 1, uy: 0, vx: 0, vy: 1, lu: 100, lv: 64 }); for (const t of F) t.z = 0;
+        krev(F.filter(t => t.slag === 'hjørneflagg').length === 4 && F.filter(t => t.slag === 'innbytter').length === 2, 'banen fikk ikke fire flagg og to benker');
+        LK.vis(R, { ting: F, nett: [], plasser: 0 }); krev(LK.nett().length === 2 && LK.nett().every(m => m.parent === R.scene), 'fotballutstyret står ikke i scenen');
+        LK.vis(R, u.lek3d || null); ut.målt.fotball = F.length; }
     } catch (e) { ut.feil.push('unntak: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
     return ut;
   });
   const n = Object.keys(d.målt || {}).length;
-  return { ok: !d.feil.length && (!d.i3d || n >= 8), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
+  return { ok: !d.feil.length && (!d.i3d || n >= 9), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
 } };

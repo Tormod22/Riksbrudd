@@ -2196,7 +2196,8 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   (midnatt; klokkeMedDag i index.html).
   LEKEPLASSER OG TENNISNETT (20. des): spill/lek3d.js (test_lek3d.js) – anlegg a = 5 og 2 fra husflisene (anlegg3d.js legger omrissene
   i u.lekeplasser med .a) får huske, sklie og sandkasse først, så vippe/klatrestativ/benk, i ruter på 6 m som ligger fast i kartet (høyst
-  7 per lekeplass, 50 lekeplasser); tennisbaner på 350–900 m² får nett på tvers. Ingen kollisjon. Samme flate ligger i flere fliser –
+  7 per lekeplass, 50 lekeplasser); tennisbaner på 350–900 m² får nett på tvers. Ingen kollisjon. Fotballbaner på minst 50 m
+  (u.fotball fra anlegg3d.js) får hjørneflagg og to innbytterbenker på den ledige langsiden (Lek3d.fotball). Samme flate ligger i flere fliser –
   telles én gang (midtpunktet avrundet til 3 m).
   «SIST SETT» I 2D (20. des): merkene tas bort fra 2D-kartet etter to døgn (SIST_SETT_2D i tegnEnheter; 3D seks timer som før) – merker
   fra dag 2 sto i kartet dag 9. Claudes tall.
@@ -2208,6 +2209,16 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   forklaring om at andelen stiger med avstanden står bare når den faktisk stiger. HUSK: trykkPå(cx, cy) i index.html tar SKJERMPUNKTER,
   ikke kartets meter (VW / 2 + (X − kam.x) / kam.m). LoggDemp slår sammen like meldinger der bare tallene er ulike («Røvere 3.2 gir opp …
   (×3)» er tre ulike lag).
+  FREDSTID VED LEIREN (20. des natt, gjennomspilling dag 5: loggen sa «fiendens patrulje – fredstid, angriper ikke», så åpnet vaktlaget på
+  fire selv ild mot tolv mann 470 m fra leiren, ble slått ut, og kjøkkenet og brakka ble skadet): så lenge AI.leirFred() gjelder (til
+  motstanderne angriper leiren, dag 8 på Vanlig) og regionfreden er over, åpner egne lag innen AI.FRED_VED_LEIR = 2500 m fra leiren
+  ikke ild mot motstandernes lag (ny KROKER.ild-krok i fraksjoner-visning.js; ikke røvere, poster, vegsperrer, kontraktlag; ikke når en
+  av partene er beskutt siste 30 min). Lag som er sendt ut (lenger fra leiren) slåss som før. Motstandernes lag som går gjennom leiren
+  uten å være beskutt, skader ikke byggene (fredelig() i leir-visning.js). Claudes tall og valg. VAKT vakter/fred-20des.js (slår på
+  AI.test og setter klokka til dag 5). Også: «For få til å ta <by>» sies ikke om lag som bare går gjennom byen (passerer i
+  forFåMeld, garnison-visning.js), og sier «<lag> er på vei dit» (eller «… – men det blir fortsatt for få: send flere lag») når egne lag alt er på vei inn,
+  i stedet for alltid «Send flere lag»; «Vaktlaget og Hentelag 1 er garnison» / «… sendes mot Nærbø – trenger minst 6 mann (12 for full
+  fart)» (før komma og dobbel parentes); «fikk ammunisjon i leiren» (ikke «på Leiren til Jærvakta»).
   NYTT SPILL ER RENT (20. des, funnet ved prøvespilling): «Nytt spill» slettet bare seks nøkler (k1, k2, k3, ressurser, verden, utkastet),
   men nesten alt annet lagres «per leir» = per sted – et nytt spill med leiren på samme sted (forslaget «Flytt hit» gir samme punkt)
   arvet «17 døde venter på begravelse», den forlatte tankbilen, røveravtalen, strøm-/vannsvikt og målene. Nå: LagringMeny.nyttSpill()

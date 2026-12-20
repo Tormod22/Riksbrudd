@@ -346,7 +346,7 @@
       if (auto() && !o.likevel) { const ute = sendt.filter(q => utenforRadio(q.lag, by)), fa = farer(by, sendt.map(q => q.lag), t);
         if (ute.length || fa.some(f => f.alvor >= 1)) { visAdvarsel(by, null, ute.map(q => q.lag), fa, sendt.map(q => q.lag)); return false; } }
       for (const q of sendt) gi(q.lag, by);
-      logg(`${sendt.map(q => q.navn).join(', ')} sendes mot ${by.navn} (${S.kravTekst(t)}).`); advarsel = null; valgtBy = by; vis(true); skitten = true; return sendt.length > 0; }
+      logg(`${liste(sendt)} sendes mot ${by.navn}${S.kravTekst(t) ? ' – ' + S.kravTekst(t) : ''}.`); advarsel = null; valgtBy = by; vis(true); skitten = true; return sendt.length > 0; }
     if (Math.hypot(s.x - by.x, s.y - by.y) > S.REGLER.marsj) { logg(`${by.navn} ligger over ${S.REGLER.marsj / 1000} km fra ${s.navn}. Ta et tettsted på vegen først.`); return false; }
     if (!kanSendes(s)) return false;
     if (auto() && !o.likevel) { const ute = utenforRadio(s, by) ? [s] : [], fa = farer(by, [s], t); if (ute.length || fa.some(f => f.alvor >= 1)) { visAdvarsel(by, s, ute, fa, [s]); return false; } }

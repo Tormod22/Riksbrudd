@@ -204,7 +204,10 @@ body:not(.tlfligg) #byggvalg button[data-tegn]:not([data-medtegn])::before{ cont
     // skades (brukeren 12. nov); blir en byggeplass ødelagt, kommer materialene som ikke var brukt, tilbake på lageret (Leir.skad).
     HERJER.clear();
     // (flerspiller) en annen spillers lag (e.spøkelse) skader ikke leiren her – bare eieren regner dem
-    for (const e of ENHETER) { if (e.side === 'blå' || e.spøkelse || !levende(e)) continue;
+    // (20. des) fredstid mot leiren (AI.leirFred): motstandernes lag som går forbi uten å være beskutt, skader ikke byggene – loggen sier
+    // «fredstid, angriper ikke». Røvere og poster som før.
+    const fredelig = e => !!(e.ai && !e.raid && !e.post && window.AI && AI.leirFred && AI.leirFred() && !(e.beskuttTid !== undefined && tid - e.beskuttTid < 30));
+    for (const e of ENHETER) { if (e.side === 'blå' || e.spøkelse || !levende(e) || fredelig(e)) continue;
       const deler = { n: 0, mat: {} };
       for (const b of L.bygg.slice()) { if (Math.hypot(e.x - b.x, e.y - b.y) > 120) continue;
         HERJER.add(e);
