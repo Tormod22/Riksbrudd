@@ -235,7 +235,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 204. Kai med kran – **kaikranen laget 19. des** (`spill/havn3d.js`, ved havnene i kaidataene)
 205. Containerkran og containerstabler – **containerstablene laget 19. des** (`spill/havn3d.js`)
 206. Havnelager
-207. Jernbanestasjon
+207. Jernbanestasjon – **perrongene laget 20. des** (`spill/stasjon3d.js`: perrong med leskur, skilt, klokke og lykter ved bygg Matrikkelen kaller jernbanestasjon; stasjonsbygget er huset fra kartet)
 208. Togvogner (person) – **laget 20. des** (`spill/tog3d.js`: forlatte persontog med el-lok eller diesellok på sporene)
 209. Godsvogner – **laget 20. des** (`spill/tog3d.js`: lukket godsvogn, tankvogn, tømmervogn og containervogn)
 210. Låve (finnes – bedre)
@@ -251,3 +251,5 @@ steintipp) og ny bunker – `spill/punkter3d.js` (`Punkter3d.modeller()`), der p
 ## Laget utenom lista (20. des 2026)
 Lekeplassutstyr (huske, sklie, sandkasse, vippe, klatrestativ, benk) og tennisnett – `spill/lek3d.js`, der kartet har lekeplasser og
 tennisbaner. Jetfly på de største oppstillingsplassene (`spill/fly3d.js`). Den forlatte tankbilen fra morgenmøtet (`spill/sperre3d.js`).
+Kirkegårder ved kirkene (gravsteiner i rader, kors, steinmur og port) – `spill/kirkegard3d.js`.
+Ting i hagene ved eneboligene (trampoline, hagemøbler med parasoll, tørkestativ) – `spill/hage3d.js`.

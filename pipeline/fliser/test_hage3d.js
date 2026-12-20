@@ -1,0 +1,24 @@
+// Ting i hagene (spill/hage3d.js): reglene uten DOM.
+const H = require('../../site/dovre-fliser/spill/hage3d.js');
+let feil = 0, n = 0; const ok = (b, t) => { n++; if (!b) { feil++; console.log('FEIL', t); } };
+const R = H.REGLER;
+// hvem får hva
+const tell = (tett) => { const T = { trampoline: 0, møbler: 0, stativ: 0, ingen: 0 }; for (let i = 1; i <= 4000; i++) T[H.velg({ kl: 'hus', i, tett }, 120) || 'ingen']++; return T; };
+const land = tell(5), by = tell(60);
+ok(Math.abs(land.trampoline / 4000 - R.andel.trampoline) < .03 && Math.abs(land.møbler / 4000 - R.andel.møbler) < .03 && Math.abs(land.stativ / 4000 - R.andel.stativ) < .03, 'andelene stemmer: ' + JSON.stringify(land));
+ok(by.trampoline === 0 && by.møbler + by.stativ < (land.møbler + land.stativ) * .6 && by.møbler > 0, 'færre i bykjernen, og ingen trampoliner: ' + JSON.stringify(by));
+ok(H.velg({ kl: 'leil', i: 3 }, 120) === null && H.velg({ kl: 'hus', i: 3 }, 40) === null && H.velg({ kl: 'hus', i: 3 }, 500) === null && H.velg(null, 100) === null, 'bare eneboliger av vanlig størrelse');
+ok(H.velg({ kl: 'hus', i: 77, tett: 3 }, 100) === H.velg({ kl: 'hus', i: 77, tett: 3 }, 180), 'samme hus gir samme ting');
+// plassen
+const hus = [[0, 0], [12, 0], [12, 8], [0, 8]], inni = (x, y) => x > -2 && x < 14 && y > -2 && y < 10, fri = (x, y) => !inni(x, y);
+for (const [P, navn] of [[hus, 'mot klokka'], [hus.slice().reverse(), 'med klokka']]) for (const i of [1, 2, 3, 4, 5, 6]) {
+  const p = H.plass(P, fri, 2.3, i); ok(p && !inni(p[0], p[1]) && (p[0] < -4 || p[0] > 16 || p[1] < -4 || p[1] > 12), navn + ' hus ' + i + ': står utenfor huset med luft');
+  ok(p && Math.min(Math.abs(p[0] + (R.luft + 2.3)), Math.abs(p[0] - 12 - (R.luft + 2.3)), Math.abs(p[1] + (R.luft + 2.3)), Math.abs(p[1] - 8 - (R.luft + 2.3))) < 1e-6, navn + ' hus ' + i + ': rett ut fra en vegg'); }
+const sider = new Set(); for (let i = 1; i <= 40; i++) { const p = H.plass(hus, fri, 2.3, i); sider.add(p[1] < 0 ? 's' : p[1] > 8 ? 'n' : p[0] < 0 ? 'v' : 'ø'); } ok(sider.size >= 3, 'ikke alltid samme side av huset (' + [...sider].join('') + ')');
+// bare nordsiden er ledig
+const pn = H.plass(hus, (x, y) => fri(x, y) && y > 9, 2.3, 9); ok(pn && pn[1] > 8, 'finner den ledige siden');
+ok(H.plass(hus, () => false, 2.3, 9) === null && H.plass([[0, 0], [3, 0], [3, 3], [0, 3]], () => true, 2.3, 9) === null, 'ingen plass, eller for korte vegger: ingenting');
+ok(JSON.stringify(H.plass(hus, fri, 2.3, 9)) === JSON.stringify(H.plass(hus, fri, 2.3, 9)), 'samme hus gir samme plass');
+// aldri rett foran døra
+let foran = 0; for (let i = 1; i <= 40; i++) { const d = { x: 6, y: 0 }, p = H.plass(hus, fri, 2.3, i, d); if (!p || Math.hypot(p[0] - d.x, p[1] - d.y) < 2.3 + R.luft + 2) foran++; } ok(foran === 0, 'ingen ting rett foran døra (' + foran + ')');
+console.log(feil ? `${feil} av ${n} FEIL` : `hage3d: ${n} sjekker ok`); process.exit(feil ? 1 : 0);

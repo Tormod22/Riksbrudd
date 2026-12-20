@@ -878,7 +878,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Tegnforklaringen i krigskartet",
-"Nederst i Krig står hva merkene betyr: egne lag, fiender dere ser, «sist sett» (stiplet), «?» = fiende meldt over radio eller av speidere, tettsteder etter eier, tallene 1–3 (forslagene) og frontene. Flere lag på samme sted får ett tall («3 lag»).",
+"Nederst i Krig står hva merkene betyr: egne lag, fiender dere ser, «sist sett» (stiplet), «?» = fiende meldt over radio eller av speidere, tettsteder etter eier, tallene 1–3 (forslagene) og frontene. Flere lag på samme sted får ett tall («3 lag»). Et «sist sett»-merke blir borte fra kartet etter to døgn (i 3D etter seks timer).",
 "Lag og strid"
 ],
 [
@@ -1275,6 +1275,21 @@ window.HJELP_TILLEGG = [
 "Nytt spill begynner helt på nytt",
 "«Nytt spill» i ☰ legger spillet du har i «Automatisk» under «Lagre og last», og begynner så helt på nytt – også om du legger leiren på samme sted som sist. Innstillingene dine (grafikk, lyd, filter) står som de var.",
 "Kom i gang"
+],
+[
+"Perronger ved jernbanestasjonene",
+"Stasjonsbygningene som står ved et spor, har perrong i 3D: asfaltdekke med gul sikkerhetslinje, leskur, benker, lykter, klokke, billettautomat og skilt med navnet på stedet. Går det to spor, er det en smal perrong på utsiden også. Du kan gå opp på perrongen fra rampene i endene.",
+"I 3D"
+],
+[
+"Kirkegårder",
+"Kirkene har en kirkegård inntil veggen i 3D der det er plass: rader av gravsteiner og kors, en lav steinmur rundt og en smijernsport. Det er pynt: du går rett gjennom.",
+"I 3D"
+],
+[
+"Ting i hagene",
+"Omtrent hver tredje enebolig har noe i hagen i 3D: en trampoline med sikkerhetsnett, hagemøbler med parasoll eller et tørkestativ. I bykjernen er det færre, og ingen trampoliner. Det er pynt: du går rett gjennom.",
+"I 3D"
 ],
 [
 "Morgenmøtet",

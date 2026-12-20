@@ -1219,12 +1219,12 @@ function tegnLag(g, proj, mPer) {
   }
   // sist sett: der fienden var da noen av våre så den. (runde 13, kritiker H: to «sist sett 04:16» oppå hverandre) fiender som sist
   // ble sett på nesten samme sted på skjermen (40 px), får ÉN lapp: «2 lag · sist sett 04:16» (det siste klokkeslettet)
-  // Claudes forslag: 6 spilltimer
-  const spøk = [], SIST_SETT_3D = 6 * 60;
+  // Claudes forslag: 6 spilltimer i 3D. (20. des, prøvespilling: merker fra dag 2 sto i kartet dag 9) i 2D tas de bort etter to døgn
+  const spøk = [], SIST_SETT_3D = 6 * 60, SIST_SETT_2D = 48 * 60;
   for (const s of ENHETER) if (s.side !== 'blå') {
     if (synlig(s)) s.sett = { x: s.x, y: s.y, tid };
     // (runde 14, kritiker I: «sist sett 14:39» fra dagen før svevde i lufta i gåmodus) i 3D vises bare «sist sett» fra de siste SIST_SETT_3D min
-    else if (VIS.taake && s.sett) { if (proj === proj3 && tid - s.sett.tid > SIST_SETT_3D) continue; const ps = proj(s.sett.x, s.sett.y); if (!ps) continue; const [a, b] = ps;
+    else if (VIS.taake && s.sett) { if (tid - s.sett.tid > (proj === proj3 ? SIST_SETT_3D : SIST_SETT_2D)) continue; const ps = proj(s.sett.x, s.sett.y); if (!ps) continue; const [a, b] = ps;
       if (window.Merker) { Merker.tegn(g, a, b, { forhold: Merker.forhold(s.side), stiplet: true }); if (window.Etikett) Etikett.øverst(() => Merker.tegn(g, a, b, { forhold: Merker.forhold(s.side), stiplet: true })); }
       else { g.strokeStyle = 'rgba(220,120,90,.8)'; g.setLineDash([3, 3]); g.lineWidth = 1.3; g.strokeRect(a - 11, b - 8, 22, 16); g.setLineDash([]); }
       spøk.push({ a, b, t: s.sett.tid }); }
@@ -3879,7 +3879,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/feltarbeid-visning.js?v=e67c399d30"></script>
 <script src="/dovre-fliser/spill/flom.js?v=47a26f294e"></script>
 <script src="/dovre-fliser/spill/flom-visning.js?v=ac6e0a3ab9"></script>
-<script src="/dovre-fliser/spill/hjelp-natt.js?v=1784c0035b"></script>
+<script src="/dovre-fliser/spill/hjelp-natt.js?v=202083ffb8"></script>
 <script src="/dovre-fliser/spill/hjelp.js?v=74acee7bf3"></script>
 <script src="/dovre-fliser/spill/bevegelse.js?v=9da5661eb9"></script>
 <script src="/dovre-fliser/spill/gange.js?v=3920f91ec7"></script>
@@ -4041,9 +4041,12 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/bater3d.js?v=e3d95668e6"></script>
 <script src="/dovre-fliser/spill/silo3d.js?v=a1528d2524"></script>
 <script src="/dovre-fliser/spill/tog3d.js?v=762663338d"></script>
+<script src="/dovre-fliser/spill/stasjon3d.js?v=ccd1ada6f9"></script>
 <script src="/dovre-fliser/spill/fly3d.js?v=a951547c34"></script>
 <script src="/dovre-fliser/spill/industri3d.js?v=26abcbf65a"></script>
 <script src="/dovre-fliser/spill/lek3d.js?v=48a2850638"></script>
+<script src="/dovre-fliser/spill/kirkegard3d.js?v=9bec542451"></script>
+<script src="/dovre-fliser/spill/hage3d.js?v=52b915f28b"></script>
 <script src="/dovre-fliser/spill/kjor.js?v=c3883d67b9"></script>
 <script src="/dovre-fliser/spill/maal.js?v=0946041930"></script>
 <script src="/dovre-fliser/spill/maal-visning.js?v=ca05925a1c"></script>

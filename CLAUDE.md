@@ -2198,6 +2198,8 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   i u.lekeplasser med .a) får huske, sklie og sandkasse først, så vippe/klatrestativ/benk, i ruter på 6 m som ligger fast i kartet (høyst
   7 per lekeplass, 50 lekeplasser); tennisbaner på 350–900 m² får nett på tvers. Ingen kollisjon. Samme flate ligger i flere fliser –
   telles én gang (midtpunktet avrundet til 3 m).
+  «SIST SETT» I 2D (20. des): merkene tas bort fra 2D-kartet etter to døgn (SIST_SETT_2D i tegnEnheter; 3D seks timer som før) – merker
+  fra dag 2 sto i kartet dag 9. Claudes tall.
   NYTT SPILL ER RENT (20. des, funnet ved prøvespilling): «Nytt spill» slettet bare seks nøkler (k1, k2, k3, ressurser, verden, utkastet),
   men nesten alt annet lagres «per leir» = per sted – et nytt spill med leiren på samme sted (forslaget «Flytt hit» gir samme punkt)
   arvet «17 døde venter på begravelse», den forlatte tankbilen, røveravtalen, strøm-/vannsvikt og målene. Nå: LagringMeny.nyttSpill()
@@ -2215,6 +2217,25 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   venter og regnes på nytt når de går (est.ventet/gårNå i forsvar-visning.js – før kom «kan være framme snart» en time for tidlig).
   Kommer de før det er mørkt: «Røverne har ventet lenge nok – nå kommer de!». KORTSVAR I LOGGEN står i anførselstegn («… glede seg til.
   Dere svarte: «Ja – bruk 10 rasjoner».») – både samfunnskortene og hendelseskortene.
+  PERRONGER OG KIRKEGÅRDER (20. des natt; modellista nr. 207): spill/stasjon3d.js (reglene øverst uten DOM, test_stasjon3d.js) – bygg
+  med Matrikkel-koden 412 (jernbanestasjon, P.bygg.mt) innen 60 m av et spor (u.baner) får perrong langs det nærmeste sporet på byggets
+  side (Stasjon3d.plasser/perrong: 70–150 m, 3,6 m bred, kanten 1,7 m fra sporets midte, oversiden 0,55 m over skinnetoppen; kuttes ved
+  hus, veg, vann og andre spor; smalere når ytterkanten er sperret) og en smal perrong på utsiden av et parallelt spor 3,4–7,5 m unna
+  (andreSpor). SPORENE I u.baner ER DELT I BITER som kan ligge oppå hverandre i skjøtene (flisene og OSM-stykkene; Bryne stasjon lå i en
+  skjøt): Stasjon3d.kjede(baner, bi, s0, halv) går over skjøtene, og sporAvstand(…, cx, cy) teller ikke biter av samme spor som et
+  annet spor – bruk dem når noe skal følge et spor langt. Utstyret (Stasjon3d.utstyr: leskur, to skilt, klokke, automat, benker, søppelkasser, lykter) som instansnett, dekket som
+  ett nett (dekkeGeo) med rampe i hver ende, navneskilt med tettstedets navn (CanvasTexture, Garnison.nærmeste innen 1,5 km). Lyktehodene
+  følger R3.lyktMat. Du går oppå perrongen: Liv3d.dekke er pakket inn (Stasjon3d.dekke/høyde). spill/kirkegard3d.js
+  (test_kirkegard3d.js) – kirker og kapell (Kirkegard3d.velg: Matrikkel 671/673, uten kode kartets t 8; IKKE bedehus 672 – fem av seks
+  «kirker» på Bryne var bedehus) over 120 m² får en kirkegård inntil den lengste ledige veggen, aldri foran døra (P.dør) eller på en
+  parkeringsplass (Parkering3d.planer) (Kirkegard3d.plass:
+  18 × 11, 13 × 9 eller 9 × 7 m, høyst 3,5 m fall; gravene(k, i): rader av gravsteiner i fire fasonger, steinmur i biter på 2 m og
+  port), hver stein på sin egen bakkehøyde, høyst 14 kirkegårder / 520 steiner per utsnitt, ingen kollisjon. Røyktest av en 3D-modul
+  uten nettleser: scratchpad mod/node3.js (three.js + modeller.js i Node med liksom-dokument). spill/hage3d.js (test_hage3d.js) –
+  omtrent hver tredje enebolig (klassen «hus», 60–300 m²; Hage3d.velg etter hash av byggets nummer) innen 500 m fra midten av utsnittet
+  får én ting i hagen inntil en vegg (Hage3d.plass: veggene i en rekkefølge som er fast per hus): trampoline (15 %), hagemøbler (10 %)
+  eller tørkestativ (8 %); i bykjernen (tett ≥ 40) 40 % av dette og ingen trampoliner; ikke i hus, på veg/fortau, spor, vann, bane, bil
+  flaggstang, parkeringsplass eller rett foran døra, høyst 0,9 m fall; tak 110 (telefon 40). VAKT vakter/modeller4-20des.js. Tallene er Claudes forslag.
   KRIG-VAKTA: fulgte ikke 15. des-regelen tidligstRival (rettet), og leser nå loggen etter
   LoggDemp.nullstill() – en melding som en annen vakt alt hadde skrevet på samme klokkeslett, ble dempet (spill/loggdemp.js).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som
