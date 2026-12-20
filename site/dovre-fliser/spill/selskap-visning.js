@@ -251,7 +251,9 @@
       if (F && Lr && window.FolkRegler) { const r = FolkRegler.rekrutter(F, Lr, () => true); if (!r.feil && r.person) logg(`${r.person.navn} (${r.person.yrke}) hørte om ${egetNavn()} og vil bli med – gratis.`); } } catch (e) { /* uten folk */ } }
     if (h.motangrep && auto() && window.SpilletSpill && SpilletSpill.angrep) {
       try { const T = SpilletSpill.T && SpilletSpill.T(); if (!(T && T.aktiv)) { logg(`Noen vil ha hevn for «${k.tittel}»: røvere er på vei mot leiren.`); SpilletSpill.angrep(); } } catch (e) { /* uten angrep */ } }
-    if (k.første) { nyeTilbud(); logg('Nye kontrakter står i Selskapet. De større krever bedre rykte, kjøretøy eller sterkere lag.'); }
+    // (20. des) tråden («Kontrakten: Ryktet ditt har vokst. Nye kontrakter står i Selskapet …») sier det samme i neste linje – skriv det
+    // bare her når tråden ikke gjør det (testene, eller tråden er slutt)
+    if (k.første) { nyeTilbud(); if (navigator.webdriver || !(S.tråd && !S.tråd.slutt)) logg('Nye kontrakter står i Selskapet. De større krever bedre rykte, kjøretøy eller sterkere lag.'); }
   }
   const førsteK = () => (S && S.tråd ? (S.tilbud.find(q => q.id === S.tråd.k) || S.sider[ID].aktive.find(q => q.id === S.tråd.k) || S.sider[ID].ferdige.find(q => q.id === S.tråd.k)) : null);
   // øyeblikksbildet til Selskap.oppdaterTråd

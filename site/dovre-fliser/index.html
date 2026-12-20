@@ -1126,7 +1126,8 @@ async function ordre(s, X, Y, stille) {
     if (!r) { if (!stille) logg('Ingen framkommelig rute dit.'); return; }
     s.sti = r.sti; s.steg = r.steg; s.seg = 0; s.prog = 0; s.timerIgjen = r.timer; s.siktSkitten = true;
     let km = 0; for (let i = 1; i < r.sti.length; i++) km += Math.hypot(r.sti[i][0] - r.sti[i - 1][0], r.sti[i][1] - r.sti[i - 1][1]) / 1000;
-    if (!stille) logg(s.navn + ': marsj ' + nf.format(km) + ' km, ca. ' + nf.format(r.timer) + ' t.');
+    // (20. des) korte marsjer i minutter – «marsj 0,1 km, ca. 0 t» sa ingenting
+    if (!stille) logg(s.navn + ': marsj ' + nf.format(km) + ' km, ca. ' + (r.timer < .95 ? Math.max(1, Math.round(r.timer * 60)) + ' min' : nf.format(r.timer) + ' t') + '.');
   } finally { s.planlegger = false; if (valgt === s) visPanel(); skitten = true; }
 }
 
@@ -3937,7 +3938,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/leirvalg.js?v=e2bd8fe5c2"></script>
 <script src="/dovre-fliser/spill/helling.js?v=6733ad01d0"></script>
 <script src="/dovre-fliser/spill/helling-visning.js?v=55533490bc"></script>
-<script src="/dovre-fliser/spill/kontrollrom.js?v=d50b41eae0"></script>
+<script src="/dovre-fliser/spill/kontrollrom.js?v=616d535f7e"></script>
 <script src="/dovre-fliser/spill/leir-visning.js?v=cea98a9166"></script>
 <script src="/dovre-fliser/spill/varelager.js?v=9debd674ad"></script>
 <script src="/dovre-fliser/spill/varelager-visning.js?v=9f7cf1e313"></script>
@@ -4086,7 +4087,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/morgen-visning.js?v=cd8630caec"></script>
 <script src="/dovre-fliser/spill/forsvar-hjemme.js?v=6d9ba7e55b"></script>
 <script src="/dovre-fliser/spill/tropper.js?v=4f0169d4b7"></script>
-<script src="/dovre-fliser/spill/tropper-visning.js?v=17bc46d744"></script>
+<script src="/dovre-fliser/spill/tropper-visning.js?v=7cffe1aa9f"></script>
 <script src="/dovre-fliser/spill/karakter.js?v=9ae01b2b6c"></script>
 <script src="/dovre-fliser/spill/lager-visning.js?v=ff0b87de2f"></script>
 <script src="/dovre-fliser/spill/strategi.js?v=4b953eb4a1"></script>
@@ -4130,7 +4131,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/flerspiller-visning.js?v=06346eaee7"></script>
 <script src="/dovre-fliser/spill/nett-selskap.js?v=470ff8f208"></script>
 <script src="/dovre-fliser/spill/selskap.js?v=7161da8c04"></script>
-<script src="/dovre-fliser/spill/selskap-visning.js?v=a61ab017d1"></script>
+<script src="/dovre-fliser/spill/selskap-visning.js?v=645ae27828"></script>
 <script src="/dovre-fliser/spill/vare.js?v=06144dc53c"></script>
 <script src="/dovre-fliser/spill/vare-visning.js?v=76804b0706"></script>
 <script src="/dovre-fliser/spill/firma.js?v=1e1ee3829e"></script>

@@ -92,7 +92,8 @@
   function retning(fra, til, hva) {
     const dx = til.x - fra.x, dy = til.y - fra.y, a = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360, d = Math.hypot(dx, dy);
     if (d < NÆR) return hva ? `ved ${hva}` : 'like ved';
-    const m = d >= 2000 ? (Math.round(d / 500) * 500 / 1000).toLocaleString('nb-NO') + ' km' : Math.round(d / 50) * 50 + ' m';
+    // (20. des) «ca. 2000 m» og «ca. 2,5 km» sto om hverandre: fra 1975 m (som rundes til 2000) skrives det i km
+    const m = d >= 1975 ? (Math.round(d / 500) * 500 / 1000).toLocaleString('nb-NO') + ' km' : Math.round(d / 50) * 50 + ' m';
     return `ca. ${m} ${RETNINGER[Math.round(a / 45) % 8]}` + (hva ? ` for ${hva}` : '');
   }
   // Rutinemeldingen (hvert 15. spillminutt per lag): står i radiolista i kontrollrommet, men ikke i loggen på kartet, der den

@@ -222,11 +222,14 @@
  s.hentBil = k.navn; s.hentBilTid = tid;
     try { await ordre(s, k.x, k.y); } catch (e) { /* ordren feilet */ }
     if (!s.sti && Math.hypot(s.x - k.x, s.y - k.y) > R.bord) { delete s.hentBil; logg(`${s.navn} finner ingen rute til ${k.navn}.`); if (valgt === s) visPanel(); return false; }
-    s.hentBil = k.navn; s.hentBilSti = s.sti; logg(`${s.navn} går for å hente ${k.navn} og går om bord når de er framme.`); if (valgt === s) visPanel(); return true; }
+    // (20. des) på vei hjem har «går til … og kjører hjem» alt sagt det
+    s.hentBil = k.navn; s.hentBilSti = s.sti; if (!s.hjemMedBil) logg(`${s.navn} går for å hente ${k.navn} og går om bord når de er framme.`); if (valgt === s) visPanel(); return true; }
   KROKER.sim.push(() => { for (const s of ENHETER) { if (!s.hentBil) continue; const k = (window.KJORETOY || []).find(q => q.navn === s.hentBil && q.side === 'blå');
     // en ny ordre (en annen rute enn den hentBil ga) avbryter hentingen
     if (!k || !levende(s) || s.ombord || bærer(k) || (s.sti && s.hentBilSti && s.sti !== s.hentBilSti)) { delete s.hentBil; delete s.hentBilSti; delete s.hjemMedBil; continue; }
-    if (Math.hypot(s.x - k.x, s.y - k.y) <= R.bord && !k.sti) { delete s.hentBil; delete s.hentBilSti; s.sti = null; gåOmBord(s, k);
+    if (Math.hypot(s.x - k.x, s.y - k.y) <= R.bord && !k.sti) { delete s.hentBil; delete s.hentBilSti; s.sti = null;
+      // (20. des) på vei hjem kjører bilen selv – «Gi kjøretøyet ordre» ville vært feil beskjed
+      if (s.hjemMedBil) gåOmBordRett(s, k, true); else gåOmBord(s, k);
       if (s.hjemMedBil) { delete s.hjemMedBil; const L = leir(); if (L && s.ombord === k && typeof window.kjørTil === 'function') { s.avstigning = { x: L.x, y: L.y, navn: 'leiren', t: tid }; window.kjørTil(k, L.x, L.y); } }
       continue; }
     if (!s.sti && !s.planlegger && tid - (s.hentBilTid || 0) > 2) { delete s.hentBil; logg(`${s.navn} kom ikke helt fram til ${k.navn} (${Math.round(Math.hypot(s.x - k.x, s.y - k.y))} m unna). Gi en ny ordre nærmere bilen.`); if (valgt === s) visPanel(); } } });

@@ -2208,6 +2208,10 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   et flatt tak (4,4–6,5 m over bakken) på stolper: langs kantene men aldri nærmere et spor enn 2,1 m ('over'), eller én rad midt
   under taket ('perrong'). Høyst 60 per utsnitt. 2D-kartet er uendret. Tallene er Claudes forslag. VAKT vakter/modeller5-20des.js.
   «går opp av graven» i loggen heter nå «forlater skyttergraven» (feltarbeid-visning.js).
+  SMÅTEKSTER fra et nytt prøvespill nord i Rogaland (20. des natt): korte marsjer skrives i minutter («marsj 0,1 km, ca. 2 min», index.html
+  ordre()); radioens avstand skrives i km fra 1975 m (ikke «ca. 2000 m» ved siden av «ca. 2,5 km», Kontrollrom.retning); et lag som
+  henter bilen for å kjøre hjem, skriver ikke «går for å hente …» og «er om bord … Gi kjøretøyet ordre» i tillegg til «går til … og
+  kjører hjem» (hentBil i tropper-visning.js); «Nye kontrakter står i Selskapet» skrives ikke to ganger når tråden sier det.
   OLJETERMINALER I 3D (20. des natt; modellista nr. 199): spill/terminal3d.js (reglene øverst uten DOM, test_terminal3d.js) – anleggene
   på land i INFRA.olje (o.e.type 3, «in service», funksjon med «processing» eller «power plant»; flere navn innen 600 m er ett anlegg:
   Terminal3d.steder – i Rogaland bare Kårstø) får enheter på de ledige tomtene innen 520 m: rutenett på 48 m som står fast i kartet,
