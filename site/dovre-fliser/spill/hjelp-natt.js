@@ -1308,7 +1308,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Fotorealistisk bilde",
-"☰ → Bilde og lyd → «Fotorealistisk» gjør 3D-bildet mer likt et fotografi: sola er mye sterkere enn himmellyset (som ute en klar dag), skyggene er tydelige og blålige, fargene går gjennom en filmisk tonekurve, det er mørkere i kroker – der vegg møter bakke og mellom hus –, og bakken nær deg har teksturer fra ekte bilder av gress, lyng, grus og berg. Det gjelder når «Lys og skygger» er på (Høy og Middels grafikk). Slå det av hvis bildet går tregt – da er alt som før. Hus, trær, biler og folk er fortsatt enkle modeller; de kommer i senere runder.",
+"☰ → Bilde og lyd → «Fotorealistisk» gjør 3D-bildet mer likt et fotografi: sola er mye sterkere enn himmellyset (som ute en klar dag), skyggene er tydelige og blålige, fargene går gjennom en filmisk tonekurve, det er mørkere i kroker – der vegg møter bakke og mellom hus –, og bakken nær deg har teksturer fra ekte bilder av gress, lyng, grus og berg. Vegger, tak, veger, fortau, bruer og kjøretøy får fint korn og værslitte flekker fra bilder av betong, så flatene ikke er helt jevne. Det gjelder når «Lys og skygger» er på (Høy og Middels grafikk). Slå det av hvis bildet går tregt – da er alt som før. Vinduer, kledning og takstein på husene er alltid tegnet skarpt, så de tåler at du står helt inntil. Trær, biler og folk er fortsatt enkle modeller; de kommer i senere runder.",
 "Vær, lyd og bilde"
 ],
 [

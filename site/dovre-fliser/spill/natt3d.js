@@ -152,7 +152,9 @@
   }
   // lyse vinduer: glasset i vindusteksturen (blågrått, mørkt) lyser varmt i en fast tilfeldig andel av vinduene
   function vinduShader(mat) {
-    mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uVindu: U.uVindu, uAndel: U.uAndel });
+    mat.onBeforeCompile = (sh, rr) => { Object.assign(sh.uniforms, { uVindu: U.uVindu, uAndel: U.uAndel });
+      // (husene får også ruhet og værslitasje fra bilder når «Fotorealistisk» er på – spill/foto3d.js)
+      if (window.Foto3d && Foto3d.flate) Foto3d.flate(sh, rr);
       sh.vertexShader = 'varying vec2 vVPos;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vVPos = position.xy;');
       sh.fragmentShader = 'uniform float uVindu;\nuniform float uAndel;\nvarying vec2 vVPos;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       #ifdef USE_MAP

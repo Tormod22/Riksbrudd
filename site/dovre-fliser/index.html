@@ -2394,12 +2394,28 @@ async function hus3d(u) {
 }
 // Teksturer for byggtypene (hvit = veggfargen): leilighet (vindu med balkong), industri (blikk med ribber og et vindusbånd øverst),
 // planke (stående bord uten vinduer: låve, uthus), butikk (skilt og utstillingsvinduer), kirke (kledning med høyt buevindu) og dører/porter.
+// SKARPERE HUSTEKSTURER (20. des, «fotorealistisk», pakke 2): fasadene tegnes TEKST_K ganger større enn målene i koden (g.scale), så
+// vinduer, kledning og takstein er skarpe når du står ved veggen. 4 på PC, 2 på telefon. Målene i tegnekoden er som før (64 per felt).
+const TEKST_K = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 2 : 4;
+function tekstLerret(W, H) { const c = document.createElement('canvas'); c.width = W * TEKST_K; c.height = H * TEKST_K; const g = c.getContext('2d'); g.scale(TEKST_K, TEKST_K); return { c, g }; }
+// Vindusglass: himmelen speiler seg øverst og rommet er mørkt nederst, gardiner ved sidene, et skrått lysbånd og skygge fra karmen oppe
+// og til venstre. Alt holdes blåere enn rødt og mørkt: natt3d.js tenner slike punkter som vinduer om kvelden.
+function glassRute(g, x, y, w, h, f0, f1, f2) {
+  const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, f0 || '#9aabbb'); gr.addColorStop(.5, f1 || '#4e5c6a'); gr.addColorStop(1, f2 || '#2c343c'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  if (w >= 8 && h >= 10) { g.fillStyle = 'rgba(120,136,160,.3)';
+    for (const d of [1, -1]) { const x0 = d > 0 ? x : x + w; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + d * w * .22, y); g.quadraticCurveTo(x0 + d * w * .12, y + h * .55, x0 + d * w * .07, y + h); g.lineTo(x0, y + h); g.fill(); } }
+  const b = g.createLinearGradient(x, y, x + w, y + h); b.addColorStop(.28, 'rgba(190,206,224,0)'); b.addColorStop(.4, 'rgba(190,206,224,.17)'); b.addColorStop(.47, 'rgba(190,206,224,.03)');
+  b.addColorStop(.55, 'rgba(190,206,224,.11)'); b.addColorStop(.64, 'rgba(190,206,224,0)'); g.fillStyle = b; g.fillRect(x, y, w, h);
+  g.fillStyle = 'rgba(8,12,22,.32)'; g.fillRect(x, y, w, Math.max(.5, h * .06)); g.fillRect(x, y, Math.max(.4, w * .05), h);
+  g.restore();
+}
 const BYGGTEX = {};
 function byggTekstur(type) {
   if (BYGGTEX[type]) return BYGGTEX[type];
-  const W = type === 'dør' ? 384 : type === 'leil' ? 128 : 64, c = document.createElement('canvas'); c.width = W; c.height = 64; const g = c.getContext('2d');
+  const W = type === 'dør' ? 384 : type === 'leil' ? 128 : 64, lz = tekstLerret(W, 64), c = lz.c, g = lz.g;
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, 64);
-  const glass = (x, y, w, h) => { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#9aabbb'); gr.addColorStop(.5, '#4e5c6a'); gr.addColorStop(1, '#2c343c'); g.fillStyle = gr; g.fillRect(x, y, w, h); };
+  const glass = (x, y, w, h) => glassRute(g, x, y, w, h);
   if (type === 'leil') {
     // to felt (7,2 m): balkong med dør og vindu, så et vanlig vindu og vegg
     g.fillStyle = 'rgba(0,0,0,.05)'; g.fillRect(0, 60, W, 4);
@@ -2514,18 +2530,25 @@ async function visByggVed(X, Y) {
 let TREKL = null, TAKST = null, FLAGG = null;
 function treTekstur() {
   if (TREKL) return TREKL;
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-  g.drawImage(vinduTekstur().image, 0, 0);
-  const id = g.getImageData(0, 0, 64, 64), d = id.data;
-  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { if (x >= 19 && x < 45 && y >= 12 && y < 44) continue; const o = (y * 64 + x) * 4, kant = x % 4 === 0 ? .78 : x % 4 === 1 ? .93 : 1, korn = .97 + .03 * Math.sin(y * .9 + x * 3.1);
-    d[o] *= kant * korn; d[o + 1] *= kant * korn; d[o + 2] *= kant * korn; }
+  // stående kledning: bord på 4 enheter med mørk spalte, skygge inntil spalten, lys kant og årer som er ulike fra bord til bord
+  const lz = tekstLerret(64, 64), c = lz.c, g = lz.g, K = TEKST_K, N = 64 * K;
+  g.drawImage(vinduTekstur().image, 0, 0, 64, 64);
+  const id = g.getImageData(0, 0, N, N), d = id.data;
+  for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) { const x = px / K, y = py / K; if (x >= 19 && x < 45 && y >= 12 && y < 44) continue;
+    const o = (py * N + px) * 4, u = x % 4, b = Math.floor(x / 4), kant = u < .4 ? .68 : u < 1 ? .84 : u < 1.7 ? .94 : u > 3.5 ? 1 : .985,
+      korn = .965 + .035 * Math.sin(y * 1.7 + b * 5.1 + 2 * Math.sin(y * .31 + b * 1.3)), tone = .97 + .03 * Math.sin(b * 12.9898);
+    const v = kant * korn * tone; d[o] *= v; d[o + 1] *= v; d[o + 2] *= v; }
   g.putImageData(id, 0, 0); TREKL = new THREE.CanvasTexture(c); TREKL.wrapS = TREKL.wrapT = THREE.RepeatWrapping; TREKL.anisotropy = 8; return TREKL;
 }
 function takTekstur() {
   if (TAKST) return TAKST;
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, '#fff'); gr.addColorStop(.75, '#e6e6e6'); gr.addColorStop(1, '#8a8a8a'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-  g.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 0; x < 64; x += 16) g.fillRect(x, 0, 1, 64);
+  // en rad takstein (fire stein i bredden): hver stein er buet (mørk i falsen, lys på ryggen) og litt ulik naboen i tone; nederst
+  // ligger skyggen fra kanten på steinen, øverst skyggen fra raden over
+  const lz = tekstLerret(64, 64), c = lz.c, g = lz.g, tone = [1, .93, .98, .9];
+  for (let i = 0; i < 4; i++) { const x = i * 16, gx = g.createLinearGradient(x, 0, x + 16, 0), v = k => { const q = Math.round(255 * Math.min(1, k * tone[i])); return 'rgb(' + q + ',' + q + ',' + q + ')'; };
+    gx.addColorStop(0, v(.6)); gx.addColorStop(.1, v(.86)); gx.addColorStop(.42, v(1.04)); gx.addColorStop(.8, v(.95)); gx.addColorStop(1, v(.74)); g.fillStyle = gx; g.fillRect(x, 0, 16.2, 64); }
+  const gy = g.createLinearGradient(0, 0, 0, 64); gy.addColorStop(0, 'rgba(0,0,0,.22)'); gy.addColorStop(.1, 'rgba(0,0,0,.05)'); gy.addColorStop(.3, 'rgba(0,0,0,0)'); gy.addColorStop(.8, 'rgba(0,0,0,.05)');
+  gy.addColorStop(.9, 'rgba(0,0,0,.26)'); gy.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = gy; g.fillRect(0, 0, 64, 64);
   TAKST = new THREE.CanvasTexture(c); TAKST.wrapS = TAKST.wrapT = THREE.RepeatWrapping; TAKST.anisotropy = 8; return TAKST;
 }
 function flaggTekstur() {
@@ -2539,11 +2562,11 @@ function flaggTekstur() {
 let VINDU = null;
 function vinduTekstur() {
   if (VINDU) return VINDU;
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const lz = tekstLerret(64, 64), c = lz.c, g = lz.g;
   g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(19.5, 12.5, 26, 30);                         // skygge fra karmen på veggen
   g.fillStyle = '#e9e6df'; g.fillRect(19, 12, 26, 30);                                   // karm
-  const gr = g.createLinearGradient(0, 14, 0, 40); gr.addColorStop(0, '#8e9fb0'); gr.addColorStop(.45, '#4a5866'); gr.addColorStop(1, '#2c343c');
-  g.fillStyle = gr; g.fillRect(21, 14, 22, 26);                                          // glass
+  glassRute(g, 21, 14, 22, 26, '#8e9fb0', '#4a5866', '#2c343c');                          // glass
   g.fillStyle = '#e9e6df'; g.fillRect(31, 14, 2, 26); g.fillRect(21, 26, 22, 2);          // sprosser
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(19, 42, 26, 2);                              // skygge under vinduet
   VINDU = new THREE.CanvasTexture(c); VINDU.wrapS = VINDU.wrapT = THREE.RepeatWrapping; VINDU.anisotropy = 8;
@@ -3889,7 +3912,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/feltarbeid-visning.js?v=000931bf2b"></script>
 <script src="/dovre-fliser/spill/flom.js?v=47a26f294e"></script>
 <script src="/dovre-fliser/spill/flom-visning.js?v=ac6e0a3ab9"></script>
-<script src="/dovre-fliser/spill/hjelp-natt.js?v=babfaeb332"></script>
+<script src="/dovre-fliser/spill/hjelp-natt.js?v=c2b95f612d"></script>
 <script src="/dovre-fliser/spill/hjelp.js?v=74acee7bf3"></script>
 <script src="/dovre-fliser/spill/bevegelse.js?v=9da5661eb9"></script>
 <script src="/dovre-fliser/spill/gange.js?v=3920f91ec7"></script>
@@ -3921,7 +3944,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/tilfeldig.js?v=cd3e4749be"></script>
 <script src="/dovre-fliser/spill/vaer.js?v=2baaa00386"></script>
 <script src="/dovre-fliser/spill/vaer-visning.js?v=571d8684bd"></script>
-<script src="/dovre-fliser/spill/natt3d.js?v=ec4ddfccb9"></script>
+<script src="/dovre-fliser/spill/natt3d.js?v=ea96989d99"></script>
 <script src="/dovre-fliser/spill/vind3d.js?v=c0b7d8bfef"></script>
 <script src="/dovre-fliser/spill/lyd.js?v=07fc26d9cc"></script>
 <script src="/dovre-fliser/spill/lyd2d.js?v=e650536946"></script>
@@ -4023,10 +4046,10 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/etasjer-visning.js?v=c6674dfa3e"></script>
 <script src="/dovre-fliser/spill/etasjer3d.js?v=11cd313649"></script>
 <script src="/dovre-fliser/spill/hud.js?v=1142540758"></script>
-<script src="/dovre-fliser/spill/foto3d.js?v=31f05e8646"></script>
+<script src="/dovre-fliser/spill/foto3d.js?v=690ad461ec"></script>
 <script src="/dovre-fliser/spill/filtre.js?v=17bca3aca2"></script>
 <script src="/dovre-fliser/spill/kompass.js?v=f2e17fc031"></script>
-<script src="/dovre-fliser/spill/byhus.js?v=6c2683f531"></script>
+<script src="/dovre-fliser/spill/byhus.js?v=4fb80dca14"></script>
 <script src="/dovre-fliser/spill/bane3d.js?v=2fd83ead3e"></script>
 <script src="/dovre-fliser/spill/sti3d.js?v=172e1b3f81"></script>
 <script src="/dovre-fliser/spill/gate.js?v=9ee37c3bc8"></script>

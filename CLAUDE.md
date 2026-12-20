@@ -2234,8 +2234,22 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   etter pakka (det nye er av i testene, så bildet der er som før).
   UNDERSØKT: Kartverkets flyfoto (Norge i bilder) er IKKE åpne data (Geovekst, begrenset tilgang; den gamle åpne WMTS-adressen svarer
   ikke) – å legge ekte flyfoto på bakken krever tillatelse fra Kartverket. Poly Haven (CC0) kan nås herfra (api.polyhaven.com,
-  dl.polyhaven.org). IKKE GJORT (neste pakker): fototeksturer på hus, tak og veger; trær med bladverk fra bilder; mer detaljerte
+  dl.polyhaven.org). IKKE GJORT (neste pakker): trær med bladverk fra bilder; mer detaljerte
   kjøretøy og folk; himmel fra bilder; bakken sett fra lufta (kartbildet er fortsatt 10 m satellitt).
+  FOTOREALISTISK BILDE, PAKKE 2 (20. des): (1) OVERFLATER: foto/flate.jpg (256², rød = fint korn fra granular_concrete, grønn = grove
+  flekker fra concrete_floor_02, begge Poly Haven CC0) ganges inn i fargen på alt som er lyssatt og IKKE har egen skyggelegger
+  (modeller, kjøretøy, bruer, kaier, veger, fortau) og på husene: foto3d.js legger koden i ShaderLib bak `#ifdef FOTO_FLATE`
+  (vFotoP = punktets plass i nettets egne mål; flatens retning av dFdx/dFdy – derfor bare WebGL2; bildet legges ovenfra på flater som
+  ligger og fra siden på vegger; kornet 1,5 m per bilde, flekkene 14 m og en gang til 41 m dreid 30°). THREE.Material.prototype.
+  onBeforeCompile setter definisjonen for materialer uten egen krok (bare når this er materialet – en krok som kaller «før(sh, r)»
+  videre, får den ikke); en modul med egen krok ber om den med Foto3d.flate(sh, renderer) (natt3d.js vinduShader gjør det for husene).
+  Bakken, trær, gress, dyr og figurer har den ikke. uFoto.z/.w = styrkene (REGLER.fin .24, grov .4), 0 til bildet er hentet.
+  (2) SKARPERE HUSTEKSTURER (alltid, også når «Fotorealistisk» er av): tekstLerret(W, H) i index.html lager lerretet TEKST_K ganger
+  større (4 på PC, 2 med berøringsskjerm) med g.scale – målene i tegnekoden er som før (64 per felt). glassRute(g, x, y, w, h, f0, f1,
+  f2) tegner vindusglass med gardiner, skrått lysbånd og skygge fra karmen (holdes blåere enn rødt for nattlyset); brukt av
+  byggTekstur, vinduTekstur og Byhus.tekstur. treTekstur: stående kledning med spalter og årer per bord; takTekstur: buet takstein med
+  ulik tone per stein. En tekstur som leses med getImageData må bruke c.width/c.height (ikke 64). Tallene er Claudes forslag.
+  Bilder før/etter: scratchpad natt/f5-*.png (pakke 1) og natt/p5-*.png, p4-gate*.png (pakke 2).
   STRIDSGRUNNEN SOM SETNING (20. des natt): Strid.reaksjon gir «bare fienden når fram med våpnene sine» / «fienden når ikke fram med
   våpnene sine» når bare den ene siden når fram (loggen sa «trekker seg tilbake: laget er bare de når fram»); «flytter seg til
   høyere terreng: 11 m høyere like ved». Flommen meldes med samme stedstekst når den trekker seg tilbake (s.sted på sonen,

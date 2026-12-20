@@ -96,10 +96,13 @@
   const TEX = {};
   function tekstur(type) {
     if (TEX[type]) return TEX[type];
-    const W = 64, H = type === 'gate' ? 80 : 64, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    // (tegnes større enn målene her når index.html har tekstLerret – skarpere fasader; målene i koden er de samme)
+    const W = 64, H = type === 'gate' ? 80 : 64, lz = typeof tekstLerret === 'function' ? tekstLerret(W, H) : null, c = lz ? lz.c : document.createElement('canvas');
+    if (!lz) { c.width = W; c.height = H; } const g = lz ? lz.g : c.getContext('2d');
     let f = 9 + type.length * 7; const rnd = () => (f = (f * 16807) % 2147483647) / 2147483647;
-    const glass = (x, y, w, h) => { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#93a4b5'); gr.addColorStop(.45, '#4c5a68'); gr.addColorStop(1, '#2b333b'); g.fillStyle = gr; g.fillRect(x, y, w, h); };
-    const puss = (styrke) => { const id = g.getImageData(0, 0, W, H), d = id.data; for (let q = 0; q < d.length; q += 4) { const v = 1 - rnd() * styrke; d[q] *= v; d[q + 1] *= v; d[q + 2] *= v; } g.putImageData(id, 0, 0); };
+    const glass = (x, y, w, h) => { if (typeof glassRute === 'function') return glassRute(g, x, y, w, h, '#93a4b5', '#4c5a68', '#2b333b');
+      const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#93a4b5'); gr.addColorStop(.45, '#4c5a68'); gr.addColorStop(1, '#2b333b'); g.fillStyle = gr; g.fillRect(x, y, w, h); };
+    const puss = (styrke) => { const id = g.getImageData(0, 0, c.width, c.height), d = id.data; for (let q = 0; q < d.length; q += 4) { const v = 1 - rnd() * styrke; d[q] *= v; d[q + 1] *= v; d[q + 2] *= v; } g.putImageData(id, 0, 0); };
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     if (type === 'murgard') {
       // pusset vegg med svak fuge (kvaderpuss) i nedre del av feltet, høyt vindu med lys omramming, sålbenk og fronton-stripe
