@@ -7,7 +7,9 @@
 (function (rot) {
   'use strict';
   const REGLER = { maks: 12, ring: 60, retninger: 16, minStigRing: 7, steg: 12, sving: .35, maksLengde: 420, minLengde: 60, minFall: 25, minStig: .7, start: 9,
-    over: .45, blokk: 3, husNær: 40, rydd: 4 };
+    over: .45, blokk: 3, husNær: 40, rydd: 4,
+    // de største kraftverkene ligger nesten alltid i fjell med tunnel i stedet for rør i dagen: ingen rørgate fra denne ytelsen (MW)
+    rørMaksMW: 100 };
   const klem = (v, a, b) => Math.max(a, Math.min(b, v));
   // rørets diameter etter ytelsen (MW)
   const diameter = mw => klem(.7 + (mw || 0) / 40, .7, 2.4);
@@ -55,7 +57,7 @@
     const fri = (x, y) => { const rx = x - u.cx, ry = y - u.cy; return Math.abs(rx) < u.S - 8 && Math.abs(ry) < u.S - 8 && !((typeof iVann3d === 'function' && iVann3d(u, rx, ry)) || (typeof nærHus === 'function' && nærHus(u, rx, ry))); };
     for (const o of INFRA.kraft) { if (ut.length >= REGLER.maks) break; const a = o.deler && o.deler[0]; if (!a) continue; const x = a[0], y = a[1];
       if (!(Math.abs(x - u.cx) < u.S - 30 && Math.abs(y - u.cy) < u.S - 30)) continue; const z = høyde(x, y); if (!Number.isFinite(z)) continue;
-      const mw = (o.e && o.e.mw) || 0, rør = rørgate(x, y, høyde, fri), rx = x - u.cx, ry = y - u.cy;
+      const mw = (o.e && o.e.mw) || 0, rør = mw < REGLER.rørMaksMW ? rørgate(x, y, høyde, fri) : null, rx = x - u.cx, ry = y - u.cy;
       const iVann = typeof iVann3d === 'function' && iVann3d(u, rx, ry), bygg = harBygg(u.hus && u.hus.omriss, rx, ry);
       // hallen står med langsiden på tvers av røret (eller øst–vest uten rør); ikke i vann, og ikke der kartet alt har et bygg
       const ret = rør ? Math.atan2(rør[1].y - rør[0].y, rør[1].x - rør[0].x) + Math.PI / 2 : 0, H = hall(mw);
@@ -104,8 +106,9 @@
         { const [x, y] = pk(h.l / 2 + .04, 0), pb = Math.min(4.2, h.b * .5), ph = Math.min(4.6, h.h * .62); kasse(x, y, z0 + .1, z0 + ph, .12, pb, a, [.22, .3, .36]); }
         const nv = Math.max(2, Math.floor(h.l / 3.4)); for (const sd of [-1, 1]) for (let q = 0; q < nv; q++) { const [x, y] = pk(-h.l / 2 + (q + .5) * h.l / nv, sd * (h.b / 2 + .04)); kasse(x, y, z0 + h.h * .34, z0 + h.h * .86, 1.3, .1, a, [.2, .27, .33]); }
         // koblingsanlegg ved siden av hallen: transformator og to portaler med liner
-        { const [tx, ty] = pk(-h.l * .2, h.b / 2 + 4.5), zt = Z(hoyde3d(tx + u.cx, ty + u.cy, u)); kasse(tx, ty, zt - 1, zt + 2.2, 3, 2.2, a, [.42, .46, .44]); kasse(tx, ty, zt + 2.2, zt + 2.9, 1.2, 1.2, a, [.75, .74, .7]);
-          for (const e of [-1, 1]) { const [qx, qy] = pk(-h.l * .2 + e * 4, h.b / 2 + 4.5), zq = Z(hoyde3d(qx + u.cx, qy + u.cy, u)); kasse(qx, qy, zq - 1, zq + 6.5, .28, .28, a, [.55, .57, .58]); kasse(qx, qy, zq + 6.2, zq + 6.5, .3, 3.2, a, [.55, .57, .58]); } }
+        const bakke = (x, y) => { const hh = hoyde3d(x + u.cx, y + u.cy, u); return Z(Number.isFinite(hh) ? hh : k.z); };
+        { const [tx, ty] = pk(-h.l * .2, h.b / 2 + 4.5), zt = bakke(tx, ty); kasse(tx, ty, zt - 1, zt + 2.2, 3, 2.2, a, [.42, .46, .44]); kasse(tx, ty, zt + 2.2, zt + 2.9, 1.2, 1.2, a, [.75, .74, .7]);
+          for (const e of [-1, 1]) { const [qx, qy] = pk(-h.l * .2 + e * 4, h.b / 2 + 4.5), zq = bakke(qx, qy); kasse(qx, qy, zq - 1, zq + 6.5, .28, .28, a, [.55, .57, .58]); kasse(qx, qy, zq + 6.2, zq + 6.5, .3, 3.2, a, [.55, .57, .58]); } }
         if (R.hindre) { const n = new Set(H.map(([x, y]) => Math.floor(x / 20) + ',' + Math.floor(y / 20))); n.add(Math.floor(cx / 20) + ',' + Math.floor(cy / 20));
           for (const key of n) { if (!R.hindre.has(key)) R.hindre.set(key, []); R.hindre.get(key).push({ P: H, kraftverk: true }); } } }
     }
