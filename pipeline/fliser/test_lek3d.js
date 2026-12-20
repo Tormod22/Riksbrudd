@@ -33,4 +33,30 @@ ok(L.tennis(rekt(0, 0, 100, 60)) === null && L.tennis(rekt(0, 0, 10, 10)) === nu
   ok(L.fotball({ sx: 0, sy: 0, ux: 1, uy: 0, vx: 0, vy: 1, lu: 30, lv: 18 }).length === 0 && L.fotball(null).length === 0, 'små baner får ingenting');
   const skrå = L.fotball({ sx: 0, sy: 0, ux: .6, uy: .8, vx: -.8, vy: .6, lu: 100, lv: 60 }).filter(t => t.slag === 'innbytter');
   ok(skrå.every(t => { const fx = -Math.sin(t.a), fy = Math.cos(t.a); return fx * t.x + fy * t.y < -30; }), 'skrå bane: benkene vender inn mot midten'); }
+
+// barnehagen: inngjerdet uteområde inntil en vegg
+{ const hus = rekt(-10, -6, 20, 12), g = L.gård(hus), B = L.REGLER.barnehage;
+  ok(g && g.b === 14 && g.d === 9, 'barnehagen får det største uteområdet (14 × 9 m) når det er plass');
+  // rektangelet ligger utenfor huset, B.luft fra veggen
+  const ut = Math.abs(g.x) > 10 ? Math.abs(g.x) - 10 : Math.abs(g.y) - 6;
+  ok(Math.abs(ut - (B.luft + g.d / 2)) < 1e-9, `uteområdet ligger ${B.luft} m fra veggen`);
+  const T = L.barnehage(g, 77), lek = T.filter(t => t.slag !== 'stakitt'), st = T.filter(t => t.slag === 'stakitt');
+  ok(lek.length === 4 && new Set(lek.map(t => t.slag)).size === 4 && lek.some(t => t.slag === 'sandkasse') && lek.some(t => t.slag === 'huske') && lek.some(t => t.slag === 'sklie'), 'fire ulike lekeapparater på 14 m (sandkasse, huske og sklie er med)');
+  const lokal = t => [(t.x - g.x) * g.tx + (t.y - g.y) * g.ty, (t.x - g.x) * g.nx + (t.y - g.y) * g.ny];
+  ok(lek.every(t => { const [p, q] = lokal(t); return Math.abs(p) < g.b / 2 - 1.5 && Math.abs(q) < 1; }), 'apparatene står inne i uteområdet');
+  let tett = false; for (let i = 0; i < lek.length; i++) for (let j = i + 1; j < lek.length; j++) if (Math.hypot(lek[i].x - lek[j].x, lek[i].y - lek[j].y) < 3.4) tett = true;
+  ok(!tett, 'apparatene står ikke oppå hverandre');
+  ok(st.length >= 12 && st.every(t => { const [p, q] = lokal(t); return Math.abs(Math.abs(p) - g.b / 2) < 1e-6 || Math.abs(q - g.d / 2) < 1e-6; }), `stakitt på de tre sidene som ikke vender mot bygget (${st.length} biter)`);
+  ok(!st.some(t => { const [p, q] = lokal(t); return Math.abs(q - g.d / 2) < 1e-6 && Math.abs(p) < B.port / 2; }), 'åpning (port) midt på yttersiden');
+  ok(JSON.stringify(L.barnehage(g, 77)) === JSON.stringify(T) && JSON.stringify(L.barnehage(g, 78).map(t => t.slag)) !== undefined, 'samme bygg gir samme uteområde');
+  // ikke foran døra, og ikke der det ikke er fritt
+  const g2 = L.gård(hus, () => true, null, { x: g.x - g.nx * (B.luft + g.d / 2), y: g.y - g.ny * (B.luft + g.d / 2) });
+  ok(g2 && (Math.abs(g2.x - g.x) > 1 || Math.abs(g2.y - g.y) > 1), 'uteområdet legges ikke foran døra');
+  ok(L.gård(hus, () => false) === null, 'ingen ledig plass: ikke noe uteområde');
+  const g3 = L.gård(hus, (x, y) => y < -6);
+  ok(g3 && g3.y < -6 && g3.ny < 0, 'bare ledig på sørsiden: uteområdet ligger der');
+  // et lite bygg får et mindre område
+  const g4 = L.gård(rekt(-4, -4, 8, 8));
+  ok(g4 && g4.b === 8 && L.barnehage(g4, 5).filter(t => t.slag !== 'stakitt').length === 2, 'et lite bygg (8 m vegger) får 8 × 6 m med to apparater'); }
+
 console.log(feil ? `${feil} FEIL` : 'lek3d ok'); process.exit(feil ? 1 : 0);

@@ -91,10 +91,18 @@ module.exports = { navn: 'perronger, kirkegårder, hageting og fotballbaner', kj
         const F = LK.fotball({ sx: 0, sy: 0, ux: 1, uy: 0, vx: 0, vy: 1, lu: 100, lv: 64 }); for (const t of F) t.z = 0;
         krev(F.filter(t => t.slag === 'hjørneflagg').length === 4 && F.filter(t => t.slag === 'innbytter').length === 2, 'banen fikk ikke fire flagg og to benker');
         LK.vis(R, { ting: F, nett: [], plasser: 0 }); krev(LK.nett().length === 2 && LK.nett().every(m => m.parent === R.scene), 'fotballutstyret står ikke i scenen');
-        LK.vis(R, u.lek3d || null); ut.målt.fotball = F.length; }
+        LK.vis(R, u.lek3d || null); ut.målt.fotball = F.length;
+        // 8. barnehagens uteområde: lekeapparater og stakitt inntil en vegg på et tenkt bygg
+        if (krev(LK.gård && LK.barnehage, 'Lek3d.gård mangler')) {
+          const g = LK.gård([[-10, -6], [10, -6], [10, 6], [-10, 6]]), T = g ? LK.barnehage(g, 77) : []; for (const t of T) t.z = 0;
+          const st = LK.modell('stakitt'); st.computeBoundingBox();
+          krev(st.attributes.color && tri(st) >= 60 && tri(st) < 400 && st.boundingBox.max.z > .8 && st.boundingBox.max.z < 1.3, `stakittet: ${tri(st)} trekanter`);
+          krev(g && T.filter(t => t.slag !== 'stakitt').length === 4 && T.filter(t => t.slag === 'stakitt').length >= 12, 'barnehagen fikk ikke fire apparater og stakitt');
+          LK.vis(R, { ting: T, nett: [], plasser: 0, barnehager: 1 }); krev(LK.nett().length === 5 && LK.antall().barnehager === 1 && LK.nett().every(m => m.parent === R.scene), 'barnehagens uteområde står ikke i scenen');
+          LK.vis(R, u.lek3d || null); ut.målt.barnehage = T.length; } }
     } catch (e) { ut.feil.push('unntak: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
     return ut;
   });
   const n = Object.keys(d.målt || {}).length;
-  return { ok: !d.feil.length && (!d.i3d || n >= 9), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
+  return { ok: !d.feil.length && (!d.i3d || n >= 10), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
 } };

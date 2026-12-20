@@ -1268,7 +1268,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Lekeplasser og tennisbaner",
-"Lekeplassene i kartet har utstyr i 3D – huske, sklie og sandkasse, og på de større også vippe, klatrestativ og benk. Tennisbanene har nett, og fotballbanene har hjørneflagg og innbytterbenker ved sidelinja. Det er pynt: du går rett gjennom.",
+"Lekeplassene i kartet har utstyr i 3D – huske, sklie og sandkasse, og på de større også vippe, klatrestativ og benk. Tennisbanene har nett, og fotballbanene har hjørneflagg og innbytterbenker ved sidelinja. Barnehagene (bygg Matrikkelen kaller barnehage) har et inngjerdet uteområde med sandkasse, huske og sklie inntil en vegg. Det er pynt: du går rett gjennom.",
 "I 3D"
 ],
 [

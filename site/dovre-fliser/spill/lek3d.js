@@ -7,7 +7,9 @@
  * instansnett per slag (KROKER.bygg3d og sett3d, bare når S ≤ 2200). Fotballbaner på minst 50 m får hjørneflagg og to innbytterbenker. Tallene er Claudes forslag. */
 (function (rot) {
   'use strict';
-  const REGLER = { minAreal: 60, rute: 6, kant: 2.2, maksPer: 7, maksPlasser: 50, tennisMin: 350, tennisMaks: 900, fotballMin: 50 };
+  const REGLER = { minAreal: 60, rute: 6, kant: 2.2, maksPer: 7, maksPlasser: 50, tennisMin: 350, tennisMaks: 900, fotballMin: 50,
+    // barnehagene (Matrikkel-kode 612): inngjerdet uteområde inntil en vegg – mål [langs veggen, ut fra veggen], de største først
+    barnehage: { koder: [612], minAreal: 150, mål: [[14, 9], [11, 7], [8, 6]], luft: 2.4, felt: 3.5, gjerde: 2, port: 2, fall: 2.2, maks: 24 } };
   const SLAG = ['huske', 'sklie', 'sandkasse', 'vippe', 'klatre', 'benk'];
   const hash = (a, b, c = 0) => { let h = (Math.round(a) * 73856093) ^ (Math.round(b) * 19349663) ^ (c * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function areal(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a / 2); }
@@ -48,13 +50,43 @@
       for (const [x, y] of B) ut.push({ slag: 'innbytter', x, y, a: Math.atan2(-sv * f.vy, -sv * f.vx) - Math.PI / 2 }); break; }
     return ut;
   }
-  const Lek3d = { REGLER, SLAG, hash, areal, inni, lekeplass, tennis, fotball, antall: () => tall, nett: () => mesh, modell: n => (typeof THREE !== 'undefined' ? lag(n) : null) };
+  // Barnehagens uteområde: et rektangel b × d inntil en vegg (b langs veggen), de lengste veggene og de største målene først.
+  // fri(x, y) prøves i et rutenett på ca. 3 m; start() kalles før hvert forsøk; dør: { x, y } – ikke foran døra.
+  // Gir { x, y (midten), tx, ty (langs veggen), nx, ny (ut fra veggen), b, d } | null.
+  function gård(P, fri = () => true, start, dør) {
+    const B = REGLER.barnehage, n = P.length; let A2 = 0; for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; A2 += p[0] * q[1] - q[0] * p[1]; }
+    const sg = A2 >= 0 ? 1 : -1, V = [];
+    for (let i = 0; i < n; i++) { const a = P[i], q = P[(i + 1) % n], dx = q[0] - a[0], dy = q[1] - a[1], l = Math.hypot(dx, dy); if (l >= 7) V.push({ a, dx: dx / l, dy: dy / l, l }); }
+    V.sort((p, q) => q.l - p.l);
+    for (const [b, d] of B.mål) for (const v of V) { if (v.l < b - 2) continue; const nx = sg * v.dy, ny = -sg * v.dx;
+      for (const t of [.5, .3, .7]) { const mx = v.a[0] + v.dx * v.l * t + nx * (B.luft + d / 2), my = v.a[1] + v.dy * v.l * t + ny * (B.luft + d / 2); let ok = true; if (start) start();
+        if (dør) { const p = (dør.x - mx) * v.dx + (dør.y - my) * v.dy, q = (dør.x - mx) * nx + (dør.y - my) * ny; if (Math.abs(p) < b / 2 + 1.5 && q > -d / 2 - B.luft - 2 && q < d / 2) continue; }
+        const ni = Math.max(2, Math.round(b / 3)), nj = Math.max(2, Math.round(d / 3));
+        for (let i = 0; ok && i <= ni; i++) for (let j = 0; ok && j <= nj; j++) { const p = (i / ni - .5) * b, q = (j / nj - .5) * d; ok = fri(mx + v.dx * p + nx * q, my + v.dy * p + ny * q); }
+        if (ok) return { x: mx, y: my, tx: v.dx, ty: v.dy, nx, ny, b, d }; } }
+    return null;
+  }
+  // Det som står i uteområdet g (fra gård), i: byggets nummer. Lekeapparater i felt langs veggen (sandkasse, huske, sklie og
+  // klatrestativ eller vippe – rekkefølgen fast per bygg), huske, sklie og vippe med lengden ut fra veggen, og stakitt på de tre
+  // sidene som ikke vender mot bygget, med en åpning (porten) midt på yttersiden. Gir [{ slag, x, y, a }].
+  function barnehage(g, i) {
+    const B = REGLER.barnehage, ut = [], pk = (p, q) => [g.x + g.tx * p + g.nx * q, g.y + g.ty * p + g.ny * q], langs = Math.atan2(g.ty, g.tx);
+    const felt = Math.max(2, Math.floor(g.b / B.felt)), bredde = g.b / felt, L = ['sandkasse', 'huske', 'sklie', hash(i, 5, 61) < .5 ? 'klatre' : 'vippe'], r = Math.floor(hash(i, 3, 62) * 4);
+    for (let f = 0; f < felt; f++) { const slag = L[(f + r) % 4], [x, y] = pk(-g.b / 2 + (f + .5) * bredde, -.3);
+      ut.push({ slag, x, y, a: slag === 'sandkasse' || slag === 'klatre' ? langs : langs + Math.PI / 2 }); }
+    // stakittet: biter på B.gjerde meter langs yttersiden (åpning midt på) og de to endene
+    const nb = Math.round(g.b / B.gjerde), nd = Math.round(g.d / B.gjerde);
+    for (let k = 0; k < nb; k++) { const p = -g.b / 2 + (k + .5) * g.b / nb; if (Math.abs(p) < B.port / 2) continue; const [x, y] = pk(p, g.d / 2); ut.push({ slag: 'stakitt', x, y, a: langs, s: g.b / nb / B.gjerde }); }
+    for (const e of [-1, 1]) for (let k = 0; k < nd; k++) { const [x, y] = pk(e * g.b / 2, -g.d / 2 + (k + .5) * g.d / nd); ut.push({ slag: 'stakitt', x, y, a: langs + Math.PI / 2, s: g.d / nd / B.gjerde }); }
+    return ut;
+  }
+  const Lek3d = { REGLER, SLAG, hash, areal, inni, lekeplass, tennis, fotball, gård, barnehage, antall: () => tall, nett: () => mesh, modell: n => (typeof THREE !== 'undefined' ? lag(n) : null) };
   rot.Lek3d = Lek3d; if (typeof module !== 'undefined') module.exports = Lek3d;
   let mesh = [], tall = { lekeplasser: 0, ting: 0, tennisnett: 0 };
   if (typeof document === 'undefined' || typeof KROKER === 'undefined') return;
 
   KROKER.bygg3d.push(async u => {
-    u.lek3d = null; if (u.S > 2200 || !((u.lekeplasser && u.lekeplasser.length) || (u.fotball && u.fotball.length))) return;
+    u.lek3d = null; if (u.S > 2200 || !((u.lekeplasser && u.lekeplasser.length) || (u.fotball && u.fotball.length) || (u.hus && u.hus.omriss && u.hus.omriss.length))) return;
     const fri = (x, y) => Math.abs(x) < u.S - 10 && Math.abs(y) < u.S - 10 && !((typeof nærHus === 'function' && nærHus(u, x, y)) || (u.påVeg && u.påVeg(x, y)) || (typeof iVann3d === 'function' && iVann3d(u, x, y)));
     const z = (x, y) => (hoyde3d(x + u.cx, y + u.cy, u) - u.h0) * R3.EX, ting = [], nett = [], sett = new Set(); let plasser = 0;
     for (const P of u.lekeplasser || []) { const [mx, my] = midt(P), n = P.a + ':' + Math.round((mx + u.cx) / 3) + ',' + Math.round((my + u.cy) / 3); if (sett.has(n)) continue; sett.add(n);
@@ -64,8 +96,20 @@
       if (typeof børPuste === 'function' && børPuste()) await pust(); }
     // fotballbanene: hjørneflagg og innbytterbenker (benkene bare der det er ledig utenfor sidelinja)
     let baner = 0; for (const f of u.fotball || []) { const F = fotball(f, fri); if (!F.length) continue; baner++; for (const t of F) { t.z = z(t.x, t.y); ting.push(t); } }
+    // barnehagene: inngjerdet uteområde med lekeapparater inntil en ledig vegg (ikke foran døra, på veg, spor, bane eller parkering)
+    let hager = 0; const BH = REGLER.barnehage, tatt = [];
+    const park = (x, y) => { const L = rot.Parkering3d && Parkering3d.planer; if (!L) return false; for (const { P } of L) if (inni(P, x, y)) return true; return false; };
+    for (const P of (u.hus && u.hus.omriss) || []) { if (hager >= BH.maks) break; const e = P.bygg; if (!e || !BH.koder.includes(e.mt | 0) || areal(P) < BH.minAreal) continue;
+      let z0 = Infinity, z1 = -Infinity;
+      const friB = (x, y) => { if (!fri(x, y) || (u.vegNær && u.vegNær(x, y)) || (u.påBane && u.påBane(x, y)) || (u.påAnlegg && u.påAnlegg(x, y)) || park(x, y) || tatt.some(t => Math.hypot(t.x - x, t.y - y) < t.r + 2)) return false;
+        const h = z(x, y); if (h < z0) z0 = h; if (h > z1) z1 = h; return z1 - z0 <= BH.fall; };
+      const g = gård(P, friB, () => { z0 = Infinity; z1 = -Infinity; }, P.dør || null); if (!g) continue; hager++; tatt.push({ x: g.x, y: g.y, r: Math.hypot(g.b, g.d) / 2 });
+      for (const t of barnehage(g, e.i | 0)) { t.z = z(t.x, t.y); ting.push(t); }
+      // trær, busker og steiner ryddes i uteområdet
+      if (rot.Punkter3d && Punkter3d.rydd) { const hb = Math.max(0, g.b / 2 - g.d / 2); Punkter3d.rydd(u, [[g.x - g.tx * hb, g.y - g.ty * hb, g.x + g.tx * hb, g.y + g.ty * hb, g.d / 2 + 1]]); }
+      if (typeof børPuste === 'function' && børPuste()) await pust(); }
     if (!ting.length && !nett.length) return;
-    u.lek3d = { ting, nett, plasser, baner };
+    u.lek3d = { ting, nett, plasser, baner, barnehager: hager };
   });
 
   // ---------- modellene (z = 0 er bakken) ----------
@@ -102,6 +146,9 @@
       const tak = new THREE.BoxGeometry(4.4, 1.45, .06); tak.rotateX(.22); tak.translate(0, .1, 1.95); L.push(farg(tak, [.3, .34, .4]));
       for (const x of [-2.1, 0, 2.1]) L.push(fb(STÅL, x, -.55, 0, .06, .06, 1.8), fb(STÅL, x, .55, 0, .06, .06, 2.1));
       L.push(fb(TRE, 0, -.25, .45, 3.9, .38, .05)); for (const x of [-1.7, 0, 1.7]) L.push(fb(MØRK, x, -.25, 0, .06, .34, .45)); }
+    else if (n === 'stakitt') { // 2 m stakitt: to stolper, to rigler og spiler i friske farger (barnehagen)
+      const F = [RØD, GUL, BLÅ, GRØNN]; for (const x of [-1, 1]) L.push(fb(TRE, x * .97, 0, 0, .09, .09, 1.05)); for (const z of [.25, .75]) L.push(fb(TRE, 0, 0, z, 2, .05, .07));
+      for (let q = 0; q < 10; q++) L.push(fb(F[q % 4], -.9 + q * .2, .04, .08, .1, .025, .9)); }
     else if (n === 'tennisnett') { // nett (12,8 m) mellom to stolper, hvit kant øverst – mørkt og halvt gjennomsiktig kan vi ikke ha i samme nett, så maskene er striper
       L.push(fb(STÅL, -6.4, 0, 0, .09, .09, 1.1), fb(STÅL, 6.4, 0, 0, .09, .09, 1.1), fb([.92, .92, .9], 0, 0, .95, 12.8, .03, .07));
       for (let q = 0; q < 6; q++) L.push(fb([.16, .18, .17], 0, 0, .12 + q * .14, 12.8, .012, .03)); for (let q = -15; q <= 15; q++) L.push(fb([.16, .18, .17], q * .42, 0, .1, .012, .012, .86)); }
@@ -117,7 +164,7 @@
     for (const slag of Object.keys(grupper)) { const I = grupper[slag], m = new THREE.InstancedMesh(lag(slag), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), I.length);
       I.forEach((t, k) => { d.position.set(t.x, t.y, t.z || 0); d.rotation.set(0, 0, t.a || 0); d.scale.set(t.s || 1, 1, 1); d.updateMatrix(); m.setMatrixAt(k, d.matrix); });
       m.frustumCulled = false; m.userData.kilde = 'lek3d.js'; m.userData.lek = slag; R.scene.add(m); mesh.push(m); }
-    tall = { lekeplasser: A.plasser || 0, ting: A.ting.length, tennisnett: A.nett.length };
+    tall = { lekeplasser: A.plasser || 0, ting: A.ting.length, tennisnett: A.nett.length, barnehager: A.barnehager || 0 };
   }
   Lek3d.vis = vis;
 })(typeof window !== 'undefined' ? window : globalThis);

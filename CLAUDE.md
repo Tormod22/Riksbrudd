@@ -2197,7 +2197,11 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   LEKEPLASSER OG TENNISNETT (20. des): spill/lek3d.js (test_lek3d.js) – anlegg a = 5 og 2 fra husflisene (anlegg3d.js legger omrissene
   i u.lekeplasser med .a) får huske, sklie og sandkasse først, så vippe/klatrestativ/benk, i ruter på 6 m som ligger fast i kartet (høyst
   7 per lekeplass, 50 lekeplasser); tennisbaner på 350–900 m² får nett på tvers. Ingen kollisjon. Fotballbaner på minst 50 m
-  (u.fotball fra anlegg3d.js) får hjørneflagg og to innbytterbenker på den ledige langsiden (Lek3d.fotball). Samme flate ligger i flere fliser –
+  (u.fotball fra anlegg3d.js) får hjørneflagg og to innbytterbenker på den ledige langsiden (Lek3d.fotball). BARNEHAGENE (20. des natt): bygg med
+  Matrikkel-kode 612 (P.bygg.mt) over 150 m² får et inngjerdet uteområde inntil den lengste ledige veggen (Lek3d.gård: 14 × 9, 11 × 7
+  eller 8 × 6 m, 2,4 m fra veggen, ikke foran døra, på veg/spor/bane/parkering, høyst 2,2 m fall) med lekeapparater i felt på 3,5 m
+  (Lek3d.barnehage: sandkasse, huske, sklie og klatrestativ eller vippe) og stakitt (slaget «stakitt», biter på 2 m) på tre sider med
+  åpning midt på yttersiden; høyst 24 per utsnitt, trær ryddes (Punkter3d.rydd). Claudes tall. Samme flate ligger i flere fliser –
   telles én gang (midtpunktet avrundet til 3 m).
   PERRONGTAK (20. des natt, feil sett ved Bryne stasjon: perrongtaket sto som et 70 m langt massivt hus langs sporet): spill/sportak3d.js
   (reglene øverst uten DOM, test_sportak3d.js). hus3d i index.html spør Sportak3d.test(u) (sporene fra utveg-flisene z11, ikke tunnel;
@@ -2209,6 +2213,9 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   et flatt tak (4,4–6,5 m over bakken) på stolper: langs kantene men aldri nærmere et spor enn 2,1 m ('over'), eller én rad midt
   under taket ('perrong'). Høyst 60 per utsnitt. 2D-kartet er uendret. Tallene er Claudes forslag. VAKT vakter/modeller5-20des.js.
   «går opp av graven» i loggen heter nå «forlater skyttergraven» (feltarbeid-visning.js).
+  KAMPSLUTT OG VAKTMELDING (20. des natt): forsvar-kamp.js avslutt() skriver ikke «Kampen … er over» for en kamp uten tap innen 600 m
+  fra leiren rett etter en røverbølge (bølgerapporten har sagt det); «Vakta melder: X går forbi … (de angriper ikke leiren ennå)» for
+  motstandernes lag i fredstiden (folk-visning.js vakter(); røvere, poster og beskutte lag meldes som før med utropstegn).
   SMÅTEKSTER fra et nytt prøvespill nord i Rogaland (20. des natt): korte marsjer skrives i minutter («marsj 0,1 km, ca. 2 min», index.html
   ordre()); radioens avstand skrives i km fra 1975 m (ikke «ca. 2000 m» ved siden av «ca. 2,5 km», Kontrollrom.retning); et lag som
   henter bilen for å kjøre hjem, skriver ikke «går for å hente …» og «er om bord … Gi kjøretøyet ordre» i tillegg til «går til … og
