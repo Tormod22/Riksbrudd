@@ -2200,6 +2200,14 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   telles én gang (midtpunktet avrundet til 3 m).
   «SIST SETT» I 2D (20. des): merkene tas bort fra 2D-kartet etter to døgn (SIST_SETT_2D i tegnEnheter; 3D seks timer som før) – merker
   fra dag 2 sto i kartet dag 9. Claudes tall.
+  SMÅFEIL 20. des natt (prøvespilling med kontrakt, tropp og bygging): karakterens ammunisjon, granater og helse som soldat lagres i
+  «riksbrudd-deg» (degData/brukDeg i lagring.js – en omlasting ga full ammunisjon midt i en kamp); et kjøremål utenfor spillkartet gir
+  «… kan ikke kjøre dit: målet ligger utenfor spillkartet (Rogaland). Velg et mål innenfor.» og ikke «kjører med … og går av» etterpå
+  (OMBORD_ORDRE i tropper-visning.js); bølgerapporten sier «Begge røverlagene ga opp og flyktet» / «1 av 2 røverlag ble slått ut, det
+  siste ga opp og flyktet» når røverne flyktet med kampklare menn igjen (fienderFlyktet i tap(), Forsvar.sluttRapport); troppebyggerens
+  forklaring om at andelen stiger med avstanden står bare når den faktisk stiger. HUSK: trykkPå(cx, cy) i index.html tar SKJERMPUNKTER,
+  ikke kartets meter (VW / 2 + (X − kam.x) / kam.m). LoggDemp slår sammen like meldinger der bare tallene er ulike («Røvere 3.2 gir opp …
+  (×3)» er tre ulike lag).
   NYTT SPILL ER RENT (20. des, funnet ved prøvespilling): «Nytt spill» slettet bare seks nøkler (k1, k2, k3, ressurser, verden, utkastet),
   men nesten alt annet lagres «per leir» = per sted – et nytt spill med leiren på samme sted (forslaget «Flytt hit» gir samme punkt)
   arvet «17 døde venter på begravelse», den forlatte tankbilen, røveravtalen, strøm-/vannsvikt og målene. Nå: LagringMeny.nyttSpill()
@@ -2235,7 +2243,8 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   omtrent hver tredje enebolig (klassen «hus», 60–300 m²; Hage3d.velg etter hash av byggets nummer) innen 500 m fra midten av utsnittet
   får én ting i hagen inntil en vegg (Hage3d.plass: veggene i en rekkefølge som er fast per hus): trampoline (15 %), hagemøbler (10 %)
   eller tørkestativ (8 %); i bykjernen (tett ≥ 40) 40 % av dette og ingen trampoliner; ikke i hus, på veg/fortau, spor, vann, bane, bil
-  flaggstang, parkeringsplass eller rett foran døra, høyst 0,9 m fall; tak 110 (telefon 40). VAKT vakter/modeller4-20des.js. Tallene er Claudes forslag.
+  flaggstang, parkeringsplass eller rett foran døra, høyst 0,9 m fall; tak 110 (telefon 40). Hyttene (klassen «hytte», 20–160 m²) får
+  vedstabel under tak (50 %), utedo (20 %) eller bålplass (10 %), og eneboliger på landet (tett < 6) av og til en vedstabel. VAKT vakter/modeller4-20des.js. Tallene er Claudes forslag.
   KRIG-VAKTA: fulgte ikke 15. des-regelen tidligstRival (rettet), og leser nå loggen etter
   LoggDemp.nullstill() – en melding som en annen vakt alt hadde skrevet på samme klokkeslett, ble dempet (spill/loggdemp.js).
   TILSTANDSVAKT I KONTROLLEN (3. des, ut14, docs/natt/ut14-ustabil.md): de «ustabile» feilene («ingen karakter i kartet», morgenkortet som

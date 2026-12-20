@@ -252,4 +252,4 @@ steintipp) og ny bunker – `spill/punkter3d.js` (`Punkter3d.modeller()`), der p
 Lekeplassutstyr (huske, sklie, sandkasse, vippe, klatrestativ, benk) og tennisnett – `spill/lek3d.js`, der kartet har lekeplasser og
 tennisbaner. Jetfly på de største oppstillingsplassene (`spill/fly3d.js`). Den forlatte tankbilen fra morgenmøtet (`spill/sperre3d.js`).
 Kirkegårder ved kirkene (gravsteiner i rader, kors, steinmur og port) – `spill/kirkegard3d.js`.
-Ting i hagene ved eneboligene (trampoline, hagemøbler med parasoll, tørkestativ) – `spill/hage3d.js`.
+Ting i hagene ved eneboligene (trampoline, hagemøbler med parasoll, tørkestativ) og ved hyttene (vedstabel, utedo, bålplass) – `spill/hage3d.js`.

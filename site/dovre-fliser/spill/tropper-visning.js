@@ -127,10 +127,11 @@
     const k = s && s.ombord; if (!k) return false;
     if (!stille && !KROKER.kanOrdre.filter(f => f !== ombordKrok).every(f => f(s))) return true;
     if (!Number.isFinite(X) || !Number.isFinite(Y)) return true;
-    delete s.kjørFeil; s.avstigning = { x: X, y: Y, navn: hvor || 'målet', t: tid };
+    delete s.kjørFeil; const avst = s.avstigning = { x: X, y: Y, navn: hvor || 'målet', t: tid };
     if (!window.KOMMANDO || !window.Kommando) return false;
     KOMMANDO({ type: 'kjør', kjøretøy: Kommando.nid(k, window.KJORETOY || []), x: X, y: Y });
-    logg(`${s.navn} kjører med ${k.navn} og går av ved ${hvor || 'målet'}.`); skitten = true; return true; };
+    // (20. des) et mål bilen ikke kan kjøre til (utenfor spillkartet) avvises med en gang – da sies ikke «kjører med … og går av» etterpå
+    if (s.avstigning === avst) logg(`${s.navn} kjører med ${k.navn} og går av ved ${hvor || 'målet'}.`); skitten = true; return true; };
   // (kritikerløkka 26. nov, Jonas på telefon: «Kjør dit» + trykk i kartet ga bare «… trykk «Kjør dit»»). Med berøring tok marsjkroken i
   // flyt.js trykket først (bekreftelsen «Gå / Avbryt»), og den spør KROKER.kanOrdre – der stopper ombordKrok enhver ordre til en tropp om
   // bord. Denne kroken ligger foran og sender målet til kjøretøyet (OMBORD_ORDRE), både i 2D og 3D.
@@ -148,7 +149,10 @@
   (window.KJ_UTFALL = window.KJ_UTFALL || []).push((k, r, X, Y) => {
     const s = bærer(k); if (!s || !s.avstigning) return false; const a = s.avstigning;
     if (!r.feil) { a.kjørt = true; delete s.kjørFeil; if (r.framme) { logg(`${s.navn}: ${k.navn} står alt ved ${a.navn} – troppen går av.`); return true; } return false; }
-    delete s.avstigning; s.kjørFeil = { x: a.x, y: a.y, navn: a.navn };
+    delete s.avstigning;
+    // utenfor spillkartet kan troppen heller ikke gå: ingen «Gå av og marsjer dit»
+    if (/utenfor spillkartet/.test(String(r.feil))) { logg(`${k.navn} kan ikke kjøre dit: målet ligger utenfor spillkartet${window.SPILLOMRÅDE && SPILLOMRÅDE.navn ? ' (' + SPILLOMRÅDE.navn + ')' : ''}. Velg et mål innenfor.`); if (valgt === s) visPanel(); skitten = true; return true; }
+    s.kjørFeil = { x: a.x, y: a.y, navn: a.navn };
     logg(`${k.navn} når ikke ${a.navn} med bil: ${String(r.feil).replace(/\.$/, '').replace(/^./, c => c.toLowerCase())}. Trykk «Gå av og marsjer dit» hos ${s.navn}, eller velg et mål ved en veg.`);
     if (valgt === s) visPanel(); skitten = true; return true; });
   function gåAvOgMarsjer(s) { const m = s.kjørFeil; if (!m) return; gåAv(s);
@@ -417,7 +421,7 @@ body.smal #tropppanel, body.kort #tropppanel{ left:0; right:0; top:auto; bottom:
           // (de faller med avstanden), og sammenligningen etter, med forklaring.
           const tr = d => { const v = kr(d); return (v > 0 && v < .1 ? v.toFixed(2) : String(Math.round(v * 10) / 10)).replace('.', ','); };
           boks.append(el('div', { id: 'troppkraft' }, 'Treff per salve: ', el('b', {}, `${tr(100)} på 100 m`), `, ${tr(400)} på 400 m, ${tr(800)} på 800 m. `,
-            el('small', { style: 'display:block;margin-top:2px;line-height:1.3;color:var(--ink-dim,#a99)' }, `Mot et vanlig lag på tolv: ${pst(100)} %, ${pst(400)} % og ${pst(800)} % av deres ildkraft – andelen kan stige med avstanden fordi maskingeværene i et vanlig lag treffer dårlig på langt hold.`))); } }
+            el('small', { style: 'display:block;margin-top:2px;line-height:1.3;color:var(--ink-dim,#a99)' }, `Mot et vanlig lag på tolv: ${pst(100)} %, ${pst(400)} % og ${pst(800)} % av deres ildkraft${pst(400) > pst(100) || pst(800) > pst(400) ? ' – andelen stiger med avstanden fordi maskingeværene i et vanlig lag treffer dårlig på langt hold' : ''}.`))); } }
       const tap = TR.mister(VP), tl = Object.entries(tap).map(([o, n]) => `${n} fra ${o}`); const st = TR.stopper ? TR.stopper(P, [...valgte]) : [];
       if (tl.length) boks.append(el('div', { klasse: 'advar', id: 'troppmister' }, 'Leiren mister: ' + tl.join(', ') + '.' + (st.length ? ' Ingen igjen på ' + st.map(x => `«${x.oppgave}» (${x.tekst})`).join(', ') + ' – sett noen der i Folk etterpå.' : '')));
       if (utstyr.has('sanitet') && VP.length < 4) boks.append(el('div', { klasse: 'advar' }, 'Sanitetsutstyret trenger en sanitet: velg minst fire.'));

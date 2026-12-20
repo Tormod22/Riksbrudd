@@ -73,17 +73,17 @@ module.exports = { navn: 'perronger, kirkegårder og hageting', kjør: async (pg
       // 6. tingene i hagene (spill/hage3d.js): modellene, et tenkt hus med en ting ved veggen, og alt settes tilbake
       const HG = window.Hage3d; if (krev(HG && HG.plass && HG.vis && HG.velg, 'Hage3d mangler')) {
         const ht = {}; for (const n of HG.SLAG) { const g = HG.modell(n); ht[n] = Math.round(tri(g)); g.computeBoundingBox(); const b = g.boundingBox;
-          krev(g.attributes.color && ht[n] >= 100 && ht[n] < 1100 && b.min.z > -.05 && b.max.z > 1.5 && b.max.z < 2.8 && b.max.x - b.min.x < 4.2, `hagetingen «${n}»: ${ht[n]} trekanter, ${(b.max.x - b.min.x).toFixed(1)} m bred, ${b.max.z.toFixed(1)} m høy`); }
+          krev(g.attributes.color && ht[n] >= 100 && ht[n] < 1100 && b.min.z > -.05 && b.max.z > .6 && b.max.z < 2.8 && b.max.x - b.min.x < 4.2, `hagetingen «${n}»: ${ht[n]} trekanter, ${(b.max.x - b.min.x).toFixed(1)} m bred, ${b.max.z.toFixed(1)} m høy`); }
         ut.målt.hage = ht;
         const [hx, hy] = PrøveSted(R, 0, 0, 30, 28), zb = (x, y) => (hoyde3d(x + u.cx, y + u.cy, u) - u.h0) * R.EX;
         const hus = [[hx + 9, hy + 10], [hx + 21, hy + 10], [hx + 21, hy + 18], [hx + 9, hy + 18]], inni = (x, y) => x > hx + 7 && x < hx + 23 && y > hy + 8 && y < hy + 20;
         const p = HG.plass(hus, (x, y) => !inni(x, y), HG.REGLER.radius.trampoline, 4242);
         if (krev(p && !inni(p[0], p[1]), 'det tenkte huset fikk ingen plass i hagen')) {
           const ting = HG.SLAG.map((slag, k) => ({ slag, x: p[0] + k * .01, y: p[1], z: zb(p[0], p[1]), a: p[2], f: .4 })); HG.vis(R, ting); const nett = HG.nett();
-          krev(nett.length === 3 && nett.every(m => m.parent === R.scene && m.userData.kilde === 'hage3d.js' && m.count === 1) && HG.antall().ting === 3, `hagetingene står ikke i scenen (${nett.length} nett)`);
+          krev(nett.length === HG.SLAG.length && nett.length >= 6 && nett.every(m => m.parent === R.scene && m.userData.kilde === 'hage3d.js' && m.count === 1) && HG.antall().ting === HG.SLAG.length, `hagetingene står ikke i scenen (${nett.length} nett)`);
           R.renderer.render(R.scene, R.cam); const gl4 = R.renderer.getContext().getError(); krev(gl4 === 0, 'GL-feil ' + gl4);
           HG.vis(R, u.hage3d || null); krev(HG.antall().ting === (u.hage3d ? u.hage3d.length : 0), 'prøvetingene står igjen i hagen'); ut.målt.hageplass = true; }
-        let tr = 0; for (let i = 1; i <= 400; i++) if (HG.velg({ kl: 'hus', i, tett: 60 }, 120) === 'trampoline') tr++; krev(tr === 0, 'trampoliner i bykjernen');
+        let tr = 0; for (let i = 1; i <= 400; i++) if (HG.velg({ kl: 'hus', i, tett: 60 }, 120) === 'trampoline' || HG.velg({ kl: 'hytte', i }, 60) === 'trampoline') tr++; krev(tr === 0, 'trampoliner i bykjernen eller ved hytter');
       }
     } catch (e) { ut.feil.push('unntak: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
     return ut;

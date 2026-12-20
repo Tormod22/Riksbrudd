@@ -97,4 +97,10 @@ console.log('ok   forsvar (runde 13): anslaget går ikke baklengs, «ikke sett �
   const rs = F2.sluttRapport({ hvem: 'Røverne', nr: 1, utfall: 'slått', karakter: { navn: 'Tora', hp: 100, såret: true, oppe: '00:58' } }).tekst;
   A.ok(/Du ble såret og er ute av kamp til ca\. kl\. 00:58\./.test(rs) && !/hel igjen/.test(rs), rs);
   A.ok(/Du ble såret og er ute av kamp i noen timer\./.test(F2.sluttRapport({ hvem: 'Røverne', nr: 1, utfall: 'slått', karakter: { hp: 100, såret: true } }).tekst));
+  // (20. des) røverlag som ga opp og flyktet med kampklare menn igjen, er ikke «slått ut»
+  const fl = o => F2.sluttRapport(Object.assign({ hvem: 'Røverne', nr: 2, utfall: 'slått' }, o)).tekst;
+  A.ok(/Begge røverlagene ga opp og flyktet\./.test(fl({ fiender: 2, fienderUte: 2, fienderFlyktet: 2 })) && !/slått ut/.test(fl({ fiender: 2, fienderUte: 2, fienderFlyktet: 2 })));
+  A.ok(/Røverlaget ga opp og flyktet\./.test(fl({ fiender: 1, fienderUte: 1, fienderFlyktet: 1 })) && /Alle 3 røverlagene ga opp og flyktet\./.test(fl({ fiender: 3, fienderUte: 3, fienderFlyktet: 3 })));
+  A.ok(/1 av 2 røverlag ble slått ut, det siste ga opp og flyktet\./.test(fl({ fiender: 2, fienderUte: 2, fienderFlyktet: 1 })) && /1 av 3 røverlag ble slått ut, resten ga opp og flyktet\./.test(fl({ fiender: 3, fienderUte: 3, fienderFlyktet: 2 })));
+  A.ok(/Begge røverlagene ble slått ut\./.test(fl({ fiender: 2, fienderUte: 2 })) && /Røverlaget ble slått ut\./.test(fl({ fiender: 1, fienderUte: 1, fienderFlyktet: 0 })) && /1 av 2 røverlag ble slått ut\./.test(fl({ fiender: 2, fienderUte: 1, fienderFlyktet: 1 })));
   console.log('ok   forsvar (ut8-kr-krig): skade på karakteren står i rapporten'); }

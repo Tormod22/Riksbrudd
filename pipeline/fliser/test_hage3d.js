@@ -21,4 +21,11 @@ ok(H.plass(hus, () => false, 2.3, 9) === null && H.plass([[0, 0], [3, 0], [3, 3]
 ok(JSON.stringify(H.plass(hus, fri, 2.3, 9)) === JSON.stringify(H.plass(hus, fri, 2.3, 9)), 'samme hus gir samme plass');
 // aldri rett foran døra
 let foran = 0; for (let i = 1; i <= 40; i++) { const d = { x: 6, y: 0 }, p = H.plass(hus, fri, 2.3, i, d); if (!p || Math.hypot(p[0] - d.x, p[1] - d.y) < 2.3 + R.luft + 2) foran++; } ok(foran === 0, 'ingen ting rett foran døra (' + foran + ')');
+// hyttene: vedstabel, utedo, bålplass – ingen trampoliner; på landet av og til en vedstabel ved eneboligene
+const hy = { ved: 0, utedo: 0, bål: 0, ingen: 0, annet: 0 }; for (let i = 1; i <= 4000; i++) { const v = H.velg({ kl: 'hytte', i }, 60); if (v === null) hy.ingen++; else if (v in hy) hy[v]++; else hy.annet++; }
+ok(hy.annet === 0 && Math.abs(hy.ved / 4000 - R.hytte.ved) < .03 && Math.abs(hy.utedo / 4000 - R.hytte.utedo) < .03 && Math.abs(hy.bål / 4000 - R.hytte.bål) < .03, 'hyttene: ' + JSON.stringify(hy));
+ok(H.velg({ kl: 'hytte', i: 3 }, 10) === null && H.velg({ kl: 'hytte', i: 3 }, 400) === null, 'bare hytter av vanlig størrelse');
+let vedLand = 0, vedBy = 0; for (let i = 1; i <= 4000; i++) { if (H.velg({ kl: 'hus', i, tett: 2 }, 120) === 'ved') vedLand++; if (H.velg({ kl: 'hus', i, tett: 20 }, 120) === 'ved') vedBy++; }
+ok(vedLand > 150 && vedLand < 480 && vedBy === 0, 'vedstabel ved eneboliger bare på landet (' + vedLand + ', ' + vedBy + ')');
+ok(H.SLAG.every(n => R.radius[n] > 0), 'alle slag har en radius');
 console.log(feil ? `${feil} av ${n} FEIL` : `hage3d: ${n} sjekker ok`); process.exit(feil ? 1 : 0);

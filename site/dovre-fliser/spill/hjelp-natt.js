@@ -1288,7 +1288,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Ting i hagene",
-"Omtrent hver tredje enebolig har noe i hagen i 3D: en trampoline med sikkerhetsnett, hagemøbler med parasoll eller et tørkestativ. I bykjernen er det færre, og ingen trampoliner. Det er pynt: du går rett gjennom.",
+"Omtrent hver tredje enebolig har noe i hagen i 3D: en trampoline med sikkerhetsnett, hagemøbler med parasoll eller et tørkestativ. I bykjernen er det færre, og ingen trampoliner. Ved hyttene står det vedstabel under tak, utedo eller bålplass med stokkbenker, og eneboliger på landet har av og til en vedstabel. Det er pynt: du går rett gjennom.",
 "I 3D"
 ],
 [

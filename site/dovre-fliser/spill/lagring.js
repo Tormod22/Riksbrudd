@@ -258,10 +258,19 @@
   // så den som hadde gått to kilometer til et hus i kartet, sto hjemme i leiren igjen etter en omlasting. Plassen skrives i en egen
   // liten nøkkel («riksbrudd-deg», per leir) og settes tilbake i les() – ikke lenger unna enn DEG_MAKS fra leiren.
   const DEG_NØKKEL = 'riksbrudd-deg', DEG_MAKS = 60000, degLag = () => ENHETER.find(s => s.side === 'blå' && s.karakter && !s.spøkelse);
-  function lagreDeg(L) { const s = degLag(); if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return; try { localStorage.setItem(DEG_NØKKEL, JSON.stringify({ leir: Math.round(L.x) + ',' + Math.round(L.y), x: Math.round(s.x * 10) / 10, y: Math.round(s.y * 10) / 10 })); } catch (e) { /* fullt eller sperret */ } }
+  // (20. des) også ammunisjonen, granatene og helsa som soldat (hp, og når en såret er på beina igjen): en omlasting ga full
+  // ammunisjon og frisk karakter midt i en kamp
+  function degData(s, L) { const m = s.menn && s.menn[0], d = { leir: Math.round(L.x) + ',' + Math.round(L.y), x: Math.round(s.x * 10) / 10, y: Math.round(s.y * 10) / 10 };
+    if (Number.isFinite(+s.ammo)) d.ammo = +(+s.ammo).toFixed(3); if (Number.isFinite(s.granater)) d.granater = s.granater;
+    if (m && Number.isFinite(m.hp)) { d.hp = +(+m.hp).toFixed(3); if (Number.isFinite(m.sykTil)) d.sykTil = Math.round(m.sykTil); }
+    return d; }
+  function brukDeg(s, d) { s.x = d.x; s.y = d.y; s.sti = null; s.siktSkitten = true;
+    if (Number.isFinite(d.ammo)) s.ammo = Math.max(0, Math.min(1, d.ammo)); if (Number.isFinite(d.granater)) s.granater = Math.max(0, Math.min(12, Math.round(d.granater)));
+    const m = s.menn && s.menn[0]; if (m && Number.isFinite(d.hp) && d.hp > 0) { m.hp = Math.min(1, d.hp); if (Number.isFinite(d.sykTil)) m.sykTil = d.sykTil; } }
+  function lagreDeg(L) { const s = degLag(); if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return; try { localStorage.setItem(DEG_NØKKEL, JSON.stringify(degData(s, L))); } catch (e) { /* fullt eller sperret */ } }
   function lesDeg(L) { const s = degLag(); if (!s) return false; let d = null; try { d = JSON.parse(localStorage.getItem(DEG_NØKKEL) || 'null'); } catch (e) { d = null; }
     if (!d || d.leir !== Math.round(L.x) + ',' + Math.round(L.y) || !Number.isFinite(d.x) || !Number.isFinite(d.y) || Math.hypot(d.x - L.x, d.y - L.y) > DEG_MAKS) return false;
-    s.x = d.x; s.y = d.y; s.sti = null; s.siktSkitten = true; return true; }
+    brukDeg(s, d); return true; }
   function les() {
     const S = spill(); if (!S || !S.leir) return false; let d = null;
     try { d = fraJSON(localStorage.getItem(NØKKEL), S.leir); } catch (e) { d = null; }
