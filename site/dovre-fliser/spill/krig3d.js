@@ -4,7 +4,8 @@
  * Ingen egne lys i scenen (det ville gitt nye skyggeprogrammer for alt). Høyst 8 røykskyer og 4 lys vises samtidig.
  * Runde 4 (18. nov dag):
  *  - Fiendens stillinger (window.STILLINGER, spill/fraksjoner-visning.js) som en ring av sandsekker med lav brystvern og åpning bak,
- *    vendt mot leiren din. Bare stillinger du kjenner (q.kjent). Én InstancedMesh, modellen fra MODELLER.sandsekkvoll.
+ *    vendt mot leiren din. Bare stillinger du kjenner (q.kjent). Én InstancedMesh, modellen fra MODELLER.sandsekkvoll, med en tung
+ *    mitraljøse på trefot bak vollen foran (20. des).
  *  - Helikopterfrakten: helikopteret fra spill/kjor.js flyttes ut på turen (stiger fra start, synker mot målet, rotoren går) og
  *    står på plassen sin igjen når turen er over. Ingen ny modell.
  *  - Etterretning: merker (rombe med «?», navnet og hvor gammel meldingen er) over stedet lagene sist ble meldt, i overlegget (KROKER.tegn3d).
@@ -22,6 +23,15 @@
   function stillingGeo() {
     const M = window.MODELLER; if (!M || !M.sandsekkvoll || !M.samle) return null; const deler = [], steg = ST.bue / ST.biter, L = 2 * ST.radius * Math.sin(steg / 2 * Math.PI / 180) + .25;
     for (let i = 0; i < ST.biter; i++) { const v = (-ST.bue / 2 + steg * (i + .5)) * Math.PI / 180, g = M.sandsekkvoll(L, ST.rader); g.rotateZ(v); g.translate(Math.cos(v) * ST.radius, Math.sin(v) * ST.radius, 0); deler.push(g); }
+    // (20. des, modellista nr. 155) tung mitraljøse på trefot bak vollen foran, løpet ut over sandsekkene, og to ammunisjonskasser
+    const farg = (g, c) => { g = g.index ? g.toNonIndexed() : g; const n = g.attributes.position.count, f = new Float32Array(n * 3); for (let q = 0; q < n; q++) f.set(c, q * 3); g.setAttribute('color', new THREE.BufferAttribute(f, 3)); return g; };
+    const fb = (c, x, y, z, sx, sy, sz) => { const g = new THREE.BoxGeometry(sx, sy, sz); g.translate(x, y, z + sz / 2); return farg(g, c); };
+    const stag = (c, a, b, t) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), l = d.length() || 1, g = new THREE.BoxGeometry(l, t, t);
+      g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize()))); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); return farg(g, c); };
+    const MØRK = [.13, .14, .15], STÅL = [.3, .31, .32], OLIVEN = [.3, .34, .24], x0 = ST.radius - 1.0, zt = .78;
+    deler.push(stag(STÅL, [x0, 0, zt], [x0 + .55, 0, 0], .05), stag(STÅL, [x0, 0, zt], [x0 - .45, .42, 0], .05), stag(STÅL, [x0, 0, zt], [x0 - .45, -.42, 0], .05),
+      fb(MØRK, x0, 0, zt, .62, .13, .17), fb(MØRK, x0 + .95, 0, zt + .05, 1.3, .05, .05), fb(STÅL, x0 + .5, 0, zt + .02, .4, .09, .09), fb(MØRK, x0 - .42, 0, zt + .02, .22, .2, .03), fb(MØRK, x0 - .5, .09, zt - .08, .04, .03, .2), fb(MØRK, x0 - .5, -.09, zt - .08, .04, .03, .2),
+      fb(OLIVEN, x0 + .05, .3, zt - .06, .3, .16, .2), fb([.72, .6, .2], x0 + .05, .16, zt + .06, .2, .14, .02), fb(OLIVEN, x0 - .5, .75, 0, .42, .2, .24), fb(OLIVEN, x0 - .45, 1.05, 0, .42, .2, .24));
     const g = M.samle(deler); for (const d of deler) d.dispose(); return g;
   }
   function lag(R) {
@@ -138,6 +148,6 @@
       g.fillStyle = '#e7dcc3'; g.font = 'bold 13px sans-serif'; g.fillText('?', x, y + 4.5); g.font = '13px "Cormorant Garamond", serif'; g.fillText(`${q.navn} · ${Krig.alder(tid - q.t)}`, x, y - 16); }
     g.restore(); if (window.Krig3d) Krig3d.merker = n;
   });
-  window.Krig3d = { merker: 0,
+  window.Krig3d = { merker: 0, stillingGeo,
     antall: () => { const G = typeof R3 !== 'undefined' && R3 ? R3.krig3d : null; return G ? { røyk: G.røyk.filter(s => s.visible).length, lys: G.lys.filter(s => s.visible).length, stillinger: G.st ? G.st.count : 0, heli: !!G.heli, merker: window.Krig3d.merker, soldater: G.figFlokk ? G.figFlokk.antall() : G.fig ? G.fig.count : 0 } : { røyk: 0, lys: 0, stillinger: 0, heli: false, merker: 0, soldater: 0 }; } };
 })();

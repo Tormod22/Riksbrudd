@@ -30,7 +30,10 @@
 
   // ---------- det som står på i leiren (til Morgen.dagensValg / storBeslutning) ----------
   function trussel() { const SS = rot.SpilletSpill; if (!SS || !SS.klar || !SS.klar() || !SS.T) return { timer: null, bølge: 0 }; const T = SS.T(); if (!T) return { timer: null, bølge: 0 };
-    if (T.aktiv) return { timer: 0, bølge: T.bølge || 0 }; return { timer: Number.isFinite(T.nesteSpill) ? Math.max(0, (T.nesteSpill - tid) / 60) : null, bølge: T.bølge || 0 }; }
+    // (20. des, prøvespilling: budbæreren sa «Røverne er alt på vei mot leiren» fire minutter etter at bølgen var slått tilbake) – røvere
+    // som har gitt opp og flykter, er ikke på vei mot leiren: da gjelder tida til neste bølge
+    const påVei = T.aktiv && (typeof ENHETER === 'undefined' || ENHETER.some(e => e.raid && typeof levende === 'function' && levende(e) && !e.flykter && !e.trekker));
+    if (påVei) return { timer: 0, bølge: T.bølge || 0 }; return { timer: Number.isFinite(T.nesteSpill) ? Math.max(0, (T.nesteSpill - tid) / 60) : null, bølge: T.bølge || 0 }; }
   function nærmesteSted(helt) { const s = O(); if (!s || !s.leir || typeof INFRA === 'undefined' || !INFRA || !INFRA.tettsted) return null; let best = null, bd = Infinity;
     for (const t of INFRA.tettsted) { const bb = t.bb; if (!bb) continue; const x = (bb[0] + bb[2]) / 2, y = (bb[1] + bb[3]) / 2, d = Math.hypot(x - s.leir.x, y - s.leir.y); if (d < bd && t.e && t.e.navn) { bd = d; best = { navn: t.e.navn, id: t.e.id, x, y }; } } return helt ? best : best && best.navn; }
   // RUNDE 14: hvem som holder et tettsted (null = ingen / oss), med eieform «Ravnsunds»

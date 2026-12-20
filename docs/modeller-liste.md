@@ -179,7 +179,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 152. Granatkaster
 153. Panservernvåpen (rør)
 154. Morter
-155. Tung mitraljøse på stativ
+155. Tung mitraljøse på stativ – **laget 20. des** (i fiendens stillinger, `spill/krig3d.js`)
 156. Kikkert
 157. Nattsiktbriller
 158. Bærbar radio
@@ -255,3 +255,4 @@ Kirkegårder ved kirkene (gravsteiner i rader, kors, steinmur og port) – `spil
 Ting i hagene ved eneboligene (trampoline, hagemøbler med parasoll, tørkestativ) og ved hyttene (vedstabel, utedo, bålplass) – `spill/hage3d.js`.
 Hjørneflagg og innbytterbenker på fotballbanene – `spill/lek3d.js` (Lek3d.fotball).
 Perrongtak og andre tak over jernbanesporene som tak på stolper (i stedet for massive hus) – `spill/sportak3d.js`.
+Demningene fra NVE som betong- og steinfyllingsdammer med krone og brystning (gap når de er sprengt) – `spill/dam3d.js`.

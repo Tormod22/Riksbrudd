@@ -18,6 +18,8 @@
   const el = (t, a = {}, ...barn) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'klasse') e.className = v; else if (k === 'style') e.style.cssText = v; else e.setAttribute(k, v); } e.append(...barn); return e; };
   const kn = (tekst, fn, a = {}) => { const b = el('button', a, tekst); b.onclick = fn; return b; };
   const leir = () => { const S = window.OppstartSpill && OppstartSpill.tilstand(); return S && S.leir ? S.leir : null; };
+  // «snart framme» sies ikke mens angriperne (usett) er lenger unna enn dette (ca. 10 min marsj + litt) – Claudes tall
+  const SNART_LANGT = 1500;
   const T = () => (window.SpilletSpill && SpilletSpill.klar && SpilletSpill.klar() ? SpilletSpill.T() : null);
   // (runde 8, kritikken: «ekte angrep på leiren bruker ikke røverbanneret») hvem som angriper leiren nå: røverbølgen, eller en angrepsgruppe
   // fra en motstander (spill/eskalering-visning.js) i fasen «angriper». Banneret, «Forsvar leiren», varselbrikka og rapporten bruker begge.
@@ -468,6 +470,10 @@ body.gaar #alarm button{ min-height:28px; padding:0 8px; font-size:12.5px; flex:
     const V = window.Spillet && Spillet.Trussel && Spillet.Trussel.VARSEL, st = status(); if (!V || !st || st.min === null || st.min > V.snart || st.iLeiren || (st.sett && st.nær <= R.mot.inne * .5)) return;
     // (15. des) røvere som venter på mørket (krig-visning.js venterNatt), er ikke «snart framme» – loggen hadde nettopp sagt at de venter
     if ((A.lag || []).some(e => e.venterNatt)) return;
+    // (20. des, prøvespilling: «Røverne er snart framme (ca. 9 min)» kom 40 minutter før de var der – de tok en omvei, og anslaget fra
+    // varselet kan bare telle ned) – så lenge ingen ser dem og de i virkeligheten er lenger unna enn de rekker på den tida, venter meldingen
+    { const L = leir(), lev = (A.lag || []).filter(e => levende(e)), nærmest = L && lev.length ? Math.min(...lev.map(e => Math.hypot(e.x - L.x, e.y - L.y))) : 0;
+      if (!st.sett && nærmest > SNART_LANGT) return; }
     snartMeldt = A.id; const hvem = A.røvere ? 'røverne' : A.navn, txt = st.sett || st.sist ? `${hvem} er snart framme (ca. ${Math.max(1, Math.round(st.min))} min)` : `${hvem} kan være framme snart (ikke sett ennå)`;
     logg(txt.charAt(0).toUpperCase() + txt.slice(1) + (satt ? '.' : ' – trykk «Forsvar leiren».')); hend('alarm', txt); });
 

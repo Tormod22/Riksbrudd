@@ -4,7 +4,7 @@
 // mål; at et tenkt anlegg står i scenen med flammen som eget nett uten lys, at tankene stopper deg (R3.hindre), og at alt er borte
 // igjen når utsnittets egne enheter settes tilbake (selvtest). Også: et bygg over et jernbanespor blir tak på stolper
 // (spill/sportak3d.js). 3D-delene hoppes over når 3D er av.
-module.exports = { navn: 'oljeterminaler, perrongtak og havnelager i 3D', kjør: async (pg) => {
+module.exports = { navn: 'oljeterminaler, perrongtak, havnelager og demninger i 3D', kjør: async (pg) => {
   const d = await pg.evaluate(async () => {
     const ut = { feil: [], målt: {}, i3d: false }, krev = (ok, tekst) => { if (!ok) ut.feil.push(tekst); return !!ok; };
     const tri = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
@@ -64,9 +64,23 @@ module.exports = { navn: 'oljeterminaler, perrongtak og havnelager i 3D', kjør:
         krev(g.attributes.color && tri(g) >= 250 && tri(g) < 1200 && b.max.z > 6.5 && b.max.z < 8 && b.max.x < 12.5 && b.min.x > -8.4 && Math.abs(b.min.y) < 5.6 && b.max.y < 5.6, `havnelageret: ${tri(g)} trekanter, ${JSON.stringify([b.min.x, b.max.x, b.max.z].map(v => +v.toFixed(1)))}`);
         const pl = Havn3d.plasser(0, 0, (x, y) => y >= 2, () => 1.5, 8, 3); krev(pl && pl.lager && pl.lager.length === 5, 'havna fikk ikke lager på åpen plass'); ut.målt.havnelager = Math.round(tri(g)); g.dispose(); }
       if (window.Industri3d && Industri3d.modell) { const g = Industri3d.modell(5); krev(tri(g) > 500 && tri(g) < 1500, `pukkverket med hjullaster: ${tri(g)} trekanter`); ut.målt.pukkverk = Math.round(tri(g)); }
+      // 7. demningene (spill/dam3d.js): en tenkt dam i utsnittet står i scenen med vannrett krone over terrenget, en sprengt dam har gap,
+      // og utsnittets egne dammer settes tilbake
+      const DM = window.Dam3d; if (krev(DM && DM.tett && DM.snitt && DM.vis, 'Dam3d mangler')) {
+        const hø = (x, y) => hoyde3d(x, y, u), T0 = DM.tett([[u.cx + 30, u.cy + 30], [u.cx + 110, u.cy + 60]]), zk = DM.krone(T0.map(p => hø(p.x, p.y))), side = DM.luftside(T0, hø);
+        const dam = { id: -77, type: 'betong', lengde: 85, z: zk, snitt: T0.map(p => Object.assign(DM.snitt(p, zk, DM.REGLER.betong, side, hø), { t: p.t, s: p.s })) };
+        const dm3 = () => R.scene.children.filter(m => m.userData && m.userData.kilde === 'dam3d.js').length;
+        DM.vis(R, u, [dam]); const m = DM.nett(), a3 = DM.antall();
+        krev(m && m.parent === R.scene && a3.dammer === 1 && a3.meter >= 80 && a3.trekanter > 150, 'dammen står ikke i scenen: ' + JSON.stringify(a3));
+        if (m) { m.geometry.computeBoundingBox(); const topp = m.geometry.boundingBox.max.z, ventet = (zk - u.h0) * R.EX + DM.REGLER.brystning; krev(Math.abs(topp - ventet) < .05, `kronen med brystning ligger på ${topp.toFixed(2)}, ventet ${ventet.toFixed(2)}`); }
+        krev(dam.snitt.every(q => q.luft[2] <= zk && q.vann[2] <= zk && Math.hypot(q.kv[0] - q.kl[0], q.kv[1] - q.kl[1]) > 3.9), 'tverrsnittet: foten ligger over kronen eller kronen er for smal');
+        const heleTri = a3.trekanter; window.INFRA_TILSTAND = window.INFRA_TILSTAND || new Map(); const hadde = INFRA_TILSTAND.has('dam:-77'); INFRA_TILSTAND.set('dam:-77', { hp: 0 });
+        DM.vis(R, u, [dam]); krev(DM.antall().trekanter < heleTri && DM.antall().meter < a3.meter - 15, 'en sprengt dam har ikke gap'); if (!hadde) INFRA_TILSTAND.delete('dam:-77');
+        DM.vis(R, u, u.dam3d || null); krev(dm3() === (u.dam3d && u.dam3d.length ? 1 : 0) && (!m || !m.parent), 'prøvedammen står igjen i scenen');
+        ut.målt.dam = a3.meter + ' m, ' + heleTri + ' trekanter, egne: ' + (u.dam3d ? u.dam3d.length : 0); }
     } catch (e) { ut.feil.push('unntak: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
     return ut;
   });
   const n = Object.keys(d.målt || {}).length;
-  return { ok: !d.feil.length && (!d.i3d || n >= 9), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
+  return { ok: !d.feil.length && (!d.i3d || n >= 10), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
 } };

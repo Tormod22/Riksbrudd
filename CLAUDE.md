@@ -2212,10 +2212,24 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   ordre()); radioens avstand skrives i km fra 1975 m (ikke «ca. 2000 m» ved siden av «ca. 2,5 km», Kontrollrom.retning); et lag som
   henter bilen for å kjøre hjem, skriver ikke «går for å hente …» og «er om bord … Gi kjøretøyet ordre» i tillegg til «går til … og
   kjører hjem» (hentBil i tropper-visning.js); «Nye kontrakter står i Selskapet» skrives ikke to ganger når tråden sier det.
+  «Røverne er snart framme (ca. 9 min)» kom 40 minutter for tidlig når røverne tok en omvei (anslaget fra varselet kan bare telle ned):
+  meldingen venter så lenge ingen ser dem og de i virkeligheten er over SNART_LANGT = 1500 m unna (forsvar-visning.js, Claudes tall).
+  Budbærerkortet sa «Røverne er alt på vei mot leiren» fire minutter etter at bølgen var slått tilbake: røvere som flykter eller trekker
+  seg ut, er ikke «på vei» (trussel() i morgen-visning.js).
   HAVNELAGER OG HJULLASTER (20. des natt; modellista nr. 206 og 127): Havn3d.plasser gir også `lager` ([x, y, z, retning, farge] eller
   null): en hall på 16 × 10 m 21 m fra stabelen langs stabelens lengderetning, på den siden det er plass (romslig med radius 9,5 m),
   med porten (gaffeltruck og paller foran) mot en ende der det er ledig; u.havn3d.lagre, Havn3d.lagerModell(), hallen ligger i
   R3.hindre (havn: true). Pukkverkene (gruppe 5 i industri3d.js) har en hjullaster ved haugene.
+  Fiendens stillinger (krig3d.js stillingGeo, Krig3d.stillingGeo) har en tung mitraljøse på trefot bak vollen foran (nr. 155).
+  DEMNINGER I 3D (20. des natt): spill/dam3d.js (reglene øverst uten DOM, test_dam3d.js) – dammene i INFRA.dam (NVE; o.deler er flate
+  lister x0, y0, x1, y1 …) var bare en strek malt i bakken. Nå: punkter hver 4. m langs linja (Dam3d.tett), kronen vannrett i
+  90-persentilen av terrenghøydene langs linja, høyst en meter over den laveste enden, + 0,8 m (Dam3d.krone – terrengmodellen har
+  dammen som en avrundet rygg; uten taket ble en dam i en skråning en kile som stakk seks meter opp), luftsiden =
+  siden med lavest terreng 25 m ut (luftside), tverrsnittet per punkt (snitt: kronekantene og foten på hver side, 1,5 m ned i
+  terrenget, høyst 80 m ned). Under 150 m krone = betongdam (4 m krone, 0,06 : 1 mot vannet, 0,75 : 1 på luftsiden, brystning 0,9 m),
+  ellers steinfyllingsdam (7 m krone, 1,6 : 1 på begge sider) – dataene har ikke damtypen, så dette er Claudes forslag. Ett nett for
+  alle dammene i utsnittet (S ≤ 4200, høyst 40); en sprengt dam (INFRA_TILSTAND 'dam:id') har gap fra 36 til 64 % av lengden, og
+  KROKER.ødelagt tegner dammene på nytt. Ingen kollisjon. VAKT vakter/modeller5-20des.js.
   OLJETERMINALER I 3D (20. des natt; modellista nr. 199): spill/terminal3d.js (reglene øverst uten DOM, test_terminal3d.js) – anleggene
   på land i INFRA.olje (o.e.type 3, «in service», funksjon med «processing» eller «power plant»; flere navn innen 600 m er ett anlegg:
   Terminal3d.steder – i Rogaland bare Kårstø) får enheter på de ledige tomtene innen 520 m: rutenett på 48 m som står fast i kartet,
