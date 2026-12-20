@@ -13,6 +13,9 @@ module.exports = { navn: 'fredstid ved leiren', kjør: async (pg) => {
     const tid0 = tid, test0 = AI.test, tempo0 = tempo, før = { x: blå.x, y: blå.y, sti: blå.sti, beskutt: blå.beskuttTid }, n0 = ENHETER.length, logg0 = loggLinjer.slice();
     const fi = nyttLag('Prøvelag (fred)', L.x + 300, L.y + 40, 'rød'); fi.ai = { hjem: [L.x + 9000, L.y] }; if (!ENHETER.includes(fi)) ENHETER.push(fi);
     const b = LS.bygg.find(q => q.hp > .5 && !q.arbeid && q.ferdig !== false), hp0 = b ? b.hp : null, bx = b && b.x, by = b && b.y;
+    // (selvtesten i punkt 6 lar et beskutt fiendelag stå i leiren mens spillet går: det kan såre eller felle en av dine – mennene,
+    // ammunisjonen og «beskutt»-merket i alle egne lag huskes og settes tilbake etterpå; funnet av hele mobilkontrollen 20. des)
+    const egne0 = ENHETER.filter(s => s.side === 'blå' && s.menn).map(s => ({ s, menn: s.menn.map(m => Object.assign({}, m)), ammo: s.ammo, bes: s.beskuttTid }));
     const ild = (a, c) => KROKER.ild.reduce((p, f) => { let v = 1; try { v = f(a, c); } catch (e) { v = 1; } return p * (Number.isFinite(v) ? v : 1); }, 1);
     try {
       AI.test = true; tempo = 0; tid = 4 * 1440 + 300; blå.sti = null; blå.x = L.x + 20; blå.y = L.y; delete blå.beskuttTid; delete fi.beskuttTid;
@@ -37,6 +40,8 @@ module.exports = { navn: 'fredstid ved leiren', kjør: async (pg) => {
     } catch (e) { ut.feil.push('unntak: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
     // tilbake
     { const i = ENHETER.indexOf(fi); if (i >= 0) ENHETER.splice(i, 1); } if (b && LS.bygg.includes(b)) b.hp = hp0;
+    for (const q of egne0) { q.s.menn.forEach((m, i) => { const k = q.menn[i]; if (!k) return; for (const n of Object.keys(m)) if (!(n in k)) delete m[n]; Object.assign(m, k); });
+      if (q.ammo === undefined) delete q.s.ammo; else q.s.ammo = q.ammo; if (q.bes === undefined) delete q.s.beskuttTid; else q.s.beskuttTid = q.bes; }
     blå.x = før.x; blå.y = før.y; blå.sti = før.sti; if (før.beskutt === undefined) delete blå.beskuttTid; else blå.beskuttTid = før.beskutt;
     tid = tid0; AI.test = test0; tempo = tempo0; loggLinjer.length = 0; loggLinjer.push(...logg0); if (window.LoggDemp && LoggDemp.nullstill) LoggDemp.nullstill(); skitten = true;
     ut.igjen = ENHETER.length - n0; return ut;

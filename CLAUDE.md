@@ -2256,7 +2256,10 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   bardusken. To bilder med samme tegning: TreDeler.tekstur() = hvor det er blad (alphaMap, også skyggene) og TreDeler.farge() = lys
   og skygge per blad i gråtoner (map, ganges med treets farge; de dype bladene mørkest). Det tette feltet (stammer, kjerner) er hvitt
   i begge. TreDeler.materiale setter begge. Før/etter: scratchpad foto/for-etter-hus.jpg og for-etter-by.jpg («før» = ea17309,
-  hentet med git archive til scratchpad gammel/ og vist med dev.py). IKKE GJORT: stammer og greiner som ekte modeller, kjøretøy og
+  hentet med git archive til scratchpad gammel/ og vist med dev.py). KONTROLLEN: hele PC-kontrollen 240 ok på pakke 1 + 2 (6af655f);
+  hele mobilkontrollen på pakke 3 (7f004e1) 240 ok og 1 FEIL – fred-20des «etterlot: 1 av våre menn falt»: selvtesten i vakta lot et
+  beskutt fiendelag stå i leiren mens spillet gikk, og det felte av og til en av dine (vakta setter nå mennene tilbake). Fotovakta
+  sammenligner ikke lenger bildet «etter» med bildet «før» (skyskyggene driver med den ekte klokka – bildet lysner av seg selv). IKKE GJORT: stammer og greiner som ekte modeller, kjøretøy og
   folk med flere detaljer, himmel fra bilder, bakken sett fra lufta (krever flyfoto – ikke åpne data).
   STRIDSGRUNNEN SOM SETNING (20. des natt): Strid.reaksjon gir «bare fienden når fram med våpnene sine» / «fienden når ikke fram med
   våpnene sine» når bare den ene siden når fram (loggen sa «trekker seg tilbake: laget er bare de når fram»); «flytter seg til
