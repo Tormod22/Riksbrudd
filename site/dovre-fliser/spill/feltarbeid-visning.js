@@ -16,7 +16,7 @@
       if (h === 'nedgravd') { if (s.side === 'blå') logg(`${s.navn} har gravd seg ned (færre treff fra fienden).`); skitten = true; if (valgt === s) visPanel(); }
       // (kritikerløkka r3, Ingrid) «Leirvakta forlater stillingen» rett etter «Forsvar leiren nå» lød som at laget rømte: laget går bare opp
       // av graven fordi det fikk en ordre. Si hvor det går, og at vernet fra graven er borte til det har gravd seg ned igjen.
-      if (h === 'flyttet' && s.side === 'blå') logg(s.forsvar ? `${s.navn} går opp av graven og inn i forsvarsstillingen` + (s.forsvar.voll ? ' bak sandsekkvollen.' : ' (graver seg ned der).') : `${s.navn} går opp av graven – ikke nedgravd lenger.`);
+      if (h === 'flyttet' && s.side === 'blå') logg(s.forsvar ? `${s.navn} forlater skyttergraven og går inn i forsvarsstillingen` + (s.forsvar.voll ? ' bak sandsekkvollen.' : ' (graver seg ned der).') : `${s.navn} forlater skyttergraven – ikke nedgravd lenger.`);
       if (s.minelegging) {
         if (s.sti) { s.minelegging = null; if (s.side === 'blå') logg(`${s.navn}: mineleggingen er avbrutt.`); }
         else if ((s.minelegging.igjen -= sek) <= 0) { s.minelegging = null; const f = FA.nyttMinefelt({ x: s.x, y: s.y, side: s.side, navn: `Minefelt ${++nr}` }); MINEFELT.push(f);

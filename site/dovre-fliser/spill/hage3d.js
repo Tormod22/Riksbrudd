@@ -5,25 +5,31 @@
  * og parasoll) eller tørkestativ. I tett bebyggelse (bykjernen) er det færre, og ingen trampoliner. Tingen står aldri i hus, på
  * veg eller fortau, på spor, i vann, på en bane, i en bil eller ved flaggstanga, og ikke i bratt bakke. Samme hus gir samme ting
  * (hash av byggets nummer). Hyttene (klassen «hytte», 20–160 m²) får det som hører til der: vedstabel under tak (halvparten), utedo
- * (en av fem) eller bålplass med stokkbenker (en av ti); eneboliger på landet har av og til en vedstabel. Bare husene innen 500 m fra midten av utsnittet får noe (du ser dem bare nær), høyst 110 (telefon 40).
+ * (en av fem) eller bålplass med stokkbenker (en av ti); eneboliger på landet har av og til en vedstabel.
+ * Kjøretøy (modellista nr. 129, 130 og 132): motorsykkel ved 4 % av eneboligene, firehjuling ved 12 % av hyttene og av og til på
+ * landet, og over 600 moh. er hyttas firehjuling en snøscooter med slede. Bare husene innen 500 m fra midten av utsnittet får noe (du ser dem bare nær), høyst 110 (telefon 40).
  * Reglene øverst er uten DOM (pipeline/fliser/test_hage3d.js); visningen har ett instansnett per slag (KROKER.bygg3d og sett3d,
  * bare når S ≤ 2200). Ingen kollisjon. Tallene er Claudes forslag. */
 (function (rot) {
   'use strict';
-  const REGLER = { areal: [60, 300], andel: { trampoline: .15, møbler: .1, stativ: .08 }, hytteAreal: [20, 160], hytte: { ved: .5, utedo: .2, bål: .1 }, landTett: 6, landVed: .08, tett: 40, tettAndel: .4, radius: { trampoline: 2.3, møbler: 1.9, stativ: 1.4, ved: 1.5, utedo: 1.1, bål: 2.2 }, luft: 2.7, minVegg: 5,
+  const REGLER = { areal: [60, 300], andel: { trampoline: .15, møbler: .1, stativ: .08, mc: .04 }, hytteAreal: [20, 160], hytte: { ved: .42, utedo: .18, bål: .1, atv: .12 }, snøMoh: 600, landTett: 6, landVed: .08, landAtv: .06, tett: 40, tettAndel: .4,
+    radius: { trampoline: 2.3, møbler: 1.9, stativ: 1.4, ved: 1.5, utedo: 1.1, bål: 2.2, mc: 1.3, atv: 1.5, scooter: 2.9 }, luft: 2.7, minVegg: 5,
     fall: .9, radiusUt: 500, maks: 110, maksMobil: 40 };
-  const SLAG = ['trampoline', 'møbler', 'stativ', 'ved', 'utedo', 'bål'];
+  const SLAG = ['trampoline', 'møbler', 'stativ', 'ved', 'utedo', 'bål', 'mc', 'atv', 'scooter'];
   const hash = (a, b, c = 0) => { let h = (Math.round(a) * 73856093) ^ (Math.round(b) * 19349663) ^ (c * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function areal(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
-  // Hva huset får: 'trampoline' | 'møbler' | 'stativ' | 'ved' | 'utedo' | 'bål' | null. b: { kl, i, tett }, A: grunnflaten.
+  // Hva huset får: 'trampoline' | 'møbler' | 'stativ' | 'ved' | 'utedo' | 'bål' | 'mc' | 'atv' | 'scooter' | null.
+  // b: { kl, i, tett, moh }, A: grunnflaten. Firehjulingen ved en hytte er en snøscooter med slede når hytta ligger over snøMoh.
   function velg(b, A) {
     if (!b) return null; const f = hash(b.i, 61, 3); let s = 0;
-    if (b.kl === 'hytte') { if (!(A >= REGLER.hytteAreal[0] && A <= REGLER.hytteAreal[1])) return null; for (const n in REGLER.hytte) { s += REGLER.hytte[n]; if (f < s) return n; } return null; }
+    if (b.kl === 'hytte') { if (!(A >= REGLER.hytteAreal[0] && A <= REGLER.hytteAreal[1])) return null; for (const n in REGLER.hytte) { s += REGLER.hytte[n]; if (f < s) return n === 'atv' && (b.moh || 0) >= REGLER.snøMoh ? 'scooter' : n; } return null; }
     if (b.kl !== 'hus' || !(A >= REGLER.areal[0] && A <= REGLER.areal[1])) return null;
     const by = (b.tett || 0) >= REGLER.tett, k = by ? REGLER.tettAndel : 1;
     for (const n in REGLER.andel) { if (by && n === 'trampoline') continue; s += REGLER.andel[n] * k; if (f < s) return n; }
     // på landet (få bygg rundt): av og til en vedstabel inntil veggen
     if ((b.tett || 0) < REGLER.landTett && f > 1 - REGLER.landVed) return 'ved';
+    // … eller en firehjuling
+    if ((b.tett || 0) < REGLER.landTett && f > 1 - REGLER.landVed - REGLER.landAtv) return 'atv';
     return null;
   }
   // Plassen: r + luft rett ut fra en vegg (minst minVegg lang), veggene i en rekkefølge som er fast per hus (ikke alltid den
@@ -57,7 +63,7 @@
     const park = (x, y) => { const L = rot.Parkering3d && Parkering3d.planer; if (!L) return false; for (const { P } of L) { let inne = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inne = !inne; } if (inne) return true; } return false; };
     const fri = (x, y) => Math.abs(x) < u.S - 8 && Math.abs(y) < u.S - 8 && !((typeof nærHus === 'function' && nærHus(u, x, y)) || (u.påVeg && u.påVeg(x, y)) || (u.vegNær && u.vegNær(x, y, 1)) || (u.påBane && u.påBane(x, y))
       || (typeof iVann3d === 'function' && iVann3d(u, x, y)) || (u.påAnlegg && u.påAnlegg(x, y)) || park(x, y) || tatt.some(t => Math.hypot(t[0] - x, t[1] - y) < t[2]));
-    const K = []; for (const P of u.hus.omriss) { const b = P.bygg; if (!b) continue; const d = Math.hypot(P[0][0], P[0][1]); if (d > REGLER.radiusUt) continue; const s = velg(b, Math.abs(areal(P))); if (s) K.push({ P, s, d }); }
+    const K = []; for (const P of u.hus.omriss) { const b = P.bygg; if (!b) continue; const d = Math.hypot(P[0][0], P[0][1]); if (d > REGLER.radiusUt) continue; const s = velg(b.kl === 'hytte' ? Object.assign({}, b, { moh: hoyde3d(P[0][0] + u.cx, P[0][1] + u.cy, u) }) : b, Math.abs(areal(P))); if (s) K.push({ P, s, d }); }
     K.sort((p, q) => p.d - q.d);
     const ut = [], soner = [], maks = mobil() ? REGLER.maksMobil : REGLER.maks;
     for (const k of K) { if (ut.length >= maks) break; const r = REGLER.radius[k.s];
@@ -77,6 +83,10 @@
   const stag = (c, a, b, t = .05) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), l = d.length() || 1, g = new THREE.BoxGeometry(l, t, t);
     g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize()))); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); return farg(g, c); };
   const ring = (c, r, rør, z, seg = 16) => { const g = new THREE.TorusGeometry(r, rør, 5, seg); g.translate(0, 0, z); return farg(g, c); };
+  // hjul med akselen på tvers (langs y) og et lyst nav
+  const hjul = (x, y, r, b) => { const g = new THREE.CylinderGeometry(r, r, b, 12); g.translate(x, y, r); return farg(g, [.09, .09, .1]); };
+  const nav = (x, y, r, b) => { const g = new THREE.CylinderGeometry(r * .42, r * .42, b, 8); g.translate(x, y, r); return farg(g, [.62, .64, .66]); };
+  const RØD = [.62, .14, .11];
   const TRE2 = [.4, .3, .2], STEIN = [.56, .56, .54];
   const STÅL = [.62, .64, .66], SVART = [.1, .1, .11], BLÅ = [.14, .3, .56], GRØNN = [.18, .4, .24], TRE = [.56, .43, .27], HVIT = [.9, .9, .88], NETT = [.2, .22, .22];
   const GEO = {};
@@ -113,6 +123,24 @@
       L.push(syl([.12, .11, .1], 0, 0, 0, .5, .04, 10), stag([.16, .13, .1], [-.3, -.12, .1], [.32, .15, .16], .1), stag([.2, .16, .12], [-.2, .25, .1], [.25, -.28, .2], .09));
       for (const [y, v] of [[-1.55, 0], [1.55, 0]]) { const g = new THREE.CylinderGeometry(.17, .17, 1.9, 7); g.rotateZ(Math.PI / 2); g.translate(0, y, .32); L.push(farg(g, TRE2)); for (const x of [-.6, .6]) L.push(fb(TRE2, x, y, 0, .2, .3, .2)); }
       L.push(syl([.6, .48, .32], 1.5, .3, 0, .2, .38, 7), stag(STÅL, [1.5, .3, .38], [1.72, .3, .75], .035), fb(STÅL, 1.5, .3, .36, .05, .16, .1)); }
+    else if (n === 'atv') { // firehjuling: fire brede hjul, skjermer, sete, styre og bagasjebrett foran og bak
+      for (const x of [-.62, .62]) for (const y of [-.46, .46]) L.push(hjul(x, y, .3, .26), nav(x, y, .3, .28));
+      L.push(fb(RØD, 0, 0, .34, 1.45, .46, .3), fb(RØD, .62, 0, .64, .72, 1.08, .09), fb(RØD, -.62, 0, .64, .72, 1.08, .09), fb(RØD, .28, 0, .64, .5, .42, .22), fb(SVART, -.22, 0, .7, .8, .38, .16));
+      L.push(stag(SVART, [.52, 0, .8], [.44, 0, 1.06], .06), stag(SVART, [.44, -.4, 1.06], [.44, .4, 1.06], .05), fb(SVART, .88, 0, .76, .44, .8, .03), fb(SVART, -.88, 0, .76, .5, .8, .03), fb(HVIT, 1.0, 0, .5, .05, .34, .12), fb(STÅL, 1.02, 0, .3, .06, .7, .08)); }
+    else if (n === 'mc') { // motorsykkel på sidestøtte: to hjul, gaffel, tank, sete, motor, eksos og styre – heller litt
+      for (const x of [-.72, .72]) L.push(hjul(x, 0, .33, .12), nav(x, 0, .33, .14));
+      L.push(stag(STÅL, [.72, 0, .33], [.38, 0, .98], .07), fb(BLÅ, .1, 0, .7, .52, .3, .24), fb(SVART, -.36, 0, .74, .62, .28, .12), fb(STÅL, .04, 0, .26, .46, .3, .4), fb(BLÅ, -.74, 0, .68, .46, .16, .06), fb(BLÅ, .72, 0, .68, .4, .14, .05));
+      L.push(stag(STÅL, [-.95, .17, .42], [.12, .17, .3], .08), stag(SVART, [.38, -.36, 1.0], [.38, .36, 1.0], .04), fb(HVIT, .5, 0, .84, .1, .18, .18), stag(SVART, [0, -.06, .3], [0, -.32, .08], .03), stag(SVART, [-.36, 0, .5], [-.72, 0, .33], .06), fb([.7, .1, .08], -.98, 0, .66, .04, .12, .06));
+      const g = MODELLER.samle(L); g.rotateX(.17); return (GEO[n] = g); }
+    else if (n === 'scooter') { // snøscooter med slede: belte, ski, panser, vindskjerm og sete; trekkstang til en slede med kasse under presenning
+      const o = 1;
+      L.push(fb(SVART, o - .55, 0, 0, 1.5, .4, .28), fb(GRØNN, o - .5, 0, .28, 1.5, .46, .1), fb(SVART, o - .6, 0, .38, 1.0, .36, .2), fb(GRØNN, o + .5, 0, .22, 1.0, .62, .4), fb(GRØNN, o + 1.1, 0, .18, .3, .5, .26), fb(HVIT, o + 1.26, 0, .32, .03, .3, .1));
+      { const v = new THREE.BoxGeometry(.04, .52, .34); v.rotateY(-.5); v.translate(o + .22, 0, .78); L.push(farg(v, [.55, .66, .72])); }
+      L.push(stag(SVART, [o + .12, -.36, .78], [o + .12, .36, .78], .04), stag(SVART, [o + .3, 0, .6], [o + .12, 0, .78], .05));
+      for (const y of [-.46, .46]) L.push(fb(SVART, o + .95, y, 0, 1.15, .14, .05), stag(SVART, [o + 1.5, y, .03], [o + 1.72, y, .2], .12), stag(STÅL, [o + .72, y * .6, .32], [o + .95, y, .06], .05));
+      L.push(stag(STÅL, [o - 1.3, 0, .16], [o - 1.95, 0, .14], .05));
+      for (const y of [-.36, .36]) { L.push(fb(TRE, o - 2.85, y, 0, 1.9, .06, .08), stag(TRE, [o - 1.9, y, .04], [o - 1.72, y, .2], .07)); for (const x of [-3.5, -2.85, -2.2]) L.push(fb(TRE, o + x, y, .08, .06, .06, .14)); }
+      L.push(fb(TRE, o - 2.85, 0, .2, 1.75, .8, .04), fb(BLÅ, o - 2.85, 0, .24, 1.25, .66, .38), fb([.12, .25, .47], o - 2.85, 0, .62, 1.3, .7, .03), stag(HVIT, [o - 3.4, -.34, .5], [o - 2.3, .34, .5], .025)); }
     return (GEO[n] = MODELLER.samle(L));
   }
   // et svakt skjær per hage (instansfargen ganges med modellens farger)

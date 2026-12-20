@@ -151,10 +151,10 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 126. Bergingsbil
 127. Bulldoser/ingeniørkjøretøy
 128. Brolegger
-129. ATV/firehjuling
-130. Snøscooter med slede
+129. ATV/firehjuling – **laget 20. des** (`spill/hage3d.js`: står ved hytter og på landet – pynt, kan ikke kjøres)
+130. Snøscooter med slede – **laget 20. des** (`spill/hage3d.js`: ved hytter over 600 moh. – pynt)
 131. Beltevogn for snø (to ledd)
-132. Motorsykkel
+132. Motorsykkel – **laget 20. des** (`spill/hage3d.js`: ved noen eneboliger – pynt)
 133. Transportfly (på bakken) – **laget 20. des** (`spill/fly3d.js`: tomotors propellfly på de store oppstillingsplassene)
 134. Lett fly – **laget 20. des** (`spill/fly3d.js`: småfly på oppstillingsplassene ved flyplassene)
 135. Stor drone (fly) – **laget 19. des** (`spill/sperre3d.js`: dronene fra basen flyr og sirkler i 3D)
@@ -227,7 +227,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 196. Fabrikk – **laget 20. des** (`spill/industri3d.js`: gårdsplass med utstyr etter bransjen, og høy pipe ved store anlegg)
 197. Sagbruk – **laget 20. des** (`spill/industri3d.js`: tømmerlunne og plankestabler ved sagbruk)
 198. Smelteverk – **laget 20. des** (`spill/industri3d.js`: stålbjelker, skrapcontainer og pipe ved metallindustri – ikke en egen smelteovn)
-199. Oljeterminal/raffineri
+199. Oljeterminal/raffineri – **laget 20. des** (`spill/terminal3d.js`: prosesstårn, lagertanker, kuletanker, rørgater og fakkeltårn ved anleggene på land i oljedataene)
 200. Tankanlegg – **laget 20. des** (`spill/industri3d.js`: stående tanker ved olje og kjemi, liggende trykktanker ved gass)
 201. Kornsilo – **laget 19. des** (`spill/silo3d.js`: ved omtrent hver fjerde større låve)
 202. Vindturbin – **laget 11. des** ( `spill/punkter3d.js`, der vindturbinene står i kartet)
@@ -254,3 +254,4 @@ tennisbaner. Jetfly på de største oppstillingsplassene (`spill/fly3d.js`). Den
 Kirkegårder ved kirkene (gravsteiner i rader, kors, steinmur og port) – `spill/kirkegard3d.js`.
 Ting i hagene ved eneboligene (trampoline, hagemøbler med parasoll, tørkestativ) og ved hyttene (vedstabel, utedo, bålplass) – `spill/hage3d.js`.
 Hjørneflagg og innbytterbenker på fotballbanene – `spill/lek3d.js` (Lek3d.fotball).
+Perrongtak og andre tak over jernbanesporene som tak på stolper (i stedet for massive hus) – `spill/sportak3d.js`.

@@ -73,7 +73,7 @@ module.exports = { navn: 'perronger, kirkegårder, hageting og fotballbaner', kj
       // 6. tingene i hagene (spill/hage3d.js): modellene, et tenkt hus med en ting ved veggen, og alt settes tilbake
       const HG = window.Hage3d; if (krev(HG && HG.plass && HG.vis && HG.velg, 'Hage3d mangler')) {
         const ht = {}; for (const n of HG.SLAG) { const g = HG.modell(n); ht[n] = Math.round(tri(g)); g.computeBoundingBox(); const b = g.boundingBox;
-          krev(g.attributes.color && ht[n] >= 100 && ht[n] < 1100 && b.min.z > -.05 && b.max.z > .6 && b.max.z < 2.8 && b.max.x - b.min.x < 4.2, `hagetingen «${n}»: ${ht[n]} trekanter, ${(b.max.x - b.min.x).toFixed(1)} m bred, ${b.max.z.toFixed(1)} m høy`); }
+          krev(g.attributes.color && ht[n] >= 100 && ht[n] < 1100 && b.min.z > -.05 && b.max.z > .6 && b.max.z < 2.8 && b.max.x - b.min.x < 5.8, `hagetingen «${n}»: ${ht[n]} trekanter, ${(b.max.x - b.min.x).toFixed(1)} m bred, ${b.max.z.toFixed(1)} m høy`); }
         ut.målt.hage = ht;
         const [hx, hy] = PrøveSted(R, 0, 0, 30, 28), zb = (x, y) => (hoyde3d(x + u.cx, y + u.cy, u) - u.h0) * R.EX;
         const hus = [[hx + 9, hy + 10], [hx + 21, hy + 10], [hx + 21, hy + 18], [hx + 9, hy + 18]], inni = (x, y) => x > hx + 7 && x < hx + 23 && y > hy + 8 && y < hy + 20;

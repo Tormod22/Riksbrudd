@@ -3,9 +3,10 @@ const H = require('../../site/dovre-fliser/spill/hage3d.js');
 let feil = 0, n = 0; const ok = (b, t) => { n++; if (!b) { feil++; console.log('FEIL', t); } };
 const R = H.REGLER;
 // hvem får hva
-const tell = (tett) => { const T = { trampoline: 0, møbler: 0, stativ: 0, ingen: 0 }; for (let i = 1; i <= 4000; i++) T[H.velg({ kl: 'hus', i, tett }, 120) || 'ingen']++; return T; };
+const tell = (tett) => { const T = { trampoline: 0, møbler: 0, stativ: 0, mc: 0, ved: 0, atv: 0, ingen: 0 }; for (let i = 1; i <= 4000; i++) T[H.velg({ kl: 'hus', i, tett }, 120) || 'ingen']++; return T; };
 const land = tell(5), by = tell(60);
 ok(Math.abs(land.trampoline / 4000 - R.andel.trampoline) < .03 && Math.abs(land.møbler / 4000 - R.andel.møbler) < .03 && Math.abs(land.stativ / 4000 - R.andel.stativ) < .03, 'andelene stemmer: ' + JSON.stringify(land));
+ok(Math.abs(land.mc / 4000 - R.andel.mc) < .02 && Math.abs(land.atv / 4000 - R.landAtv) < .02 && by.atv === 0, 'motorsykler ved eneboligene, firehjulinger bare på landet: ' + JSON.stringify([land.mc, land.atv, by.atv]));
 ok(by.trampoline === 0 && by.møbler + by.stativ < (land.møbler + land.stativ) * .6 && by.møbler > 0, 'færre i bykjernen, og ingen trampoliner: ' + JSON.stringify(by));
 ok(H.velg({ kl: 'leil', i: 3 }, 120) === null && H.velg({ kl: 'hus', i: 3 }, 40) === null && H.velg({ kl: 'hus', i: 3 }, 500) === null && H.velg(null, 100) === null, 'bare eneboliger av vanlig størrelse');
 ok(H.velg({ kl: 'hus', i: 77, tett: 3 }, 100) === H.velg({ kl: 'hus', i: 77, tett: 3 }, 180), 'samme hus gir samme ting');
@@ -22,8 +23,12 @@ ok(JSON.stringify(H.plass(hus, fri, 2.3, 9)) === JSON.stringify(H.plass(hus, fri
 // aldri rett foran døra
 let foran = 0; for (let i = 1; i <= 40; i++) { const d = { x: 6, y: 0 }, p = H.plass(hus, fri, 2.3, i, d); if (!p || Math.hypot(p[0] - d.x, p[1] - d.y) < 2.3 + R.luft + 2) foran++; } ok(foran === 0, 'ingen ting rett foran døra (' + foran + ')');
 // hyttene: vedstabel, utedo, bålplass – ingen trampoliner; på landet av og til en vedstabel ved eneboligene
-const hy = { ved: 0, utedo: 0, bål: 0, ingen: 0, annet: 0 }; for (let i = 1; i <= 4000; i++) { const v = H.velg({ kl: 'hytte', i }, 60); if (v === null) hy.ingen++; else if (v in hy) hy[v]++; else hy.annet++; }
-ok(hy.annet === 0 && Math.abs(hy.ved / 4000 - R.hytte.ved) < .03 && Math.abs(hy.utedo / 4000 - R.hytte.utedo) < .03 && Math.abs(hy.bål / 4000 - R.hytte.bål) < .03, 'hyttene: ' + JSON.stringify(hy));
+const hy = { ved: 0, utedo: 0, bål: 0, atv: 0, ingen: 0, annet: 0 }; for (let i = 1; i <= 4000; i++) { const v = H.velg({ kl: 'hytte', i }, 60); if (v === null) hy.ingen++; else if (v in hy) hy[v]++; else hy.annet++; }
+ok(hy.annet === 0 && Math.abs(hy.ved / 4000 - R.hytte.ved) < .03 && Math.abs(hy.utedo / 4000 - R.hytte.utedo) < .03 && Math.abs(hy.bål / 4000 - R.hytte.bål) < .03 && Math.abs(hy.atv / 4000 - R.hytte.atv) < .03, 'hyttene: ' + JSON.stringify(hy));
+// på fjellet er hyttas firehjuling en snøscooter med slede
+let sc = 0, atvFjell = 0, atvLav = 0; for (let i = 1; i <= 4000; i++) { const f = H.velg({ kl: 'hytte', i, moh: 900 }, 60), l = H.velg({ kl: 'hytte', i, moh: 100 }, 60); if (f === 'scooter') sc++; if (f === 'atv') atvFjell++; if (l === 'atv') atvLav++; if ((f === 'scooter') !== (l === 'atv')) sc = -1e9; }
+ok(sc === atvLav && sc > 300 && atvFjell === 0, 'snøscooter over ' + R.snøMoh + ' moh. (' + sc + ', ' + atvFjell + ')');
+ok(H.velg({ kl: 'hus', i: 5, tett: 2, moh: 900 }, 120) !== 'scooter', 'ingen snøscooter ved eneboliger');
 ok(H.velg({ kl: 'hytte', i: 3 }, 10) === null && H.velg({ kl: 'hytte', i: 3 }, 400) === null, 'bare hytter av vanlig størrelse');
 let vedLand = 0, vedBy = 0; for (let i = 1; i <= 4000; i++) { if (H.velg({ kl: 'hus', i, tett: 2 }, 120) === 'ved') vedLand++; if (H.velg({ kl: 'hus', i, tett: 20 }, 120) === 'ved') vedBy++; }
 ok(vedLand > 150 && vedLand < 480 && vedBy === 0, 'vedstabel ved eneboliger bare på landet (' + vedLand + ', ' + vedBy + ')');

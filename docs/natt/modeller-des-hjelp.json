@@ -81,7 +81,7 @@
  ],
  [
   "Perronger ved jernbanestasjonene",
-  "Stasjonsbygningene som står ved et spor, har perrong i 3D: asfaltdekke med gul sikkerhetslinje, leskur, benker, lykter, klokke, billettautomat og skilt med navnet på stedet. Går det to spor, er det en smal perrong på utsiden også. Du kan gå opp på perrongen fra rampene i endene.",
+  "Stasjonsbygningene som står ved et spor, har perrong i 3D: asfaltdekke med gul sikkerhetslinje, leskur, benker, lykter, klokke, billettautomat og skilt med navnet på stedet. Går det to spor, er det en smal perrong på utsiden også. Du kan gå opp på perrongen fra rampene i endene. Perrongtak og andre tak over sporene er tak på stolper i 3D – du ser sporet og perrongen under, og kan gå rett under taket.",
   "I 3D"
  ],
  [
@@ -91,7 +91,12 @@
  ],
  [
   "Ting i hagene",
-  "Omtrent hver tredje enebolig har noe i hagen i 3D: en trampoline med sikkerhetsnett, hagemøbler med parasoll eller et tørkestativ. I bykjernen er det færre, og ingen trampoliner. Ved hyttene står det vedstabel under tak, utedo eller bålplass med stokkbenker, og eneboliger på landet har av og til en vedstabel. Det er pynt: du går rett gjennom.",
+  "Omtrent hver tredje enebolig har noe i hagen i 3D: en trampoline med sikkerhetsnett, hagemøbler med parasoll eller et tørkestativ. I bykjernen er det færre, og ingen trampoliner. Ved hyttene står det vedstabel under tak, utedo eller bålplass med stokkbenker, og eneboliger på landet har av og til en vedstabel. Noen eneboliger har en motorsykkel stående, hytter og gårder på landet av og til en firehjuling – og på fjellet (over 600 moh.) står det en snøscooter med slede ved hytta i stedet. Det er pynt: du går rett gjennom og kan ikke kjøre dem.",
+  "I 3D"
+ ],
+ [
+  "Oljeterminaler og prosessanlegg",
+  "Anleggene på land som tar imot og behandler olje og gass (Kårstø i Rogaland, og Sture, Mongstad, Kollsnes, Nyhamna, Tjeldbergodden og Melkøya i resten av landet) har i 3D prosesstårn med rørgater, store lagertanker, kuletanker for gass og et rødt og hvitt fakkeltårn med flamme som lyser om natta. De står på de ledige tomtene inne på anlegget. Tankene stopper deg når du går; resten går du gjennom.",
   "I 3D"
  ]
 ]
