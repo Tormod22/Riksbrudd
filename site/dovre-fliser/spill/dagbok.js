@@ -13,7 +13,7 @@
     if (d.folk > 0) { if (d.matDager === Infinity) deler.push('Maten dekkes av drivhusene.'); else { deler.push(`Mat til ${des(Math.max(0, d.matDager))} døgn.`); if (d.matDager < 2) varsler.push(d.matDager <= 0 ? 'Dere er tomme for mat' : 'Lite mat'); } }
     // (runde 6) d.rekkerDøgn = den felles prognosen (Leir.dieselRekker, samme tall som i Lager); uten den: forbruket siste døgn som før
     if (d.diesel > 0 || d.dieselBruk > 0) { const døgn = d.rekkerDøgn !== undefined && d.rekkerDøgn !== null ? d.rekkerDøgn : d.dieselBruk > 0 ? d.diesel / d.dieselBruk : Infinity;
-      deler.push(`Diesel ${Math.round(d.diesel).toLocaleString('nb-NO')} l` + (døgn === Infinity ? '.' : ` (rekker ca. ${des(døgn)} døgn).`)); if (døgn < 1.5) varsler.push(d.diesel <= 0 ? 'Tomt for diesel' : 'Lite diesel');
+      deler.push(`Diesel ${Math.round(d.diesel).toLocaleString('nb-NO')} l` + (døgn === Infinity ? '.' : ` (rekker ca. ${døgn >= 10 ? Math.round(døgn) : des(døgn)} døgn).`)); if (døgn < 1.5) varsler.push(d.diesel <= 0 ? 'Tomt for diesel' : 'Lite diesel');
       // (R2-løkka 26. nov, kritikken: «dieselen rekker ca. 167,4 døgn») strømnettet dekker leiren de første døgnene – si hva det blir uten det
       if (d.utenNett > 0 && d.diesel > 0) deler.push(`Strømnettet dekker det meste nå; uten nettet bruker aggregatene ca. ${Math.round(d.utenNett)} l i døgnet (ca. ${d.diesel / d.utenNett >= 10 ? Math.round(d.diesel / d.utenNett) : des(d.diesel / d.utenNett)} døgn).`); }
     if (d.moral < 30 && d.folk > 0) varsler.push('Moralen er farlig lav');

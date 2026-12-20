@@ -262,7 +262,10 @@
   }
   function åpneVeger(s) { const g = window.VEGNETT, l = stengt.get(s.id); stengt.delete(s.id); if (g && l) for (const e of l) if (!g._sperretAv || !g._sperretAv.has(e)) g.åpne(e); }
   function nySone(type, x, y, r, navn, kilde) {
-    const s = W.nySone(V, type, x, y, r, tid, navn); if (kilde) s.kilde = kilde; stengVeger(s).catch(e => console.error(e)); skitten = true; endret();
+    const s = W.nySone(V, type, x, y, r, tid, navn); if (kilde) s.kilde = kilde;
+    // stedet slik det ble meldt: samme tekst når flommen trekker seg tilbake eller raset er ryddet (før: «2,3 km sør» ble «2,2 km sør»)
+    try { s.sted = stedTekst(x, y); } catch (e) { /* uten sted brukes sonens midte som før */ }
+    stengVeger(s).catch(e => console.error(e)); skitten = true; endret();
     for (const e of ENHETER) if (e.side === 'blå' && levende(e) && iSoneV(e.x, e.y) === s && type === 'ras') { const ut = Terreng.fordelTreff(e.menn, 1, rng); logg(`${e.navn} ble tatt av raset: ${ut.map(([m, t]) => `${m.navn} ${t}`).join(', ')}.`); e.siktSkitten = true; }
     return s;
   }
@@ -510,7 +513,7 @@
     if (!klar) return; if (sistT != null && tid - sistT < 1 && tid >= sistT) return; const dt = sistT == null || tid < sistT ? 0 : Math.min(240, tid - sistT); sistT = tid;
     const v = vær(); if (!v) return;
     egneSkudd(v); jaktSteg(); togSteg(); autoÅrstid(); åkerSteg(v, dt);
-    for (const s of W.ryddSoner(V, tid)) { åpneVeger(s); feltFor.delete(s.id); skitten = true; endret(); logg(s.type === 'ras' ? `Raset ${stedTekst(s.x, s.y)} er ryddet. Vegen er åpen.` : `Flommen ${stedTekst(s.x, s.y)} har trukket seg tilbake.`); }
+    for (const s of W.ryddSoner(V, tid)) { åpneVeger(s); feltFor.delete(s.id); skitten = true; endret(); logg(s.type === 'ras' ? `Raset ${s.sted || stedTekst(s.x, s.y)} er ryddet. Vegen er åpen.` : `Flommen ${s.sted || stedTekst(s.x, s.y)} har trukket seg tilbake.`); }
     for (const s of V.soner) if (!stengt.has(s.id) && window.VEGNETT) stengVeger(s).catch(() => {});
     if (sistBrann == null || tid - sistBrann >= 10 || tid < sistBrann) { const d = sistBrann == null || tid < sistBrann ? 10 : Math.min(60, tid - sistBrann); sistBrann = tid; brannSteg(v, d); }
     if (BRANNER.length && (sistSkade == null || tid - sistSkade >= 30 || tid < sistSkade)) { sistSkade = tid; brannSkade(); }
