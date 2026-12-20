@@ -239,7 +239,7 @@
     inst(stigeGeo(), kai.biter.filter(b => b.stige), (b, o) => plass(b, 0, 6, 0, o));
     inst(lyktGeo(), kai.biter.filter(b => b.lykt && b.d > 3), (b, o) => plass(b, -Math.min(b.d - .8, 5), -6, 0, o));
     // steinsetting (småbåthavner): grå steiner med litt ulik farge
-    if (kai.stein.length) { const G = new THREE.IcosahedronGeometry(1, 0).toNonIndexed(), n = G.attributes.position.count, kol = new Float32Array(n * 3);
+    if (kai.stein.length) { const G = new THREE.IcosahedronGeometry(1, 0), n = G.attributes.position.count, kol = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) kol.set(KF.gråstein, i * 3); G.setAttribute('color', new THREE.BufferAttribute(kol, 3)); G.computeVertexNormals();
       const m = new THREE.InstancedMesh(G, mat(), kai.stein.length);
       kai.stein.forEach((st, i) => { o.position.set(st.x, st.y, (st.z - u.h0) * EX); o.rotation.set(st.r * .3, st.r * .2, st.r); o.scale.set(st.s * 1.1, st.s * .9, st.s * .7); o.updateMatrix(); m.setMatrixAt(i, o.matrix);

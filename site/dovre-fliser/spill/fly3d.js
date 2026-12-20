@@ -3,15 +3,15 @@
  *
  * Oppstillingsplassene ved flyplassene (anlegg a = 9 i husflisene, u.flyplass fra spill/anlegg3d.js) var tomme asfaltflater. Her
  * parkeres det fly på dem: plassen deles i ruter langs den lengste kanten – store ruter (46 m) for et tomotors propellfly der det
- * er plass, små ruter (17 m) for småfly – og omtrent hver tredje rute har et fly (fast per sted i kartet: hash av koordinatene).
+ * er plass, enda større (64 m) for et jetfly på plasser over 30 000 m², små ruter (17 m) for småfly – og omtrent hver tredje rute har et fly (fast per sted i kartet: hash av koordinatene).
  * Ingen fly på rullebanen eller taksebanene, i hus eller på veg. Flykroppen stopper deg når du går (R3.hindre).
  * Reglene øverst er uten DOM (pipeline/fliser/test_fly3d.js); visningen har ett instansnett per flytype (KROKER.bygg3d og
  * sett3d). Tallene er Claudes forslag. */
 (function (rot) {
   'use strict';
-  const REGLER = { minAreal: 900, storAreal: 9000, andelLiten: .36, andelStor: .5, maksStore: 2, maksSmå: 9, maksAlt: 26 };
+  const REGLER = { minAreal: 900, storAreal: 9000, jetAreal: 30000, andelLiten: .36, andelStor: .5, andelJet: .5, maksStore: 2, maksJet: 2, maksSmå: 9, maksAlt: 26 };
   // lengde, vingespenn og ruta flyet trenger (m)
-  const TYPER = { lett: { l: 8.2, spenn: 11, rute: 17 }, rutefly: { l: 22.5, spenn: 25, rute: 46 } };
+  const TYPER = { lett: { l: 8.2, spenn: 11, rute: 17 }, rutefly: { l: 22.5, spenn: 25, rute: 46 }, jetfly: { l: 37, spenn: 34, rute: 64 } };
   const hash = (a, b, c = 0) => { let h = (Math.round(a) * 73856093) ^ (Math.round(b) * 19349663) ^ (c * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function areal(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a / 2); }
   function inni(P, x, y) { let inn = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inn = !inn; } return inn; }
@@ -34,16 +34,17 @@
         if (hash(X, Y, nr) >= andel || !plass(x, y, r)) continue;
         // nesa peker på tvers av plassens lengderetning, mot den ene eller andre siden – og litt skjevt
         const h = hash(X, Y, nr + 1); ut.push({ type, x, y, a: Math.atan2(ny, nx) + (h < .5 ? 0 : Math.PI) + (hash(X, Y, nr + 2) - .5) * .5, f: hash(X, Y, nr + 3) }); tatt.push([x, y, r]); n++; } };
+    if (A >= REGLER.jetAreal) runde('jetfly', REGLER.andelJet, REGLER.maksJet, 11);
     if (A >= REGLER.storAreal) runde('rutefly', REGLER.andelStor, REGLER.maksStore, 21);
     runde('lett', REGLER.andelLiten, REGLER.maksSmå, 31);
     return ut;
   }
   // flykroppens omriss på bakken (til hindringene): lengden × kroppens bredde
-  function omriss(v) { const l = TYPER[v.type].l / 2, w = v.type === 'rutefly' ? 1.5 : .8, c = Math.cos(v.a), s = Math.sin(v.a); return [[-l, -w], [l, -w], [l, w], [-l, w]].map(([p, q]) => [v.x + c * p - s * q, v.y + s * p + c * q]); }
+  function omriss(v) { const l = TYPER[v.type].l / 2, w = v.type === 'jetfly' ? 2 : v.type === 'rutefly' ? 1.5 : .8, c = Math.cos(v.a), s = Math.sin(v.a); return [[-l, -w], [l, -w], [l, w], [-l, w]].map(([p, q]) => [v.x + c * p - s * q, v.y + s * p + c * q]); }
 
   const Fly3d = { REGLER, TYPER, hash, areal, inni, plasser, omriss, antall: () => tall, nett: () => mesh, modell: t => (typeof THREE !== 'undefined' ? geo(t) : null) };
   rot.Fly3d = Fly3d; if (typeof module !== 'undefined') module.exports = Fly3d;
-  let mesh = [], tall = { fly: 0, lett: 0, rutefly: 0 };
+  let mesh = [], tall = { fly: 0, lett: 0, rutefly: 0, jetfly: 0 };
   if (typeof document === 'undefined' || typeof KROKER === 'undefined') return;
   const mobil = () => typeof VW !== 'undefined' && VW < 900;
 
@@ -97,6 +98,20 @@
       const fr = new THREE.BoxGeometry(.05, 1.06, .62); fr.rotateY(-.5); fr.translate(1.62, 0, 1.86); L.push(farg(fr, GLASS));
       L.push(stag(STÅL, [2.6, 0, .95], [2.75, 0, .28], .07)); hjul(L, 2.75, 0, .2, .2, .1);
       const pr = new THREE.BoxGeometry(.05, .14, 1.9); pr.rotateX(.6); pr.translate(3.56, 0, 1.32); L.push(farg(pr, SV)); L.push(kropp(STÅL, 3.5, .2, 1.32, 3.78, .04, 1.32, 8));
+    } else if (t === 'jetfly') {
+      // tomotors jetfly (ca. 37 m): lav, sveipt vinge med vingetipper, motorer under vingene, sveipt hale, vindusrekke og stripe
+      L.push(kropp(H, 13.2, 1.9, 3.3, 18.4, .5, 3.0, 16), kropp(H, -8.5, 1.9, 3.3, 13.2, 1.9, 3.3, 16), kropp(H, -18.5, .45, 4.3, -8.5, 1.9, 3.3, 16));
+      L.push(...vinge([.82, .83, .85], 4.2, 2.3, 34, 6.4, 1.7, .5, 6.6, 1.3), finne(H, -11.8, 4.6, 6.0, 2.4, 6.4, 5.2, .3), ...vinge([.82, .83, .85], -13.6, 4.5, 12.6, 3.2, 1.3, .22, 2.6, .5));
+      for (const sy of [-1, 1]) { const y = sy * 5.6;
+        const m1 = kropp([.7, .71, .73], -1.2, .82, 1.75, 2.9, .98, 1.75, 12), m2 = kropp([.2, .21, .23], 2.9, .98, 1.75, 3.2, .8, 1.75, 12), m3 = kropp([.3, .31, .33], -2.3, .5, 1.75, -1.2, .82, 1.75, 12); for (const g of [m1, m2, m3]) { g.translate(0, y, 0); L.push(g); }
+        L.push(fb([.7, .71, .73], .2, y, 2.5, 2.2, .22, .5));
+        // vingetipp, hovedhjul, vinduer, stripe og dører
+        L.push(finne([.82, .83, .85], -2.9, 3.55, 1.5, .7, 1.5, .9, .1)); L[L.length - 1].translate(0, sy * 16.95, 0);
+        L.push(stag(STÅL, [-.8, sy * 2.6, 2.3], [-.8, sy * 2.6, .6], .2)); hjul(L, -.8, sy * 2.6 - .32, .55, .55, .26); hjul(L, -.8, sy * 2.6 + .32, .55, .55, .26);
+        for (let q = 0; q < 22; q++) L.push(fb(GLASS, 11.6 - q * .95, sy * 1.885, 3.75, .36, .04, .34));
+        L.push(fb(STRIPE, 2, sy * 1.9, 3.1, 23, .03, .28), fb([.8, .8, .8], 12.6, sy * 1.89, 2.75, .95, .03, 1.85), fb([.8, .8, .8], -7.2, sy * 1.89, 2.75, .95, .03, 1.85), fb(GLASS, 14.2, sy * 1.66, 3.9, 1.0, .04, .5)); }
+      const fr = new THREE.BoxGeometry(.06, 2.4, .7); fr.rotateY(-.8); fr.translate(15.25, 0, 4.1); L.push(farg(fr, GLASS));
+      L.push(stag(STÅL, [13.4, 0, 1.6], [13.4, 0, .48], .16)); hjul(L, 13.4, -.22, .42, .42, .18); hjul(L, 13.4, .22, .42, .42, .18);
     } else {
       // tomotors propellfly med høy vinge og T-hale (ca. 22 m): nese, kropp, halekjegle, motorgondoler under vingen, understell
       L.push(kropp(H, 7.6, 1.3, 2.75, 10.9, .38, 2.5, 14), kropp(H, -4.5, 1.3, 2.75, 7.6, 1.3, 2.75, 14), kropp(H, -11.4, .36, 3.35, -4.5, 1.3, 2.75, 14));
@@ -121,7 +136,7 @@
   KROKER.sett3d.push((u, R) => vis(R, u.fly3d));
   // setter flyene A = { fly } i scenen (og tar bort dem som sto der); A = null tar bare bort
   function vis(R, A) {
-    for (const m of mesh) { R.scene.remove(m); if (m.material.dispose) m.material.dispose(); } mesh = []; tall = { fly: 0, lett: 0, rutefly: 0 };
+    for (const m of mesh) { R.scene.remove(m); if (m.material.dispose) m.material.dispose(); } mesh = []; tall = { fly: 0, lett: 0, rutefly: 0, jetfly: 0 };
     if (R.hindre) for (const [k, l] of R.hindre) { const f = l.filter(q => !q.fly); if (f.length !== l.length) { if (f.length) R.hindre.set(k, f); else R.hindre.delete(k); } }
     if (!A || !A.fly.length || !rot.MODELLER || !MODELLER.samle) return;
     const d = new THREE.Object3D(), c = new THREE.Color();

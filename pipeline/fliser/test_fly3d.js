@@ -20,6 +20,9 @@ const B = F.plasser(rekt(-150, -75, 300, 150).reverse(), { cx: 5000, cy: 9000 })
 const sted = (L, cx, cy) => L.map(f => f.type + Math.round(f.x + cx) + ',' + Math.round(f.y + cy)).sort().join(' ');
 ok(sted(B, 5000, 9000) === sted(A, 5000, 9000), 'omrisset tegnet andre veien gir de samme flyene');
 ok(sted(C, 5040, 8975) === sted(A, 5000, 9000), 'flyttes utsnittet, står flyene på samme sted i kartet');
+// jetfly bare på de største plassene (over 30 000 m²)
+let jet = 0, jetLiten = 0; for (let k = 0; k < 20; k++) { jet += F.plasser(rekt(-200, -100, 400, 200), { cx: k * 1300, cy: k * 700 }).filter(f => f.type === 'jetfly').length; jetLiten += F.plasser(rekt(-80, -60, 160, 120), { cx: k * 1300, cy: k * 700 }).filter(f => f.type === 'jetfly').length; }
+ok(jet >= 10 && jet <= 20 * F.REGLER.maksJet && jetLiten === 0, `jetfly står bare på plasser over 30 000 m² (${jet} på 20 store, ${jetLiten} på 20 mellomstore)`);
 // små plasser
 ok(F.plasser(rekt(0, 0, 25, 25)).length === 0, 'en plass under 900 m² får ingen fly');
 const liten = F.plasser(rekt(0, 0, 90, 60), { cx: 123, cy: 456 });

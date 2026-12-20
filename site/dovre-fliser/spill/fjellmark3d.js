@@ -53,7 +53,7 @@
   function lag(R) {
     const T = THREE, mob = VW < 900, mat = () => new T.MeshLambertMaterial({ vertexColors: true });
     // stein: rund klump (ikosaeder), flatere oppå, mørkere nede, lyse lavflekker
-    const gs = new T.IcosahedronGeometry(1, 0).toNonIndexed(); gs.scale(1, .8, .55); gs.translate(0, 0, .25); gs.computeVertexNormals();
+    const gs = new T.IcosahedronGeometry(1, 0); gs.scale(1, .8, .55); gs.translate(0, 0, .25); gs.computeVertexNormals();
     farg(gs, (x, y, z) => { const v = .42 + .1 * Math.sin(x * 9 + y * 5), lys = z > .55 && Math.sin(x * 13 + y * 7) > .3; return lys ? [.72, .74, .62] : [v, v * 1.01, v * 1.03].map(c => c * (z < 0 ? .7 : 1)); });
     // lav og mose: lav, åttekantet pute (kjegle med flat topp)
     const gl = new T.CylinderGeometry(.55, 1, .12, 8, 1).toNonIndexed(); gl.rotateX(Math.PI / 2); gl.translate(0, 0, .04); gl.computeVertexNormals();

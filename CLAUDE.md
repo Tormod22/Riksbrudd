@@ -2180,7 +2180,7 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   elektrisk bane, ellers diesellok; toget stopper foran en veg som krysser sporet; høyst 4 tog / 30 vogner (telefon 2 / 14). Ett
   instansnett per vogntype (Tog3d.vis(R, { tog, vogner })), vognene ligger i R3.hindre (tog: true). spill/fly3d.js (test_fly3d.js) –
   FORLATTE FLY på oppstillingsplassene (anlegg a = 9; anlegg3d.js merker nå flatene i u.flyplass med .a): ruter på 46 m (tomotors
-  propellfly, bare på plasser over 9000 m², høyst 2) og 17 m (småfly, høyst 9), rutenettet fast i kartet og dreid etter plassens
+  propellfly, bare på plasser over 9000 m², høyst 2), 64 m (jetfly på plasser over 30 000 m², høyst 2) og 17 m (småfly, høyst 9), rutenettet fast i kartet og dreid etter plassens
   lengste kant, omtrent hver tredje rute har fly; ikke i hus, på veg eller i vann; flykroppen i R3.hindre (fly: true). Husflisene gir
   samme flate flere ganger (én per flis) – flyene står på samme sted og telles én gang. Sett på bilde ved Bryne stasjon og Sola.
   TRAKTOR MED TILHENGER: fargetall 200+ i u.hus.biler = Biler3d-typen «traktorhenger» (hus3d: omtrent hver tredje traktor ved låver
