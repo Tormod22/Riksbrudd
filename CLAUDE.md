@@ -2259,7 +2259,10 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   hentet med git archive til scratchpad gammel/ og vist med dev.py). KONTROLLEN: hele PC-kontrollen 240 ok på pakke 1 + 2 (6af655f);
   hele mobilkontrollen på pakke 3 (7f004e1) 240 ok og 1 FEIL – fred-20des «etterlot: 1 av våre menn falt»: selvtesten i vakta lot et
   beskutt fiendelag stå i leiren mens spillet gikk, og det felte av og til en av dine (vakta setter nå mennene tilbake). Fotovakta
-  sammenligner ikke lenger bildet «etter» med bildet «før» (skyskyggene driver med den ekte klokka – bildet lysner av seg selv). IKKE GJORT: stammer og greiner som ekte modeller, kjøretøy og
+  sammenligner ikke lenger bildet «etter» med bildet «før» (skyskyggene driver med den ekte klokka – bildet lysner av seg selv).
+  SLUTTKONTROLL (c5f435b): hele PC-kontrollen «Alt i orden» (240 ok, 34 min); fredsvakta og fotovakta på mobil «Alt i orden». Hele
+  mobilkontrollen er ikke kjørt på nytt etter rettingen av fredsvakta. Mobilprofilen i kontrollen har TEKST_K = 4 (den melder ikke
+  berøringsskjerm til matchMedia), så utgaven med 2 er ikke prøvd i kontrollen. IKKE GJORT: stammer og greiner som ekte modeller, kjøretøy og
   folk med flere detaljer, himmel fra bilder, bakken sett fra lufta (krever flyfoto – ikke åpne data).
   STRIDSGRUNNEN SOM SETNING (20. des natt): Strid.reaksjon gir «bare fienden når fram med våpnene sine» / «fienden når ikke fram med
   våpnene sine» når bare den ene siden når fram (loggen sa «trekker seg tilbake: laget er bare de når fram»); «flytter seg til
