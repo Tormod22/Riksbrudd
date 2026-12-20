@@ -2215,6 +2215,27 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   et flatt tak (4,4–6,5 m over bakken) på stolper: langs kantene men aldri nærmere et spor enn 2,1 m ('over'), eller én rad midt
   under taket ('perrong'). Høyst 60 per utsnitt. 2D-kartet er uendret. Tallene er Claudes forslag. VAKT vakter/modeller5-20des.js.
   «går opp av graven» i loggen heter nå «forlater skyttergraven» (feltarbeid-visning.js).
+  FOTOREALISTISK BILDE, PAKKE 1 (20. des, brukeren: «Jeg ønsker at alt skal se fotorealistisk ut»): spill/foto3d.js (lastes FØR filtre.js –
+  kroken KROKER.bilde3d må komme først). ☰ → Bilde og lyd → «Fotorealistisk» (#vis-foto, localStorage «riksbrudd-foto», på hos spilleren,
+  AV i testene til Foto3d.sett(true, false)); gjelder bare når «Lys og skygger» er på (KVAL.fx.etter). (1) RIKTIG LYS: Foto3d.init(R3)
+  (i init3d, etter Lys3d.init) legger inn i THREE.ShaderLib lambert/phong/standard/physical/toon: etter «color_fragment» gjøres fargen
+  om til lineært lys (pow 2,2), før «tonemapping_fragment» eksponering × ACES-kurve og tilbake (pow 1/2,2), styrt av den delte uniformen
+  uFoto = (på, eksponering) – av = nøyaktig som før. Ulyste materialer (himmel, skyer, lysflekker, tåke) er urørt. Rett før bildet tegnes
+  ganges sola opp (REGLER.sol 2,4) og himmellyset ned/blåere (himmel 0,95) om dagen; verdien de andre satte huskes og vår egen kjennes
+  igjen (luft3d.js setter solstyrken hver ramme). Eksponering 0,8 dag / 0,5 natt (natta ble for lys med 1,25). (2) KONTAKTSKYGGER:
+  filtre.js STANDARD med varianten STD_AO (dybdemål som for dybdeuskarpheten): seks par punkter, 1/z er rett over plane flater så bare
+  kroker mørkner; uAo = (styrke 0,6, radius 1,1 m – vokser med avstanden –, tan(halv synsvinkel), bredde/høyde); fargesettingen dempes
+  (REGLER.kontrast/metning). (3) FOTOTEKSTURER PÅ BAKKEN: Lys3d.nyttAtlas() bytter tallene i bakkeatlaset (r gress, g lyng, b grus,
+  a berg) til site/dovre-fliser/foto/bakke.jpg (fire felt i gråtoner, 1024², fra Poly Haven CC0 – kildene i foto/KILDER.md); hentes
+  første gang, de tegnede mønstrene brukes til da og når det er av. VAKT vakter/foto-20des.js. Tallene er Claudes forslag.
+  KONTROLL av pakke 1: VAKTER=foto-20des,filtre,natt «Alt i orden» på PC; den første runden (foto-20des, lys, 3d, ui, utseende) hadde bare
+  feil i vakta selv (rettet) og i lys-vakta. LYS-VAKTA FEILER NÅR DEN KJØRES ALENE (VAKTER=lys: «prøvehuset fikk ikke interiør på den
+  ekte veien» – også på koden fra før pakka; i hele kontrollen går den gjennom) – ikke en feil i spillet. Hele kontrollen er IKKE kjørt
+  etter pakka (det nye er av i testene, så bildet der er som før).
+  UNDERSØKT: Kartverkets flyfoto (Norge i bilder) er IKKE åpne data (Geovekst, begrenset tilgang; den gamle åpne WMTS-adressen svarer
+  ikke) – å legge ekte flyfoto på bakken krever tillatelse fra Kartverket. Poly Haven (CC0) kan nås herfra (api.polyhaven.com,
+  dl.polyhaven.org). IKKE GJORT (neste pakker): fototeksturer på hus, tak og veger; trær med bladverk fra bilder; mer detaljerte
+  kjøretøy og folk; himmel fra bilder; bakken sett fra lufta (kartbildet er fortsatt 10 m satellitt).
   STRIDSGRUNNEN SOM SETNING (20. des natt): Strid.reaksjon gir «bare fienden når fram med våpnene sine» / «fienden når ikke fram med
   våpnene sine» når bare den ene siden når fram (loggen sa «trekker seg tilbake: laget er bare de når fram»); «flytter seg til
   høyere terreng: 11 m høyere like ved». Flommen meldes med samme stedstekst når den trekker seg tilbake (s.sted på sonen,

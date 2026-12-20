@@ -1307,6 +1307,11 @@ window.HJELP_TILLEGG = [
 "I 3D"
 ],
 [
+"Fotorealistisk bilde",
+"☰ → Bilde og lyd → «Fotorealistisk» gjør 3D-bildet mer likt et fotografi: sola er mye sterkere enn himmellyset (som ute en klar dag), skyggene er tydelige og blålige, fargene går gjennom en filmisk tonekurve, det er mørkere i kroker – der vegg møter bakke og mellom hus –, og bakken nær deg har teksturer fra ekte bilder av gress, lyng, grus og berg. Det gjelder når «Lys og skygger» er på (Høy og Middels grafikk). Slå det av hvis bildet går tregt – da er alt som før. Hus, trær, biler og folk er fortsatt enkle modeller; de kommer i senere runder.",
+"Vær, lyd og bilde"
+],
+[
 "Morgenmøtet",
 "Hver morgen kl. 06 (fra dag 2) kommer et kort: øverst dagboka, døgnoppgjøret og hvordan gårsdagens valg gikk («I går: …»), så 2–3 valg for dagen ut fra det som står på i leiren – lite mat, røvere på vei, lite penger, godt med folk eller lav moral. Hvert valg sier hva det koster og hva det gir (på PC: tastene 1–3). Spillet står på pause til du svarer. «Ingen endring i dag» lukker kortet. Under et angrep venter kortet til angrepet er over. Det dere har bestemt for i dag, står under «Morgenmøtet» i Leir → Mål. Møtet holdes én gang per dag: åpner du spillet igjen rett før kl. 06, kommer ikke gårsdagens møte en gang til. Er kortet for høyt (liggende telefon), står det viktigste på én linje – «Vis hele døgnet ›» viser hele rapporten. Trykker du ⏭ eller en fart mens møtet venter, står tiden til du har svart; så gjelder farten du trykket.",
 "Leiren"

@@ -242,6 +242,26 @@ void main() {
   const STANDARD = { id: 'standard', navn: 'Standard', frag: `
 uniform vec4 uGrad;
 uniform vec3 uDof;
+#ifdef STD_AO
+// KONTAKTSKYGGER (20. des, spill/foto3d.js): morkere i kroker – der vegg moter bakke, mellom hus og under traer. Seks par punkter
+// rundt punktet: i en krok ligger midten lenger unna enn de to naboene tilsier. 1/z er rett linje over en plan flate sett i bildet,
+// saa flate bakker og vegger gir null. uAo = (styrke, radius i meter, tan(halv synsvinkel), bredde / hoyde).
+uniform vec4 uAo;
+float kontakt(vec2 uv) {
+  if (rawDybde(uv) > .99999) return 0.;
+  float z = avstand(uv), R = max(uAo.y, z * .012), rUv = min(R / (z * uAo.z) * .5, .07);
+  float vri = hash(floor(uv * uKilde)) * 3.1416, sum = 0.;
+  for (int i = 0; i < 6; i++) {
+    float v = vri + float(i) * .5236, l = rUv * (.3 + .7 * fract(float(i) * .618 + .31));
+    vec2 o = vec2(cos(v) / uAo.w, sin(v)) * l;
+    float z1 = avstand(uv + o), z2 = avstand(uv - o);
+    float d = ((1. / z1 + 1. / z2) * .5 - 1. / z) * z * z;
+    float gyldig = step(abs(z - z1), R * 3.) * step(abs(z - z2), R * 3.);
+    sum += clamp(d / (R * .45), 0., 1.) * gyldig;
+  }
+  return sum / 6.;
+}
+#endif
 void main() {
   vec2 px = 1. / uKilde;
   vec3 c = texture2D(tBilde, vUv).rgb;
@@ -268,6 +288,9 @@ void main() {
     c = sum / 9.;
   }
   #endif
+  #ifdef STD_AO
+  { float k = kontakt(vUv) * uAo.x; c *= vec3(1. - k, 1. - k * .94, 1. - k * .86); }
+  #endif
   c = mix(c, c * c * (3. - 2. * c), uGrad.y);
   c = metning(c, uGrad.z);
   float l = lum(c);
@@ -281,6 +304,8 @@ void main() {
     // lav sol (kveld og morgen) er varm; vinteren er kald; ellers en anelse varmt
     const lavSol = Math.max(0, 1 - Math.abs(e - 4) / 14) * (1 - m) * (1 - .7 * sky), vinter = V && /vinter/i.test(String(V.årstid || '')) ? 1 : 0;
     const varme = Math.max(-1, Math.min(1.2, .18 + 1.0 * lavSol - .75 * vinter * (1 - lavSol) - .3 * m));
+    // (20. des) fotorealistisk bilde (spill/foto3d.js): den filmiske tonekurven gir alt kontrasten – S-kurven og metningen dempes
+    if (window.Foto3d && Foto3d.på && Foto3d.på()) return [varme * .7, Foto3d.REGLER.kontrast * (1 - .65 * m), Foto3d.REGLER.metning + .04 * lavSol - .04 * vinter, .16];
     return [varme, .15 * (1 - .65 * m), 1.07 + .06 * lavSol - .05 * vinter, .2];
   }
 
@@ -320,7 +345,7 @@ void main() {
     const u = { tBilde: { value: null }, tDybde: { value: G.tom }, uRes: { value: new THREE.Vector2() }, uKilde: { value: new THREE.Vector2() }, uTid: { value: 0 },
       uPx: { value: 1 }, uNaer: { value: 5 }, uFjern: { value: 80000 }, uHarDybde: { value: 0 } };
     if (F.id === 'piksel') u.uPal = { value: G.pal };
-    if (F.id === 'standard') { u.uGrad = { value: new THREE.Vector4(0, .2, 1.05, .2) }; u.uDof = { value: new THREE.Vector3(0, 150, 0) }; }
+    if (F.id === 'standard') { u.uGrad = { value: new THREE.Vector4(0, .2, 1.05, .2) }; u.uDof = { value: new THREE.Vector3(0, 150, 0) }; u.uAo = { value: new THREE.Vector4(0, 1.2, .47, 1.6) }; }
     const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FELLES + F.frag, depthTest: false, depthWrite: false, defines: variant || {} });
     G.mat[navn] = m; return m;
   }
@@ -343,11 +368,14 @@ void main() {
       // dybdeuskarphet bare på 'full' når du går, og ikke på telefon; da trengs dybden. Kantutjevning: flerprøve-mål med dybde der det går, ellers FXAA.
       const dof = std === 'full' && !!R.fot && !mobil && G.harDybde && !(window.Interior3d && Interior3d.inne && R.bane && Interior3d.inne(R.bane.x, R.bane.y));
       const ms = r.capabilities.isWebGL2 && !!THREE.WebGLMultisampleRenderTarget;
-      type = dof ? (ms && !G.msFeil ? 'dybdeMS' : 'dybde') : 'vanlig';
-      if (dof || (type === 'vanlig' && !ms && std === 'full')) { variant = {}; if (dof) variant.STD_DOF = ''; if (type === 'dybde' || (type === 'vanlig' && !ms)) variant.STD_AA = ''; }
-      S.standard = true; S.type = type; S.dof = dof; S.aa = !!(variant && 'STD_AA' in variant);
+      // (20. des) fotorealistisk bilde (spill/foto3d.js): kontaktskygger fra dybden – trenger dybden, som dybdeuskarpheten
+      const ao = G.harDybde && !!(window.Foto3d && Foto3d.på && Foto3d.på());
+      type = dof || ao ? (ms && !G.msFeil ? 'dybdeMS' : 'dybde') : 'vanlig';
+      if (dof || ao || (type === 'vanlig' && !ms && std === 'full')) { variant = {}; if (dof) variant.STD_DOF = ''; if (ao) variant.STD_AO = ''; if (type === 'dybde' || (type === 'vanlig' && !ms)) variant.STD_AA = ''; }
+      S.standard = true; S.type = type; S.dof = dof; S.ao = ao; S.aa = !!(variant && 'STD_AA' in variant);
     }
     const rt = mål(type, w, h), m = materiale(F, variant), u = m.uniforms;
+    if (std && variant && 'STD_AO' in variant) u.uAo.value.set(Foto3d.REGLER.kontakt, Foto3d.REGLER.kontaktRadius, Math.tan((R.cam.fov || 50) * Math.PI / 360), W / H);
     if (std) { u.uGrad.value.fromArray(gradering()); u.uDof.value.set(variant && 'STD_DOF' in variant ? 1.6 * r.getPixelRatio() : 0, 140, 0); S.grad = u.uGrad.value.toArray(); }
     const medDybde = type === 'dybde' || type === 'dybdeMS';
     u.tBilde.value = rt.texture; u.tDybde.value = medDybde ? rt.depthTexture : G.tom; u.uHarDybde.value = medDybde ? 1 : 0;

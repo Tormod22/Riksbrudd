@@ -3156,6 +3156,8 @@ function init3d() {
     bane: { x: 0, y: 0, avst: 3000, yaw: 0, pitch: .75 }, ray: new THREE.Raycaster(), EX: 1, bygger: false, nøkkel: '', sol, himmelLys, kuppel, skyer, lysTid: null };   // EX 1: ingen overdrivelse av høyden
   // skygger fra sola og tåke i dalene (spill/lys3d.js) – må kobles på før noe materiale er laget
   if (window.Lys3d) Lys3d.init(R3);
+  // fotorealistisk bilde (spill/foto3d.js): riktig lys i alle lyssatte materialer – også før noe materiale er laget
+  if (window.Foto3d) Foto3d.init(R3);
   // blå dis i lag (spill/luft3d.js) – også i three.js sin tåke, før noe materiale er laget
   if (window.Luft3d) Luft3d.init(R3);
 }
@@ -3887,7 +3889,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/feltarbeid-visning.js?v=000931bf2b"></script>
 <script src="/dovre-fliser/spill/flom.js?v=47a26f294e"></script>
 <script src="/dovre-fliser/spill/flom-visning.js?v=ac6e0a3ab9"></script>
-<script src="/dovre-fliser/spill/hjelp-natt.js?v=59b616ed9b"></script>
+<script src="/dovre-fliser/spill/hjelp-natt.js?v=babfaeb332"></script>
 <script src="/dovre-fliser/spill/hjelp.js?v=74acee7bf3"></script>
 <script src="/dovre-fliser/spill/bevegelse.js?v=9da5661eb9"></script>
 <script src="/dovre-fliser/spill/gange.js?v=3920f91ec7"></script>
@@ -4021,7 +4023,8 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/etasjer-visning.js?v=c6674dfa3e"></script>
 <script src="/dovre-fliser/spill/etasjer3d.js?v=11cd313649"></script>
 <script src="/dovre-fliser/spill/hud.js?v=1142540758"></script>
-<script src="/dovre-fliser/spill/filtre.js?v=2ee4fa965b"></script>
+<script src="/dovre-fliser/spill/foto3d.js?v=31f05e8646"></script>
+<script src="/dovre-fliser/spill/filtre.js?v=17bca3aca2"></script>
 <script src="/dovre-fliser/spill/kompass.js?v=f2e17fc031"></script>
 <script src="/dovre-fliser/spill/byhus.js?v=6c2683f531"></script>
 <script src="/dovre-fliser/spill/bane3d.js?v=2fd83ead3e"></script>
@@ -4146,7 +4149,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/bakkekamp.js?v=df5617e107"></script>
 <script src="/dovre-fliser/spill/bakkekamp-visning.js?v=73d1ba954b"></script>
 <script src="/dovre-fliser/spill/spill2d.js?v=cef1a83030"></script>
-<script src="/dovre-fliser/spill/meny.js?v=977ab4316f"></script>
+<script src="/dovre-fliser/spill/meny.js?v=1d552bc06b"></script>
 <script src="/dovre-fliser/spill/flyt.js?v=0bf3523f1f"></script>
 <script src="/dovre-fliser/spill/tida.js?v=8b0b0ad530"></script>
 <script src="/dovre-fliser/spill/tida-visning.js?v=84df018058"></script>
@@ -4157,7 +4160,7 @@ function trengerTegning3d(nå) {
 <script src="/dovre-fliser/spill/neste.js?v=57269fef8f"></script>
 <script src="/dovre-fliser/spill/telefonro.js?v=f58139005f"></script>
 <script src="/dovre-fliser/spill/kompakt.js?v=2c6f4e6d40"></script>
-<script src="/dovre-fliser/spill/lys3d.js?v=9a7e1bb68e"></script>
+<script src="/dovre-fliser/spill/lys3d.js?v=6be70d6c15"></script>
 <script src="/dovre-fliser/spill/luft.js?v=98926811be"></script>
 <script src="/dovre-fliser/spill/luft3d.js?v=3cbd5cb14f"></script>
 <script src="/dovre-fliser/spill/tema.js?v=98796f2053"></script>

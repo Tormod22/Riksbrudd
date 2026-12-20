@@ -134,7 +134,24 @@
     // småprikker i lyngen (blomster og lyse blad)
     for (let k = 0; k < 2600; k++) { const x = Math.floor(rnd() * W), y = Math.floor(rnd() * W); d[(y * W + x) * 4 + 1] = 200 + 55 * rnd(); if (rnd() < .5) d[(y * W + (x + 1) % W) * 4 + 1] = 190; }
     const t = new THREE.DataTexture(d, W, W, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
-    t.anisotropy = 4; t.needsUpdate = true; atlasTex = t; return t;
+    t.anisotropy = 4; t.needsUpdate = true; atlasTex = t; atlasTegnet = d.slice(); L.nyttAtlas(); return t;
+  };
+  // FOTOTEKSTURER (20. des, spill/foto3d.js): med «Fotorealistisk» på byttes de fire tegnede mønstrene ut med ekte bilder
+  // (foto/bakke.jpg: fire felt i gråtoner – gress, lyng og mose, grus og jord, berg – fra Poly Haven, CC0; se foto/KILDER.md).
+  // Bildet hentes første gang det trengs; til det er hentet (og uten nett) brukes de tegnede. Samme tekstur – bare tallene byttes.
+  let atlasTegnet = null, atlasFoto = null, atlasHenter = false;
+  L.nyttAtlas = () => {
+    if (!atlasTex || !atlasTegnet) return;
+    const foto = !!(window.Foto3d && Foto3d.på && Foto3d.på());
+    if (foto && !atlasFoto && !atlasHenter) { atlasHenter = true; const im = new Image();
+      im.onload = () => { try { const W = 512, c = document.createElement('canvas'); c.width = c.height = 2 * W; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 2 * W, 2 * W);
+        const p = g.getImageData(0, 0, 2 * W, 2 * W).data, ut = new Uint8Array(W * W * 4);
+        for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 4; ut[o] = p[(y * 2 * W + x) * 4]; ut[o + 1] = p[(y * 2 * W + x + W) * 4]; ut[o + 2] = p[((y + W) * 2 * W + x) * 4]; ut[o + 3] = p[((y + W) * 2 * W + x + W) * 4]; }
+        atlasFoto = ut; L.nyttAtlas(); } catch (e) { console.error('fototeksturene:', e); } };
+      im.onerror = () => { atlasHenter = false; };
+      im.src = '/dovre-fliser/foto/bakke.jpg?v=1'; }
+    const kilde = foto && atlasFoto ? atlasFoto : atlasTegnet;
+    if (L.atlasKilde !== kilde) { atlasTex.image.data.set(kilde); atlasTex.needsUpdate = true; L.atlasKilde = kilde; L.atlasFoto = kilde === atlasFoto; }
   };
 
   // ---------- skyggene ----------
