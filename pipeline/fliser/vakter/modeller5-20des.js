@@ -4,7 +4,7 @@
 // mål; at et tenkt anlegg står i scenen med flammen som eget nett uten lys, at tankene stopper deg (R3.hindre), og at alt er borte
 // igjen når utsnittets egne enheter settes tilbake (selvtest). Også: et bygg over et jernbanespor blir tak på stolper
 // (spill/sportak3d.js). 3D-delene hoppes over når 3D er av.
-module.exports = { navn: 'oljeterminaler og perrongtak i 3D', kjør: async (pg) => {
+module.exports = { navn: 'oljeterminaler, perrongtak og havnelager i 3D', kjør: async (pg) => {
   const d = await pg.evaluate(async () => {
     const ut = { feil: [], målt: {}, i3d: false }, krev = (ok, tekst) => { if (!ok) ut.feil.push(tekst); return !!ok; };
     const tri = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
@@ -59,9 +59,14 @@ module.exports = { navn: 'oljeterminaler og perrongtak i 3D', kjør: async (pg) 
         if (m) { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, bakke = (hoyde3d(50 + u.cx, 1 + u.cy, u) - u.h0) * R.EX; krev(b.max.z - bakke > 4 && b.max.z - bakke < 12, 'taket ligger ' + (b.max.z - bakke).toFixed(1) + ' m over bakken'); }
         ST.vis(R, u, u.sportak || null); krev(tak3() === før2, `ikke ryddet etter prøvetaket: ${tak3()} mot ${før2} i scenen`);
         krev(!m || !m.parent, 'prøvetaket står igjen i scenen'); ut.målt.sportak = a2.stolper + ' stolper, egne: ' + (u.sportak ? u.sportak.length : 0); }
+      // 6. havnelageret (spill/havn3d.js) og hjullasteren ved pukkverkene (spill/industri3d.js)
+      if (krev(window.Havn3d && Havn3d.lagerModell && Havn3d.plasser, 'Havn3d.lagerModell mangler')) { const g = Havn3d.lagerModell(); g.computeBoundingBox(); const b = g.boundingBox;
+        krev(g.attributes.color && tri(g) >= 250 && tri(g) < 1200 && b.max.z > 6.5 && b.max.z < 8 && b.max.x < 12.5 && b.min.x > -8.4 && Math.abs(b.min.y) < 5.6 && b.max.y < 5.6, `havnelageret: ${tri(g)} trekanter, ${JSON.stringify([b.min.x, b.max.x, b.max.z].map(v => +v.toFixed(1)))}`);
+        const pl = Havn3d.plasser(0, 0, (x, y) => y >= 2, () => 1.5, 8, 3); krev(pl && pl.lager && pl.lager.length === 5, 'havna fikk ikke lager på åpen plass'); ut.målt.havnelager = Math.round(tri(g)); g.dispose(); }
+      if (window.Industri3d && Industri3d.modell) { const g = Industri3d.modell(5); krev(tri(g) > 500 && tri(g) < 1500, `pukkverket med hjullaster: ${tri(g)} trekanter`); ut.målt.pukkverk = Math.round(tri(g)); }
     } catch (e) { ut.feil.push('unntak: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
     return ut;
   });
   const n = Object.keys(d.målt || {}).length;
-  return { ok: !d.feil.length && (!d.i3d || n >= 7), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
+  return { ok: !d.feil.length && (!d.i3d || n >= 9), tekst: d.feil.length ? d.feil.join('; ') : (d.merk ? d.merk + ' · ' : '') + JSON.stringify(d.målt) };
 } };

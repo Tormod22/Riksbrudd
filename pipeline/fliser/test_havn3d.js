@@ -11,4 +11,11 @@ ok(p.kran && fri(p.kran[0], p.kran[1]) && Math.hypot(p.kran[0], p.kran[1]) < Mat
 ok(JSON.stringify(H.plasser(0, 0, fri, flatt, 8, 3)) === JSON.stringify(p), 'samme havn gir samme plasser');
 ok(H.plasser(0, 0, () => false, flatt, 8, 3) === null, 'ingen plass: ingen havn');
 ok(H.plasser(0, 0, fri, () => 40, 8, 3) === null, 'for høyt over sjøen: ingen havn');
+// havnelageret: i forlengelsen av stabelen der det er plass, med porten mot en ledig ende
+const åpen = (x, y) => y >= 2, p2 = H.plasser(0, 0, åpen, flatt, 8, 3);
+ok(p2.lager && p2.lager.length === 5 && åpen(p2.lager[0], p2.lager[1]) && Math.abs(Math.hypot(p2.lager[0] - p2.sted[0], p2.lager[1] - p2.sted[1]) - 21) < 1e-6, 'lageret står 21 m fra stabelen, på land');
+{ const fri = åpen, [lx, ly, , r] = p2.lager; ok(fri(lx + Math.cos(r) * 11.5, ly + Math.sin(r) * 11.5), 'porten vender mot ledig plass'); ok([0, 1, 2, 3, 4, 5].every(q => fri(lx + Math.cos(q * 1.047) * 9.5, ly + Math.sin(q * 1.047) * 9.5)), 'hallen har plass rundt seg'); }
+// trangt (bare en stripe på 24 m langs kaia): stabel, men ikke noe lager
+const trang = H.plasser(0, 0, (x, y) => åpen(x, y) && Math.hypot(x - p2.sted[0], y - p2.sted[1]) < 12, flatt, 8, 3);
+ok(trang && trang.containere.length && trang.lager === null, 'uten plass til hallen: bare stabelen');
 console.log(`ok – ${n} sjekker (havn3d)`);

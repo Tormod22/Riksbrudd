@@ -68,6 +68,8 @@
   // stående sylinder (rTopp kan være mindre: kjegle) og liggende sylinder langs x
   const syl = (c, x, y, z, r, h, seg = 12, rTopp = r) => { const g = new THREE.CylinderGeometry(rTopp, r, h, seg); g.rotateX(Math.PI / 2); g.translate(x, y, z + h / 2); return farg(g, c); };
   const ligg = (c, x, y, z, r, l, seg = 10, vri = 0) => { const g = new THREE.CylinderGeometry(r, r, l, seg); g.rotateZ(Math.PI / 2 + vri); g.translate(x, y, z); return farg(g, c); };
+  const stag = (c, a, b, t = .1) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), l = d.length() || 1, g = new THREE.BoxGeometry(l, t, t);
+    g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize()))); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); return farg(g, c); };
   const kule = (c, x, y, z, r, sx = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 10, 6); g.scale(sx, 1, sz); g.translate(x, y, z); return farg(g, c); };
   const HVIT = [.86, .86, .84], STÅL = [.62, .64, .66], MØRK = [.2, .21, .23], RUST = [.45, .26, .17], TRE = [.62, .5, .32], TRE2 = [.45, .34, .21], BARK = [.36, .27, .18], BET = [.6, .6, .58], GUL = [.82, .62, .12],
     BLÅ = [.14, .32, .52], RØD = [.55, .17, .13], GRØNN = [.2, .4, .26], PUKK = [.47, .47, .46], SAND = [.66, .58, .42];
@@ -94,7 +96,14 @@
         for (const x of [-2, 2]) L.push(fb(BET, x, y, 0, .5, 2.0, .9)); }
       L.push(fb(STÅL, -4.4, -3.4, 0, .08, .08, 1.9), fb(GUL, -4.4, -3.4, 1.3, .04, .7, .6), fb(BET, 0, -3.9, 0, 10, .2, .45)); }
     else if (n === 5) { // STEIN: pukkhaug og sandhaug, og et transportbånd på stativ opp til haugtoppen
-      L.push(syl(PUKK, -2.4, -.4, 0, 3.3, 2.7, 12, .15), syl(SAND, 2.9, .6, 0, 2.5, 2.0, 12, .12), syl([.4, .4, .4], 1.2, -2.6, 0, 1.4, 1.0, 10, .1));
+      L.push(syl(PUKK, -2.4, -.4, 0, 3.3, 2.7, 12, .15), syl(SAND, 2.9, .6, 0, 2.5, 2.0, 12, .12));
+      // hjullaster (modellista nr. 127) med skuffa mot pukkhaugen: fire store hjul, motor bak, førerhus, løftearmer og skuffe
+      { const H = [], hj = (x, y) => { const g = new THREE.CylinderGeometry(.62, .62, .5, 12); g.translate(x, y, .62); H.push(farg(g, [.08, .08, .09])); const n = new THREE.CylinderGeometry(.26, .26, .54, 8); n.translate(x, y, .62); H.push(farg(n, GUL)); };
+        for (const x of [.6, 2.9]) for (const y of [-.85, .85]) hj(x, y);
+        H.push(fb(GUL, 2.85, 0, .62, 2.0, 1.6, 1.0), fb(MØRK, 3.86, 0, .8, .04, 1.2, .6), fb(GUL, .75, 0, .62, 1.4, 1.2, .75), fb([.3, .36, .4], 1.75, 0, 1.35, 1.15, 1.35, 1.25), fb(GUL, 1.75, 0, 2.6, 1.3, 1.5, .1), fb(MØRK, 1.75, 0, 1.0, 1.2, 1.4, .36));
+        H.push(syl(MØRK, 3.3, .5, 1.62, .07, .7, 6), fb(MØRK, -1.05, 0, .12, .75, 2.3, .7), fb(MØRK, -.75, 0, .82, .2, 2.3, .14));
+        for (const y of [-.55, .55]) H.push(stag(GUL, [1.0, y, 1.3], [-.7, y, .55], .2), stag(STÅL, [.6, y * .5, 1.25], [-.2, y * .5, .95], .1));
+        for (const g of H) { g.rotateZ(.5); g.translate(1.9, -4.1, 0); L.push(g); } }
       const bånd = new THREE.BoxGeometry(6.6, .8, .22); bånd.rotateY(-.42); bånd.translate(-2.4, 3.0, 2.2); L.push(farg(bånd, MØRK));
       L.push(fb(GUL, -4.9, 3.0, 0, .14, .9, 1.0), fb(GUL, -2.4, 3.0, 0, .14, .9, 2.1), fb(GUL, .3, 3.0, 0, .14, .9, 3.3), fb(GUL, -5.6, 3.0, 0, 1.2, 1.2, .9)); }
     else if (n === 6) { // FISK: stabler av blå fiskekar, hvite kasser på paller og en liten issilo

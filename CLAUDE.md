@@ -2212,6 +2212,10 @@ HANDOFF/designdokumentet – kartet er Norge 2023. DESIGNRETNING (21. nov): mode
   ordre()); radioens avstand skrives i km fra 1975 m (ikke «ca. 2000 m» ved siden av «ca. 2,5 km», Kontrollrom.retning); et lag som
   henter bilen for å kjøre hjem, skriver ikke «går for å hente …» og «er om bord … Gi kjøretøyet ordre» i tillegg til «går til … og
   kjører hjem» (hentBil i tropper-visning.js); «Nye kontrakter står i Selskapet» skrives ikke to ganger når tråden sier det.
+  HAVNELAGER OG HJULLASTER (20. des natt; modellista nr. 206 og 127): Havn3d.plasser gir også `lager` ([x, y, z, retning, farge] eller
+  null): en hall på 16 × 10 m 21 m fra stabelen langs stabelens lengderetning, på den siden det er plass (romslig med radius 9,5 m),
+  med porten (gaffeltruck og paller foran) mot en ende der det er ledig; u.havn3d.lagre, Havn3d.lagerModell(), hallen ligger i
+  R3.hindre (havn: true). Pukkverkene (gruppe 5 i industri3d.js) har en hjullaster ved haugene.
   OLJETERMINALER I 3D (20. des natt; modellista nr. 199): spill/terminal3d.js (reglene øverst uten DOM, test_terminal3d.js) – anleggene
   på land i INFRA.olje (o.e.type 3, «in service», funksjon med «processing» eller «power plant»; flere navn innen 600 m er ett anlegg:
   Terminal3d.steder – i Rogaland bare Kårstø) får enheter på de ledige tomtene innen 520 m: rutenett på 48 m som står fast i kartet,

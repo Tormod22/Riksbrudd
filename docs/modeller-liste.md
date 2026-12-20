@@ -149,7 +149,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 124. Pansret ambulanse
 125. Tankbil (drivstoff) – **laget 19. des** (`Kjoretoy3d.modell('tankbil')`, brukes av eskortekontraktene)
 126. Bergingsbil
-127. Bulldoser/ingeniørkjøretøy
+127. Bulldoser/ingeniørkjøretøy – **hjullaster laget 20. des** (ved pukkverkene, gruppe 5 i `spill/industri3d.js` – pynt, ikke et kjøretøy i spillet)
 128. Brolegger
 129. ATV/firehjuling – **laget 20. des** (`spill/hage3d.js`: står ved hytter og på landet – pynt, kan ikke kjøres)
 130. Snøscooter med slede – **laget 20. des** (`spill/hage3d.js`: ved hytter over 600 moh. – pynt)
@@ -234,7 +234,7 @@ Brukeren: «kan du ikke lage en liste på typ 200 modeller som trengs». Lista e
 203. Mobilmast – **laget 11. des** ( `spill/punkter3d.js`, der mastene står i kartet)
 204. Kai med kran – **kaikranen laget 19. des** (`spill/havn3d.js`, ved havnene i kaidataene)
 205. Containerkran og containerstabler – **containerstablene laget 19. des** (`spill/havn3d.js`)
-206. Havnelager
+206. Havnelager – **laget 20. des** (`spill/havn3d.js`: blikkhall med port, gaffeltruck og paller ved containerstabelen)
 207. Jernbanestasjon – **perrongene laget 20. des** (`spill/stasjon3d.js`: perrong med leskur, skilt, klokke og lykter ved bygg Matrikkelen kaller jernbanestasjon; stasjonsbygget er huset fra kartet)
 208. Togvogner (person) – **laget 20. des** (`spill/tog3d.js`: forlatte persontog med el-lok eller diesellok på sporene)
 209. Godsvogner – **laget 20. des** (`spill/tog3d.js`: lukket godsvogn, tankvogn, tømmervogn og containervogn)

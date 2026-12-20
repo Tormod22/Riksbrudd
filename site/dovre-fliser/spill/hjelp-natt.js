@@ -1213,7 +1213,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Havnene i 3D",
-"Ved havnene langs kysten står det containerstabler på land og en gul kaikran ved kaikanten når du er i 3D. De er bare pynt foreløpig – havna virker som før (Sjø-panelet).",
+"Ved havnene langs kysten står det containerstabler på land og en gul kaikran ved kaikanten når du er i 3D. De er bare pynt foreløpig – havna virker som før (Sjø-panelet). Der det er plass, står det også et havnelager ved stabelen – en blikkhall med port, gaffeltruck og paller utenfor. Hallen stopper deg når du går.",
 "I 3D"
 ],
 [
@@ -1263,7 +1263,7 @@ window.HJELP_TILLEGG = [
 ],
 [
 "Industribyggene viser bransjen",
-"Industribygg der kartet vet bransjen, har en gårdsplass i 3D med det som hører til: tømmerlunner ved sagbruk, tanker ved olje og kjemi, liggende gasstanker, pukkhauger med transportbånd, fiskekar, høye siloer ved meieri og mat, stålbjelker ved verksteder, en båt i krybbe ved verft, transformatorer, containere ved lager og gjæringstanker ved bryggerier. Store anlegg kan ha en høy pipe med røde og hvite bånd. Det er pynt som viser hva bygget er – ta over bygget for å bruke det som fabrikk.",
+"Industribygg der kartet vet bransjen, har en gårdsplass i 3D med det som hører til: tømmerlunner ved sagbruk, tanker ved olje og kjemi, liggende gasstanker, pukkhauger med transportbånd, fiskekar, høye siloer ved meieri og mat, stålbjelker ved verksteder, en båt i krybbe ved verft, transformatorer, containere ved lager og gjæringstanker ved bryggerier. Store anlegg kan ha en høy pipe med røde og hvite bånd. Det er pynt som viser hva bygget er – ta over bygget for å bruke det som fabrikk. Ved pukkverkene står det en hjullaster ved haugene.",
 "I 3D"
 ],
 [
